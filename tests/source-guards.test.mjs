@@ -27,9 +27,9 @@ test("homepage exposes content directly instead of using an iframe", async () =>
 
   assert.doesNotMatch(page, /<iframe\b/i);
   assert.match(homepage, /id="hero-heading"/);
-  assert.match(homepage, /ruby-title-row">Websites built for/);
-  assert.match(homepage, /<em>real businesses\.<\/em>/);
-  assert.match(homepage, /Websites, online stores and custom business systems/);
+  assert.match(homepage, /ruby-title-row">Premium websites/);
+  assert.match(homepage, /<em>Real business growth\.<\/em>/);
+  assert.match(homepage, /AI automation and digital solutions/);
   assert.match(homepage, /id="contact"/);
   assert.match(showcase, /aria-roledescription="carousel"/);
   assert.match(heroExperience, /prefers-reduced-motion/);
@@ -328,7 +328,7 @@ test("premium interaction layer is wired without heavy dependencies", async () =
   assert.match(styles, /\.site-header\.is-scrolled/);
 
   assert.match(caseStudy, /case-study-meta/);
-  assert.match(caseStudy, /01 \/ Overview/);
+  assert.match(caseStudy, /01 \/ Client overview/);
   assert.match(caseStudy, /data-cursor="VISIT"/);
   const [serviceIndex, compositions] = await Promise.all([
     read("../app/components/ServiceIndex.tsx"),

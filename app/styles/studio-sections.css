@@ -35,6 +35,8 @@
 
 .studio-about-plate-wrap { min-width: 0; flex: 5 1 340px; }
 .studio-about-plate { display: flex; flex-direction: column; gap: 20px; margin: 0; }
+.studio-founder-portrait { aspect-ratio: 4 / 5; overflow: hidden; }
+.studio-founder-portrait img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 29%; }
 
 .studio-plate--mark {
   display: grid;

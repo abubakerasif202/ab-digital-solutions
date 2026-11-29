@@ -2,6 +2,9 @@ import { assetBase } from "./site-config";
 
 export type Project = {
   slug: string;
+  challenge?: string;
+  searchImplementation?: string;
+  enquiryWorkflow?: string;
   headline?: string;
   region?: string;
   name: string;
@@ -252,6 +255,12 @@ export const projects = [
   },
   {
     slug: "zq-removals",
+    gallery: [
+      { src: `${assetBase}/ab-portfolio-zq-removals-mobile.webp`, alt: "ZQ Removals mobile homepage with Adelaide moving services and a quote action", caption: "Live homepage at a 390 px mobile viewport.", aspectRatio: "390 / 844" },
+    ],
+    challenge: "Make residential and commercial moving options easy to distinguish while giving Adelaide customers a direct way to request a quote.",
+    searchImplementation: "Dedicated pages describe moving services and Adelaide coverage. JSON-LD supplies structured information about the business.",
+    enquiryWorkflow: "The online move brief gathers job details before the team reviews the request.",
     seoDescription: "ZQ Removals case study: an Adelaide removals website presenting residential and commercial moving services with a direct path to quote requests.",
     name: "ZQ Removals",
     category: "Services / Removals",
@@ -373,6 +382,12 @@ export const projects = [
   },
   {
     slug: "hf-removals-adelaide",
+    gallery: [
+      { src: `${assetBase}/ab-portfolio-hf-removals-mobile.webp`, alt: "HF Removals Adelaide mobile homepage with truck selection and quote actions", caption: "Live homepage at a 390 px mobile viewport.", aspectRatio: "390 / 844" },
+    ],
+    challenge: "Explain how local and interstate pricing works before customers enquire, and make it possible to request a quote outside business hours.",
+    searchImplementation: "Suburb and interstate route pages give individual moves and destinations their own entry points from search.",
+    enquiryWorkflow: "Online quote requests let customers submit move details outside business hours; direct booking remains a separate path.",
     name: "HF Removals Adelaide",
     category: "Services / Removals",
     sector: "Removals",
@@ -450,6 +465,8 @@ export const projects = [
   },
   {
     slug: "wild-pest-solutions",
+    challenge: "Help NSW landowners find the relevant service by species, confirm regional coverage and understand how to request property assistance.",
+    searchImplementation: "Species-led service information and NSW coverage give each service a clearer topic and regional context.",
     name: "Wild Pest Solutions",
     category: "Regional Services / Wildlife Management",
     sector: "Environmental & Wildlife Management",
@@ -481,6 +498,7 @@ export const projects = [
   },
   {
     slug: "pept-up-labs",
+    challenge: "Help customers navigate a detailed catalogue and compare available variants without losing sight of product and order support.",
     name: "Pept Up Labs",
     category: "E-Commerce / Product Catalogue",
     sector: "E-commerce",
@@ -503,6 +521,11 @@ export const projects = [
   },
   {
     slug: "on-call-trailers",
+    gallery: [
+      { src: `${assetBase}/ab-portfolio-on-call-trailers-mobile.webp`, alt: "On Call Trailers mobile homepage with fleet and booking links above the Sydney Harbour Bridge", caption: "Live homepage at a 390 px mobile viewport.", aspectRatio: "390 / 844" },
+    ],
+    challenge: "Help customers compare trailer sizes, payloads and towing weights before following the right booking or enquiry path.",
+    enquiryWorkflow: "Customers can follow a direct link to book available trailer types; the car trailer uses a separate enquiry path.",
     name: "On Call Trailers",
     category: "Trailer Hire / Local Services Website",
     sector: "Trailer hire",
@@ -532,6 +555,11 @@ export const projects = [
   },
   {
     slug: "mrk-removals-adelaide",
+    gallery: [
+      { src: `${assetBase}/ab-portfolio-mrk-removals-adelaide-mobile.webp`, alt: "MRK Removals Adelaide mobile homepage with a branded removals truck and quote action", caption: "Live homepage at a 390 px mobile viewport.", aspectRatio: "390 / 844" },
+    ],
+    challenge: "Explain which Adelaide moves the business handles and give customers clear ways to request a quote or call from a phone.",
+    searchImplementation: "Service sections distinguish house, apartment and office moves, with Adelaide context and JSON-LD structured data.",
     titleName: "MRK Removals Adelaide",
     seoDescription: "MRK Removals Adelaide case study: a website for an Adelaide removalist covering house, apartment and office moves, with clear quote and call actions.",
     name: "MRK Removals Adelaide",

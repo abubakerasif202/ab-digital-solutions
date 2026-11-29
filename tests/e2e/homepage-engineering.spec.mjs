@@ -13,8 +13,8 @@ for (const [width, height] of [[320, 844], [360, 844], [390, 844], [768, 960], [
     await page.evaluate(() => document.fonts.ready);
     const hero = page.locator(".home-hero");
     const work = page.locator("#work");
-    await expect(hero.getByRole("heading")).toHaveText("Websites built for real businesses.");
-    await expect(work.getByRole("article")).toHaveCount(3);
+    await expect(hero.getByRole("heading")).toHaveText("Premium websites. Intelligent automation. Real business growth.");
+    await expect(work.getByRole("article")).toHaveCount(7);
     await expect(page.locator(".ruby-process-step")).toHaveCount(4);
     const initial = await hero.evaluate(element => {
       const rect = selector => element.querySelector(selector).getBoundingClientRect();
@@ -50,7 +50,7 @@ for (const [width, height] of [[320, 844], [360, 844], [390, 844], [768, 960], [
 
 test("homepage enquiry keeps inputs after failure and accepts an undecided project without a budget", async ({ page }) => {
   await page.goto("/");
-  await page.locator(".home-hero").getByRole("link", { name: "Start a project" }).click();
+  await page.locator(".home-hero").getByRole("link", { name: "Start Your Project" }).click();
   await expect(page).toHaveURL(/#contact$/);
   const form = page.getByRole("form", { name: "Project enquiry" });
   await expect(form.getByRole("radio", { checked: true })).toHaveCount(0);

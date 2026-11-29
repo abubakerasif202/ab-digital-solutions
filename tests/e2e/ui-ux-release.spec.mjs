@@ -17,7 +17,7 @@ test("featured links expose their visible label and project name", async ({ page
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/", { waitUntil: "networkidle" });
   const controls = page.locator(".home-work-card").getByRole("link");
-  await expect(controls).toHaveCount(3);
+  await expect(controls).toHaveCount(7);
   for (const control of await controls.all()) {
     const title = await control.locator("xpath=ancestor::article").locator("h3").innerText();
     await expect(control).toHaveAccessibleName(new RegExp(title));
@@ -111,7 +111,7 @@ for (const width of [390, 1135]) {
       await route.fulfill({ json: { ok: true } });
     });
     await page.goto("/", { waitUntil: "networkidle" });
-    await page.locator(".ruby-hero-actions").getByRole("link", { name: "Start a project" }).click();
+    await page.locator(".ruby-hero-actions").getByRole("link", { name: "Start Your Project" }).click();
     const form = page.locator("#contact form");
     await expect(page.getByRole("heading", { name: "Tell us about your project" })).toBeVisible();
     for (const label of ["Website", "Online store", "Business system", "SEO & local visibility", "Digital marketing", "Branding & content", "Website care & support", "Not sure yet"]) {

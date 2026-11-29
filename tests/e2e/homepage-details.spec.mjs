@@ -42,12 +42,12 @@ test.describe("static homepage header", () => {
 });
 
 for (const width of [390, 720]) {
-  test(`three case-study cards show sharp unfiltered captures at ${width}px`, async ({ page }) => {
+  test(`seven case-study cards show sharp unfiltered captures at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     const cards = page.getByRole("region", { name: "Selected work" }).getByRole("article");
-    await expect(cards).toHaveCount(3);
+    await expect(cards).toHaveCount(7);
     for (const card of await cards.all()) {
       await card.scrollIntoViewIfNeeded();
       const image = card.getByRole("img");

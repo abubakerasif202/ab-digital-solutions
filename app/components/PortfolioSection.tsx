@@ -4,7 +4,7 @@ import { ArrowIcon } from "../icons";
 import { projects, type Project } from "../project-data";
 import { ProjectArtwork } from "../project-artwork";
 
-const featured = [
+const featured: readonly { slug: string; category: string; description?: string }[] = [
   {
     slug: "jufaja-homes",
     category: "Website design & development",
@@ -15,12 +15,12 @@ const featured = [
     category: "Trailer hire & booking",
     description: "We built a trailer hire website with fleet comparisons, hire information and direct links to book.",
   },
-  {
-    slug: "247-inventory-system",
-    category: "Custom business software",
-    description: "We built a staff platform that brings tyre inventory, purchasing, sales and invoicing into one system.",
-  },
-] as const;
+  { slug: "wild-pest-solutions", category: "Regional services" },
+  { slug: "pept-up-labs", category: "E-commerce catalogue" },
+  { slug: "hf-removals-adelaide", category: "Removals & logistics" },
+  { slug: "zq-removals", category: "Local service website" },
+  { slug: "mrk-removals-adelaide", category: "Removals & quote enquiries" },
+];
 
 export function PortfolioSection() {
   return (
@@ -46,7 +46,7 @@ export function PortfolioSection() {
                       <div className="home-work-copy">
                         <p className="cinema-label">{category}</p>
                         <h3>{title}</h3>
-                        <p>{description}</p>
+                        <p>{description ?? project.description}</p>
                         <span className="cinema-link">View case study <ArrowIcon /></span>
                       </div>
                     </Link>

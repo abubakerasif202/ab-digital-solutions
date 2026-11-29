@@ -16,10 +16,10 @@ test("brand variants are local accessible vectors and application icons are non-
   }
 });
 
-test("homepage features three case studies in editorial order and Work retains the full registry", async () => {
+test("homepage features seven case studies in editorial order and Work retains the full registry", async () => {
   const [portfolio, work] = await Promise.all([read("../app/components/PortfolioSection.tsx"), read("../app/components/WorkIndexBody.tsx")]);
   assert.deepEqual([...portfolio.matchAll(/slug: "([^"]+)"/g)].map(([, slug]) => slug),
-    ["jufaja-homes", "on-call-trailers", "247-inventory-system"]);
+    ["jufaja-homes", "on-call-trailers", "wild-pest-solutions", "pept-up-labs", "hf-removals-adelaide", "zq-removals", "mrk-removals-adelaide"]);
   assert.match(portfolio, /Explore all \{projects\.length\} projects/);
   assert.match(portfolio, /<ProjectArtwork/);
   assert.match(work, /projects/);

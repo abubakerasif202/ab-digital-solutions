@@ -61,7 +61,7 @@ for (const width of [320, 375, 390, 768, 1440, 1920]) {
       }), { message: `${route}: selected images decode and visible images load` }).toEqual([]);
       if (route === "/") {
         await page.locator("#work-heading").scrollIntoViewIfNeeded();
-        await expect(page.locator("#hero-heading")).toHaveText("Websites built for real businesses.");
+        await expect(page.locator("#hero-heading")).toHaveText("Premium websites. Intelligent automation. Real business growth.");
         const contrast = await page.locator("#work-heading").evaluate((element) => {
           const rgb = value => value.match(/[\d.]+/g).slice(0, 3).map(Number);
           const luminance = channels => channels.map(channel => {
@@ -103,7 +103,7 @@ test("the project wall moves, supports keyboard pause and respects live reduced 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(column).toHaveCSS("animation-name", "none");
   await expect(pause).toBeHidden();
-  await page.getByRole("link", { name: "See our work", exact: true }).click();
+  await page.getByRole("link", { name: "Explore Our Work", exact: true }).click();
   await expect(page).toHaveURL(/#work$/);
 });
 
@@ -123,7 +123,7 @@ test("mobile menu preserves keyboard focus and homepage enquiries retain submiss
     expect(route.request().postDataJSON().services).toContain("Website design & development");
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
   });
-  await page.locator(".home-hero").getByRole("link", { name: "Start a project" }).click();
+  await page.locator(".home-hero").getByRole("link", { name: "Start Your Project" }).click();
   await expect(page).toHaveURL(/#contact$/);
   await expect(page.locator('input[name="service"]:checked')).toHaveCount(0);
   await page.getByRole("radio", { name: "Website", exact: true }).check();

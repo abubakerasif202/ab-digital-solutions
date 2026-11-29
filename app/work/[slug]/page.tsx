@@ -178,11 +178,17 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
 
         <section className="container gr-cs-story" aria-label="Case study overview and approach">
           <Reveal className="gr-cs-story-block">
-            <p className="eyebrow">01 / Overview</p>
+            <h2 className="eyebrow">01 / Client overview</h2>
             <p className="gr-cs-statement">{project.overview}</p>
+            {project.challenge && (
+              <>
+                <h3 className="eyebrow">Business challenge</h3>
+                <p className="case-study-body-text">{project.challenge}</p>
+              </>
+            )}
           </Reveal>
           <Reveal className="gr-cs-story-block gr-cs-story-block--approach" delay={120}>
-            <p className="eyebrow">02 / Approach</p>
+            <p className="eyebrow">02 / Design strategy</p>
             <h2>{approachHeading}</h2>
             <p className="case-study-body-text">{project.solution}</p>
           </Reveal>
@@ -191,9 +197,21 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
         <section className="gr-cs-features cinema-paper" aria-labelledby="features-heading">
           <div className="container gr-cs-features-grid">
             <Reveal className="gr-cs-features-head">
-              <p className="eyebrow">03 / Key features</p>
+              <p className="eyebrow">03 / Technical implementation</p>
               <h2 id="features-heading">{project.name}: <span className="accent-serif">in detail.</span></h2>
               <div className="gr-cs-capabilities">
+                {project.searchImplementation && (
+                  <div>
+                    <h3>Search visibility</h3>
+                    <p>{project.searchImplementation}</p>
+                  </div>
+                )}
+                {project.enquiryWorkflow && (
+                  <div>
+                    <h3>Booking and enquiries</h3>
+                    <p>{project.enquiryWorkflow}</p>
+                  </div>
+                )}
                 <h3>Capabilities</h3>
                 <div className="sidebar-tags">
                   {project.tags.map((tag) => <span key={tag} className="project-tag-pill">{tag}</span>)}

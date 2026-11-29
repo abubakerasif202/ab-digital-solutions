@@ -299,3 +299,15 @@
   .home-hero .ruby-proof ul,
   .home-hero .hero-project-inspector { display: none; }
 }
+
+
+.ruby-page .work-first-hero .ruby-title {
+  max-width: 23ch;
+  font-size: clamp(30px, 5.4vw, 82px);
+  font-size: clamp(30px, min(5.4vw, 8.4svh), 82px);
+}
+.work-first-hero .ruby-hero-actionline { gap: 12px; }
+.work-first-hero .ruby-hero-actionline .hero-starting-price {
+  color: var(--hero-accent);
+  font-weight: 600;
+}
