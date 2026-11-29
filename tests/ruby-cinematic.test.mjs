@@ -4,7 +4,7 @@ import test from "node:test";
 import { wallColumns } from "../app/components/cinematic/work-wall-layout.ts";
 const source = path => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
-test("ruby homepage follows the hero, work, services, process, studio and enquiry sequence", async () => {
+test("ruby homepage keeps the founder chapter separate from the Virtual Studio", async () => {
   const home = await source("app/agency-home.tsx");
   for (const chapter of ["home-hero", "ruby-services", "ruby-contact"]) assert.ok(home.includes(chapter));
   assert.ok(home.includes("<PortfolioSection />"));
@@ -12,7 +12,9 @@ test("ruby homepage follows the hero, work, services, process, studio and enquir
   assert.ok(home.includes("<ProcessSection />"));
   assert.ok(!home.includes("<BrandFilmSection />"));
   assert.doesNotMatch(home, /<RubyMotion|<CinematicMedia/);
-  assert.ok(home.includes("real businesses."));
+  assert.ok(home.includes("Real business growth."));
+  assert.ok(home.indexOf("<StudioAbout ") > home.indexOf("<ProcessSection />"));
+  assert.ok(home.indexOf("<StudioAbout ") < home.indexOf("<HomeStudioFeature />"));
   assert.ok(home.indexOf("<PortfolioSection />") < home.indexOf('id="services"'));
   assert.doesNotMatch(home, /cinema-film-drawer|Original AI-generated harbour study|<LogoReveal|VirtualStudioPreview|processSteps/);
 });
@@ -25,11 +27,12 @@ test("studio identity layer loads last with AA-safe ruby actions and serif-only 
   assert.match(identity, /\) em \{\s*font-family: var\(--accent-serif\) !important;\s*font-style: italic;/);
 });
 
-test("about plate shows real client work instead of stock harbour artwork", async () => {
+test("shared About chapter uses the supplied founder portrait", async () => {
   const about = await source("app/components/studio/StudioAbout.tsx");
-  assert.doesNotMatch(about, /sydney-gold-crimson-plate/);
-  assert.match(about, /<ProjectArtwork/);
-  assert.match(about, /plateSlugs = \["jufaja-homes", "aftab-sons-transport", "maple-rentals"\]/);
+  assert.match(about, /import founderPortrait from "\.\/founder-portrait\.png"/);
+  assert.match(about, /src=\{founderPortrait\}/);
+  assert.match(about, /alt="Abubakar Asif in a black suit"/);
+  assert.ok((await stat(new URL("../app/components/studio/founder-portrait.png", import.meta.url))).size > 0);
 });
 
 test("hero work wall shows every real case study, decoratively, with a working pause", async () => {

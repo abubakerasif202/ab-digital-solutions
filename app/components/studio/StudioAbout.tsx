@@ -1,13 +1,10 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowIcon } from "../../icons";
-import { projects, type Project } from "../../project-data";
-import { ProjectArtwork } from "../../project-artwork";
+import { projects } from "../../project-data";
 import { siteConfig } from "../../site-config";
 import { Reveal } from "../motion/Reveal";
-
-/** Real client sites shown on the studio plate, one per core industry. */
-const plateSlugs = ["jufaja-homes", "aftab-sons-transport", "maple-rentals"];
-const plateProjects: readonly Project[] = plateSlugs.flatMap(slug => projects.filter(project => project.slug === slug));
+import founderPortrait from "./founder-portrait.png";
 
 const values = [
   ["Clear communication", "Simple advice and transparent decisions."],
@@ -27,8 +24,7 @@ interface StudioAboutProps {
 }
 
 /**
- * The studio introduction: a plate of real client sites on the left, editorial
- * copy and verifiable studio facts on the right. Shared by the homepage and /about so the two never drift.
+ * The founder introduction, shared by the homepage and /about.
  */
 export function StudioAbout({
   id,
@@ -42,16 +38,16 @@ export function StudioAbout({
       <div className="studio-shell studio-split">
         <Reveal as="div" className="studio-about-plate-wrap" variant="mask">
           <figure className="studio-about-plate">
-            <div className="studio-plate studio-plate--photo studio-plate--work">
-              {plateProjects.map((project, index) => (
-                <div className="studio-plate-shot" key={project.slug} data-shot={index}>
-                  <ProjectArtwork project={project} sizes="(max-width: 860px) 70vw, 340px" priority={index === 0} />
-                </div>
-              ))}
+            <div className="studio-plate studio-founder-portrait">
+              <Image
+                src={founderPortrait}
+                alt="Abubakar Asif in a black suit"
+                sizes="(max-width: 860px) calc(100vw - 32px), (max-width: 1300px) 40vw, 500px"
+              />
             </div>
             <figcaption className="studio-plate-caption">
-              <span>Selected client work</span>
-              <span>{projects.length} case studies</span>
+              <span>Founder &amp; Lead Developer</span>
+              <span>Sydney, Australia</span>
             </figcaption>
           </figure>
         </Reveal>
@@ -61,13 +57,13 @@ export function StudioAbout({
             <span className="section-index-num">{index}</span><span className="micro-rule" aria-hidden="true" />About AB
           </Reveal>
           <Heading id={headingId} className="studio-display">
-            Your digital presence should <em>work as hard</em> as you do.
+            Real people. Real expertise. <em>Real results.</em>
           </Heading>
           <Reveal as="p" className="studio-lead" variant="blur" delay={80}>
-            AB Web Studio is a Sydney-based digital studio helping ambitious Australian businesses build authority through thoughtful design, clear communication and practical technology.
+            Abubakar Asif is the founder and lead developer at AB Web Studio. Based in Sydney, he designs and builds websites, online stores and business systems for clients across Australia.
           </Reveal>
           <Reveal as="p" className="studio-body" variant="blur" delay={140}>
-            Every engagement is shaped around the business behind the brief: the people you need to reach, the proof they need to see and the next step they should feel confident taking. The result is a distinctive website with a clear commercial purpose, not a generic template dressed in your colours.
+            His approach starts with the business behind the brief: who you need to reach, what customers need to know and which tasks technology can make easier. The goal is a site that makes it easier to enquire, book or buy, and is straightforward to run.
           </Reveal>
 
           <Reveal as="dl" className="studio-facts studio-plate" variant="fade-up" delay={120}>
@@ -94,9 +90,15 @@ export function StudioAbout({
             ))}
           </Reveal>
 
+          <div className="content-actions">
+            <a className="studio-text-link" href={`mailto:${siteConfig.email}`}>Email the studio <ArrowIcon /></a>
+            <a className="studio-text-link" href={`tel:${siteConfig.phoneInternational}`}>Call {siteConfig.phoneDisplay}</a>
+            <a className="studio-text-link" href={`https://wa.me/${siteConfig.phoneInternational.slice(1)}`}>WhatsApp the studio</a>
+          </div>
+
           {showStudioLink && (
             <Link className="studio-text-link" href="/about">
-              Inside the studio <ArrowIcon />
+              More about AB Web Studio <ArrowIcon />
             </Link>
           )}
         </div>

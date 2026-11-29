@@ -5,6 +5,7 @@ import { SiteHeader } from "./site-chrome";
 import { SiteFooter } from "./site-footer";
 import { ArrowIcon } from "./icons";
 import { PortfolioSection } from "./components/PortfolioSection";
+import { StudioAbout } from "./components/studio/StudioAbout";
 import { HomeStudioFeature } from "./components/HomeStudioFeature";
 import { ProcessSection } from "./components/ProcessSection";
 import { EnquirySection } from "./components/studio/EnquirySection";
@@ -50,14 +51,16 @@ export default function AgencyHome({ currentYear }: { currentYear: number }) {
           </div>
           <div className="cinema-shell ruby-hero-composition">
             <h1 id="hero-heading" className="ruby-title">
-              <span className="ruby-title-row">Websites built for</span>{" "}
-              <span className="ruby-title-row ruby-title-row--signature"><em>real businesses.</em></span>
+              <span className="ruby-title-row">Premium websites.</span>{" "}
+              <span className="ruby-title-row">Intelligent automation.</span>{" "}
+              <span className="ruby-title-row ruby-title-row--signature"><em>Real business growth.</em></span>
             </h1>
             <div className="ruby-hero-actionline">
-              <p>Websites, online stores and custom business systems for Australian businesses. Designed and built in Sydney.</p>
+              <p>Sydney-based digital studio building high-performance websites, AI automation and digital solutions for businesses across Australia.</p>
+              <p className="hero-starting-price">Professional websites from $500 AUD.</p>
               <div className="ruby-hero-actions">
-                <a className="ruby-project-cta" href="#contact"><span>Start a project</span><ArrowIcon /></a>
-                <a className="ruby-ghost-cta" href="#work"><span>See our work</span><ArrowIcon direction="right" /></a>
+                <a className="ruby-project-cta" href="#contact"><span>Start Your Project</span><ArrowIcon /></a>
+                <a className="ruby-ghost-cta" href="#work"><span>Explore Our Work</span><ArrowIcon direction="right" /></a>
               </div>
             </div>
           </div>
@@ -122,6 +125,7 @@ export default function AgencyHome({ currentYear }: { currentYear: number }) {
         </section>
 
         <ProcessSection />
+        <StudioAbout id="about" showStudioLink />
         <HomeStudioFeature />
 
         <div className="ruby-contact">

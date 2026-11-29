@@ -1,0 +1,36 @@
+import { expect, test } from "@playwright/test";
+
+const selectedSlugs = ["hf-removals-adelaide", "zq-removals", "mrk-removals-adelaide", "wild-pest-solutions", "pept-up-labs", "on-call-trailers"];
+
+test("homepage presents the studio offer, founder and selected client work", async ({ page }) => {
+  await page.goto("/");
+  const hero = page.locator(".home-hero");
+  await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Premium websites. Intelligent automation. Real business growth.");
+  await expect(hero.getByText("Professional websites from $500 AUD.", { exact: true })).toBeVisible();
+  await expect(hero.getByRole("link", { name: "Start Your Project" })).toHaveAttribute("href", "#contact");
+  await expect(hero.getByRole("link", { name: "Explore Our Work" })).toHaveAttribute("href", "#work");
+  const founder = page.getByRole("region", { name: "Real people. Real expertise. Real results." });
+  await expect(founder.getByText("Abubakar Asif", { exact: true })).toBeVisible();
+  await expect(founder.getByRole("link", { name: "Email the studio" })).toBeVisible();
+  const portrait = founder.getByRole("img", { name: "Abubakar Asif in a black suit" });
+  await portrait.scrollIntoViewIfNeeded();
+  await expect.poll(() => portrait.evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+  expect((await portrait.boundingBox()).height).toBeGreaterThan(100);
+  const work = page.getByRole("region", { name: "Selected work" });
+  for (const slug of selectedSlugs) {
+    await expect(work.locator(`a[href="/work/${slug}"]`)).toHaveCount(1);
+  }
+});
+
+for (const slug of selectedSlugs) {
+  test(`${slug} documents the business challenge and shows a mobile capture`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(`/work/${slug}`);
+    await expect(page.getByRole("heading", { name: "Business challenge" })).toBeVisible();
+    const mobile = page.locator('.gr-cs-gallery img[src*="-mobile.webp"]');
+    await mobile.scrollIntoViewIfNeeded();
+    await expect.poll(() => mobile.evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+    await expect(page.getByRole("link", { name: /(?:visit|view) live website/i }).first()).toHaveAttribute("href", /^https:\/\//);
+  });
+}
