@@ -1,0 +1,707 @@
+{
+  "base": "http://127.0.0.1:3100",
+  "capturedAt": "2026-12-01T12:23:18.062Z",
+  "headless": false,
+  "viewport": "1440x900",
+  "watchArrival": false,
+  "tag": "phase4-final",
+  "commit": "e3a55fb",
+  "dirty": true,
+  "readyMs": [
+    7983,
+    8457,
+    8142
+  ],
+  "browser": "156.0.8078.4",
+  "linksBeforeReady": [
+    43,
+    43,
+    43
+  ],
+  "renderer": {
+    "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "gpuTimer": true
+  },
+  "settle": {
+    "renderedFrames": 51,
+    "programLinks": 0,
+    "cpuMsMedian": 6,
+    "cpuMsMax": 215.2,
+    "framesOver50ms": 2,
+    "gpuMsMedian": 3.5,
+    "gpuMsMax": 314.1,
+    "drawsMedian": 17,
+    "trianglesMedian": 81594,
+    "intervalMsMedian": 33.4,
+    "slowest": [
+      {
+        "cpuMs": 215.2,
+        "gpuMs": 221.3,
+        "draws": 205,
+        "firstDraws": 18,
+        "uploads": 54,
+        "bufferKB": 399,
+        "heapDeltaKB": 492
+      },
+      {
+        "cpuMs": 77.6,
+        "gpuMs": 314.1,
+        "draws": 157,
+        "firstDraws": 57,
+        "uploads": 111,
+        "bufferKB": 1357,
+        "heapDeltaKB": 1313
+      },
+      {
+        "cpuMs": 15.4,
+        "gpuMs": 161,
+        "draws": 89,
+        "firstDraws": 9,
+        "uploads": 9,
+        "bufferKB": 245,
+        "heapDeltaKB": 1542
+      }
+    ]
+  },
+  "rooms": [
+    {
+      "room": "Reception",
+      "renderedFrames": 57,
+      "programLinks": 0,
+      "cpuMsMedian": 5.8,
+      "cpuMsMax": 20.6,
+      "framesOver50ms": 0,
+      "gpuMsMedian": 19.6,
+      "gpuMsMax": 124.7,
+      "drawsMedian": 207,
+      "trianglesMedian": 119699,
+      "intervalMsMedian": 50.1,
+      "slowest": [
+        {
+          "cpuMs": 20.6,
+          "gpuMs": 12.8,
+          "draws": 209,
+          "firstDraws": 16,
+          "uploads": 30,
+          "bufferKB": 5012,
+          "heapDeltaKB": 478
+        },
+        {
+          "cpuMs": 11.9,
+          "gpuMs": 20,
+          "draws": 207,
+          "firstDraws": 0,
+          "uploads": 30,
+          "bufferKB": 0,
+          "heapDeltaKB": 146
+        },
+        {
+          "cpuMs": 11.4,
+          "gpuMs": 19,
+          "draws": 207,
+          "firstDraws": 0,
+          "uploads": 30,
+          "bufferKB": 0,
+          "heapDeltaKB": 194
+        }
+      ],
+      "linked": []
+    },
+    {
+      "room": "Portfolio gallery",
+      "renderedFrames": 104,
+      "programLinks": 0,
+      "cpuMsMedian": 5.2,
+      "cpuMsMax": 14.5,
+      "framesOver50ms": 0,
+      "gpuMsMedian": 21.6,
+      "gpuMsMax": 52,
+      "drawsMedian": 123,
+      "trianglesMedian": 95106,
+      "intervalMsMedian": 33.3,
+      "slowest": [
+        {
+          "cpuMs": 14.5,
+          "gpuMs": 29.4,
+          "draws": 164,
+          "firstDraws": 0,
+          "uploads": 30,
+          "bufferKB": 0,
+          "heapDeltaKB": 132
+        },
+        {
+          "cpuMs": 13.9,
+          "gpuMs": 34.9,
+          "draws": 207,
+          "firstDraws": 0,
+          "uploads": 32,
+          "bufferKB": 0,
+          "heapDeltaKB": 203
+        },
+        {
+          "cpuMs": 11.6,
+          "gpuMs": 14.7,
+          "draws": 123,
+          "firstDraws": 0,
+          "uploads": 19,
+          "bufferKB": 0,
+          "heapDeltaKB": 154
+        }
+      ],
+      "linked": []
+    },
+    {
+      "room": "Services atelier",
+      "renderedFrames": 98,
+      "programLinks": 0,
+      "cpuMsMedian": 4.6,
+      "cpuMsMax": 10.8,
+      "framesOver50ms": 0,
+      "gpuMsMedian": 18.7,
+      "gpuMsMax": 81.4,
+      "drawsMedian": 128,
+      "trianglesMedian": 86856,
+      "intervalMsMedian": 33.3,
+      "slowest": [
+        {
+          "cpuMs": 10.8,
+          "gpuMs": 13.4,
+          "draws": 128,
+          "firstDraws": 0,
+          "uploads": 11,
+          "bufferKB": 0,
+          "heapDeltaKB": 109
+        },
+        {
+          "cpuMs": 10.3,
+          "gpuMs": 24.4,
+          "draws": 128,
+          "firstDraws": 0,
+          "uploads": 11,
+          "bufferKB": 0,
+          "heapDeltaKB": 92
+        },
+        {
+          "cpuMs": 10.2,
+          "gpuMs": 24.7,
+          "draws": 128,
+          "firstDraws": 0,
+          "uploads": 11,
+          "bufferKB": 0,
+          "heapDeltaKB": 79
+        }
+      ],
+      "linked": []
+    },
+    {
+      "room": "Development",
+      "renderedFrames": 105,
+      "programLinks": 0,
+      "cpuMsMedian": 5.7,
+      "cpuMsMax": 16.9,
+      "framesOver50ms": 0,
+      "gpuMsMedian": 19.7,
+      "gpuMsMax": 73.9,
+      "drawsMedian": 153,
+      "trianglesMedian": 109895,
+      "intervalMsMedian": 33.3,
+      "slowest": [
+        {
+          "cpuMs": 16.9,
+          "gpuMs": 73.9,
+          "draws": 292,
+          "firstDraws": 29,
+          "uploads": 50,
+          "bufferKB": 134,
+          "heapDeltaKB": 467
+        },
+        {
+          "cpuMs": 15.3,
+          "gpuMs": 33,
+          "draws": 290,
+          "firstDraws": 0,
+          "uploads": 41,
+          "bufferKB": 0,
+          "heapDeltaKB": 266
+        },
+        {
+          "cpuMs": 13.9,
+          "gpuMs": 57,
+          "draws": 284,
+          "firstDraws": 2,
+          "uploads": 43,
+          "bufferKB": 2,
+          "heapDeltaKB": 211
+        }
+      ],
+      "linked": []
+    },
+    {
+      "room": "AI automation lab",
+      "renderedFrames": 120,
+      "programLinks": 0,
+      "cpuMsMedian": 4.3,
+      "cpuMsMax": 10,
+      "framesOver50ms": 0,
+      "gpuMsMedian": 10.6,
+      "gpuMsMax": 45.1,
+      "drawsMedian": 96,
+      "trianglesMedian": 78922,
+      "intervalMsMedian": 33.3,
+      "slowest": [
+        {
+          "cpuMs": 10,
+          "gpuMs": 8.3,
+          "draws": 95,
+          "firstDraws": 0,
+          "uploads": 0,
+          "bufferKB": 0,
+          "heapDeltaKB": 59
+        },
+        {
+          "cpuMs": 9.5,
+          "gpuMs": 11,
+          "draws": 109,
+          "firstDraws": 0,
+          "uploads": 0,
+          "bufferKB": 0,
+          "heapDeltaKB": 123
+        },
+        {
+          "cpuMs": 8.9,
+          "gpuMs": 26.5,
+          "draws": 108,
+          "firstDraws": 0,
+          "uploads": 0,
+          "bufferKB": 0,
+          "heapDeltaKB": 123
+        }
+      ],
+      "linked": []
+    },
+    {
+      "room": "SEO and marketing",
+      "renderedFrames": 120,
+      "programLinks": 0,
+      "cpuMsMedian": 5.9,
+      "cpuMsMax": 14.3,
+      "framesOver50ms": 0,
+      "gpuMsMedian": 14.7,
+      "gpuMsMax": 53.9,
+      "drawsMedian": 256,
+      "trianglesMedian": 165908,
+      "intervalMsMedian": 33.2,
+      "slowest": [
+        {
+          "cpuMs": 14.3,
+          "gpuMs": 53.9,
+          "draws": 257,
+          "firstDraws": 0,
+          "uploads": 34,
+          "bufferKB": 0,
+          "heapDeltaKB": 200
+        },
+        {
+          "cpuMs": 13,
+          "gpuMs": 19,
+          "draws": 223,
+          "firstDraws": 0,
+          "uploads": 23,
+          "bufferKB": 0,
+          "heapDeltaKB": 437
+        },
+        {
+          "cpuMs": 12.6,
+          "gpuMs": 15.1,
+          "draws": 240,
+          "firstDraws": 0,
+          "uploads": 34,
+          "bufferKB": 0,
+          "heapDeltaKB": 172
+        }
+      ],
+      "linked": []
+    },
+    {
+      "room": "Creative design",
+      "renderedFrames": 114,
+      "programLinks": 0,
+      "cpuMsMedian": 7.2,
+      "cpuMsMax": 12.6,
+      "framesOver50ms": 0,
+      "gpuMsMedian": 12.3,
+      "gpuMsMax": 47.9,
+      "drawsMedian": 208,
+      "trianglesMedian": 128784,
+      "intervalMsMedian": 33.3,
+      "slowest": [
+        {
+          "cpuMs": 12.6,
+          "gpuMs": 13.2,
+          "draws": 260,
+          "firstDraws": 0,
+          "uploads": 34,
+          "bufferKB": 0,
+          "heapDeltaKB": 235
+        },
+        {
+          "cpuMs": 12.3,
+          "gpuMs": 13.3,
+          "draws": 265,
+          "firstDraws": 0,
+          "uploads": 34,
+          "bufferKB": 0,
+          "heapDeltaKB": 178
+        },
+        {
+          "cpuMs": 11.8,
+          "gpuMs": 13.3,
+          "draws": 261,
+          "firstDraws": 0,
+          "uploads": 34,
+          "bufferKB": 0,
+          "heapDeltaKB": 220
+        }
+      ],
+      "linked": []
+    },
+    {
+      "room": "Rooftop terrace",
+      "renderedFrames": 96,
+      "programLinks": 0,
+      "cpuMsMedian": 3.4,
+      "cpuMsMax": 11,
+      "framesOver50ms": 0,
+      "gpuMsMedian": 8.7,
+      "gpuMsMax": 40.5,
+      "drawsMedian": 119,
+      "trianglesMedian": 128375,
+      "intervalMsMedian": 33.4,
+      "slowest": [
+        {
+          "cpuMs": 11,
+          "gpuMs": 14.3,
+          "draws": 208,
+          "firstDraws": 0,
+          "uploads": 23,
+          "bufferKB": 0,
+          "heapDeltaKB": 161
+        },
+        {
+          "cpuMs": 10.7,
+          "gpuMs": 13.3,
+          "draws": 194,
+          "firstDraws": 11,
+          "uploads": 18,
+          "bufferKB": 241,
+          "heapDeltaKB": 256
+        },
+        {
+          "cpuMs": 10.2,
+          "gpuMs": 12.1,
+          "draws": 208,
+          "firstDraws": 0,
+          "uploads": 23,
+          "bufferKB": 0,
+          "heapDeltaKB": 167
+        }
+      ],
+      "linked": []
+    },
+    {
+      "room": "Consultation lounge",
+      "renderedFrames": 120,
+      "programLinks": 0,
+      "cpuMsMedian": 4.5,
+      "cpuMsMax": 12.9,
+      "framesOver50ms": 0,
+      "gpuMsMedian": 12.5,
+      "gpuMsMax": 41.6,
+      "drawsMedian": 149,
+      "trianglesMedian": 125875,
+      "intervalMsMedian": 33.1,
+      "slowest": [
+        {
+          "cpuMs": 12.9,
+          "gpuMs": 12.6,
+          "draws": 204,
+          "firstDraws": 0,
+          "uploads": 11,
+          "bufferKB": 0,
+          "heapDeltaKB": 157
+        },
+        {
+          "cpuMs": 11.7,
+          "gpuMs": 10.8,
+          "draws": 204,
+          "firstDraws": 0,
+          "uploads": 11,
+          "bufferKB": 0,
+          "heapDeltaKB": 210
+        },
+        {
+          "cpuMs": 11.1,
+          "gpuMs": 28.5,
+          "draws": 163,
+          "firstDraws": 9,
+          "uploads": 13,
+          "bufferKB": 41,
+          "heapDeltaKB": -9025
+        }
+      ],
+      "linked": []
+    },
+    {
+      "room": "Reception",
+      "renderedFrames": 117,
+      "programLinks": 0,
+      "cpuMsMedian": 5.8,
+      "cpuMsMax": 14.2,
+      "framesOver50ms": 0,
+      "gpuMsMedian": 13.5,
+      "gpuMsMax": 36.3,
+      "drawsMedian": 204,
+      "trianglesMedian": 119559,
+      "intervalMsMedian": 33.3,
+      "slowest": [
+        {
+          "cpuMs": 14.2,
+          "gpuMs": 12.4,
+          "draws": 203,
+          "firstDraws": 0,
+          "uploads": 30,
+          "bufferKB": 0,
+          "heapDeltaKB": 217
+        },
+        {
+          "cpuMs": 12,
+          "gpuMs": 13.5,
+          "draws": 206,
+          "firstDraws": 0,
+          "uploads": 30,
+          "bufferKB": 0,
+          "heapDeltaKB": 188
+        },
+        {
+          "cpuMs": 11,
+          "gpuMs": 30.3,
+          "draws": 179,
+          "firstDraws": 0,
+          "uploads": 25,
+          "bufferKB": 0,
+          "heapDeltaKB": 193
+        }
+      ],
+      "linked": []
+    }
+  ],
+  "walks": [
+    {
+      "room": "Reception",
+      "renderedFrames": 75,
+      "programLinks": 0,
+      "cpuMsMedian": 3.9,
+      "cpuMsMax": 10.3,
+      "framesOver50ms": 0,
+      "gpuMsMedian": 15.3,
+      "gpuMsMax": 40.6,
+      "drawsMedian": 114,
+      "trianglesMedian": 70178,
+      "intervalMsMedian": 33.1,
+      "slowest": [
+        {
+          "cpuMs": 10.3,
+          "gpuMs": 40.6,
+          "draws": 178,
+          "firstDraws": 0,
+          "uploads": 30,
+          "bufferKB": 0,
+          "heapDeltaKB": 192
+        },
+        {
+          "cpuMs": 9.4,
+          "gpuMs": 13.5,
+          "draws": 139,
+          "firstDraws": 0,
+          "uploads": 12,
+          "bufferKB": 0,
+          "heapDeltaKB": 156
+        },
+        {
+          "cpuMs": 8.9,
+          "gpuMs": 24.5,
+          "draws": 139,
+          "firstDraws": 0,
+          "uploads": 12,
+          "bufferKB": 0,
+          "heapDeltaKB": 155
+        }
+      ],
+      "linked": []
+    },
+    {
+      "room": "Development",
+      "renderedFrames": 95,
+      "programLinks": 0,
+      "cpuMsMedian": 3,
+      "cpuMsMax": 10.2,
+      "framesOver50ms": 0,
+      "gpuMsMedian": 15.6,
+      "gpuMsMax": 31.4,
+      "drawsMedian": 83,
+      "trianglesMedian": 70980,
+      "intervalMsMedian": 16.8,
+      "slowest": [
+        {
+          "cpuMs": 10.2,
+          "gpuMs": 23.7,
+          "draws": 108,
+          "firstDraws": 0,
+          "uploads": 0,
+          "bufferKB": 0,
+          "heapDeltaKB": 154
+        },
+        {
+          "cpuMs": 9.5,
+          "gpuMs": 25.4,
+          "draws": 80,
+          "firstDraws": 0,
+          "uploads": 0,
+          "bufferKB": 0,
+          "heapDeltaKB": 58
+        },
+        {
+          "cpuMs": 8.9,
+          "gpuMs": 9.8,
+          "draws": 79,
+          "firstDraws": 0,
+          "uploads": 0,
+          "bufferKB": 0,
+          "heapDeltaKB": 55
+        }
+      ],
+      "linked": []
+    },
+    {
+      "room": "Rooftop terrace",
+      "renderedFrames": 89,
+      "programLinks": 0,
+      "cpuMsMedian": 3.2,
+      "cpuMsMax": 11.7,
+      "framesOver50ms": 0,
+      "gpuMsMedian": 9.9,
+      "gpuMsMax": 37.8,
+      "drawsMedian": 90,
+      "trianglesMedian": 111462,
+      "intervalMsMedian": 16.8,
+      "slowest": [
+        {
+          "cpuMs": 11.7,
+          "gpuMs": 14,
+          "draws": 101,
+          "firstDraws": 0,
+          "uploads": 0,
+          "bufferKB": 0,
+          "heapDeltaKB": 107
+        },
+        {
+          "cpuMs": 8.7,
+          "gpuMs": 7.9,
+          "draws": 97,
+          "firstDraws": 0,
+          "uploads": 0,
+          "bufferKB": 0,
+          "heapDeltaKB": 63
+        },
+        {
+          "cpuMs": 8.2,
+          "gpuMs": 6.9,
+          "draws": 103,
+          "firstDraws": 0,
+          "uploads": 0,
+          "bufferKB": 0,
+          "heapDeltaKB": 55
+        }
+      ],
+      "linked": []
+    }
+  ],
+  "leak": {
+    "quality": [
+      {
+        "buffers": 1136,
+        "textures": 128,
+        "programs": 38,
+        "vaos": 250,
+        "heapMB": 59,
+        "contexts": 1,
+        "lostOld": true
+      },
+      {
+        "buffers": 1136,
+        "textures": 128,
+        "programs": 38,
+        "vaos": 250,
+        "heapMB": 59,
+        "contexts": 1,
+        "lostOld": true
+      },
+      {
+        "buffers": 1136,
+        "textures": 128,
+        "programs": 38,
+        "vaos": 250,
+        "heapMB": 53,
+        "contexts": 1,
+        "lostOld": true
+      },
+      {
+        "buffers": 1136,
+        "textures": 128,
+        "programs": 38,
+        "vaos": 250,
+        "heapMB": 59,
+        "contexts": 1,
+        "lostOld": true
+      },
+      {
+        "buffers": 1136,
+        "textures": 128,
+        "programs": 38,
+        "vaos": 250,
+        "heapMB": 59,
+        "contexts": 1,
+        "lostOld": true
+      }
+    ],
+    "reentry": [
+      {
+        "buffers": 875,
+        "textures": 96,
+        "programs": 43,
+        "vaos": 196,
+        "heapMB": 55,
+        "contexts": 2,
+        "lostOld": true
+      },
+      {
+        "buffers": 881,
+        "textures": 96,
+        "programs": 43,
+        "vaos": 197,
+        "heapMB": 56,
+        "contexts": 3,
+        "lostOld": true
+      }
+    ]
+  },
+  "readyMsMedian": 8142,
+  "totals": {
+    "programLinksAfterWarmup": 0,
+    "framesOver50ms": 0,
+    "settleFramesOver50ms": 2,
+    "arrivalFramesOver50ms": null
+  },
+  "pageErrors": [],
+  "conditions": "Browser-side WebGL instrumentation. GPU ms comes from EXT_disjoint_timer_query_webgl2 when exposed; otherwise null. Not a controlled benchmark on a contended machine."
+}

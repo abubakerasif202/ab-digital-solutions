@@ -1,14 +1,17 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { useTexture } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { studioTextureUrls } from "../studio-assets";
 import { useSceneClock } from "./SceneClock";
 import { layout } from "./world-layout";
 import { mulberry32 } from "./sim/rng";
 import { signalAt } from "./sim/signals";
 import { SIDE_STREET } from "./sim/traffic";
+import { disposeAfterNextFrames } from "./deferred-dispose";
 
 type V3 = [number, number, number];
 const HALF = 100; // road and footpaths run well past the 120 m street so the ends never show
@@ -111,32 +114,6 @@ function buildGround(m: Mesher) {
       }
     }
   }
-}
-
-function asphaltSurface() {
-  const size = 128;
-  const aggregate = new Uint8Array(size * size);
-  const rng = mulberry32(3402);
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    const pitch = x * Math.PI * 2 / size;
-    const band = y * Math.PI * 2 / size;
-    const unevenness = Math.sin(pitch * 2 + Math.cos(band * 3)) * 11 + Math.sin(pitch * 5 - band * 3) * 7;
-    aggregate[y * size + x] = Math.round(163 + unevenness + rng() * 32);
-  }
-  const texture = new THREE.DataTexture(aggregate, size, size, THREE.RedFormat);
-  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  texture.magFilter = THREE.LinearFilter;
-  texture.minFilter = THREE.LinearMipmapLinearFilter;
-  texture.generateMipmaps = true;
-  texture.needsUpdate = true;
-  const material = new THREE.MeshStandardMaterial({
-    vertexColors: true,
-    roughness: 0.68,
-    metalness: 0.04,
-    bumpMap: texture,
-    bumpScale: 0.075,
-  });
-  return { texture, material };
 }
 
 // Road paint: Australian layout with a continuous centre line near the zebra, dashed elsewhere.
@@ -372,6 +349,8 @@ function buildTrees(m: Mesher, parent: THREE.Group, count: number, disposables: 
   const canopyMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.84 });
   const trunks = new THREE.InstancedMesh(trunk, trunkMaterial, xs.length);
   const crowns = new THREE.InstancedMesh(canopy, canopyMaterial, xs.length);
+  trunks.userData.studioOcclusion = false;
+  crowns.userData.studioOcclusion = false;
   const greens = ["#788861", "#89a173", "#65906e", "#a0a975"];
   const matrix = new THREE.Matrix4();
   const color = new THREE.Color();
@@ -400,10 +379,33 @@ const MATERIALS: Record<string, () => THREE.Material> = {
  * trees and furniture. Everything static is merged per material (about a dozen draw calls); only the
  * five signal-lamp colours change, imperatively, in a 10 Hz scheduler tick.
  */
+const ASPHALT_TEXTURE_URLS: string[] = [
+  studioTextureUrls.asphaltAlbedo,
+  studioTextureUrls.asphaltNormal,
+  studioTextureUrls.asphaltRough,
+];
+
 export function Exterior() {
   const { scheduler, quality } = useSceneClock();
+  const gl = useThree((state) => state.gl);
   const invalidate = useThree((state) => state.invalidate);
   const holder = useRef<THREE.Group>(null);
+  const [asphaltAlbedo, asphaltNormal, asphaltRough] = useTexture(ASPHALT_TEXTURE_URLS);
+
+  useLayoutEffect(() => {
+    const aniso = Math.min(4, gl.capabilities.getMaxAnisotropy());
+    const entries: Array<[THREE.Texture, boolean]> = [
+      [asphaltAlbedo, true],
+      [asphaltNormal, false],
+      [asphaltRough, false],
+    ];
+    for (const [tex, isColor] of entries) {
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      tex.anisotropy = aniso;
+      tex.needsUpdate = true;
+    }
+  }, [asphaltAlbedo, asphaltNormal, asphaltRough, gl]);
 
   useEffect(() => {
     const parent = holder.current;
@@ -422,14 +424,22 @@ export function Exterior() {
       if (!geometry) { material.dispose(); return null; }
       const mesh = new THREE.Mesh(geometry, material);
       mesh.renderOrder = order;
+      mesh.userData.studioOcclusion = false;
       parent.add(mesh); meshes.push(mesh);
       disposables.push(geometry, material);
       return material;
     };
     for (const key of Object.keys(MATERIALS)) add(key, MATERIALS[key](), key === "clear" ? 2 : 0);
-    const asphalt = asphaltSurface();
-    add("asphalt", asphalt.material);
-    disposables.push(asphalt.texture);
+    const asphaltMat = new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      map: asphaltAlbedo,
+      normalMap: asphaltNormal,
+      normalScale: new THREE.Vector2(0.55, 0.55),
+      roughnessMap: asphaltRough,
+      roughness: 0.78,
+      metalness: 0.04,
+    });
+    add("asphalt", asphaltMat);
     const lamps = new Map<Lamp, THREE.MeshBasicMaterial>();
     for (const key of LAMPS) {
       const material = add(key, new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false }));
@@ -451,9 +461,9 @@ export function Exterior() {
       stop();
       parent.clear();
       mesher.dispose();
-      for (const item of disposables) item.dispose();
+      disposeAfterNextFrames(disposables);
     };
-  }, [scheduler, quality.trees, invalidate]);
+  }, [scheduler, quality.trees, invalidate, asphaltAlbedo, asphaltNormal, asphaltRough]);
 
   return <group ref={holder} />;
 }

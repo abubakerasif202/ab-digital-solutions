@@ -132,6 +132,84 @@ test("320px: entering walk mode from an open room keeps the walk controls below 
   await page.screenshot({ path: evidence + "/320-walk-from-room.png" });
 });
 
+test("warmup precompiles every floor's lighting: no shader program links after the studio is ready", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    window.__links = [];
+    // Production must not block on shader diagnostics: on ANGLE/D3D each log read waits for the driver.
+    window.__infoLogs = 0;
+    const infoLog = WebGL2RenderingContext.prototype.getProgramInfoLog;
+    WebGL2RenderingContext.prototype.getProgramInfoLog = function (program) { window.__infoLogs++; return infoLog.call(this, program); };
+    const link = WebGL2RenderingContext.prototype.linkProgram;
+    WebGL2RenderingContext.prototype.linkProgram = function (program) {
+      // Name the program in the failure message: material type, point-light count and key features.
+      const source = (this.getAttachedShaders(program) || []).map((shader) => this.getShaderSource(shader) || "").join("\n");
+      const type = ["PHYSICAL", "STANDARD", "LAMBERT", "PHONG", "BASIC"].find((name) => source.includes("#define " + name)) || "OTHER";
+      const lights = (source.match(/pointLights\[ (\d+) \]/) || [])[1] || "0";
+      const flags = ["USE_INSTANCING", "USE_SKINNING", "USE_COLOR", "USE_MAP", "USE_FOG"].filter((flag) => source.includes("#define " + flag));
+      window.__links.push([window.__probeLabel || "boot", type, "P" + lights, ...flags].join(" "));
+      return link.call(this, program);
+    };
+  });
+  await page.goto("/studio");
+  await page.getByRole("button", { name: "Enter the Studio", exact: true }).click();
+  await expect(page.locator("[data-mode]")).toHaveAttribute("data-mode", "explore", { timeout: 60_000 });
+  await expect(page.locator(".ab-spatial-canvas")).toHaveAttribute("data-warmup", "done");
+  await page.evaluate(() => { window.__links.length = 0; window.__infoLogs = 0; });
+  const nav = page.getByRole("navigation", { name: "Studio rooms" });
+  // Ground → Level 1 → rooftop (crossing the overlap where both decks are lit) → ground.
+  for (const room of ["Reception", "Development", "Rooftop terrace", "Consultation lounge"]) {
+    await page.evaluate((label) => { window.__probeLabel = label; }, room);
+    await nav.getByRole("button", { name: room }).click();
+    await page.waitForTimeout(3500);
+  }
+  await nav.getByRole("button", { name: "Rooftop terrace" }).click();
+  await page.waitForTimeout(3500);
+  await page.evaluate(() => { window.__probeLabel = "rooftop walk"; });
+  await page.getByRole("button", { name: "View options" }).click();
+  await page.getByRole("button", { name: "Free exploration" }).click();
+  await page.keyboard.down("ArrowUp"); await page.waitForTimeout(1200); await page.keyboard.up("ArrowUp");
+  await page.waitForTimeout(500);
+  await page.keyboard.press("Escape");
+  // Quality changes rebuild landmark detail and trees; the rebuilt materials must reuse cached programs.
+  await page.getByRole("button", { name: "View options" }).click();
+  for (const tier of ["low", "ultra"]) {
+    await page.evaluate((label) => { window.__probeLabel = label; }, "quality " + tier);
+    await page.getByLabel("Graphics quality").selectOption(tier);
+    await expect(page.locator(".ab-spatial-canvas")).toHaveAttribute("data-quality", tier);
+    await page.waitForTimeout(1500);
+  }
+  expect(await page.evaluate(() => window.__links)).toEqual([]);
+  expect(await page.evaluate(() => window.__infoLogs), "shader diagnostics read after readiness").toBe(0);
+});
+
+test("deferred disposal is safe when the studio unmounts or loses its context mid-rebuild", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const failures = [];
+  page.on("pageerror", (error) => failures.push(error.message));
+  const enter = async () => {
+    await page.goto("/studio");
+    await page.getByRole("button", { name: "Enter the Studio", exact: true }).click();
+    await expect(page.locator("[data-mode]")).toHaveAttribute("data-mode", "explore", { timeout: 60_000 });
+    await page.getByRole("button", { name: "View options" }).click();
+  };
+  // Unmount inside the two-frame disposal window.
+  await enter();
+  await page.getByLabel("Graphics quality").selectOption("ultra");
+  await page.getByRole("link", { name: "Back to website" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.waitForTimeout(1500); // past the frame and timer fallbacks
+  // Lose the context inside the window; the existing failure path must take over cleanly.
+  await enter();
+  await page.getByLabel("Graphics quality").selectOption("ultra");
+  await page.locator(".ab-spatial-canvas canvas").evaluate((canvas) => canvas.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext());
+  await page.waitForTimeout(1500);
+  await expect(page.locator("[data-mode]")).toHaveAttribute("data-mode", /failed|explore/);
+  expect(failures).toEqual([]);
+});
+
 test("third-person walk camera switches without moving the visitor", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.emulateMedia({ reducedMotion: "reduce" });

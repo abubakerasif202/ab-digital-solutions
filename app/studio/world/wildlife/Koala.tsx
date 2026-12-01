@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { animalRequests } from "../wildlife-bus";
 import { worldState } from "../worldState";
 import { koalaPose, wildlifePlacement, type KoalaPose } from "../sim/wildlife";
+import { mulberry32 } from "../sim/rng";
 import { HitTarget, makeBuilder, useAnimalTick, useReducedMotion } from "./shared";
 
 const { x: KX, z: KZ, perchY: KY } = wildlifePlacement.koala;
@@ -12,11 +13,34 @@ const FACING = 0.2; // turned slightly toward the studio entrance
 const AT = { x: KX, y: KY, z: KZ + 0.3 };
 const FOOTPATH_Y = 0.12;
 
-/** A koala sitting in the fork of the eucalyptus: rounded fluffy ears, broad nose, believable proportions. */
+function createKoalaFurTexture() {
+  const size = 96;
+  const data = new Uint8Array(size * size * 4);
+  const rng = mulberry32(4109);
+  for (let i = 0; i < size * size; i++) {
+    const v = Math.round(205 + (rng() - 0.5) * 44);
+    data.set([v, v, v, 255], i * 4);
+  }
+  const tex = new THREE.DataTexture(data, size, size);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 3);
+  tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/** A koala sitting in the fork of the eucalyptus: textured silver-grey fur, fluffy ears, glossy eyes. */
 function createKoalaRig() {
   const b = makeBuilder();
-  const fur = b.standard("#8a8b90", 0.97), light = b.standard("#d3d0c8", 1), cream = b.standard("#e6e0d2", 1);
-  const dark = b.standard("#232224", 0.55), eye = b.standard("#0e0c0d", 0.2);
+  const furTex = createKoalaFurTexture();
+  const fur = new THREE.MeshStandardMaterial({ color: "#8c8e94", map: furTex, bumpMap: furTex, bumpScale: 0.016, roughness: 0.94 });
+  const light = new THREE.MeshStandardMaterial({ color: "#d6d3cb", map: furTex, bumpMap: furTex, bumpScale: 0.012, roughness: 0.96 });
+  const cream = new THREE.MeshStandardMaterial({ color: "#eae4d6", map: furTex, roughness: 0.96 });
+  const dark = b.standard("#212022", 0.42);
+  const eye = b.standard("#0d0b0c", 0.12, 0.14);
+  const shine = b.standard("#fffaf0", 0.15);
   const root = new THREE.Group();
   root.position.set(KX, KY, KZ + 0.3);
   root.rotation.y = FACING;
@@ -35,6 +59,7 @@ function createKoalaRig() {
   b.blob(head, light, [0.1, 0.045, 0.03], [0, -0.005, 0.12]);
   const lids = ([-1, 1] as const).map((m) => {
     b.blob(head, eye, [0.017, 0.017, 0.012], [m * 0.068, 0.125, 0.15]);
+    b.blob(head, shine, [0.0045, 0.0045, 0.004], [m * 0.068 + 0.005, 0.131, 0.16]);
     return b.blob(head, fur, [0.026, 0.026, 0.014], [m * 0.068, 0.125, 0.158]);
   });
   // Large round ears with fluffy pale linings and rim tufts.
@@ -56,6 +81,7 @@ function createKoalaRig() {
     b.blob(elbow, dark, [0.04, 0.034, 0.045], [0, -0.16, 0.02]);
     return { shoulder, elbow };
   });
+  root.traverse((o) => { if (o instanceof THREE.Mesh) o.userData.studioOcclusion = false; });
   const update = (pose: KoalaPose, time: number) => {
     body.scale.set(1 + pose.breath * 0.012, 1 + pose.breath * 0.028, 1 + pose.breath * 0.02);
     body.rotation.x = -pose.bodyLean;
@@ -74,7 +100,7 @@ function createKoalaRig() {
       arm.shoulder.rotation.z = (i === 0 ? -1 : 1) * (0.05 + waving * 0.25);
     });
   };
-  const dispose = () => { b.sphere.dispose(); b.cylinder.dispose(); [fur, light, cream, dark, eye].forEach((m) => m.dispose()); };
+  const dispose = () => { b.sphere.dispose(); b.cylinder.dispose(); furTex.dispose(); [fur, light, cream, dark, eye, shine].forEach((m) => m.dispose()); };
   return { root, update, dispose };
 }
 

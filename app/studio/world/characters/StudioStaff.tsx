@@ -3,10 +3,13 @@
 import { useEffect, useId, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { Block } from "../../scene/Architecture";
+import { useStudioModel } from "../../scene/load-model";
+import { studioModelUrls } from "../../studio-assets";
 import { useSceneClock } from "../SceneClock";
 import { worldState } from "../worldState";
 import { createStaff, STATIONS } from "../sim/staff-behavior";
 import { CAST, createHumanoid, createHumanoidKit } from "./humanoid";
+import { createRocketboxRig } from "./rocketbox-rig";
 
 const CHARCOAL = "#22272a", BRASS = "#bca06b", RUBY = "#792c40", CREAM = "#e8dcc4";
 
@@ -87,9 +90,10 @@ export function Monitor({ texture, position, rotationY = 0, width = 0.6 }: { tex
 
 export function OfficeChair({ color = CHARCOAL, position = [0, 0, 0], rotationY = 0 }: { color?: string; position?: [number, number, number]; rotationY?: number }) {
   return <group position={position} rotation={[0, rotationY, 0]}>
-    <Block position={[0, 0.465, -0.03]} size={[0.5, 0.07, 0.48]} color={color} roughness={0.85} />
-    <Block position={[0, 0.8, -0.29]} size={[0.46, 0.46, 0.06]} color={color} roughness={0.85} />
-    <mesh position={[0, 0.24, -0.03]}><cylinderGeometry args={[0.03, 0.03, 0.44, 8]} /><meshStandardMaterial color={BRASS} metalness={0.8} roughness={0.35} /></mesh>
+    <Block position={[0, 0.465, -0.03]} size={[0.5, 0.07, 0.48]} color={color} roughness={0.82} />
+    <Block position={[0, 0.8, -0.29]} size={[0.46, 0.5, 0.06]} color={color} roughness={0.82} />
+    {[-0.25, 0.25].map((x) => <Block key={x} position={[x, 0.61, -0.05]} size={[0.04, 0.04, 0.34]} color="#1b1f23" roughness={0.5} />)}
+    <mesh position={[0, 0.24, -0.03]}><cylinderGeometry args={[0.03, 0.03, 0.44, 8]} /><meshStandardMaterial color={BRASS} metalness={0.85} roughness={0.3} /></mesh>
     <mesh position={[0, 0.035, -0.03]}><cylinderGeometry args={[0.27, 0.27, 0.04, 16]} /><meshStandardMaterial color="#14181a" roughness={0.6} /></mesh>
   </group>;
 }
@@ -126,17 +130,35 @@ function ReviewDisplay({ screen }: { screen: Screen }) {
   </group>;
 }
 
-/** Designer (seated), developer (standing) and a walking team member. Animated only from the scene clock. */
+/** Designer (seated), developer (standing) and a walking executive team member. Animated only from the scene clock. */
 export function StudioStaff() {
   const { scheduler, quality } = useSceneClock();
   const id = useId();
+  const useAuthored = quality.tier !== "low";
+  const useAuthoredRef = useRef(useAuthored);
+  useEffect(() => { useAuthoredRef.current = useAuthored; }, [useAuthored]);
+
+  const { scene: designerScene } = useStudioModel(studioModelUrls.charDesigner);
+  const { scene: developerScene } = useStudioModel(studioModelUrls.charDeveloper);
+  const { scene: walkerScene } = useStudioModel(studioModelUrls.charWalker);
+
   const sim = useMemo(() => createStaff(20260427), []);
   const kit = useMemo(() => createHumanoidKit(), []);
-  const rigs = useMemo(() => {
+  const fallbackRigs = useMemo(() => {
     const r = { designer: createHumanoid(kit, CAST.designer, { shadowRadius: 0.55 }), developer: createHumanoid(kit, CAST.developer), walker: createHumanoid(kit, CAST.walker) };
     r.designer.apply(sim.designer); r.developer.apply(sim.developer); r.walker.apply(sim.walker);
     return r;
   }, [kit, sim]);
+  const authoredRigs = useMemo(() => {
+    const r = {
+      designer: createRocketboxRig(designerScene, { shadowRadius: 0.55 }),
+      developer: createRocketboxRig(developerScene),
+      walker: createRocketboxRig(walkerScene),
+    };
+    r.designer.apply(sim.designer); r.developer.apply(sim.developer); r.walker.apply(sim.walker);
+    return r;
+  }, [designerScene, developerScene, walkerScene, sim]);
+
   const screens = useMemo(() => ({ design: createScreen("design", 3), code: createScreen("code", 7) }), []);
   const walking = useRef(quality.walkingStaff);
   useEffect(() => { walking.current = quality.walkingStaff; }, [quality.walkingStaff]);
@@ -144,21 +166,41 @@ export function StudioStaff() {
   useEffect(() => {
     const offSim = scheduler.add(`staff-${id}`, (dt) => {
       sim.step(dt, { walking: walking.current, visitor: worldState.visitor });
-      rigs.designer.apply(sim.designer); rigs.developer.apply(sim.developer); rigs.walker.apply(sim.walker);
+      const active = useAuthoredRef.current ? authoredRigs : fallbackRigs;
+      active.designer.apply(sim.designer);
+      active.developer.apply(sim.developer);
+      active.walker.apply(sim.walker);
     });
     const offScreens = scheduler.add(`staff-screens-${id}`, () => { screens.design.repaint(); screens.code.repaint(); }, 0.9);
     return () => { offSim(); offScreens(); };
-  }, [scheduler, id, sim, rigs, screens]);
-  useEffect(() => () => { kit.dispose(); screens.design.dispose(); screens.code.dispose(); }, [kit, screens]);
+  }, [scheduler, id, sim, authoredRigs, fallbackRigs, screens]);
+  useEffect(() => () => {
+    kit.dispose();
+    authoredRigs.designer.dispose();
+    authoredRigs.developer.dispose();
+    authoredRigs.walker.dispose();
+    screens.design.dispose();
+    screens.code.dispose();
+  }, [kit, authoredRigs, screens]);
 
   return <group>
     <DesignerStation screen={screens.design} />
     <ReviewDisplay screen={screens.code} />
-    <primitive object={rigs.designer.root} />
-    <primitive object={rigs.developer.root} />
-    <primitive object={rigs.walker.root} />
-    <primitive object={rigs.designer.shadow} />
-    <primitive object={rigs.developer.shadow} />
-    <primitive object={rigs.walker.shadow} />
+    <group visible={useAuthored}>
+      <primitive object={authoredRigs.designer.root} dispose={null} />
+      <primitive object={authoredRigs.developer.root} dispose={null} />
+      <primitive object={authoredRigs.walker.root} dispose={null} />
+      <primitive object={authoredRigs.designer.shadow} dispose={null} />
+      <primitive object={authoredRigs.developer.shadow} dispose={null} />
+      <primitive object={authoredRigs.walker.shadow} dispose={null} />
+    </group>
+    <group visible={!useAuthored}>
+      <primitive object={fallbackRigs.designer.root} dispose={null} />
+      <primitive object={fallbackRigs.developer.root} dispose={null} />
+      <primitive object={fallbackRigs.walker.root} dispose={null} />
+      <primitive object={fallbackRigs.designer.shadow} dispose={null} />
+      <primitive object={fallbackRigs.developer.shadow} dispose={null} />
+      <primitive object={fallbackRigs.walker.shadow} dispose={null} />
+    </group>
   </group>;
 }

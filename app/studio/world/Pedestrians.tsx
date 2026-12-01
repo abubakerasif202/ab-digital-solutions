@@ -7,6 +7,7 @@ import { useSceneClock } from "./SceneClock";
 import { worldState } from "./worldState";
 import { createPedestrians, groundHeight } from "./sim/pedestrians";
 import { createShadowGeometry, createShadowMaterial } from "./contact-shadow";
+import { disposeAfterNextFrames } from "./deferred-dispose";
 
 const SEED = 20260;
 const HIP = 0.9;
@@ -158,10 +159,7 @@ export function Pedestrians() {
       stop();
       refresh.current = null;
       parent.remove(...meshes);
-      for (const mesh of meshes) mesh.geometry.dispose();
-      material.dispose();
-      shadowMaterial.dispose();
-      for (const mesh of meshes) mesh.dispose();
+      disposeAfterNextFrames([...meshes.map((mesh) => mesh.geometry), material, shadowMaterial, ...meshes]);
     };
   }, [scheduler, quality.pedestrians, invalidate, camera]);
 
