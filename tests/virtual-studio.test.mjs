@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { initialStudioState, studioReducer } from "../app/studio/studio-state.ts";
+import { areaOrder, initialStudioState, studioReducer } from "../app/studio/studio-state.ts";
 
 test("studio only enters after intent and late loading cannot restart a skipped intro", () => {
   assert.equal(initialStudioState.mode, "static");
@@ -68,14 +68,15 @@ test("reset re-frames the room while back to entrance leaves it; the two never c
   assert.equal(outside.area, "services");
   assert.equal(studioReducer(outside, { type: "reset" }).outside, false);
 });
-test("tour visits all four areas and ends with usable consultation content", () => {
+test("tour visits all registered areas and ends with usable consultation content", () => {
   let state = studioReducer({ ...initialStudioState, mode: "explore" }, { type: "tour" });
-  for (const area of ["gallery", "services", "consultation"]) {
+  for (const area of areaOrder.slice(1)) {
     state = studioReducer(state, { type: "advance" });
     assert.equal(state.area, area);
   }
   state = studioReducer(state, { type: "advance" });
   assert.equal(state.tour, false);
+  assert.equal(state.area, "consultation");
   assert.equal(state.panel, true);
 });
 test("failure and leaving release interaction state; content remains selectable", () => {

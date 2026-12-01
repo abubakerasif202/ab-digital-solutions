@@ -1,27 +1,45 @@
-// The cinematic arrival as pure keyframes: street -> entrance -> kangaroo moment -> door -> reception.
+// The cinematic arrival as pure keyframes: harbour overlook -> street -> entrance -> kangaroo moment -> door -> reception.
 // Time is wall-clock seconds since the arrival began, so a slow GPU shortens frames, not the film.
 export type Vec3 = [number, number, number];
 export type Pose = { position: Vec3; target: Vec3; fov: number };
+export const arrivalStages = [
+  { id: "harbour", from: 0 },
+  { id: "headquarters", from: 2.8 },
+  { id: "street", from: 6.2 },
+  { id: "wildlife", from: 10.7 },
+  { id: "doors", from: 13.4 },
+  { id: "reception", from: 15.4 },
+  { id: "greeting", from: 16.5 },
+] as const;
+
+export function arrivalStage(seconds: number) {
+  return arrivalStages.findLast((stage) => seconds >= stage.from)?.id ?? arrivalStages[0].id;
+}
+
 type Key = { t: number; p: Vec3; l: Vec3; fov?: number };
 
-export const ARRIVAL_SECONDS = 14;
-export const SUMMON_KANGAROO_AT = 0.8;
-export const GREET_AT = 12.2;
+export const ARRIVAL_SECONDS = 18;
+export const SUMMON_KANGAROO_AT = 4.8;
+export const GREET_AT = 16.2;
 
 const desktop: Key[] = [
-  { t: 0, p: [-23, 2, 17.3], l: [-6, 8, -70] },
-  { t: 4.2, p: [-10, 2.2, 17.2], l: [-3, 5.2, -50] },
-  { t: 7, p: [-1.4, 2.05, 13.6], l: [-.5, 3.7, 9] },
-  { t: 9, p: [-.9, 1.8, 12.2], l: [-3.4, 1.05, 11.3] },
-  { t: 11.2, p: [-.5, 1.72, 8.6], l: [-3.2, 1.6, 3.6] },
+  { t: 0, p: [-34, 34, -43], l: [-6, 13, -148], fov: 64 },
+  { t: 3.4, p: [-23, 18, 2], l: [-1, 6.5, 5], fov: 57 },
+  { t: 6.7, p: [-18, 4, 15.1], l: [-.5, 4, 9], fov: 52 },
+  { t: 9.5, p: [-8.5, 2.45, 14.1], l: [-1, 2.4, 9], fov: 49 },
+  { t: 11, p: [-1.4, 2.05, 13.6], l: [-.5, 3.7, 9] },
+  { t: 13, p: [-.9, 1.8, 12.2], l: [-3.4, 1.05, 11.3] },
+  { t: 15.2, p: [-.5, 1.72, 8.6], l: [-3.2, 1.6, 3.6] },
   { t: ARRIVAL_SECONDS, p: [-1.4, 1.62, 6.6], l: [-4.4, 1.95, 1] },
 ];
 const portrait: Key[] = [
-  { t: 0, p: [-21, 2, 17.5], l: [-14, 7, -70], fov: 88 },
-  { t: 4.2, p: [-8.5, 2.1, 16], l: [-2.5, 4.4, -50], fov: 80 },
-  { t: 7, p: [-1, 2, 14.2], l: [-.5, 3.4, 9], fov: 80 },
-  { t: 9, p: [-.7, 1.75, 12.6], l: [-2.9, 1.1, 11.2], fov: 80 },
-  { t: 11.2, p: [-.5, 1.75, 9.6], l: [-3.5, 1.7, 3.5], fov: 80 },
+  { t: 0, p: [-30, 30, -43], l: [-1, 13, -150], fov: 84 },
+  { t: 3.4, p: [-24, 19, 4], l: [0, 6.3, 5], fov: 78 },
+  { t: 6.7, p: [-18, 4.2, 16], l: [-1, 3.6, 9], fov: 76 },
+  { t: 9.5, p: [-8.8, 2.5, 15.5], l: [-1, 2.6, 9], fov: 76 },
+  { t: 11, p: [-1, 2, 14.2], l: [-.5, 3.4, 9], fov: 80 },
+  { t: 13, p: [-.7, 1.75, 12.6], l: [-2.9, 1.1, 11.2], fov: 80 },
+  { t: 15.2, p: [-.5, 1.75, 9.6], l: [-3.5, 1.7, 3.5], fov: 80 },
   { t: ARRIVAL_SECONDS, p: [-.5, 1.8, 8.2], l: [-4.4, 1.95, 1], fov: 80 },
 ];
 
@@ -43,8 +61,11 @@ export function arrivalPose(seconds: number, isPortrait: boolean, fovDefault = 4
   const a = keys[i], b = keys[i + 1];
   const u = ease(Math.max(0, Math.min(1, (t - a.t) / (b.t - a.t))));
   const before = keys[Math.max(0, i - 1)], after = keys[Math.min(keys.length - 1, i + 2)];
+  const position = spline(before.p, a.p, b.p, after.p, u);
+  // No Catmull-Rom vertical overshoot below the paving after the aerial descent.
+  position[1] = mix(a.p[1], b.p[1], u);
   return {
-    position: spline(before.p, a.p, b.p, after.p, u),
+    position,
     target: spline(before.l, a.l, b.l, after.l, u),
     fov: mix(a.fov ?? fovDefault, b.fov ?? fovDefault, u),
   };

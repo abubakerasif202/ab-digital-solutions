@@ -4,9 +4,11 @@ import { StudioArrow } from "./StudioArrow";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { Component, useCallback, useEffect, useEffectEvent, useLayoutEffect, useReducer, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { Component, useCallback, useEffect, useEffectEvent, useLayoutEffect, useReducer, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { departments, isDepartment } from "./departments";
+import { walkBounds, type WalkPoint } from "./world/sim/walk";
+import type { Tier } from "./world/sim/quality";
 import { areaLabels, areaOrder, initialStudioState, studioReducer, type Area } from "./studio-state";
-import { ARRIVAL_SECONDS } from "./world/sim/arrival";
 import { featuredServiceIndexes, type StudioProject, type StudioService } from "./studio-data";
 import { ConsultationPanel, GalleryPanel, ReceptionPanel, ServicesPanel } from "./StudioPanels";
 import { StudioAudio, type Cue } from "./audio/studio-audio";
@@ -20,7 +22,7 @@ const KANGAROO_BEATS = ["wave", "tilt", "hop"] as const;
 /** The 3D view counts as on screen while at least this many pixels of it are visible. */
 const MIN_STAGE_VISIBLE = 120;
 // North is the back wall of the cutaway. The entry faces the reception side.
-const mapRooms = ["gallery", "services", "reception", "consultation"] satisfies Area[];
+const mapRooms = ["gallery", "services", "reception", "consultation", "development", "automation", "marketing", "creative", "rooftop"] satisfies Area[];
 
 const StudioScene = dynamic(() => import("./scene/StudioScene"), { ssr: false });
 
@@ -32,6 +34,8 @@ class SceneBoundary extends Component<{ children: ReactNode; onFailure: () => vo
 }
 
 const panelHeadings: Record<Area, string> = {
+  development: departments.development.heading, automation: departments.automation.heading,
+  marketing: departments.marketing.heading, creative: departments.creative.heading, rooftop: departments.rooftop.heading,
   reception: "Ideas start here.",
   gallery: "Work with purpose.",
   services: "What we can build for you.",
@@ -40,7 +44,33 @@ const panelHeadings: Record<Area, string> = {
 
 export function StudioExperience({ projects, services }: { projects: StudioProject[]; services: StudioService[] }) {
   const [state, dispatch] = useReducer(studioReducer, initialStudioState);
-  const [policy, setPolicy] = useState("");
+  const [reduced, setReduced] = useState(false);
+  const [walking, setWalking] = useState(false);
+  const [thirdPerson, setThirdPerson] = useState(false);
+  const [walkRequest, setWalkRequest] = useState<{ shot: number; target: WalkPoint }>();
+  const [quality, setQuality] = useState<Tier | "auto">("auto");
+  const floor = !state.outside && isDepartment(state.area) ? departments[state.area].floor : 0;
+  const marker = useRef<HTMLSpanElement>(null);
+  const onWalkPosition = useCallback((x: number, z: number) => {
+    if (marker.current) {
+      const [west, east, north, south] = walkBounds(floor);
+      marker.current.style.left = `${(x - west) / (east - west) * 100}%`;
+      marker.current.style.top = `${(z - north) / (south - north) * 100}%`;
+    }
+  }, [floor]);
+  const moveFromMap = (event: ReactMouseEvent<HTMLButtonElement>) => {
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const [west, east, north, south] = walkBounds(floor);
+    const target = event.detail === 0
+      ? { x: 0, z: 1.5 }
+      : {
+        x: west + (event.clientX - bounds.left) / bounds.width * (east - west),
+        z: north + (event.clientY - bounds.top) / bounds.height * (south - north),
+      };
+    // Return movement keys to the scene before the new path starts.
+    stage.current?.querySelector<HTMLCanvasElement>("canvas[data-walk-camera]")?.focus({ preventScroll: true });
+    setWalkRequest({ shot: state.shot, target });
+  };
   const [projectIndex, setProjectIndex] = useState(0);
   const [serviceIndex, setServiceIndex] = useState(0);
   const [visible, setVisible] = useState(true);
@@ -76,7 +106,11 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
   const showBubble = active && sceneReady && bubblesOn && caption !== null;
   const pendingIntro = state.mode === "loading" || state.mode === "arrival" || state.mode === "intro";
   const onFailure = useCallback(() => dispatch({ type: "fail" }), []);
-  const onReady = useCallback(() => { setSceneReady(true); dispatch({ type: "ready" }); }, []);
+  const onReady = useCallback(() => {
+    setSceneReady(true);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) dispatch({ type: "skipMotion" });
+    dispatch({ type: "ready" });
+  }, []);
   const onSelect = useCallback((area: Area) => { setHintOn(false); setMapOpen(false); dispatch({ type: "select", area }); }, []);
   const onRoomKey = (event: ReactKeyboardEvent<HTMLElement>) => {
     const key = event.key;
@@ -221,18 +255,16 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
   useEffect(() => {
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const coarse = matchMedia("(pointer: coarse)");
-    const connection = (navigator as Navigator & { connection?: EventTarget & { saveData?: boolean; effectiveType?: string } }).connection;
     const update = () => {
-      const reason = motion.matches ? "Reduced motion is enabled, so the still studio is shown. Every room and project is available below." : connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType ?? "") ? "Your connection prefers a lighter experience, so the still studio is shown. Every room and project is available below." : "";
-      setPolicy(reason);
+      setReduced(motion.matches);
       setTouch(coarse.matches);
-      if (reason) dispatch({ type: "static" });
+      if (motion.matches) dispatch({ type: "skipMotion" });
     };
     update();
     motion.addEventListener("change", update);
     coarse.addEventListener("change", update);
-    connection?.addEventListener("change", update);
-    return () => { motion.removeEventListener("change", update); coarse.removeEventListener("change", update); connection?.removeEventListener("change", update); };
+
+    return () => { motion.removeEventListener("change", update); coarse.removeEventListener("change", update); };
   }, []);
 
   useEffect(() => {
@@ -254,10 +286,10 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
   }, [active, sceneReady, onFailure]);
 
   useEffect(() => {
-    if (!state.tour || !visible) return;
+    if (!state.tour || !visible || reduced) return;
     const timer = setTimeout(() => dispatch({ type: "advance" }), 6500);
     return () => clearTimeout(timer);
-  }, [state.tour, state.area, state.shot, visible]);
+  }, [state.tour, state.area, state.shot, visible, reduced]);
 
   useEffect(() => {
     if (mapOpen) firstMapRoom.current?.focus();
@@ -273,16 +305,21 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
       else if (state.panel) dispatch({ type: "close" });
       else if (pendingIntro) dispatch({ type: "skip" });
       else if (state.tour) dispatch({ type: "tour" });
-      else return;
+      else if (walking) {
+        setWalking(false);
+        dispatch({ type: "walk" });
+        optionsButton.current?.focus({ preventScroll: true });
+      } else return;
       event.preventDefault();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [optionsOpen, mapOpen, closeMap, localsOpen, state.panel, state.tour, pendingIntro]);
+  }, [optionsOpen, mapOpen, closeMap, localsOpen, state.panel, state.tour, pendingIntro, walking]);
 
   const isMapOpen = useEffectEvent(() => mapOpen);
   useEffect(() => {
     if (state.panel) {
+      // Keep the page still while the stage stays visible; only scroll when it is mostly off-screen.
       showStage();
       if (tabbing.current) {
         tabbing.current = false;
@@ -293,12 +330,6 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
     panelWasOpen.current = state.panel;
   }, [state.panel, state.area, showStage]);
 
-  // The arrival film is wall-clock time. A stalled WebGL frame must not keep the visitor on "Arriving".
-  useEffect(() => {
-    if (state.mode !== "arrival") return;
-    const timer = setTimeout(() => dispatch({ type: "arrive" }), ARRIVAL_SECONDS * 1000);
-    return () => clearTimeout(timer);
-  }, [state.mode]);
 
   useEffect(() => {
     if (state.mode === "loading" && !state.resume) {
@@ -320,18 +351,40 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
     setMapOpen(false);
     setSceneReady(false);
     setOptionsOpen(false);
-    dispatch({ type: "enter", keep });
+    setWalking(false);
+    setThirdPerson(false);
+    const prefersReduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setReduced(prefersReduced);
+    dispatch({ type: "enter", keep, reduced: prefersReduced });
   };
   const showStill = () => { setMapOpen(false); setOptionsOpen(false); dispatch({ type: "static" }); };
   const showThreeD = () => enter(state.still);
   const selectProject = (index: number) => setProjectIndex(index);
 
+  const department = isDepartment(state.area) ? departments[state.area] : null;
+  const walkActive = walking && state.mode === "explore" && !state.tourActive && !mapOpen && !state.panel && !state.animal;
+  // Walking closes any open room, so the phone stage grows after the click and scroll anchoring can push
+  // the walk controls under the fixed header. Re-align once that layout has painted, without the room-bar clamp.
+  useEffect(() => {
+    if (!walkActive) return;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        const node = stage.current;
+        if (!node) return;
+        const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-height")) || 0;
+        const target = Math.max(parseFloat(getComputedStyle(node).scrollMarginTop) || 0, header);
+        const offset = node.getBoundingClientRect().top - target;
+        if (Math.abs(offset) > 8) scrollTo({ top: Math.max(0, scrollY + offset), behavior: "instant" });
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [walkActive]);
   const roomNumber = areaOrder.indexOf(state.area) + 1;
   const hint = state.tour
     ? `Guided tour · room ${roomNumber} of ${areaOrder.length} · about 6.5 seconds each`
-    : touch ? "Drag sideways to look around · Pinch to zoom · Swipe up or down to scroll the page" : "Drag to look around · Use the room buttons to move · The page scrolls as normal";
+    : walking ? "WASD or arrows to move · Drag to look · Tap the floor to walk" : touch ? "Drag sideways to look around · Pinch to zoom · Swipe up or down to scroll the page" : "Drag to look around · Use the room buttons to move · The page scrolls as normal";
   const modeNote = state.mode === "failed" ? "3D is unavailable on this device. Every room, project and service is still available with the room buttons."
-    : policy ? policy
+
     : active ? "No scroll lock. Escape closes room details or pauses the tour. Sound can be switched off above."
     : "Still view: choose a room to see its details. Switch to 3D view whenever you like.";
 
@@ -339,23 +392,29 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
     <noscript><p className={styles.accessNote}>JavaScript is off. <a href="#studio-content">Explore the projects, services and contact links below.</a></p></noscript>
     <div className={styles.stage} ref={stage} data-mode={state.mode} data-entrance={showEntrance}>
       <Image src="/studio/studio-poster.png" alt="An original cutaway studio with brass architecture, a reception monogram, project gallery and ruby meeting lounge" width={1440} height={900} sizes="(max-width: 768px) 100vw, 1440px" className={styles.poster} preload />
-      {active && <div className={styles.sceneLayer} data-ready={sceneReady} inert={!sceneReady}><SceneBoundary onFailure={onFailure}><StudioScene state={state} mapOpen={mapOpen} projects={projects} selectedProject={projectIndex} visible={visible} onReady={onReady} onFailure={onFailure} onSelect={onSelect} onProject={(index) => { selectProject(index); onSelect("gallery"); }} onService={(index) => { setServiceIndex(featuredServiceIndexes[index] ?? 0); onSelect("services"); }} onManual={onManual} onArrive={onArrive} /></SceneBoundary></div>}
+      {active && <div className={styles.sceneLayer} data-ready={sceneReady} inert={!sceneReady}><SceneBoundary onFailure={onFailure}><StudioScene state={state} reduced={reduced} walking={walkActive} thirdPerson={thirdPerson} walkTarget={walkRequest?.shot === state.shot ? walkRequest.target : undefined} quality={quality} onWalkPosition={onWalkPosition} mapOpen={mapOpen} projects={projects} selectedProject={projectIndex} visible={visible} onReady={onReady} onFailure={onFailure} onSelect={onSelect} onProject={(index) => { selectProject(index); onSelect("gallery"); }} onService={(index) => { setServiceIndex(featuredServiceIndexes[index] ?? 0); onSelect("services"); }} onManual={onManual} onArrive={onArrive} /></SceneBoundary></div>}
+      {walkActive && <button className={`${styles.smallButton} ${styles.walkExit}`} type="button" onClick={() => { setWalking(false); dispatch({ type: "walk" }); optionsButton.current?.focus(); }}>Exit walk mode</button>}
+      {walkActive && <div className={styles.walkMap}>
+        <div className={styles.walkMapImage} aria-label={floor > 10 ? "Rooftop position map" : floor > 0 ? "Level 1 position map" : "Ground floor position map"} role="img"><span className={styles.walkMarker} ref={marker} /></div>
+        <button type="button" className={styles.walkMapControl} aria-label="Walk to a point on the map. Press Enter to walk to the centre aisle." onClick={moveFromMap} />
+      </div>}
       {!showEntrance && <div className={styles.stageTop}><span className={styles.edition}>AB / THE VIRTUAL STUDIO</span><Link prefetch={false} href="/" className={styles.smallButton}>Back to website <StudioArrow /></Link></div>}
       {showEntrance ? <div className={styles.entry}>
         <h1>The Virtual <em>Studio</em></h1>
-        <p>{state.mode === "failed" ? "3D could not load on this device. The studio’s projects, services and enquiry links are still available." : policy || (state.still ? "Pick a room below to see its details, or switch to the 3D view." : "Visit our reception and portfolio gallery, or browse the work and services directly.")}</p>
-        {!policy && <button ref={enterButton} type="button" className={styles.primary} onClick={() => enter(state.still)}>{state.mode === "failed" ? "Try 3D again" : state.still ? "Switch to 3D view" : "Enter the Studio"} <StudioArrow /></button>}
+        <p>{state.mode === "failed" ? "3D could not load on this device. The studio’s projects, services and enquiry links are still available." : (state.still ? "Pick a room below to see its details, or switch to the 3D view." : "Visit our reception and portfolio gallery, or browse the work and services directly.")}</p>
+        {<button ref={enterButton} type="button" className={styles.primary} onClick={() => enter(state.still)}>{state.mode === "failed" ? "Try 3D again" : state.still ? "Switch to 3D view" : "Enter the Studio"} <StudioArrow /></button>}
         <a href="#studio-content" className={styles.textLink}>Explore without 3D <span aria-hidden="true">↓</span></a>
       </div> : <h1 className="sr-only">The Virtual Studio</h1>}
       {pendingIntro && <div className={styles.loading} data-stage={state.mode}>
         <p role="status">{state.mode === "loading" ? (state.resume ? "Returning to the 3D view…" : "Preparing your studio…") : state.mode === "arrival" ? "Arriving in Sydney…" : "Welcome inside AB Web Studio"}</p>
         {state.mode === "intro" && <p className={styles.welcome}>“Welcome to AB Web Studio. Feel free to explore.”</p>}
         {!(state.mode === "loading" && state.resume) && <div className={styles.loadingActions}>
-          {state.mode === "intro" && <><button type="button" className={styles.primary} onClick={() => dispatch({ type: "skip" })}>Start exploring</button><button type="button" className={`${styles.smallButton} ${styles.tourCue}`} onClick={() => dispatch({ type: "tour" })}>Take guided tour</button></>}
+          {state.mode === "intro" && <><button type="button" className={styles.primary} onClick={() => dispatch({ type: "skip" })}>Start exploring</button>{!reduced && <button type="button" className={`${styles.smallButton} ${styles.tourCue}`} onClick={() => dispatch({ type: "tour" })}>Take guided tour</button>}</>}
+          {state.mode === "arrival" && <button type="button" className={styles.smallButton} onClick={() => dispatch({ type: "arrivalPause" })}>{state.arrivalPaused ? "Resume arrival" : "Pause arrival"}</button>}
           <button ref={skipButton} type="button" className={styles.smallButton} onClick={() => dispatch({ type: "skip" })}>Skip intro</button>
         </div>}
       </div>}
-      {active && sceneReady && !showBubble && <div className={styles.sceneCaption}><span>{state.outside ? "Sydney / Studio entrance" : state.mode === "arrival" ? "Sydney / Arrival" : mapOpen && state.overview ? "Studio overview" : `${String(roomNumber).padStart(2, "0")} / ${areaLabels[state.area]}`}</span>{hintOn && <span className={styles.hint}>{hint}</span>}</div>}
+      {active && sceneReady && !showBubble && <div className={styles.sceneCaption}><span>{state.outside ? "Sydney / Studio entrance" : state.mode === "arrival" ? "Sydney / Arrival" : mapOpen && state.overview ? "Studio overview" : `${String(roomNumber).padStart(2, "0")} / ${areaLabels[state.area]}`}</span>{hintOn && state.mode === "explore" && <span className={styles.hint}>{hint}</span>}</div>}
       {showBubble && <LocalBubble caption={caption} onDismiss={dismissCaption} />}
       {!active && !showEntrance && (state.panel || state.still) && <div className={styles.sceneCaption}><span>{String(roomNumber).padStart(2, "0")} / {areaLabels[state.area]}</span><span>Still view</span></div>}
     </div>
@@ -371,27 +430,27 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
       </div>
       <LocalsPanel open={localsOpen} selected={selectedAnimal} caption={caption} bubbles={bubblesOn} active={active} onPick={pickAnimal} onInteract={interact} onBubbles={setBubblesOn} />
       <div className={styles.secondaryControls}>
-        {active && (state.tourActive
+        {active && !reduced && (state.tourActive
           ? <div className={styles.tour} role="group" aria-label="Guided tour">
             <span className={styles.tourStatus} role="status">Tour · {areaLabels[state.area]} · {roomNumber} of {areaOrder.length}{state.tour ? "" : " · paused"}</span>
             <button type="button" onClick={() => onView("tour")}>{state.tour ? "Pause tour" : "Resume tour"}</button>
             <button type="button" onClick={() => onView("tourStop")}>Stop tour</button>
           </div>
           : <button type="button" onClick={() => onView("tour")}>Guided tour <span aria-hidden="true">▷</span></button>)}
-        <button type="button" onClick={() => onSelect(areaOrder[(areaOrder.indexOf(state.area) + 3) % 4])}>Previous room</button>
-        <button type="button" onClick={() => onSelect(areaOrder[(areaOrder.indexOf(state.area) + 1) % 4])}>Next room</button>
+        <button type="button" onClick={() => onSelect(areaOrder[(areaOrder.indexOf(state.area) + areaOrder.length - 1) % areaOrder.length])}>Previous room</button>
+        <button type="button" onClick={() => onSelect(areaOrder[(areaOrder.indexOf(state.area) + 1) % areaOrder.length])}>Next room</button>
         <button ref={mapButton} type="button" className={styles.optionsToggle} disabled={pendingIntro} aria-expanded={mapOpen} aria-controls="studio-floor-plan" onClick={toggleMap}>Studio map <span aria-hidden="true">{mapOpen ? "−" : "+"}</span></button>
         <button ref={optionsButton} type="button" className={styles.optionsToggle} aria-expanded={optionsOpen} aria-controls="studio-view-options" onClick={() => setOptionsOpen((open) => !open)}>View options <span aria-hidden="true">{optionsOpen ? "−" : "+"}</span></button>
         <Link prefetch={false} href="/contact" className={styles.quote}>Start a project <StudioArrow /></Link>
       </div>
       <div id="studio-floor-plan" className={styles.floorPlan} role="group" aria-label="Studio floor plan" hidden={!mapOpen}>
         <div className={styles.floorPlanHead}>
-          <p>Choose a room</p>
+          <p>Lift directory · choose a room</p>
           <button type="button" onClick={closeMap} aria-label="Close studio map">Close <span aria-hidden="true">×</span></button>
         </div>
         <div className={styles.floorRooms}>
           {mapRooms.map((area, index) => (
-            <button key={area} ref={index === 0 ? firstMapRoom : undefined} type="button" onClick={() => {
+            <button key={area} ref={index === 0 ? firstMapRoom : undefined} type="button" aria-current={area === state.area ? "location" : undefined} onClick={() => {
               if (state.panel && state.area === area) heading.current?.focus({ preventScroll: true });
               onSelect(area);
             }}>
@@ -404,14 +463,23 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
       </div>
       <div id="studio-view-options" className={styles.options} role="group" aria-label="View options" hidden={!optionsOpen}>
         <div className={styles.modeSwitch} role="group" aria-label="Display mode">
-          <button type="button" aria-pressed={active} disabled={!!policy} onClick={showThreeD}>3D view</button>
+          <button type="button" aria-pressed={active} disabled={active} onClick={showThreeD}>3D view</button>
           <button type="button" aria-pressed={!active} onClick={showStill}>Still view</button>
         </div>
         {active && <>
+          <label className={styles.quality}>Graphics quality<select value={quality} onChange={(event) => setQuality(event.target.value as Tier | "auto")}><option value="auto">Automatic</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></label>
+          <button type="button" aria-pressed={walking} onClick={() => { setWalking(!walking); setOptionsOpen(false); stage.current?.scrollIntoView({ block: "start", behavior: "instant" }); dispatch({ type: "walk" }); }}>{walking ? "Return to orbit view" : "Free exploration"}</button>
+          {walkActive && <button type="button" aria-pressed={thirdPerson} onClick={() => {
+            setThirdPerson((previous) => !previous);
+            setOptionsOpen(false);
+            stage.current?.scrollIntoView({ block: "start", behavior: "instant" });
+            stage.current?.querySelector("canvas")?.focus({ preventScroll: true });
+          }}>Third-person camera</button>}
+          {!reduced && <button type="button" onClick={() => { setOptionsOpen(false); setWalking(false); stage.current?.scrollIntoView({ block: "start", behavior: "instant" }); dispatch({ type: "replay" }); }}>Replay arrival</button>}
           <button type="button" onClick={() => onView("reset")}>Reset view<small>Re-frames the current room</small></button>
           <button type="button" onClick={() => onView("entrance")}>Back to entrance<small>Shows the street outside the studio</small></button>
         </>}
-        <p>{active ? hint : policy || "Still view shows each room as an image with all of its details."}</p>
+        <p>{active ? hint : "Still view shows each room as an image with all of its details."}</p>
       </div>
       <p className={styles.accessNote} role={state.mode === "failed" ? "status" : undefined}>{modeNote}</p>
     </div>
@@ -422,6 +490,14 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
       {state.area === "gallery" && <GalleryPanel projects={projects} index={projectIndex} onIndex={selectProject} />}
       {state.area === "services" && <ServicesPanel services={services} index={serviceIndex} onIndex={setServiceIndex} />}
       {state.area === "consultation" && <ConsultationPanel />}
+      {department && <>
+        <p>{department.copy}</p>
+        <div className={styles.actions}>
+          {department.service && <Link prefetch={false} href={department.service} className={styles.textLink}>Explore the related service</Link>}
+          {state.area === "development" && <button type="button" className={styles.smallButton} onClick={() => onSelect("gallery")}>Explore real projects</button>}
+          <Link prefetch={false} href="/contact" className={styles.primary}>Start a project <StudioArrow /></Link>
+        </div>
+      </>}
     </aside>}
   </section>;
 }

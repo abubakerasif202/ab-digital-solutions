@@ -2,7 +2,7 @@
 
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
-import { OrbitControls, PerformanceMonitor, useTexture } from "@react-three/drei";
+import { OrbitControls, useTexture } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
 import { createStudioEnvironment } from "./environment";
@@ -10,10 +10,16 @@ import { MaterialLibrary } from "./Materials";
 import { cameraFov, cameraProgress, cameraFieldOfView, facadeWaypoint, panelFrameOffset } from "./camera-motion";
 import { Architecture } from "./Architecture";
 import { environmentUrl, monogramUrl, screenTextureUrl } from "../studio-assets";
-import { Consultation, Gallery, HotspotPortalContext, HotspotsHiddenContext, Reception, Services } from "./Spaces";
+import { Consultation, Gallery, HotspotFloorContext, HotspotPortalContext, HotspotsHiddenContext, Reception, Services } from "./Spaces";
 import { galleryDisplaySlots } from "./gallery-layout";
 import { useStudioModel } from "./load-model";
+import { HeadquartersDecks } from "./HeadquartersDecks";
+import { isDepartment, departments } from "../departments";
+import { planWalkRoute, type WalkPoint } from "../world/sim/walk";
+import { WalkCamera } from "./WalkCamera";
 import { Facade, Ground } from "./Facade";
+import { useSceneClock } from "../world/SceneClock";
+import { layout } from "../world/world-layout";
 import { SceneClock } from "../world/SceneClock";
 import { nextWarmupPhase, warmupPhases, prepareWarmupStage, yieldToBrowser, type StudioPhase } from "./warmup";
 import { compileStageShaders } from "./shader-warmup";
@@ -22,24 +28,28 @@ import { mobileWildlifeShots, wildlifeShots } from "../world/sim/wildlife";
 import { Receptionist } from "../world/characters/Receptionist";
 import { StudioStaff } from "../world/characters/StudioStaff";
 import { worldState } from "../world/worldState";
-import { ARRIVAL_SECONDS, GREET_AT, SUMMON_KANGAROO_AT, arrivalEnd, arrivalPose } from "../world/sim/arrival";
-import { canvasPixelRatio, pickTier, type Tier } from "../world/sim/quality";
+import { ARRIVAL_SECONDS, GREET_AT, SUMMON_KANGAROO_AT, arrivalEnd, arrivalPose, arrivalStage } from "../world/sim/arrival";
+import { canvasPixelRatio, pickTier, readRuntimeCapabilities, stepDownTier, type Tier } from "../world/sim/quality";
 import type { Area, StudioState } from "../studio-state";
 import type { StudioProject } from "../studio-data";
 
-const Wildlife = lazy(() => import("../world/wildlife/Wildlife").then((module) => ({ default: module.Wildlife })));
-const Exterior = lazy(() => import("../world/Exterior").then((module) => ({ default: module.Exterior })));
-const Traffic = lazy(() => import("../world/Traffic").then((module) => ({ default: module.Traffic })));
-const Pedestrians = lazy(() => import("../world/Pedestrians").then((module) => ({ default: module.Pedestrians })));
+const loadWildlife = () => import("../world/wildlife/Wildlife").then((module) => ({ default: module.Wildlife }));
+const loadExterior = () => import("../world/Exterior").then((module) => ({ default: module.Exterior }));
+const loadTraffic = () => import("../world/Traffic").then((module) => ({ default: module.Traffic }));
+const loadPedestrians = () => import("../world/Pedestrians").then((module) => ({ default: module.Pedestrians }));
+const Wildlife = lazy(loadWildlife);
+const Exterior = lazy(loadExterior);
+const Traffic = lazy(loadTraffic);
+const Pedestrians = lazy(loadPedestrians);
 
 // This module is imported only after Enter; preload the small essential model.
 useStudioModel.preload(monogramUrl);
 
-const shots: Record<Area, { position: [number,number,number]; target: [number,number,number] }> = {
+const shots: Record<Exclude<Area, keyof typeof departments>, { position: [number,number,number]; target: [number,number,number] }> = {
   reception: { position: arrivalEnd(false).p, target: arrivalEnd(false).l },
   gallery: { position: [-4.9,2.55,1.25], target: [-4.9,2.3,-4.8] },
-  // Frontal view of all four pedestals (x 2.2 to 8.8), clear of the lounge chairs behind the camera.
-  services: { position: [5.5,2.3,1.9], target: [5.5,1.35,-4.4] },
+  // Offset the eye to keep the brass partition mullions clear of the four exhibits.
+  services: { position: [4.85,2.3,1.9], target: [5.5,1.35,-4.4] },
   // Pulled back and raised so the table, chairs and the harbour view read together.
   consultation: { position: [1.6,2.5,8.4], target: [5.6,1.1,4.3] },
 };
@@ -51,8 +61,8 @@ const mobileShots: typeof shots = {
   consultation: { position: [2.5,1.8,7.5], target: [5.6,1.5,4.3] },
 };
 
-const entranceShot = { position: [-.5, 2.3, 16.8] as [number,number,number], target: [-.5, 2.4, 9] as [number,number,number] };
-const mobileEntranceShot = { position: [-.5, 2.1, 18] as [number,number,number], target: [-.5, 2.2, 9] as [number,number,number] };
+const entranceShot = { position: [-.5, 3.95, 22.7] as [number,number,number], target: [-.5, 5.15, 9] as [number,number,number] };
+const mobileEntranceShot = { position: [-.5, 2.6, 19.5] as [number,number,number], target: [-.5, 4.2, 9] as [number,number,number] };
 const mapShot = { position: [8, 18, 23] as [number,number,number], target: [0, 1.1, 0] as [number,number,number] };
 const portraitMapShot = { position: [3, 34, 18] as [number,number,number], target: [0, 1.1, 0] as [number,number,number] };
 
@@ -78,13 +88,14 @@ function Lighting({ onReady }: { onReady: () => void }) {
     return () => { detach(); texture.dispose(); };
   }, [gl, scene, texture, invalidate, onReady]);
   return <>
-    <ambientLight intensity={.3} color="#e4d9cd" />
-    <directionalLight position={[3,12,8]} intensity={1.8} color="#ffe2ae" />
-    <directionalLight position={[-8,8,-6]} intensity={.65} color="#c4c7d6" />
-    <pointLight position={[-5,4,3]} intensity={24} distance={10} color="#ffd28a" />
-    <pointLight position={[5,4,-4]} intensity={22} distance={10} color="#ffc67b" />
-    <pointLight position={[5.6,3.5,4.3]} intensity={20} distance={8} color="#ffdca5" />
+    <ambientLight intensity={.34} color="#7e8cb0" />
+    <directionalLight position={[3,12,8]} intensity={1.7} color="#ffe0a6" />
+    <directionalLight position={[-8,8,-12]} intensity={.85} color="#7695c4" />
+    <pointLight position={[-5,4,3]} intensity={24} distance={10} color="#ffd08a" />
     <pointLight position={[-4.4,3.6,-2]} intensity={16} distance={6} color="#ffe2b1" />
+    <pointLight position={[5,4,-4]} intensity={20} distance={10} color="#ffc67b" />
+    <pointLight position={[5.4,3.4,-6.8]} intensity={12} distance={9.5} color="#c8173a" />
+    <pointLight position={[5.6,3.5,4.3]} intensity={20} distance={9} color="#ffdca5" />
   </>;
 }
 
@@ -102,7 +113,31 @@ function applyCameraLens(camera: THREE.PerspectiveCamera, fov: number, width: nu
   else if (lensChanged) camera.updateProjectionMatrix();
 }
 
-function CameraRig({ state, mapOpen, visible, onManual, onArrive, onGreet }: { state: StudioState; mapOpen: boolean; visible: boolean; onManual: () => void; onArrive: () => void; onGreet: () => void }) {
+function deckTrack(from: THREE.Vector3, to: THREE.Vector3, level: number) {
+  if (level < 1) return null;
+  const waypoints = planWalkRoute(from, to, level === 1 ? 6 : 11.5);
+  if (!waypoints || waypoints.length < 2) return null;
+  const track = new THREE.CurvePath<THREE.Vector3>();
+  let previous = from.clone();
+  for (const point of waypoints) {
+    const next = new THREE.Vector3(point.x, from.y, point.z);
+    track.add(new THREE.LineCurve3(previous, next));
+    previous = next;
+  }
+  return track;
+}
+
+function moveCameraAlong(position: THREE.Vector3, from: THREE.Vector3, to: THREE.Vector3, progress: number, track: THREE.CurvePath<THREE.Vector3> | null) {
+  const eased = cameraProgress(progress);
+  const point = track?.getPoint(eased);
+  if (!point) {
+    position.lerpVectors(from, to, eased);
+    return;
+  }
+  position.set(point.x, THREE.MathUtils.lerp(from.y, to.y, eased), point.z);
+}
+
+function CameraRig({ state, mapOpen, reduced, visible, onManual, onArrive, onGreet }: { state: StudioState; mapOpen: boolean; reduced: boolean; visible: boolean; onManual: () => void; onArrive: () => void; onGreet: () => void }) {
   const controls = useRef<OrbitControlsImpl>(null);
   const { invalidate, camera, size, gl } = useThree();
   const mobile = size.width < 700 || matchMedia("(max-width: 999px) and (max-height: 500px) and (orientation: landscape)").matches;
@@ -113,9 +148,12 @@ function CameraRig({ state, mapOpen, visible, onManual, onArrive, onGreet }: { s
   const targetLook = useRef(new THREE.Vector3());
   const startPosition = useRef(new THREE.Vector3());
   const doorway = useRef<THREE.Vector3 | null>(null);
+  const lifts = useRef<[THREE.Vector3, THREE.Vector3] | null>(null);
+  const fromTrack = useRef<THREE.CurvePath<THREE.Vector3> | null>(null);
+  const toTrack = useRef<THREE.CurvePath<THREE.Vector3> | null>(null);
   const startLook = useRef(new THREE.Vector3());
   const started = useRef(0);
-  const arrivalStart = useRef(0);
+  const arrivalClock = useRef({ seconds: 0, last: 0 });
   const arrivalFlags = useRef({ summoned: false, greeted: false, done: false });
   const startFov = useRef(baseFov);
   const targetFov = useRef(baseFov);
@@ -132,16 +170,26 @@ function CameraRig({ state, mapOpen, visible, onManual, onArrive, onGreet }: { s
     c.maxPolarAngle = free ? Math.PI : mobile ? 1.8 : Math.PI / 2.08;
   };
   useEffect(() => {
-    if (state.mode === "arrival") {
-      arrivalStart.current = performance.now();
-      arrivalFlags.current = { summoned: false, greeted: false, done: false };
-      invalidate();
-      return;
-    }
+    if (state.mode !== "arrival") return;
+    arrivalClock.current = { seconds: 0, last: 0 };
+    arrivalFlags.current = { summoned: false, greeted: false, done: false };
+    invalidate();
+  }, [state.mode, state.shot, invalidate]);
+
+  useEffect(() => {
+    if (state.mode === "arrival") return;
     // The first inside view is Reception. Reserve the wide cutaway for the room map.
     const mapping = mapOpen && state.overview && !state.panel && !state.tour && !state.outside;
     const narrowMap = size.width < size.height;
-    let shot = (mobile ? mobileShots : shots)[state.area];
+    const area = state.area;
+    let shot: (typeof shots)["reception"];
+    if (isDepartment(area)) {
+      const { x, z, floor } = departments[area];
+      shot = area === "rooftop"
+        // Stand near the terrace seating so the harbour, not bare deck, fills the frame.
+        ? { position: [1.6, floor + 2.2, 2.2], target: [0, floor + 1, -10] }
+        : { position: [x, floor + (mobile ? 2 : 2.32), z + 3.65], target: [x, floor + 1.6, z - 1.55] };
+    } else shot = (mobile ? mobileShots : shots)[area];
     if (mapping) shot = narrowMap ? portraitMapShot : mapShot;
     if (state.mode === "loading" && !state.resume) { const first = arrivalPose(0, mobile && portrait, baseFov); shot = { position: first.position, target: first.target }; }
     else if (state.outside) shot = mobile ? mobileEntranceShot : entranceShot;
@@ -149,7 +197,7 @@ function CameraRig({ state, mapOpen, visible, onManual, onArrive, onGreet }: { s
     if (camera instanceof THREE.PerspectiveCamera) {
       startFov.current = camera.fov;
       targetFov.current = mapping ? (narrowMap ? 82 : 48)
-        : cameraFieldOfView(mobile, portrait, state.mode === "explore" && state.area === "services" && state.panel && !state.outside && !state.animal);
+        : cameraFieldOfView(mobile, portrait, state.outside || (state.mode === "explore" && ((state.area === "services" && state.panel) || isDepartment(state.area)) && !state.animal));
       const view = camera.view;
       startLens.current.set(view?.enabled ? view.offsetX / view.fullWidth : 0, view?.enabled ? view.offsetY / view.fullHeight : 0);
       // Frame the room beside the desktop panel. On mobile the details sit below the scene, so no offset is needed.
@@ -159,12 +207,25 @@ function CameraRig({ state, mapOpen, visible, onManual, onArrive, onGreet }: { s
     targetLook.current.set(...shot.target);
     startPosition.current.copy(camera.position);
     const waypoint = facadeWaypoint(camera.position.toArray(), shot.position);
+    const level = (y: number) => y < 5 ? 0 : y < 10 ? 1 : y < 17 ? 2 : -1;
+    const fromLevel = level(camera.position.y), toLevel = level(shot.position[1]);
+    lifts.current = fromLevel >= 0 && toLevel >= 0 && fromLevel !== toLevel
+      ? [new THREE.Vector3(layout.lift.x, camera.position.y, layout.lift.z), new THREE.Vector3(layout.lift.x, shot.position[1], layout.lift.z)]
+      : null;
+    const lift = lifts.current;
+    fromTrack.current = lift ? deckTrack(startPosition.current, lift[0], fromLevel) :
+      fromLevel === toLevel ? deckTrack(startPosition.current, targetPosition.current, toLevel) : null;
+    toTrack.current = lift ? deckTrack(lift[1], targetPosition.current, toLevel) : null;
     doorway.current = waypoint ? new THREE.Vector3(...waypoint) : null;
     startLook.current.copy(controls.current?.target ?? new THREE.Vector3());
     started.current = performance.now();
     moving.current = true;
     invalidate();
-  }, [state.area, state.animal, state.shot, state.mode, state.panel, state.tour, state.outside, state.overview, state.resume, mapOpen, size.width, size.height, mobile, portrait, baseFov, visible, camera, invalidate]);
+  }, [state.area, state.animal, state.shot, state.mode, state.panel, state.tour, state.outside, state.overview, state.resume, mapOpen, size.width, size.height, mobile, portrait, baseFov, camera, invalidate]);
+  useEffect(() => {
+    arrivalClock.current.last = 0;
+    invalidate();
+  }, [state.arrivalPaused, visible, invalidate]);
   useFrame(() => {
     const visitor = worldState.visitor;
     visitor.x = camera.position.x; visitor.y = camera.position.y; visitor.z = camera.position.z;
@@ -184,13 +245,20 @@ function CameraRig({ state, mapOpen, visible, onManual, onArrive, onGreet }: { s
       }
     }
     if (arriving || state.mode === "loading") limit(true);
+    if (!arriving && gl.domElement.hasAttribute("data-arrival-stage")) gl.domElement.removeAttribute("data-arrival-stage");
     if (arriving) {
-      let seconds = (performance.now() - arrivalStart.current) / 1000;
+      const clock = arrivalClock.current;
+      const now = performance.now();
+      if (!state.arrivalPaused && clock.last) clock.seconds += (now - clock.last) / 1000;
+      clock.last = state.arrivalPaused ? 0 : now;
+      let seconds = clock.seconds;
       // Development-only hook so QA can freeze the film at an exact second; stripped from production builds.
       if (process.env.NODE_ENV !== "production") {
         const frozen = (window as unknown as { __abArrivalSeconds?: number }).__abArrivalSeconds;
         if (typeof frozen === "number") seconds = frozen;
       }
+      const stage = arrivalStage(seconds);
+      if (gl.domElement.dataset.arrivalStage !== stage) gl.domElement.setAttribute("data-arrival-stage", stage);
       const flags = arrivalFlags.current;
       if (!flags.summoned && seconds >= SUMMON_KANGAROO_AT) { flags.summoned = true; worldState.kangaroo.summon = true; }
       if (!flags.greeted && seconds >= GREET_AT) { flags.greeted = true; onGreet(); }
@@ -200,16 +268,21 @@ function CameraRig({ state, mapOpen, visible, onManual, onArrive, onGreet }: { s
       if (camera instanceof THREE.PerspectiveCamera && Math.abs(camera.fov - pose.fov) > .01) setLens(camera, pose.fov);
       controls.current.update();
       if (seconds >= ARRIVAL_SECONDS && !flags.done) { flags.done = true; onArrive(); }
-      invalidate();
+      if (!state.arrivalPaused) invalidate();
       return;
     }
     if (state.manual || !moving.current) return;
     limit(true);
     // Wall-clock progress keeps a cinematic move bounded on slower GPUs too.
-    const progress = Math.min(1, (performance.now() - started.current) / (doorway.current ? 2150 : 1700));
+    const progress = reduced ? 1 : Math.min(1, (performance.now() - started.current) / (lifts.current ? 2900 : doorway.current ? 2150 : 1700));
     const eased = cameraProgress(progress);
     const door = doorway.current;
-    if (!door) camera.position.lerpVectors(startPosition.current, targetPosition.current, eased);
+    const lift = lifts.current;
+    if (lift) {
+      if (progress < .32) moveCameraAlong(camera.position, startPosition.current, lift[0], progress / .32, fromTrack.current);
+      else if (progress < .68) camera.position.lerpVectors(lift[0], lift[1], cameraProgress((progress - .32) / .36));
+      else moveCameraAlong(camera.position, lift[1], targetPosition.current, (progress - .68) / .32, toTrack.current);
+    } else if (!door) moveCameraAlong(camera.position, startPosition.current, targetPosition.current, progress, fromTrack.current);
     else if (progress < .5) camera.position.lerpVectors(startPosition.current, door, cameraProgress(progress * 2));
     else camera.position.lerpVectors(door, targetPosition.current, cameraProgress(progress * 2 - 1));
     controls.current.target.lerpVectors(startLook.current, targetLook.current, eased);
@@ -223,19 +296,20 @@ function CameraRig({ state, mapOpen, visible, onManual, onArrive, onGreet }: { s
     moving.current = progress < 1;
     if (moving.current) invalidate(); else limit(false);
   });
-  return <OrbitControls ref={controls} domElement={gl.domElement} makeDefault enableDamping={false} enablePan={false} enableZoom rotateSpeed={.55} zoomSpeed={.7} enabled={visible && !arriving} onStart={onManual} />;
+  return <OrbitControls ref={controls} domElement={gl.domElement} makeDefault enableDamping={!arriving && state.manual} dampingFactor={0.085} enablePan={false} enableZoom rotateSpeed={.55} zoomSpeed={.7} enabled={visible && !arriving} onStart={onManual} />;
 }
 
 function GoldDust({ animate }: { animate: boolean }) {
   const ref = useRef<THREE.Points>(null);
-  const { invalidate } = useThree();
+  const { scheduler } = useSceneClock();
   const positions = useMemo(() => Float32Array.from({ length: 192 }, (_, i) => Math.sin(i * 127.1 + 19) * (i % 3 === 1 ? 2 : 10) + (i % 3 === 1 ? 3 : 0)), []);
-  useFrame((_, delta) => {
-    if (!animate || !ref.current) return;
-    ref.current.rotation.y += Math.min(delta,.05) * .025;
-    invalidate();
-  });
-  return <points ref={ref}><bufferGeometry><bufferAttribute attach="attributes-position" args={[positions,3]} /></bufferGeometry><pointsMaterial color="#e8c47d" size={.035} transparent opacity={.55} depthWrite={false} /></points>;
+  useEffect(() => {
+    if (!animate) return;
+    return scheduler.add("gold-dust", (dt) => {
+      if (ref.current) ref.current.rotation.y += Math.min(dt, 0.05) * 0.03;
+    });
+  }, [animate, scheduler]);
+  return <points ref={ref}><bufferGeometry><bufferAttribute attach="attributes-position" args={[positions,3]} /></bufferGeometry><pointsMaterial color="#e5c67e" size={.036} transparent opacity={.52} depthWrite={false} /></points>;
 }
 
 // Each committed stage renders before yielding construction of the next system.
@@ -297,23 +371,26 @@ function GalleryWarmup({ projects, selected }: { projects: StudioProject[]; sele
   return galleryDisplaySlots(selected, projects.length).map((index) => index === null ? null : <GalleryTextureWarmup key={projects[index].slug} image={screenTextureUrl(projects[index].slug, false)} />);
 }
 
-function readCapabilities(): Tier {
-  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-  return pickTier({ cores: nav.hardwareConcurrency, memoryGb: nav.deviceMemory, coarsePointer: matchMedia("(pointer: coarse)").matches, saveData: nav.connection?.saveData });
-}
+function readCapabilities(): Tier { return pickTier(readRuntimeCapabilities()); }
 
-export default function StudioScene({ state, mapOpen, projects, selectedProject, visible, onReady, onFailure, onSelect, onProject, onService, onManual, onArrive }: {
-  state: StudioState; mapOpen: boolean; projects: StudioProject[]; selectedProject: number; visible: boolean;
-  onReady: () => void; onFailure: () => void; onSelect: (area: Area) => void; onProject: (index: number) => void; onService: (index: number) => void; onManual: () => void; onArrive: () => void;
+export default function StudioScene({ state, reduced, walking, thirdPerson, walkTarget, quality, mapOpen, projects, selectedProject, visible, onReady, onFailure, onSelect, onProject, onService, onManual, onArrive, onWalkPosition }: {
+  state: StudioState; reduced: boolean; walking: boolean; thirdPerson: boolean; walkTarget?: WalkPoint; quality: Tier | "auto"; mapOpen: boolean; projects: StudioProject[]; selectedProject: number; visible: boolean;
+  onReady: () => void; onFailure: () => void; onSelect: (area: Area) => void; onProject: (index: number) => void; onService: (index: number) => void; onManual: () => void; onArrive: () => void; onWalkPosition: (x: number, z: number) => void;
 }) {
   const mobile = window.innerWidth < 700 || matchMedia("(max-width: 999px) and (max-height: 500px) and (orientation: landscape)").matches;
-  const animate = false;
+  const animate = !reduced;
   const portal = useRef<HTMLDivElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
-  const [tier, setTier] = useState<Tier>(readCapabilities);
+  const [autoTier, setAutoTier] = useState<Tier>(readCapabilities);
+  const tier = quality === "auto" ? autoTier : quality;
   const [greetedShot, setGreetedShot] = useState(-1);
   const [phase, setPhase] = useState<StudioPhase>("core");
   const [environmentReady, setEnvironmentReady] = useState(false);
+  useEffect(() => {
+    // The renderer mounts after entry. Fetch these independently while core shaders compile.
+    // The staged Suspense boundaries still own when each system constructs and draws.
+    void Promise.allSettled([loadExterior(), loadTraffic(), loadPedestrians(), loadWildlife()]);
+  }, []);
   const onEnvironmentReady = useCallback(() => setEnvironmentReady(true), []);
   const preparation = { environmentReady, onFailure };
   const [software, setSoftware] = useState(false);
@@ -337,36 +414,35 @@ export default function StudioScene({ state, mapOpen, projects, selectedProject,
   const portrait = matchMedia("(orientation: portrait)").matches;
   const initialPose = arrivalPose(0, mobile && portrait, cameraFieldOfView(mobile, portrait));
   const greeting = state.mode === "intro" || (state.mode === "explore" && state.area === "reception" && !state.outside) || (state.mode === "arrival" && greetedShot === state.shot);
-  const downgrade = useCallback(() => setTier((current) => (current === "high" ? "medium" : "low")), [setTier]);
-  const onDecline = useCallback(() => {
-    if (phase !== "done") return;
-    downgrade();
-  }, [downgrade, phase]);
-  return <div ref={viewport} className="ab-spatial-canvas" data-warmup={phase} style={{ position: "absolute", inset: 0, zIndex: 0 }}>
-    <style>{`.ab-spatial-hotspot{display:flex;align-items:center;gap:8px;white-space:nowrap;min-height:44px;padding:6px 13px 6px 7px;border:1px solid #c4a56f88;background:#101619e8;color:#f1e2c2;font:11px var(--font-sans),sans-serif;cursor:pointer;box-shadow:0 4px 16px #0005}.ab-spatial-hotspot span{display:grid;place-items:center;width:25px;height:25px;border:1px solid #d4b67888;border-radius:50%;color:#e9cc96;font-size:17px}.ab-spatial-hotspot:hover{background:#3a3020;border-color:#efd49c}.ab-spatial-canvas canvas{touch-action:pan-y!important}`}</style>
+  const downgrade = useCallback(() => { if (quality === "auto") setAutoTier(stepDownTier); }, [quality, setAutoTier]);
+  return <div ref={viewport} className="ab-spatial-canvas" data-warmup={phase} data-walking={walking} data-quality={tier} style={{ position: "absolute", inset: 0, zIndex: 0 }}>
+    <style>{`.ab-spatial-hotspot{display:flex;align-items:center;gap:8px;white-space:nowrap;min-height:44px;padding:6px 13px 6px 7px;border:1px solid #c4a56f88;background:#101619e8;color:#f1e2c2;font:11px var(--font-sans),sans-serif;cursor:pointer;box-shadow:0 4px 16px #0005}.ab-spatial-hotspot span{display:grid;place-items:center;width:25px;height:25px;border:1px solid #d4b67888;border-radius:50%;color:#e9cc96;font-size:17px}.ab-spatial-hotspot:hover{background:#3a3020;border-color:#efd49c}.ab-spatial-canvas canvas{touch-action:pan-y!important}.ab-spatial-canvas[data-walking=true] canvas{touch-action:none!important}`}</style>
     <div ref={portal} style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 1 }} />
-    <Canvas frameloop={visible ? "demand" : "never"} dpr={pixelRatio} camera={{ position: initialPose.position, fov: initialPose.fov, near: .1, far: 560 }} gl={{ antialias: false, powerPreference: "low-power", alpha: false }} fallback={<p>3D unavailable. Explore the studio using the space buttons below.</p>} onCreated={({ gl, scene }) => {
+    <Canvas frameloop={visible ? "demand" : "never"} dpr={pixelRatio} camera={{ position: initialPose.position, fov: initialPose.fov, near: .1, far: 560 }} gl={{ antialias: false, powerPreference: mobile ? "low-power" : "high-performance", alpha: false }} fallback={<p>3D unavailable. Explore the studio using the space buttons below.</p>} onCreated={({ gl, scene }) => {
       // Software rasterizers can expose many CPU cores and large texture limits. Start them at
       // the bounded tier immediately instead of waiting for a prolonged frame-time probe.
       const context = gl.getContext();
       const debug = context.getExtension("WEBGL_debug_renderer_info");
       const renderer = debug ? String(context.getParameter(debug.UNMASKED_RENDERER_WEBGL)) : "";
-      if (/swiftshader|llvmpipe|software|microsoft basic render/i.test(renderer)) { setSoftware(true); setTier("low"); }
-      gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05;
+      if (/swiftshader|llvmpipe|software|microsoft basic render/i.test(renderer)) { setSoftware(true); setAutoTier("low"); }
+      gl.domElement.setAttribute("aria-hidden", "true");
+      gl.domElement.tabIndex = -1;
+      gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.1;
       scene.background = new THREE.Color(skyFog);
-      scene.fog = new THREE.Fog(skyFog, 42, 150);
+      scene.fog = new THREE.Fog(skyFog, 52, 175);
     }}>
       <ContextGuard onFailure={onFailure} />
       <Suspense fallback={null}><Lighting onReady={onEnvironmentReady} /></Suspense>
-      <CameraRig state={state} mapOpen={mapOpen} visible={visible} onManual={onManual} onArrive={onArrive} onGreet={() => setGreetedShot(state.shot)} />
+      {walking ? <WalkCamera area={state.area} outside={state.outside} thirdPerson={thirdPerson} reduced={reduced} walkTarget={walkTarget} onPosition={onWalkPosition} /> : <CameraRig state={state} reduced={reduced} mapOpen={mapOpen} visible={visible} onManual={onManual} onArrive={onArrive} onGreet={() => setGreetedShot(state.shot)} />}
       <HotspotPortalContext.Provider value={portal}>
-      <HotspotsHiddenContext.Provider value={!!state.animal}>
-      {phase === "done" && <PerformanceMonitor onDecline={onDecline} />}
-      <SceneClock tier={tier} active={visible && phase === "done"} onDowngrade={downgrade}>
+      <HotspotsHiddenContext.Provider value={!!state.animal || state.mode === "arrival" || state.mode === "loading"}>
+      <HotspotFloorContext.Provider value={state.outside || state.overview ? null : isDepartment(state.area) ? departments[state.area].floor : 0}>
+      {/* Render cadence is intentionally capped/idle; SceneClock samples display callbacks instead. */}
+      <SceneClock tier={tier} active={visible && phase === "done" && !reduced} paused={state.mode === "arrival" && state.arrivalPaused} onDowngrade={downgrade}>
       <MaterialLibrary>
         <WarmupStage name="core" phase={phase} onPhase={setPhase} onReady={onReady} {...preparation}>
           <Architecture />
-          <Facade />
+          <Facade reduced={reduced} walking={walking} exterior={walking || state.mode === "arrival" || state.mode === "loading" || state.outside} />
           <Ground />
           <GoldDust animate={animate} />
           <Landmarks />
@@ -378,6 +454,7 @@ export default function StudioScene({ state, mapOpen, projects, selectedProject,
           <Services onSelect={onSelect} onService={onService} />
           <Consultation onSelect={onSelect} />
           <Receptionist greeting={greeting} />
+          <HeadquartersDecks area={state.area} onSelect={onSelect} />
         </WarmupStage>
         <WarmupStage name="exterior" phase={phase} onPhase={setPhase} onReady={onReady} {...preparation}><Exterior /></WarmupStage>
         <WarmupStage name="traffic" phase={phase} onPhase={setPhase} onReady={onReady} {...preparation}><Traffic /></WarmupStage>
@@ -386,6 +463,7 @@ export default function StudioScene({ state, mapOpen, projects, selectedProject,
         <WarmupStage name="staff" phase={phase} onPhase={setPhase} onReady={onReady} {...preparation}><StudioStaff /></WarmupStage>
       </MaterialLibrary>
       </SceneClock>
+      </HotspotFloorContext.Provider>
       </HotspotsHiddenContext.Provider>
       </HotspotPortalContext.Provider>
     </Canvas>

@@ -28,8 +28,14 @@ function createMesher() {
   const push = (key: string, source: THREE.BufferGeometry, hex: string) => {
     const g = source.index ? source.toNonIndexed() : source;
     if (g !== source) source.dispose();
-    g.deleteAttribute("uv");
-    const count = g.getAttribute("position").count;
+    const position = g.getAttribute("position");
+    const count = position.count;
+    if (key === "asphalt") {
+      const uv = g.getAttribute("uv");
+      for (let i = 0; i < count; i++) uv.setXY(i, position.getX(i) / 4, position.getZ(i) / 4);
+    } else {
+      g.deleteAttribute("uv");
+    }
     tint.set(hex);
     const colors = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) { colors[i * 3] = tint.r; colors[i * 3 + 1] = tint.g; colors[i * 3 + 2] = tint.b; }
@@ -75,17 +81,17 @@ function createMesher() {
 type Mesher = ReturnType<typeof createMesher>;
 
 function buildGround(m: Mesher) {
-  const footpath = "#bbb09b", joint = "#a09580", asphalt = "#47494c", kerb = "#cfc8b8", tactile = "#c8a43a";
-  m.box("solid", [2 * HALF * 2, 0.2, 149], [0, -0.13, 34.5], "#7a7566"); // quay and verge, from the harbour wall to the far buildings
+  const footpath = "#48443f", joint = "#2f2c28", asphalt = "#292b32", kerb = "#58534b", tactile = "#c9a45c";
+  m.box("solid", [2 * HALF * 2, 0.2, 149], [0, -0.13, 34.5], "#1c1c20"); // quay and verge, from the harbour wall to the far buildings
   m.box("solid", [2 * HALF, FP_Y, NEAR_KERB - layout.footpath.z0], [0, FP_Y / 2, (layout.footpath.z0 + NEAR_KERB) / 2], footpath);
-  m.box("solid", [2 * HALF, 0.02, layout.road.z1 - layout.road.z0], [0, 0, layout.road.centerZ], asphalt);
+  m.flat("asphalt", -HALF, HALF, layout.road.z0, layout.road.z1, layout.road.y, asphalt);
   // Far footpath and kerb stop at the side street, which carries asphalt through the gap.
   const farDepth = layout.farFootpath.z1 - FAR_KERB;
   for (const [x0, x1] of [[-HALF, LANE_GAP[0]], [LANE_GAP[1], HALF]]) {
     m.box("solid", [x1 - x0, FP_Y, farDepth], [(x0 + x1) / 2, FP_Y / 2, FAR_KERB + farDepth / 2], footpath);
     m.box("solid", [x1 - x0, 0.17, 0.22], [(x0 + x1) / 2, 0.085, FAR_KERB + 0.11], kerb);
   }
-  m.box("solid", [LANE_GAP[1] - LANE_GAP[0], 0.02, 20], [SIDE_STREET.x, 0, FAR_KERB + 9], asphalt);
+  m.flat("asphalt", ...LANE_GAP, FAR_KERB, FAR_KERB + 19, layout.road.y, asphalt);
   m.box("solid", [2 * HALF, 0.17, 0.22], [0, 0.085, NEAR_KERB - 0.11], kerb);
   // Paving joints: cross joints every 1.2 m and two long ones per footpath.
   for (let x = -HALF; x < HALF; x += 1.2) {
@@ -97,6 +103,40 @@ function buildGround(m: Mesher) {
   // Tactile ground surface indicators at the kerb ramps.
   m.box("solid", [3.6, 0.012, 0.5], [layout.crossing.x, FP_Y + 0.004, NEAR_KERB - 0.5], tactile);
   m.box("solid", [3.6, 0.012, 0.5], [layout.crossing.x, FP_Y + 0.004, FAR_KERB + 0.5], tactile);
+  for (const x of [-30, -15, -4, 16, 31]) {
+    for (const z of [NEAR_KERB + 0.24, FAR_KERB - 0.24]) {
+      m.flat("joint", x - 0.33, x + 0.33, z - 0.12, z + 0.12, LINE_Y, "#171a20");
+      for (let step = -2; step <= 2; step++) {
+        m.flat("mark", x + step * 0.095, x + step * 0.095 + 0.027, z - 0.1, z + 0.1, LINE_Y + 0.001, "#4d4b48");
+      }
+    }
+  }
+}
+
+function asphaltSurface() {
+  const size = 128;
+  const aggregate = new Uint8Array(size * size);
+  const rng = mulberry32(3402);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const pitch = x * Math.PI * 2 / size;
+    const band = y * Math.PI * 2 / size;
+    const unevenness = Math.sin(pitch * 2 + Math.cos(band * 3)) * 11 + Math.sin(pitch * 5 - band * 3) * 7;
+    aggregate[y * size + x] = Math.round(163 + unevenness + rng() * 32);
+  }
+  const texture = new THREE.DataTexture(aggregate, size, size, THREE.RedFormat);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.needsUpdate = true;
+  const material = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.68,
+    metalness: 0.04,
+    bumpMap: texture,
+    bumpScale: 0.075,
+  });
+  return { texture, material };
 }
 
 // Road paint: Australian layout with a continuous centre line near the zebra, dashed elsewhere.
@@ -129,14 +169,14 @@ function buildMarkings(m: Mesher) {
 
 type Building = { x0: number; x1: number; h: number; wall: string; accent: string; trim: string };
 const BUILDINGS: Building[] = [
-  { x0: -HALF, x1: -48, h: 14, wall: "#8d5b46", accent: "#792c40", trim: "#6e4636" },
-  { x0: -40, x1: -28, h: 19, wall: "#cdbb98", accent: "#2e5c6e", trim: "#a8966f" },
-  { x0: -28, x1: -18, h: 11, wall: "#8e9a86", accent: "#bca06b", trim: "#6f7a68" },
-  { x0: -18, x1: -6, h: 16, wall: "#bda889", accent: "#792c40", trim: "#8f7d62" },
-  { x0: -6, x1: 8, h: 22, wall: "#51463f", accent: "#bca06b", trim: "#2f2925" },
-  { x0: 8, x1: 22, h: 13, wall: "#a8654b", accent: "#22272a", trim: "#7d4836" },
-  { x0: 22, x1: 38, h: 18, wall: "#9aa5a8", accent: "#792c40", trim: "#6f7b7e" },
-  { x0: 38, x1: HALF, h: 12, wall: "#d6c7a4", accent: "#2e5c6e", trim: "#a99a78" },
+  { x0: -HALF, x1: -48, h: 14, wall: "#2b2123", accent: "#7b192c", trim: "#1c1618" },
+  { x0: -40, x1: -28, h: 19, wall: "#302b28", accent: "#1d3845", trim: "#221e1c" },
+  { x0: -28, x1: -18, h: 11, wall: "#232826", accent: "#c9a45c", trim: "#171a19" },
+  { x0: -18, x1: -6, h: 16, wall: "#2d2824", accent: "#7b192c", trim: "#1d1a18" },
+  { x0: -6, x1: 8, h: 22, wall: "#1e1b1d", accent: "#c9a45c", trim: "#141214" },
+  { x0: 8, x1: 22, h: 13, wall: "#2a201f", accent: "#22272a", trim: "#1b1414" },
+  { x0: 22, x1: 38, h: 18, wall: "#22262c", accent: "#7b192c", trim: "#16191e" },
+  { x0: 38, x1: HALF, h: 12, wall: "#2c2824", accent: "#1d3845", trim: "#1e1b18" },
 ];
 
 function buildFacades(m: Mesher) {
@@ -154,6 +194,7 @@ function buildFacades(m: Mesher) {
     // Shopfront: fascia, glazing (some panes glowing) and a striped awning.
     const shopW = span - 1.4;
     const shopX = ax;
+    m.box("solid", [shopW + 0.55, 0.18, 0.36], [shopX, 4.03, z - 0.14], b.trim);
     m.box("solid", [shopW + 0.6, 0.7, 0.2], [shopX, 3.55, z - 0.1], b.accent);
     const panes = Math.max(2, Math.floor(shopW / 2.3));
     const paneW = shopW / panes - 0.14;
@@ -161,6 +202,8 @@ function buildFacades(m: Mesher) {
       const px = shopX - shopW / 2 + (i + 0.5) * (shopW / panes);
       const lit = rng() < 0.62;
       m.box(lit ? "lit" : "glass", [paneW, 2.2, 0.04], [px, 1.55, z - 0.02], lit ? (rng() < 0.5 ? "#e2c288" : "#d9b274") : "#34464f");
+      m.box("solid", [0.085, 2.24, 0.08], [px + paneW / 2, 1.55, z - 0.065], b.trim);
+      m.box("solid", [paneW, 0.08, 0.07], [px, 1.56, z - 0.065], b.trim);
     }
     m.box("solid", [shopW + 0.4, 0.14, 0.12], [shopX, 0.55, z - 0.06], CHARCOAL);
     const strips = Math.max(4, Math.round(shopW / 0.55));
@@ -176,10 +219,14 @@ function buildFacades(m: Mesher) {
     const cols = Math.max(2, Math.floor(span / 2.7));
     for (let f = 0; f < floors; f++) {
       const y = 4.6 + f * 3.2;
+      m.box("solid", [span, 0.13, 0.23], [ax, y - 0.17, z - 0.11], b.trim);
       for (let c = 0; c < cols; c++) {
         const wx = ax - ((cols - 1) * 2.7) / 2 + c * 2.7;
         const lit = rng() < 0.3;
-        m.box(lit ? "lit" : "glass", [1.15, 1.8, 0.05], [wx, y + 1.1, z - 0.03], lit ? "#e7c689" : (rng() < 0.5 ? "#3a4d57" : "#2b3b44"));
+        m.box("solid", [1.52, 2.16, 0.13], [wx, y + 1.08, z - 0.02], b.trim);
+        m.box(lit ? "lit" : "glass", [1.15, 1.8, 0.05], [wx, y + 1.1, z - 0.092], lit ? "#dfbc82" : (rng() < 0.5 ? "#3a4d57" : "#2b3b44"));
+        m.box("solid", [0.065, 1.84, 0.07], [wx, y + 1.1, z - 0.13], b.trim);
+        m.box("solid", [1.18, 0.07, 0.07], [wx, y + 1.46, z - 0.13], b.trim);
         m.box("solid", [1.4, 0.1, 0.22], [wx, y + 0.12, z - 0.1], b.trim); // sill
       }
     }
@@ -197,6 +244,19 @@ function lampPost(m: Mesher, x: number, z: number, dir: 1 | -1) {
 function buildFurniture(m: Mesher) {
   for (const x of [-52, -34, -16, 14, 32, 50]) lampPost(m, x, NEAR_KERB - 0.12, 1);
   for (const x of [-60, -26, -8, 12, 30, 58]) lampPost(m, x, FAR_KERB + 0.12, -1);
+  for (const x of [-33, -11, 24, 43]) {
+    const z = FAR_KERB + 1.9;
+    for (const dx of [-0.55, 0.55]) {
+      m.box("solid", [0.065, 0.48, 0.5], [x + dx, FP_Y + 0.24, z], CHARCOAL);
+      m.box("solid", [0.06, 0.52, 0.055], [x + dx, FP_Y + 0.68, z + 0.22], CHARCOAL);
+    }
+    for (let i = 0; i < 5; i++) {
+      m.box("solid", [1.75, 0.047, 0.082], [x, FP_Y + 0.48, z - 0.21 + i * 0.1], "#865c42");
+    }
+    for (const y of [0.69, 0.8, 0.91]) {
+      m.box("solid", [1.75, 0.077, 0.045], [x, FP_Y + y, z + 0.26], "#a67851");
+    }
+  }
   // Bins and bollards.
   for (const [x, z] of [[-8, NEAR_KERB - 0.2], [13, NEAR_KERB - 0.2], [-6, FAR_KERB + 0.4], [17, FAR_KERB + 0.4]] as Array<[number, number]>) {
     m.cyl("solid", 0.23, 0.2, 0.85, [x, FP_Y + 0.425, z], CHARCOAL, 10);
@@ -263,30 +323,62 @@ function buildTrees(m: Mesher, parent: THREE.Group, count: number, disposables: 
     m.box("solid", [0.94, 0.02, 0.94], [x, FP_Y + 0.43, z], "#2a2119");
   }
   if (!xs.length) return;
-  const trunk = new THREE.CylinderGeometry(0.1, 0.17, 2.9, 7);
-  trunk.translate(0, 1.45, 0);
-  const blobs: THREE.BufferGeometry[] = [];
-  for (const [bx, by, bz, r] of [[0, 3.9, 0, 1.55], [0.95, 3.5, 0.4, 1.05], [-0.85, 3.6, 0.55, 1.1], [0.3, 4.55, -0.7, 0.95], [-0.5, 4.5, 0.3, 0.95]]) {
-    const g = new THREE.IcosahedronGeometry(r, 1);
-    g.translate(bx, by, bz);
-    blobs.push(g);
+  const rng = mulberry32(991), paleBark = new THREE.Color("#b3a293"), earthBark = new THREE.Color("#6c584a");
+  const upright = new THREE.Vector3(0, 1, 0);
+  const rotation = new THREE.Quaternion();
+  const branchPieces: THREE.BufferGeometry[] = [];
+  const canopyPieces: THREE.BufferGeometry[] = [];
+  const addBranch = (from: V3, to: V3, base: number, tip: number) => {
+    const start = new THREE.Vector3(...from);
+    const direction = new THREE.Vector3(...to).sub(start);
+    const half = start.clone().addScaledVector(direction, 0.5);
+    const bark = new THREE.CylinderGeometry(tip, base, direction.length(), 7, 3);
+    const vertices = bark.getAttribute("position");
+    const color = new THREE.Color();
+    const colors = new Float32Array(vertices.count * 3);
+    for (let i = 0; i < vertices.count; i++) {
+      const x = vertices.getX(i), y = vertices.getY(i), z = vertices.getZ(i);
+      const pattern = (Math.sin(x * 53 + z * 19 + y * 4) + 1) / 2;
+      color.copy(earthBark).lerp(paleBark, pattern * 0.75 + 0.13).toArray(colors, i * 3);
+    }
+    bark.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    bark.applyQuaternion(rotation.setFromUnitVectors(upright, direction.normalize()));
+    bark.translate(half.x, half.y, half.z);
+    branchPieces.push(bark);
+  };
+  addBranch([0, 0, 0], [0.13, 2.7, 0.02], 0.2, 0.105);
+  const crownTips: V3[] = [[0.67, 4.85, -0.32], [-1.12, 3.64, -0.32], [1.51, 3.39, 0.35], [-0.34, 4.24, 1.2], [-0.89, 4.55, -0.8], [0.61, 4, -1.45]];
+  const leaves = ["#b4beb0", "#91a78f", "#a8b79b", "#748e7f"];
+  for (const [index, [x, y, z]] of crownTips.entries()) {
+    addBranch([0.1, 2.1 + index * 0.105, 0.02], [x, y, z], 0.08 - index * 0.007, 0.018);
+    const shape = mulberry32(275 + index);
+    const groups = count <= 4 ? 2 : 4;
+    for (let j = 0; j < groups; j++) {
+      const crown = new THREE.IcosahedronGeometry(1, count <= 4 ? 0 : 1);
+      const foliage = new THREE.Color(leaves[(index + j) % leaves.length]);
+      const colors = new Float32Array(crown.getAttribute("position").count * 3);
+      for (let i = 0; i < colors.length; i += 3) foliage.toArray(colors, i);
+      crown.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+      crown.scale(0.55 + shape() * 0.55, 0.2 + shape() * 0.24, 0.47 + shape() * 0.5);
+      crown.rotateY(shape() * Math.PI * 2);
+      crown.translate(x + shape() * 0.76 - 0.38, y + 0.22 + j * 0.14, z + shape() * 0.72 - 0.36);
+      canopyPieces.push(crown);
+    }
   }
-  const canopy = mergeGeometries(blobs)!;
-  canopy.computeVertexNormals();
-  blobs.forEach((g) => g.dispose());
-  const trunkMaterial = new THREE.MeshStandardMaterial({ color: "#4b3a2b", roughness: 0.95 });
-  const canopyMaterial = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.9, flatShading: true });
+  const trunk = mergeGeometries(branchPieces)!;
+  const canopy = mergeGeometries(canopyPieces)!;
+  for (const piece of [...branchPieces, ...canopyPieces]) piece.dispose();
+  const trunkMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 });
+  const canopyMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.84 });
   const trunks = new THREE.InstancedMesh(trunk, trunkMaterial, xs.length);
   const crowns = new THREE.InstancedMesh(canopy, canopyMaterial, xs.length);
-  const rng = mulberry32(991);
-  const greens = ["#5f7a46", "#6d8a4f", "#4f6b3e", "#76904f"];
+  const greens = ["#788861", "#89a173", "#65906e", "#a0a975"];
   const matrix = new THREE.Matrix4();
   const color = new THREE.Color();
   xs.forEach((x, i) => {
     const s = 0.9 + rng() * 0.3;
-    matrix.compose(new THREE.Vector3(x, baseY, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rng() * 6.28), new THREE.Vector3(s, s, s));
+    matrix.compose(new THREE.Vector3(x, baseY, z), rotation.setFromAxisAngle(upright, rng() * Math.PI * 2), new THREE.Vector3(s, s, s));
     crowns.setMatrixAt(i, matrix);
-    matrix.makeTranslation(x, baseY, z);
     trunks.setMatrixAt(i, matrix);
     crowns.setColorAt(i, color.set(greens[Math.floor(rng() * greens.length)]));
   });
@@ -335,6 +427,9 @@ export function Exterior() {
       return material;
     };
     for (const key of Object.keys(MATERIALS)) add(key, MATERIALS[key](), key === "clear" ? 2 : 0);
+    const asphalt = asphaltSurface();
+    add("asphalt", asphalt.material);
+    disposables.push(asphalt.texture);
     const lamps = new Map<Lamp, THREE.MeshBasicMaterial>();
     for (const key of LAMPS) {
       const material = add(key, new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false }));

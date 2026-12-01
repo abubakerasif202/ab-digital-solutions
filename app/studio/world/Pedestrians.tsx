@@ -60,6 +60,8 @@ export function Pedestrians() {
     const shadowMaterial = createShadowMaterial();
     const make = (geometry: THREE.BufferGeometry, count: number, surface: THREE.Material = material) => {
       const mesh = new THREE.InstancedMesh(geometry, surface, count);
+      // Each person is culled below before its instance is submitted.
+      mesh.frustumCulled = false;
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       return mesh;
     };
@@ -128,7 +130,7 @@ export function Pedestrians() {
           thighs.setMatrixAt(slot, upper);
           joint(part, upper, -THIGH, 0, -knee);
           shins.setMatrixAt(slot, part); shoes.setMatrixAt(slot, part);
-          joint(part, root, SHOULDER, sign * 0.245, -sign * swing * 0.9);
+          joint(part, root, SHOULDER, sign * 0.245, -sign * swing * 0.83 - 0.045 * p.motion);
           arms.setMatrixAt(slot, part); hands.setMatrixAt(slot, part);
         }
         const radius = 0.42 * p.scale;
@@ -139,7 +141,6 @@ export function Pedestrians() {
         mesh.visible = count > 0;
         mesh.instanceMatrix.needsUpdate = true;
         if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-        if (count) mesh.computeBoundingSphere();
       }
     };
     refresh.current = () => {

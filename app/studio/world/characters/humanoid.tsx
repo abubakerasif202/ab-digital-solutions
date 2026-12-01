@@ -21,16 +21,52 @@ export const CAST = {
   walker: { skin: "#8d5a3b", hair: "#150f0e", hairStyle: "ponytail", top: "#22272a", sleeve: "#22272a", forearm: "#22272a", trousers: "#1a1e20", shoes: "#bca06b", lips: "#7a3a36", blouse: "#bca06b", height: 0.98 },
 } satisfies Record<string, Appearance>;
 
-// Facial anchors in head-bone space (metres). The skull is an ellipsoid of radii 0.092 x 0.115 x 0.1
-// centred on BODY.headCenterY; every feature below sits on that surface, so nothing floats or sinks.
-// The blink test locates the eyes by FACE.eyeZ, so no other bone may share that depth.
-const FACE = { eyeX: 0.034, eyeY: 0.012, eyeZ: 0.086, browY: 0.037, browZ: 0.0885, browLift: 0.009, noseY: -0.014, mouthY: -0.05, mouthZ: 0.088 } as const;
+// Facial anchors in metres relative to BODY.headCenterY. The eyes animate separately
+// from the surrounding skin, while the cheeks, brow, nose and chin share one surface.
+const FACE = { eyeX: 0.034, eyeY: 0.012, eyeZ: 0.086, browY: 0.037, browZ: 0.0885, browLift: 0.009, mouthY: -0.05, mouthZ: 0.096 } as const;
 /** Scalp cap per style: polar extent from the crown and backward tilt. Both give a hairline 50 degrees from the crown. */
 const SCALP = { short: { tilt: -0.5 }, long: { tilt: -0.62 } } as const;
 
+/** Sculpt a continuous head on the shared mesh, including real depth around the eyes. */
+function createHeadGeometry() {
+  const columns = 36, rows = 24;
+  const geometry = new THREE.SphereGeometry(1, columns, rows).scale(.092, .115, .1);
+  const positions = geometry.getAttribute("position");
+  const falloff = (x: number, y: number, cx: number, cy: number, width: number, height: number) =>
+    Math.exp(-(((x - cx) / width) ** 2 + ((y - cy) / height) ** 2));
+
+  for (let i = 0; i < positions.count; i++) {
+    const x = positions.getX(i), y = positions.getY(i), z = positions.getZ(i);
+    const cheek = falloff(Math.abs(x), y, .057, -.024, .023, .036) * .010;
+    const socket = falloff(Math.abs(x), y, FACE.eyeX, FACE.eyeY, .020, .019) * .020;
+    const bridge = falloff(x, y, 0, .007, .018, .027) * .018;
+    const noseTip = falloff(x, y, 0, -.016, .019, .014) * .020;
+    const chin = falloff(x, y, 0, -.083, .041, .026) * .012;
+    const face = THREE.MathUtils.smoothstep(z, .01, .075);
+    const jaw = 1 - .19 * THREE.MathUtils.smoothstep(-y, .020, .101);
+    positions.setXYZ(i, x * jaw, y, z + face * (cheek - socket + bridge + noseTip + chin));
+  }
+
+  geometry.computeVertexNormals();
+  // The UV seam sits at the ear; share normals across it to avoid a lighting crease.
+  const normals = geometry.getAttribute("normal");
+  const merged = new THREE.Vector3(), end = new THREE.Vector3();
+  for (let row = 1; row < rows; row++) {
+    const start = row * (columns + 1), last = start + columns;
+    merged.fromBufferAttribute(normals, start).add(end.fromBufferAttribute(normals, last)).normalize();
+    normals.setXYZ(start, merged.x, merged.y, merged.z);
+    normals.setXYZ(last, merged.x, merged.y, merged.z);
+  }
+  for (let column = 0; column <= columns; column++) {
+    normals.setXYZ(column, 0, 1, 0);
+    normals.setXYZ(rows * (columns + 1) + column, 0, -1, 0);
+  }
+  return geometry;
+}
+
 type Kit = {
   mat: (color: string, roughness?: number, metalness?: number) => THREE.MeshStandardMaterial;
-  geo: Record<"capsule" | "sphere" | "head" | "box" | "torso" | "foot" | "mouth" | "eyes" | "eyeShine" | "brows" | "hairCap" | "hairCapShort" | "shadow", THREE.BufferGeometry>;
+  geo: Record<"capsule" | "sphere" | "head" | "box" | "torso" | "foot" | "mouth" | "eyes" | "irises" | "eyeShine" | "brows" | "hairCap" | "hairCapShort" | "shadow", THREE.BufferGeometry>;
   shadowMaterial: THREE.MeshBasicMaterial;
   track: (resource: { dispose: () => void }) => void;
   dispose: () => void;
@@ -49,14 +85,15 @@ export function createHumanoidKit(): Kit {
   const geo = {
     capsule: new THREE.CapsuleGeometry(0.5, 1, 6, 14),
     sphere: new THREE.SphereGeometry(1, 16, 12),
-    head: new THREE.SphereGeometry(1, 28, 20),
+    head: createHeadGeometry(),
     box: new THREE.BoxGeometry(1, 1, 1),
     torso: new THREE.LatheGeometry(torsoProfile.map(([r, y]) => new THREE.Vector2(r, y)), 28),
     foot: new THREE.CapsuleGeometry(0.5, 1, 4, 10).rotateX(Math.PI / 2),
     mouth: new THREE.TorusGeometry(1, 0.18, 6, 16, Math.PI).rotateZ(Math.PI),
-    eyes: pair((side) => new THREE.SphereGeometry(1, 12, 8).scale(0.0105, 0.014, 0.008).translate(side * FACE.eyeX, 0, 0)),
+    eyes: pair((side) => new THREE.SphereGeometry(1, 14, 8).scale(0.013, 0.0078, 0.009).translate(side * FACE.eyeX, 0, 0)),
+    irises: pair((side) => new THREE.SphereGeometry(1, 10, 8).scale(0.0057, 0.0063, 0.0034).translate(side * FACE.eyeX, 0, 0)),
     // Catchlights sit up and to the character's left of each pupil and blink with the eyes.
-    eyeShine: pair((side) => new THREE.SphereGeometry(1, 6, 4).scale(0.0032, 0.0032, 0.002).translate(side * FACE.eyeX + 0.0035, 0.0052, 0.0072)),
+    eyeShine: pair((side) => new THREE.SphereGeometry(1, 6, 4).scale(0.0017, 0.0017, 0.0011).translate(side * FACE.eyeX + 0.0018, 0.0021, 0.0025)),
     brows: pair((side) => new THREE.BoxGeometry(0.03, 0.0052, 0.006).rotateZ(side * -0.13).translate(side * (FACE.eyeX + 0.002), 0, 0)),
     hairCap: new THREE.SphereGeometry(1, 28, 12, 0, Math.PI * 2, 0, 1.5),
     hairCapShort: new THREE.SphereGeometry(1, 28, 12, 0, Math.PI * 2, 0, 1.38),
@@ -118,18 +155,28 @@ export function createHumanoid(kit: Kit, a: Appearance, { shadowRadius = 0.36 }:
   const spine = group(hips, 0, BODY.spineY, 0, "YXZ");
   mesh(spine, geo.torso, top, [1.28 * build, 1, 0.74]);
   // Shirt front: a shallow lens set into the chest reads as an open jacket, leaning back with the sternum.
-  if (a.blouse) mesh(spine, geo.sphere, kit.mat(a.blouse, 0.7), [0.05 * build, 0.11, 0.034], [0, 0.33, 0.098], [-0.1, 0, 0]);
+  if (a.blouse) {
+    const fabric = kit.mat(a.blouse, 0.7);
+    mesh(spine, geo.sphere, fabric, [0.05 * build, 0.11, 0.034], [0, 0.33, 0.098], [-0.1, 0, 0]);
+    const lapel = kit.mat("#4f2330", .8);
+    for (const side of [-1, 1]) {
+      mesh(spine, geo.box, lapel, [.023, .148, .01], [side * .052, .354, .117], [-.08, side * .26, -side * .29]);
+      mesh(spine, geo.box, lapel, [.052, .012, .012], [side * .118, .236, .102], [0, side * .34, side * .07]);
+    }
+    const brass = kit.mat("#c19e57", .37);
+    for (const y of [.17, .22]) mesh(spine, geo.sphere, brass, [.0065, .0065, .004], [0, y, .11]);
+  }
   const neck = group(spine, 0, BODY.neckY, 0, "YXZ");
   mesh(neck, geo.capsule, skin, [0.085, 0.07, 0.085], [0, 0.035, 0]);
   // Collar band closes the gap between the neck and the garment on every figure.
   mesh(spine, geo.sphere, a.blouse ? kit.mat(a.blouse, 0.7) : top, [0.062, 0.022, 0.058], [0, BODY.neckY + 0.012, 0.002]);
   const head = group(neck, 0, BODY.headY, 0, "YXZ");
   const cy = BODY.headCenterY;
-  mesh(head, geo.head, skin, [0.092, 0.115, 0.1], [0, cy, 0]);
-  mesh(head, geo.sphere, skin, [0.012, 0.015, 0.016], [0, cy + FACE.noseY, 0.097]); // nose
+  mesh(head, geo.head, skin, [1, 1, 1], [0, cy, 0]);
   for (const m of [1, -1]) mesh(head, geo.sphere, skin, [0.011, 0.021, 0.014], [m * 0.0905, cy - 0.004, -0.002]); // ears
-  const eyes = mesh(head, geo.eyes, dark, [1, 1, 1], [0, cy + FACE.eyeY, FACE.eyeZ]);
-  mesh(eyes, geo.eyeShine, shine, [1, 1, 1]);
+  const eyes = mesh(head, geo.eyes, kit.mat("#d9cbbf", .4), [1, 1, 1], [0, cy + FACE.eyeY, FACE.eyeZ]);
+  const irises = mesh(eyes, geo.irises, dark, [1, 1, 1], [0, 0, .0082]);
+  mesh(irises, geo.eyeShine, shine, [1, 1, 1]);
   const brows = mesh(head, geo.brows, hair, [1, 1, 1], [0, cy + FACE.browY, FACE.browZ]);
   const mouth = mesh(head, geo.mouth, lips, [0.016, 0.01, 0.01], [0, cy + FACE.mouthY, FACE.mouthZ]);
   // Hair: a scalp cap tilted back to leave a clear forehead, a fringe that gives the hairline volume, then the style piece.
@@ -226,6 +273,8 @@ export function createHumanoid(kit: Kit, a: Appearance, { shadowRadius = 0.36 }:
       j.ankle.rotation.x = p[`${s}Ankle`];
     }
     eyes.scale.y = 1 - 0.92 * clamp(p.blink, 0, 1);
+    irises.position.x = .004 * clamp(p.gazeYaw, -1, 1);
+    irises.position.y = -.004 * clamp(p.gazePitch, -1, 1);
     brows.position.y = cy + FACE.browY + FACE.browLift * clamp(p.brow, -1, 1);
     const smile = clamp(p.smile, 0, 1);
     mouth.scale.set(0.014 + 0.009 * smile, 0.0075 + 0.013 * smile, 0.01);

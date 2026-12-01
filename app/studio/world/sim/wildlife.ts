@@ -124,7 +124,7 @@ export const REACTION_COOLDOWN_MS = 1800;
 export const BUBBLE_MS = 5200;
 
 /** Animation detail by camera distance and quality tier: 0 = frozen, 1 = coarse (body only), 2 = full. */
-export function detailLevel(distance: number, tier: "low" | "medium" | "high"): 0 | 1 | 2 {
+export function detailLevel(distance: number, tier: import("./quality").Tier): 0 | 1 | 2 {
   const far = tier === "low" ? 24 : tier === "medium" ? 38 : 55;
   if (distance > far * 1.6) return 0;
   if (distance > far) return 1;

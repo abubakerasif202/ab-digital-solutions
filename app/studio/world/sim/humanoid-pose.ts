@@ -17,13 +17,13 @@ const LEG_KEYS = ["HipPitch", "HipRoll", "HipYaw", "Knee", "Ankle"] as const;
 export type Side = "l" | "r";
 type LimbKey = `${Side}${(typeof ARM_KEYS)[number] | (typeof LEG_KEYS)[number]}`;
 type CoreKey = "rootX" | "rootLift" | "rootZ" | "rootYaw" | "rootY" | "hipsYaw" | "hipsRoll" | "spinePitch" | "spineYaw" | "spineRoll"
-  | "neckPitch" | "neckYaw" | "neckRoll" | "headPitch" | "headYaw" | "headRoll" | "blink" | "smile" | "brow";
+  | "neckPitch" | "neckYaw" | "neckRoll" | "headPitch" | "headYaw" | "headRoll" | "blink" | "smile" | "brow" | "gazeYaw" | "gazePitch";
 export type PoseKey = CoreKey | LimbKey;
 export type Pose = Record<PoseKey, number>;
 export type Vec3 = [number, number, number];
 
 const CORE_KEYS: CoreKey[] = ["rootX", "rootLift", "rootZ", "rootYaw", "rootY", "hipsYaw", "hipsRoll", "spinePitch", "spineYaw", "spineRoll",
-  "neckPitch", "neckYaw", "neckRoll", "headPitch", "headYaw", "headRoll", "blink", "smile", "brow"];
+  "neckPitch", "neckYaw", "neckRoll", "headPitch", "headYaw", "headRoll", "blink", "smile", "brow", "gazeYaw", "gazePitch"];
 export const POSE_KEYS: PoseKey[] = [...CORE_KEYS, ...(["l", "r"] as const).flatMap((s) => [...ARM_KEYS, ...LEG_KEYS].map((k) => `${s}${k}` as LimbKey))];
 
 export const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v);
@@ -226,4 +226,6 @@ export function aimHead(p: Pose, yaw: number, pitch: number, weight = 1) {
   const spine = clamp(Math.abs(y) - 0.9, 0, 1) * Math.sign(y) * 0.35;
   p.spineYaw += spine; p.neckYaw += (y - spine) * 0.4; p.headYaw += (y - spine) * 0.6;
   p.neckPitch += pt * 0.35; p.headPitch += pt * 0.65;
+  p.gazeYaw += clamp(y, -.65, .65);
+  p.gazePitch += clamp(pt, -.45, .45);
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { useThree } from "@react-three/fiber";
 import { AnimationScheduler } from "./sim/scheduler";
 import { shouldDowngrade, tierConfig, DOWNGRADE_WINDOW, type Tier, type TierConfig } from "./sim/quality";
@@ -19,16 +19,20 @@ export function useSceneClock() {
  * Drives the scheduler from a throttled rAF loop and asks R3F for a frame only when ambient systems
  * stepped. When the studio is hidden, reduced-motion, or idle, the loop stops: no timers, no draws.
  */
-export function SceneClock({ tier, active, onDowngrade, children }: { tier: Tier; active: boolean; onDowngrade?: () => void; children: ReactNode }) {
+export function SceneClock({ tier, active, paused = false, onDowngrade, children }: { tier: Tier; active: boolean; paused?: boolean; onDowngrade?: () => void; children: ReactNode }) {
   const invalidate = useThree((s) => s.invalidate);
   const quality = tierConfig[tier];
   const scheduler = useMemo(() => new AnimationScheduler(), []);
+  const previousPause = useRef(false);
   const value = useMemo(() => ({ scheduler, quality }), [scheduler, quality]);
 
   useEffect(() => {
-    scheduler.initialize(performance.now());
-    scheduler.setPaused(!active);
-    if (!active) return;
+    const now = performance.now();
+    scheduler.initialize(now);
+    if (active && previousPause.current && !paused) scheduler.poke(now);
+    previousPause.current = paused;
+    scheduler.setPaused(!active || paused);
+    if (!active || paused) return;
     let raf = 0;
     let lastRun = 0;
     let running = false;
@@ -75,7 +79,7 @@ export function SceneClock({ tier, active, onDowngrade, children }: { tier: Tier
       stopListening();
       for (const name of events) window.removeEventListener(name, wake);
     };
-  }, [active, scheduler, quality, invalidate, onDowngrade]);
+  }, [active, paused, scheduler, quality, invalidate, onDowngrade]);
 
   return <ClockContext.Provider value={value}>{children}</ClockContext.Provider>;
 }
