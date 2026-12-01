@@ -1,9 +1,10 @@
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { brass } from "./Architecture";
+import { createShadowGeometry, createShadowMaterial } from "../world/contact-shadow";
 
-type BoxDetail = readonly [
+export type BoxDetail = readonly [
   color: string,
   center: readonly [number, number, number],
   size: readonly [number, number, number],
@@ -11,13 +12,13 @@ type BoxDetail = readonly [
 ];
 
 const noRaycast = () => {};
-const gold = "#c9a76e";
-const light = "#e9d6ad";
-const ink = "#171d23";
-const ruby = "#792337";
+const gold = "#c9a45c";
+const light = "#edd9b0";
+const ink = "#101418";
+const ruby = "#a31630";
 
 /** Batch small decorative pieces by object, not by piece. Existing room hit targets stay separate. */
-function DetailBoxes({ pieces, metalness = .35, roughness = .55 }: { pieces: readonly BoxDetail[]; metalness?: number; roughness?: number }) {
+export function DetailBoxes({ pieces, metalness = .35, roughness = .55, luminous = false }: { pieces: readonly BoxDetail[]; metalness?: number; roughness?: number; luminous?: boolean }) {
   const ref = useRef<THREE.InstancedMesh>(null);
   useLayoutEffect(() => {
     const mesh = ref.current;
@@ -38,8 +39,34 @@ function DetailBoxes({ pieces, metalness = .35, roughness = .55 }: { pieces: rea
   }, [pieces]);
   return <instancedMesh ref={ref} args={[undefined, undefined, pieces.length]} raycast={noRaycast}>
     <boxGeometry />
-    <meshStandardMaterial metalness={metalness} roughness={roughness} />
+    {luminous ? <meshBasicMaterial toneMapped={false} /> : <meshStandardMaterial metalness={metalness} roughness={roughness} />}
   </instancedMesh>;
+}
+
+type FixtureShadow = readonly [x: number, z: number, radiusX: number, radiusZ: number];
+
+export function FixtureShadows({ fixtures, height }: { fixtures: readonly FixtureShadow[]; height: number }) {
+  const shadows = useRef<THREE.InstancedMesh>(null);
+  const geometry = useMemo(() => createShadowGeometry(16), []);
+  const material = useMemo(() => createShadowMaterial(), []);
+  useEffect(() => () => {
+    geometry.dispose();
+    material.dispose();
+  }, [geometry, material]);
+  useLayoutEffect(() => {
+    const mesh = shadows.current;
+    if (!mesh) return;
+    const model = new THREE.Object3D();
+    fixtures.forEach(([x, z, radiusX, radiusZ], index) => {
+      model.position.set(x, height, z);
+      model.scale.set(radiusX, 1, radiusZ);
+      model.updateMatrix();
+      mesh.setMatrixAt(index, model.matrix);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.computeBoundingSphere();
+  }, [fixtures, height]);
+  return <instancedMesh ref={shadows} args={[geometry, material, fixtures.length]} raycast={noRaycast} />;
 }
 
 const counter: readonly BoxDetail[] = [
@@ -49,12 +76,35 @@ const counter: readonly BoxDetail[] = [
   [gold, [-7.48,.575,4.572], [.018,.52,.021]],
   [gold, [-2.52,.575,4.572], [.018,.52,.021]],
   [ink, [-6.7,1.013,4.27], [.56,.025,.39]],
+  [ink, [-3.18,1.032,4.25], [.48,.046,.3]],
+  [light, [-3.18,1.062,4.25], [.39,.018,.235]],
+  [gold, [-3.005,1.077,4.25], [.018,.016,.199]],
+  [ruby, [-3.21,1.074,4.23], [.15,.014,.14]],
+  ...Array.from({ length: 11 }, (_, index): BoxDetail => [
+    index % 3 === 0 ? "#906844" : "#624532", [-7.32 + index * .118, .574, 4.57], [.032,.46,.022],
+  ]),
+  ...Array.from({ length: 11 }, (_, index): BoxDetail => [
+    index % 3 === 0 ? "#906844" : "#624532", [-3.87 + index * .118, .574, 4.57], [.032,.46,.022],
+  ]),
 ];
 
 export function ReceptionDetail() {
   return <>
     <DetailBoxes pieces={counter} />
-    {/* An inset light channel is an emissive surface, not another shadow-casting light. */}
+    <group position={[-7.14,1.02,4.26]}>
+      <mesh position={[0,.164,0]} raycast={noRaycast}>
+        <cylinderGeometry args={[.12,.092,.328,12]} />
+        <meshStandardMaterial color="#c7aa81" metalness={.28} roughness={.32} />
+      </mesh>
+      <mesh position={[0,.354,0]} raycast={noRaycast}>
+        <cylinderGeometry args={[.068,.091,.12,10]} />
+        <meshStandardMaterial color="#c7aa81" metalness={.28} roughness={.32} />
+      </mesh>
+      {[-.12, 0, .09].map((x, index) => <mesh key={x} position={[x,.47 + index * .06,0]} rotation={[.27,0,x * 4]} raycast={noRaycast}>
+        <icosahedronGeometry args={[.127,1]} />
+        <meshStandardMaterial color={["#637867", "#344d41", "#748a74"][index]} roughness={.91} />
+      </mesh>)}
+    </group>
     <mesh position={[-5,2.45,2.635]} raycast={noRaycast}>
       <torusGeometry args={[1.97,.019,6,32,Math.PI]} />
       <meshBasicMaterial color="#ffdfa9" />
@@ -110,6 +160,12 @@ const table: readonly BoxDetail[] = [
   [light, [-.49,.069,.16], [.53,.018,.34]],
   [ruby, [-.49,.084,.16], [.55,.014,.36]],
   [gold, [-.63,.107,.16], [.022,.022,.27]],
+  ["#c7b79e", [.4,.022,.48], [.356,.041,.245]],
+  [ink, [.46,.049,.511], [.19,.014,.013], -.28],
+  [gold, [.3,.043,.584], [.294,.009,.01]],
+  [ink, [-.18,.012,-.47], [.408,.024,.274]],
+  [light, [-.18,.029,-.47], [.341,.01,.204]],
+  [ruby, [-.18,.036,-.4], [.34,.008,.047]],
 ];
 
 export function ConsultationDetail() {
@@ -124,6 +180,52 @@ export function ConsultationDetail() {
       <meshStandardMaterial color="#d4bc99" roughness={.21} />
     </mesh>)}
   </group>;
+}
+
+const galleryBackdrop: BoxDetail[] = [
+  ["#14191d", [-5,1.75,-8.18], [10.04,3.48,.15]],
+  [gold, [-5,3.53,-8.088], [10.1,.04,.041]],
+  [gold, [-5,.28,-8.076], [10.1,.034,.037]],
+  ...[-9.9,-6.62,-3.38,-.12].map((x): BoxDetail => [gold, [x,1.87,-8.067], [.037,3.2,.038]]),
+  ...[-8.6,-5,-1.4].map((x): BoxDetail => ["#292228", [x,1.87,-8.084], [2.87,2.94,.066]]),
+];
+
+const galleryAccentLights: BoxDetail[] = [
+  ...[-9.93,-6.64,-3.36,-.09].map((x): BoxDetail => ["#dcab70", [x,1.84,-8.04], [.014,2.76,.014]]),
+  ["#f1cd94", [-5,3.45,-8.041], [9.86,.027,.019]],
+];
+
+export function GalleryBackdrop() {
+  return <>
+    <DetailBoxes pieces={galleryBackdrop} metalness={.32} roughness={.5} />
+    <DetailBoxes pieces={galleryAccentLights} luminous />
+  </>;
+}
+
+const atelierBackdrop: BoxDetail[] = [
+  ["#3c1c25", [5.5,1.79,-8.18], [9.73,3.2,.13]],
+  ["#1c1b20", [5.5,.24,-8.09], [9.77,.45,.14]],
+  [gold, [5.5,.484,-8.01], [9.82,.022,.018]],
+  ...[2.2,4.4,6.6,8.8].flatMap((x): BoxDetail[] => [
+    ["#191a20", [x,1.88,-8.075], [1.96,2.55,.101]],
+    ["#492733", [x,1.9,-8.005], [1.72,2.33,.039]],
+    ["#1e2325", [x,2.323,-7.974], [1.46,.655,.032]],
+  ]),
+  ...Array.from({ length: 38 }, (_, index): BoxDetail => [
+    index % 5 === 0 ? "#9c6c47" : "#59313a", [1.03 + index * .239,1.017,-7.976], [.032,.395,.019],
+  ]),
+];
+
+const atelierAccentLights: BoxDetail[] = [
+  ...[2.2,4.4,6.6,8.8].map((x): BoxDetail => ["#ddad6b", [x,3.00,-7.973], [1.55,.027,.021]]),
+  ["#e35a73", [5.5,3.409,-8.09], [9.64,.033,.014]],
+];
+
+export function AtelierBackdrop() {
+  return <>
+    <DetailBoxes pieces={atelierBackdrop} metalness={.24} roughness={.65} />
+    <DetailBoxes pieces={atelierAccentLights} luminous />
+  </>;
 }
 
 export function GalleryStatusLight({ active, animate }: { active: boolean; animate: boolean }) {
@@ -146,7 +248,11 @@ export function GalleryStatusLight({ active, animate }: { active: boolean; anima
   return <group ref={ref} position={[0,-1.22,.128]}>
     <mesh raycast={noRaycast}>
       <boxGeometry args={[active ? 1.28 : .35,.024,.015]} />
-      <meshBasicMaterial color={active ? "#f5d99b" : "#625541"} />
+      <meshBasicMaterial color={active ? "#c8173a" : "#5e4f3b"} />
     </mesh>
+    {active && <mesh position={[0,.022,0]} raycast={noRaycast}>
+      <boxGeometry args={[.72,.01,.015]} />
+      <meshBasicMaterial color="#f5d99b" />
+    </mesh>}
   </group>;
 }

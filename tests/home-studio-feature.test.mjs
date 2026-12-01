@@ -37,10 +37,10 @@ test("studio feature is a server-rendered still that links to /studio with prefe
   assert.match(source, /data-tilt/);
 });
 
-test("studio feature lists exactly the rooms the studio itself uses", async () => {
+test("homepage studio feature highlights the four original rooms without inventing destinations", async () => {
   const source = await read("app/components/HomeStudioFeature.tsx");
   const declared = source.match(/const rooms = \[([^\]]+)\] as const/)?.[1].match(/"([^"]+)"/g)?.map((name) => name.slice(1, -1));
-  assert.deepEqual(declared, Object.values(areaLabels));
+  assert.deepEqual(declared, [areaLabels.reception, areaLabels.gallery, areaLabels.services, areaLabels.consultation]);
 });
 
 test("header and mobile menu share one primary navigation with Studio between Work and Services", async () => {

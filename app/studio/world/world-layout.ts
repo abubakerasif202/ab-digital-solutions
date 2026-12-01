@@ -3,6 +3,7 @@
 // +x travellers use the near lane (smaller z, kerb side of the studio), -x travellers the far lane.
 export const layout = {
   facadeZ: 9,
+  lift: { x: .5, z: 7.25 },
   door: { x: -0.5, width: 2.2, height: 2.9 },
   footpath: { z0: 9.6, z1: 12, y: 0.12 },
   pedestrianLanes: { z0: 9.95, z1: 10.55 }, // leave a separate wildlife corridor

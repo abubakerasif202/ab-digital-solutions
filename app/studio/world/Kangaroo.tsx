@@ -6,17 +6,40 @@ import { useSceneClock } from "./SceneClock";
 import { worldState } from "./worldState";
 import { createKangaroo, GROUND_Y } from "./sim/kangaroo-behavior";
 import { createShadowGeometry, createShadowMaterial } from "./contact-shadow";
+import { mulberry32 } from "./sim/rng";
 import type { KangarooPose } from "./sim/kangaroo-behavior";
 
 type Vec = [number, number, number];
 
+function createCoatTexture() {
+  const width = 32, height = 64;
+  const pixels = new Uint8Array(width * height * 4);
+  const random = mulberry32(1406);
+  for (let x = 0; x < width; x++) {
+    const strand = random() * 20;
+    for (let y = 0; y < height; y++) {
+      const grain = Math.round(225 + strand + random() * 10);
+      pixels.set([grain, grain, grain, 255], (y * width + x) * 4);
+    }
+  }
+  const texture = new THREE.DataTexture(pixels, width, height);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.generateMipmaps = true;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+
 /** Procedural red kangaroo (about 1.5 m standing) built from shared unit spheres; faces +z in its own frame. */
 export function createKangarooRig() {
   const sphere = new THREE.SphereGeometry(1, 14, 10);
+  const coat = createCoatTexture();
   const mats = {
-    fur: new THREE.MeshStandardMaterial({ color: "#a4573a", roughness: 0.92 }),
-    dark: new THREE.MeshStandardMaterial({ color: "#6d3b2b", roughness: 0.9 }),
-    cream: new THREE.MeshStandardMaterial({ color: "#e3d3b5", roughness: 0.95 }),
+    fur: new THREE.MeshStandardMaterial({ color: "#a4573a", map: coat, roughness: 0.92 }),
+    dark: new THREE.MeshStandardMaterial({ color: "#6d3b2b", map: coat, roughness: 0.9 }),
+    cream: new THREE.MeshStandardMaterial({ color: "#e3d3b5", map: coat, roughness: 0.95 }),
     black: new THREE.MeshStandardMaterial({ color: "#161010", roughness: 0.4 }),
     inner: new THREE.MeshStandardMaterial({ color: "#d9b8a0", roughness: 0.9 }),
   };
@@ -107,7 +130,7 @@ export function createKangarooRig() {
     arms[1].shoulder.rotation.x = -p.armR; arms[1].elbow.rotation.x = -p.elbowR;
     tail1.rotation.x = p.tail1; tail2.rotation.x = p.tail2; tail3.rotation.x = p.tail3;
   };
-  const dispose = () => { sphere.dispose(); Object.values(mats).forEach((m) => m.dispose()); shadowGeometry.dispose(); shadowMaterial.dispose(); };
+  const dispose = () => { sphere.dispose(); coat.dispose(); Object.values(mats).forEach((m) => m.dispose()); shadowGeometry.dispose(); shadowMaterial.dispose(); };
   return { root, shadow, apply, dispose };
 }
 

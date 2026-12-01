@@ -151,8 +151,8 @@
 .areaNav button { min-height: 60px; }
 .areaNav button[aria-pressed="true"] { font-weight: 600; border-bottom-width: 3px; }
 .secondaryControls { gap: 4px 20px; }
-.secondaryControls .quote { margin-left: auto; display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 18px; background: #d8bb83; color: #141312; font-weight: 600; font-size: var(--fs-label); text-decoration: none; }
-.secondaryControls .quote:hover { background: #efdab0; }
+.secondaryControls .quote { margin-left: auto; display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 18px; background: var(--ruby, #B3122E); color: var(--ruby-on, #FFFFFF); border: 1px solid var(--ruby, #B3122E); font-weight: 600; font-size: var(--fs-label); text-decoration: none; transition: background .2s, border-color .2s; }
+.secondaryControls .quote:is(:hover, :focus-visible) { background: var(--ruby-hover, #C8173A); border-color: var(--ruby-hover, #C8173A); }
 .optionsToggle { border: 1px solid #c5aa7855 !important; padding-inline: 14px !important; }
 .optionsToggle[aria-expanded="true"] { background: #d8bb8318 !important; border-color: #d8bb83 !important; }
 .tour { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
@@ -390,4 +390,18 @@
 
 @media (prefers-reduced-motion: reduce) {
   .sceneLayer { transition: none; }
+}
+
+.quality { display: grid; gap: 4px; color: #f5efe4; font: inherit; }
+.quality select { min-height: 44px; padding-inline: 10px; background: #1d1b22; color: #f5efe4; border: 1px solid #a68b59; font: inherit; }
+.walkMap { position: absolute; z-index: 2; top: 67px; right: 18px; width: 68px; height: 64px; border: 1px solid #aa8b58; background: linear-gradient(90deg, transparent 49%, #a68b5960 50%, transparent 51%), linear-gradient(transparent 42%, #a68b5960 43%, transparent 44%, transparent 84%, #a68b5980 85%, transparent 86%), #100e16f0; }
+.walkMapControl { position: absolute; inset: 0; border: 0; padding: 0; background: transparent; cursor: crosshair; }
+.walkMapControl:focus-visible { outline: 2px solid #f2d69c; outline-offset: 3px; }
+.walkMapImage { position: absolute; inset: 0; }
+.walkMarker { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #f2d69c; box-shadow: 0 0 6px #f2d69c; transform: translate(-50%, -50%); }
+.floorRooms [aria-current="location"] { box-shadow: inset 0 0 0 2px #d4af65; }
+.walkExit { position: absolute; top: 76px; right: 102px; z-index: 2; }
+@media (max-width: 520px) {
+  .walkMap { top: 104px; }
+  .walkExit { top: 110px; }
 }

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import { initialStudioState, studioReducer } from "../app/studio/studio-state.ts";
 import { AnimationScheduler, MAX_STEP } from "../app/studio/world/sim/scheduler.ts";
 import { canvasPixelRatio, pickTier, shouldDowngrade, tierConfig, DOWNGRADE_WINDOW } from "../app/studio/world/sim/quality.ts";
@@ -33,15 +34,15 @@ test("arrival camera is continuous, bounded in time and ends on the reception we
     for (let t = 0.05; t <= ARRIVAL_SECONDS; t += 0.05) {
       const pose = arrivalPose(t, portrait);
       const step = Math.hypot(...pose.position.map((v, i) => v - previous.position[i]));
-      assert.ok(step < 1.2, `jump ${step.toFixed(2)} m at ${t}s (portrait=${portrait})`);
-      assert.ok(pose.position[1] > 1.4 && pose.position[1] < 3, "stays at human or low establishing height");
+      assert.ok(step < (t < 4 ? 1.8 : 1.2), `jump ${step.toFixed(2)} m at ${t}s (portrait=${portrait})`);
+      assert.ok(pose.position[1] > 1.4 && pose.position[1] <= 34, "bounded between human and elevated establishing height");
       previous = pose;
     }
     assert.deepEqual(arrivalPose(99, portrait).position, arrivalPose(ARRIVAL_SECONDS, portrait).position);
   }
   const end = arrivalPose(ARRIVAL_SECONDS, true);
   assert.deepEqual(end.position.map((v) => +v.toFixed(2)), [-.5, 1.8, 8.2]);
-  assert.ok(SUMMON_KANGAROO_AT < 3 && GREET_AT < ARRIVAL_SECONDS && ARRIVAL_SECONDS <= 15, "purposeful, not long");
+  assert.ok(arrivalPose(0, false).position[1] >= 25 && SUMMON_KANGAROO_AT < 6 && GREET_AT < ARRIVAL_SECONDS && ARRIVAL_SECONDS <= 18, "purposeful, not long");
 });
 
 test("scheduler bounds delta, throttles slow systems, rests when idle and wakes on input", () => {
@@ -89,4 +90,11 @@ test("renderer caps software fill rate and respects quality on high-DPR phones",
   assert.ok(1440 * 708 * ratio ** 2 <= 105001);
   assert.equal(canvasPixelRatio({ width: 390, height: 460, deviceDpr: 3, tier: "low", software: false }), 1);
   assert.equal(canvasPixelRatio({ width: 390, height: 460, deviceDpr: 3, tier: "high", software: false }), 1.5);
+});
+
+test("demand-rendered studio uses display cadence rather than draw cadence to downshift", () => {
+  const scene = readFileSync(new URL("../app/studio/scene/StudioScene.tsx", import.meta.url), "utf8");
+  assert.match(scene, /frameloop=\{visible \? "demand"/);
+  assert.match(scene, /<SceneClock\b[^>]+onDowngrade=\{downgrade\}/);
+  assert.doesNotMatch(scene, /<PerformanceMonitor\b/, "intentional idle or budgeted draws are not dropped display frames");
 });

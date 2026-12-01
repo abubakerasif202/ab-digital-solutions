@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import * as THREE from "three";
 import sharp from "sharp";
+import { areaLabels, areaOrder } from "../../app/studio/studio-state.ts";
 import { studioProjects } from "../../app/studio/studio-data.ts";
 // Exercise WebGL in full Chromium, including its production compositor.
 test.use({ channel: "chromium" });
@@ -116,7 +117,7 @@ test("WebGL context loss preserves HTML functionality", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Try 3D again" })).toBeVisible();
 });
 
-test("no WebGL, reduced motion and slow connections keep usable fallback", async ({ browser }) => {
+test("unsupported WebGL falls back, while reduced motion and data saving keep 3D available", async ({ browser }) => {
   for (const fallback of ["no-webgl", "reduced-motion", "save-data", "2g"]) {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: fallback === "reduced-motion" ? "reduce" : "no-preference" });
     const page = await context.newPage(); await intercept(page);
@@ -131,8 +132,14 @@ test("no WebGL, reduced motion and slow connections keep usable fallback", async
     if (fallback === "no-webgl") {
       await page.getByRole("button", { name: "Enter the Studio" }).click();
       await expect(mode(page)).toHaveAttribute("data-mode", "failed", { timeout: 25000 });
-    } else await expect(page.getByRole("button", { name: "Enter the Studio" })).toHaveCount(0);
-    await expect(page.locator("canvas")).toHaveCount(0); await space(page, "Services atelier");
+      await expect(page.locator("canvas")).toHaveCount(0);
+    } else {
+      await page.getByRole("button", { name: "Enter the Studio" }).click();
+      if (fallback === "reduced-motion") await expect(mode(page)).toHaveAttribute("data-mode", "explore", { timeout: 30_000 });
+      else await expect(mode(page)).toHaveAttribute("data-mode", /arrival|intro|explore/, { timeout: 30_000 });
+      await expect(page.locator("canvas")).toHaveCount(1);
+    }
+    await space(page, "Services atelier");
     await expect(page.getByRole("list", { name: "Services" }).getByRole("button")).toHaveCount(7);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: `${output}/390-${fallback}.png` }); await context.close();
@@ -224,12 +231,12 @@ test("idle rendering stops; physical display opens its project; wheel scrolls", 
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(scroll);
 });
 
-test("guided tour visits four spaces and finishes with a genuine quote link", async ({ page }) => {
+test("guided tour visits every registered space and finishes with a genuine quote link", async ({ page }) => {
   await page.goto("/studio", { waitUntil: "networkidle" }); await enter(page);
   await page.getByRole("button", { name: "Guided tour", exact: true }).click();
   const caption = page.locator('[class*="sceneCaption"]');
-  for (const name of ["Reception", "Portfolio gallery", "Services atelier", "Consultation lounge"]) {
-    await expect(caption).toContainText(name, { timeout: 9000 });
+  for (const area of areaOrder) {
+    await expect(caption).toContainText(areaLabels[area], { timeout: 9000 });
   }
   await expect(page.locator("#studio-panel-heading")).toHaveText("Tell us what you’re building.", { timeout: 9000 });
   await expect(page.locator("aside").getByRole("link", { name: "Start a project" })).toHaveAttribute("href", "/contact");

@@ -91,6 +91,28 @@ test("batched eyes still close when the facial rig blinks", () => {
   kit.dispose();
 });
 
+test("iris tracking moves inside the eye rig while preserving the eyelid position", () => {
+  const kit = createHumanoidKit();
+  try {
+    const rig = createHumanoid(kit, CAST.receptionist);
+    const figure = rig.root.children.find(object => object.isSkinnedMesh);
+    const eyes = figure.skeleton.bones.find(bone => Math.abs(bone.position.z - .086) < 1e-8);
+    const iris = eyes.children.find(bone => Math.abs(bone.position.z - .0082) < 1e-8);
+    const eyePosition = eyes.position.clone();
+    const pose = createPose();
+    pose.gazeYaw = .65;
+    pose.gazePitch = -.45;
+    rig.apply(pose);
+    assert.ok(iris.position.x > 0 && iris.position.y > 0);
+    assert.ok(eyes.position.equals(eyePosition));
+    rig.apply(createPose());
+    assert.equal(iris.position.x, 0);
+    assert.ok(Math.abs(iris.position.y) < 1e-9);
+  } finally {
+    kit.dispose();
+  }
+});
+
 test("contact shadows stay on the floor under the figure and outside the skinned mesh", () => {
   const kit = createHumanoidKit();
   const rig = createHumanoid(kit, CAST.walker, { shadowRadius: .4 });
@@ -122,5 +144,42 @@ test("staff clothing is distinguishable from skin so no figure reads as a bare m
   for (const [name, a] of Object.entries(CAST)) {
     const ratio = (Math.max(luminance(a.top), luminance(a.skin)) + .05) / (Math.min(luminance(a.top), luminance(a.skin)) + .05);
     assert.ok(ratio >= 1.5, `${name}: top ${a.top} against skin ${a.skin} is ${ratio.toFixed(2)}:1`);
+  }
+});
+
+test("the batched head has carved eye sockets and a continuous projected nose bridge", () => {
+  const kit = createHumanoidKit();
+  try {
+    const rig = createHumanoid(kit, CAST.receptionist);
+    const figure = rig.root.children.find(object => object.isSkinnedMesh);
+    const geometry = figure.geometry;
+    const positions = geometry.getAttribute("position");
+    const colours = geometry.getAttribute("color");
+    const skin = new THREE.Color(CAST.receptionist.skin);
+    const triangle = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+    const hit = new THREE.Vector3();
+    const ray = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, 0, -1));
+    const skinDepth = (x, y) => {
+      ray.origin.set(x, y, 1);
+      let nearest = -Infinity;
+      for (let i = 0; i < positions.count; i += 3) {
+        if (Math.abs(colours.getX(i) - skin.r) > 1e-5) continue;
+        triangle.forEach((point, offset) => point.fromBufferAttribute(positions, i + offset));
+        const result = ray.intersectTriangle(...triangle, true, hit);
+        if (result) nearest = Math.max(nearest, result.z);
+      }
+      assert.ok(Number.isFinite(nearest), "sample intersects continuous skin");
+      return nearest;
+    };
+    // Neutral receptionist in root-local metres; positive z faces the visitor.
+    const eye = skinDepth(.034, 1.592);
+    assert.ok(eye < .09, `skin should sit behind the .095 m eyelid front, got ${eye}`);
+    const glabella = skinDepth(0, 1.605);
+    const bridge = skinDepth(0, 1.583);
+    const tip = skinDepth(0, 1.565);
+    assert.ok(bridge > glabella + .005 && tip > bridge + .004, "forehead, bridge and tip project progressively");
+    assert.ok(tip > .117 && tip < .13, `expected nose projection in .117-.13 m, got ${tip}`);
+  } finally {
+    kit.dispose();
   }
 });

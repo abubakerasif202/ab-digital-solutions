@@ -1,7 +1,9 @@
 import type { AnimalId } from "./world/sim/wildlife";
 
-export type Area = "reception" | "gallery" | "services" | "consultation";
-export const areaLabels = { reception: "Reception", gallery: "Portfolio gallery", services: "Services atelier", consultation: "Consultation lounge" } as const;
+import { departments, type Department } from "./departments";
+
+export type Area = "reception" | "gallery" | "services" | "consultation" | Department;
+export const areaLabels = { reception: "Reception", gallery: "Portfolio gallery", services: "Services atelier", consultation: "Consultation lounge", development: departments.development.title, automation: departments.automation.title, marketing: departments.marketing.title, creative: departments.creative.title, rooftop: departments.rooftop.title } as const;
 export type StudioState = {
   mode: "static" | "loading" | "arrival" | "intro" | "explore" | "failed";
   area: Area;
@@ -12,6 +14,7 @@ export type StudioState = {
   tourActive: boolean;
   manual: boolean;
   shot: number;
+  arrivalPaused: boolean;
   outside: boolean;
   /** The visitor chose the still view; the selected room is kept when switching views. */
   still: boolean;
@@ -23,16 +26,16 @@ export type StudioState = {
   animal: AnimalId | null;
 };
 export type StudioEvent =
-  | { type: "ready" | "arrive" | "skip" | "fail" | "close" | "manual" | "tour" | "tourStop" | "reset" | "entrance" | "overview" }
-  | { type: "enter"; keep?: boolean }
+  | { type: "ready" | "arrive" | "skip" | "fail" | "close" | "manual" | "tour" | "tourStop" | "reset" | "entrance" | "overview" | "arrivalPause" | "replay" | "skipMotion" | "walk" }
+  | { type: "enter"; keep?: boolean; reduced?: boolean }
   | { type: "static" }
   | { type: "select"; area: Area }
   | { type: "advance" }
   | { type: "animal"; id: AnimalId | null };
 
-export const areaOrder: Area[] = ["reception", "gallery", "services", "consultation"];
+export const areaOrder: Area[] = ["reception", "gallery", "services", "development", "automation", "marketing", "creative", "rooftop", "consultation"];
 export const initialStudioState: StudioState = {
-  mode: "static", area: "reception", panel: false, tour: false, tourActive: false, manual: false, shot: 0, outside: false, still: false, resume: false, overview: true, animal: null,
+  mode: "static", area: "reception", panel: false, tour: false, tourActive: false, manual: false, shot: 0, arrivalPaused: false, outside: false, still: false, resume: false, overview: true, animal: null,
 };
 const pending = (mode: StudioState["mode"]) => mode === "intro" || mode === "loading" || mode === "arrival";
 
@@ -42,11 +45,15 @@ export function studioReducer(state: StudioState, event: StudioEvent): StudioSta
       // Returning from the still view keeps the room and its panel; a first visit starts from the street.
       return event.keep
         ? { ...state, animal: null, mode: "loading", still: false, resume: true, tour: false, tourActive: false, manual: false, outside: false, overview: false, shot: state.shot + 1 }
-        : { ...initialStudioState, mode: "loading", shot: state.shot + 1 };
+        : { ...initialStudioState, mode: "loading", resume: !!event.reduced, shot: state.shot + 1 };
     case "ready":
       if (state.mode !== "loading") return state;
       return state.resume ? { ...state, mode: "explore", resume: false, shot: state.shot + 1 } : { ...state, mode: "arrival", shot: state.shot + 1 };
-    case "arrive": return state.mode === "arrival" ? { ...state, mode: "intro", shot: state.shot + 1 } : state;
+    case "walk": return { ...state, animal: null, panel: false, tour: false, tourActive: false, manual: false, overview: false, shot: state.shot + 1 };
+    case "skipMotion": return state.mode === "loading" ? { ...state, resume: true } : state.mode === "arrival" || state.mode === "intro" ? { ...state, mode: "explore", shot: state.shot + 1 } : state;
+    case "arrivalPause": return state.mode === "arrival" ? { ...state, arrivalPaused: !state.arrivalPaused } : state;
+    case "replay": return state.mode === "explore" || state.mode === "intro" ? { ...initialStudioState, mode: "arrival", shot: state.shot + 1 } : state;
+    case "arrive": return state.mode === "arrival" && !state.arrivalPaused ? { ...state, mode: "intro", shot: state.shot + 1 } : state;
     case "skip": return pending(state.mode) ? { ...state, mode: "explore", resume: false, shot: state.shot + 1 } : state;
     case "fail": return { ...state, animal: null, mode: "failed", tour: false, tourActive: false, panel: false, resume: false };
     case "static":
