@@ -49,7 +49,7 @@ test("project wall previews follow pointer and keyboard without taking over the 
 
   await links.nth(1).hover();
   await expect(previews.nth(1)).toBeVisible();
-  await expect(previews.nth(1)).toContainText("On Call Trailers");
+  await expect(previews.nth(1)).toContainText("Wild Pest Solutions");
   await expect.poll(() => previews.nth(1).locator("img").evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
   await expect(column).toHaveCSS("animation-play-state", "paused");
 
@@ -69,5 +69,5 @@ test("project wall previews follow pointer and keyboard without taking over the 
   await expect(previews.nth(0)).toBeVisible();
   await expect(column).toHaveCSS("animation-name", "none");
   await links.nth(0).press("Enter");
-  await expect(page).toHaveURL(/\/work\/jufaja-homes$/);
+  await expect(page).toHaveURL(/\/work\/mrk-removals-adelaide$/);
 });

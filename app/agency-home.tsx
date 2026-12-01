@@ -18,7 +18,7 @@ import { SectionEyebrow } from "./components/SectionEyebrow";
 import { HomeServiceGroup } from "./components/HomeServiceGroup";
 import { TickerToggle } from "./components/cinematic/TickerToggle";
 
-const proofSlugs = ["jufaja-homes", "on-call-trailers", "247-inventory-system"];
+const proofSlugs = ["mrk-removals-adelaide", "wild-pest-solutions", "pept-up-labs"];
 const proofProjects: readonly Project[] = proofSlugs.flatMap(slug => projects.filter(project => project.slug === slug));
 
 const bandWords = ["Websites", "Online stores", "Business systems", "Made in Sydney"] as const;
@@ -56,7 +56,7 @@ export default function AgencyHome({ currentYear }: { currentYear: number }) {
               <span className="ruby-title-row ruby-title-row--signature"><em>Real business growth.</em></span>
             </h1>
             <div className="ruby-hero-actionline">
-              <p>Sydney-based digital studio building high-performance websites, AI automation and digital solutions for businesses across Australia.</p>
+              <p>From Sydney, we build websites, online stores, AI automation and digital solutions for businesses across Australia.</p>
               <p className="hero-starting-price">Professional websites from $500 AUD.</p>
               <div className="ruby-hero-actions">
                 <a className="ruby-project-cta" href="#contact"><span>Start Your Project</span><ArrowIcon /></a>
@@ -81,8 +81,6 @@ export default function AgencyHome({ currentYear }: { currentYear: number }) {
           </div>
         </section>
 
-        <PortfolioSection />
-
         <section className="ruby-service-ticker" aria-label="Studio capabilities">
           <TickerToggle />
           <div className="ruby-service-ticker-viewport">
@@ -95,6 +93,8 @@ export default function AgencyHome({ currentYear }: { currentYear: number }) {
             </div>
           </div>
         </section>
+
+        <PortfolioSection />
 
         <section id="services" className="ruby-services" aria-labelledby="services-heading">
           <div className="cinema-shell">

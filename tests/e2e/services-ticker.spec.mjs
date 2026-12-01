@@ -8,7 +8,8 @@ for (const width of [390, 1150]) {
 
     test("preserves placement and wording and loops seamlessly without overflow", async ({ page }) => {
       await page.goto("/");
-      const ticker = page.locator("#work + .ruby-service-ticker:has(+ #services)");
+      // The capabilities band sits directly beneath the hero, ahead of the selected work.
+      const ticker = page.locator(".home-hero + .ruby-service-ticker:has(+ #work)");
       await expect(ticker).toBeVisible();
       // Motion begins only once the pause control has hydrated.
       await expect(ticker.locator(".ruby-service-ticker-control[data-ready]")).toBeEnabled();
