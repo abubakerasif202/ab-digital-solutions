@@ -2,11 +2,14 @@
 
 import { useEffect, useId, useMemo, useRef } from "react";
 import { Block } from "../../scene/Architecture";
+import { useStudioModel } from "../../scene/load-model";
+import { studioModelUrls } from "../../studio-assets";
 import { useSceneClock } from "../SceneClock";
 import { worldState } from "../worldState";
 import { createGreetingCue, createReceptionist } from "../sim/receptionist-behavior";
 import type { VisitorAim } from "../sim/receptionist-behavior";
 import { CAST, createHumanoid, createHumanoidKit } from "./humanoid";
+import { createRocketboxRig } from "./rocketbox-rig";
 import { createScreen, Keyboard, Monitor, OfficeChair } from "./StudioStaff";
 
 const BRASS = "#bca06b", CREAM = "#e8dcc4";
@@ -21,12 +24,18 @@ type Props = {
 };
 
 export function Receptionist({ greeting = false, position = [-6.1, 0.12, 2.95], shelfY = 0.78 }: Props) {
-  const { scheduler } = useSceneClock();
+  const { scheduler, quality } = useSceneClock();
   const id = useId();
   const [px, py, pz] = position;
+  const useAuthored = quality.tier !== "low";
+  const useAuthoredRef = useRef(useAuthored);
+  useEffect(() => { useAuthoredRef.current = useAuthored; }, [useAuthored]);
+
+  const { scene: authoredScene } = useStudioModel(studioModelUrls.charReceptionist);
   const sim = useMemo(() => createReceptionist(20260503), []);
   const kit = useMemo(() => createHumanoidKit(), []);
-  const rig = useMemo(() => { const r = createHumanoid(kit, CAST.receptionist, { shadowRadius: 0.55 }); r.apply(sim.pose); return r; }, [kit, sim]);
+  const fallbackRig = useMemo(() => { const r = createHumanoid(kit, CAST.receptionist, { shadowRadius: 0.55 }); r.apply(sim.pose); return r; }, [kit, sim]);
+  const authoredRig = useMemo(() => { const r = createRocketboxRig(authoredScene, { shadowRadius: 0.55, heightScale: 1 }); r.apply(sim.pose); return r; }, [authoredScene, sim]);
   const screen = useMemo(() => createScreen("dashboard", 11), []);
   const greetingRef = useRef(greeting);
   useEffect(() => { greetingRef.current = greeting; }, [greeting]);
@@ -39,12 +48,13 @@ export function Receptionist({ greeting = false, position = [-6.1, 0.12, 2.95], 
       aim.yaw = Math.atan2(dx, dz);
       aim.pitch = Math.atan2(-(v.y - (py + 1.35)), Math.hypot(dx, dz));
       sim.step(dt, greet(dt, greetingRef.current), aim);
-      rig.apply(sim.pose);
+      if (useAuthoredRef.current) authoredRig.apply(sim.pose);
+      else fallbackRig.apply(sim.pose);
     });
     const offScreen = scheduler.add(`receptionist-screen-${id}`, () => screen.repaint(), 1.1);
     return () => { offSim(); offScreen(); };
-  }, [scheduler, id, sim, rig, screen, px, py, pz]);
-  useEffect(() => () => { kit.dispose(); screen.dispose(); }, [kit, screen]);
+  }, [scheduler, id, sim, authoredRig, fallbackRig, screen, px, py, pz]);
+  useEffect(() => () => { kit.dispose(); authoredRig.dispose(); screen.dispose(); }, [kit, authoredRig, screen]);
 
   const shelf = shelfY - py; // shelf height above her floor
   return <group position={[px, py, pz]}>
@@ -52,15 +62,18 @@ export function Receptionist({ greeting = false, position = [-6.1, 0.12, 2.95], 
     <Monitor texture={screen.texture} position={[0, shelf, 0.8]} rotationY={Math.PI} width={0.5} />
     <Keyboard position={[0, shelf + 0.01, 0.42]} />
     <Block position={[-0.3, shelf + 0.012, 0.44]} size={[0.06, 0.024, 0.1]} color="#3a4147" />
-    {/* Small plant, mug and notepad on the shelf. */}
-    <group position={[0.5, shelf, 0.72]}>
-      <mesh position={[0, 0.05, 0]}><cylinderGeometry args={[0.05, 0.04, 0.1, 12]} /><meshStandardMaterial color={BRASS} metalness={0.7} roughness={0.35} /></mesh>
-      <mesh position={[0, 0.16, 0]} scale={[1, 1.15, 1]}><sphereGeometry args={[0.08, 10, 8]} /><meshStandardMaterial color="#2c4a37" roughness={0.9} /></mesh>
-      <mesh position={[0.05, 0.22, 0.02]}><sphereGeometry args={[0.05, 8, 6]} /><meshStandardMaterial color="#35573f" roughness={0.9} /></mesh>
-    </group>
+    {/* Small mug and notepad on the shelf. */}
     <mesh position={[-0.52, shelf + 0.05, 0.62]}><cylinderGeometry args={[0.038, 0.034, 0.1, 12]} /><meshStandardMaterial color={CREAM} roughness={0.5} /></mesh>
     <Block position={[0.3, shelf + 0.008, 0.5]} size={[0.16, 0.012, 0.22]} color="#d8cdb4" roughness={0.7} />
-    <primitive object={rig.root} />
-    <primitive object={rig.shadow} />
+    <mesh position={[0.48, shelf + 0.05, 0.7]}><cylinderGeometry args={[0.045, 0.038, 0.1, 12]} /><meshStandardMaterial color={BRASS} metalness={0.82} roughness={0.3} /></mesh>
+    {/* Authored 80-bone rigged receptionist on Medium/High/Ultra; procedural fallback on Low. */}
+    <group visible={useAuthored}>
+      <primitive object={authoredRig.root} dispose={null} />
+      <primitive object={authoredRig.shadow} dispose={null} />
+    </group>
+    <group visible={!useAuthored}>
+      <primitive object={fallbackRig.root} dispose={null} />
+      <primitive object={fallbackRig.shadow} dispose={null} />
+    </group>
   </group>;
 }

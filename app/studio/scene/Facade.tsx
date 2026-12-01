@@ -106,5 +106,5 @@ function SlidingDoors({ reduced, walking }: { reduced: boolean; walking: boolean
 
 // Everything the cutaway slab doesn't cover: forecourt and the land between studio and harbour.
 export function Ground() {
-  return <mesh position={[0, -.07, 4]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[240, 88]} /><meshStandardMaterial color="#191b1f" roughness={.92} /></mesh>;
+  return <mesh position={[0, -.07, 4]} rotation={[-Math.PI / 2, 0, 0]} userData={{ studioOcclusion: false }}><planeGeometry args={[240, 88]} /><meshStandardMaterial color="#191b1f" roughness={.92} /></mesh>;
 }

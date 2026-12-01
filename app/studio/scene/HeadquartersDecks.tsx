@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { RoundedBox } from "@react-three/drei";
 import { layout } from "../world/world-layout";
-import { CanvasTexture, SRGBColorSpace, type Group } from "three";
+import { CanvasTexture, SRGBColorSpace, type Group, type PointLight } from "three";
 import { departments, type Department } from "../departments";
-import { Block } from "./Architecture";
+import { Block, MarbleBlock } from "./Architecture";
+import { AuthoredProp } from "./AuthoredProps";
+import { GraniteFloorMaterial, MarbleMaterial, TerraceStoneMaterial } from "./Materials";
 import { Hotspot } from "./Spaces";
 import type { Area } from "../studio-state";
 import { DepartmentFurnishings } from "./DepartmentFurnishings";
 import { DetailBoxes, FixtureShadows, type BoxDetail } from "./RoomDetails";
+import { useSceneClock } from "../world/SceneClock";
 
 const ink = "#121219", gilt = "#d4af65";
 const boards = {
@@ -59,73 +61,31 @@ function Exhibit({ id, interactive, onSelect }: { id: Exclude<Department, "rooft
   const { x, z, accent, title } = departments[id];
   return <group position={[x, 0, z]}>
     <DepartmentFurnishings id={id} />
-    <Block position={[0, 2.15, -1.983]} size={[3.64, 1.88, .106]} color={gilt} metalness={.72} roughness={.37} />
+    <Block position={[0, 2.15, -1.983]} size={[3.64, 1.88, .106]} color={gilt} metalness={.76} roughness={.32} />
     <ExhibitScreen id={id} onOpen={interactive ? () => onSelect(id) : undefined} />
     <Block position={[0, .43, -1.67]} size={[2.41, .77, .6]} color={ink} metalness={.28} roughness={.55} />
-    <Block position={[0, .84, -1.67]} size={[2.5, .05, .64]} color="#77604c" metalness={.35} roughness={.44} />
-    <mesh position={[0, .73, -1.365]}><boxGeometry args={[2.18, .025, .014]} /><meshBasicMaterial color={accent} /></mesh>
+    <MarbleBlock position={[0, .84, -1.67]} size={[2.5, .055, .64]} />
+    <mesh position={[0, .73, -1.365]} userData={{ studioOcclusion: false }}><boxGeometry args={[2.18, .025, .014]} /><meshBasicMaterial color={accent} /></mesh>
     <Hotspot area={id} label={title} position={[0, .66, -.5]} onSelect={onSelect} />
   </group>;
 }
 
-const sofaPiping: BoxDetail[] = [
-  ["#bc895d", [0, .48, .475], [4.08, .02, .02]],
-  ["#bc895d", [0, .94, -.301], [3.73, .021, .018]],
-  ...[-1.98, 1.98].map((side): BoxDetail => ["#6c4138", [side, .58, 0], [.19, .28, .9]]),
-];
-
-const terraceLeafClusters = [
-  { offset: [-.25,.13,.015], scale: [.19,.26,.155], color: "#577d67" },
-  { offset: [-.112,.28,.052], scale: [.16,.37,.16], color: "#396756" },
-  { offset: [.008,.405,-.016], scale: [.173,.29,.14], color: "#798f75" },
-  { offset: [.115,.266,.031], scale: [.18,.29,.14], color: "#446e5a" },
-  { offset: [.254,.149,-.008], scale: [.19,.247,.16], color: "#648974" },
-] as const;
-
-function TerracePlanter({ x }: { x: number }) {
-  return <group position={[x, 0, -.728]}>
-    <Block position={[0, .24, 0]} size={[.885,.48,.545]} color="#484447" metalness={.24} roughness={.68} />
-    <Block position={[0, .48, 0]} size={[.925,.038,.572]} color="#a39580" metalness={.18} roughness={.59} />
-    <group position={[0, .53, 0]}>
-      {terraceLeafClusters.map(({ offset, scale, color }) => <mesh key={color} position={offset} scale={scale} rotation={[.15,0,offset[0] * -2.35]}>
-        <icosahedronGeometry args={[1,1]} />
-        <meshStandardMaterial color={color} roughness={.85} />
-      </mesh>)}
-    </group>
-  </group>;
-}
-
-function TerraceSeating({ x }: { x: number }) {
+function TerraceSeating({ x, rich }: { x: number; rich: boolean }) {
   return <group position={[x, 0, -4.6]}>
-    <Block position={[0, .18, 0]} size={[4.12, .36, .97]} color="#24171d" metalness={.36} />
-    <RoundedBox args={[4.19, .58, .24]} radius={.105} smoothness={2} position={[0, .67, -.44]}><meshStandardMaterial color="#66152d" roughness={.88} /></RoundedBox>
-    {[-1.39, 0, 1.39].map((offset) => <RoundedBox key={offset} args={[1.35, .19, .91]} radius={.075} smoothness={2} position={[offset, .43, .03]}><meshStandardMaterial color="#543041" roughness={.84} /></RoundedBox>)}
-    <DetailBoxes pieces={sofaPiping} metalness={.35} />
-    {[-1.46, 1.46].map((offset) => <RoundedBox key={offset} position={[offset, .68, -.24]} rotation={[-.21, 0, offset * .08]} args={[.42, .43, .15]} radius={.06} smoothness={1}>
-      <meshStandardMaterial color={offset > 0 ? "#bd8e64" : "#a14952"} roughness={.9} />
-    </RoundedBox>)}
-    <Block position={[0, .2, 1.47]} size={[1.56, .4, .74]} color="#27272b" metalness={.22} />
-    <Block position={[0, .435, 1.47]} size={[2.04, .075, 1.02]} color="#a69384" metalness={.12} roughness={.64} />
-    <mesh position={[.45, .579, 1.44]}><cylinderGeometry args={[.135, .09, .225, 10]} /><meshStandardMaterial color="#ece0ca" roughness={.48} /></mesh>
-    <mesh position={[.45, .734, 1.44]}><dodecahedronGeometry args={[.16]} /><meshStandardMaterial color="#477563" roughness={.82} /></mesh>
-    <TerracePlanter x={x < 0 ? -1.62 : 1.62} />
+    {/* Authentic Poly Haven CC0 luxury ruby-upholstered terrace sofa + modern coffee table */}
+    <AuthoredProp model="terraceSofa" position={[0, 0.025, -0.22]} rotation={[0, 0, 0]} scale={[0.92, 0.92, 0.84]} />
+    <AuthoredProp model="coffeeTable" position={[0, 0.025, 1.72]} rotation={[0, 0, 0]} scale={0.86} />
+    <AuthoredProp model="brassVase" position={[0.38, 0.41, 1.7]} scale={0.72} visible={rich} />
+    <AuthoredProp model="indoorPlant" position={[x < 0 ? -2.35 : 2.35, 0.025, -0.45]} scale={1.05} visible={rich} />
+    <AuthoredProp model="indoorPlant" position={[x < 0 ? 2.25 : -2.25, 0.025, -0.65]} scale={0.85} visible={rich} />
   </group>;
 }
 
 const roofConsole: BoxDetail[] = [
-  ["#3c1c27", [0, .47, -.055], [4.42, .94, .97]],
-  ["#af8d69", [0, .98, -.055], [4.55, .095, 1.045]],
+  ["#361923", [0, .47, -.055], [4.42, .94, .97]],
   ["#bd9966", [0, .161, .438], [4.3, .027, .016]],
   ...Array.from({ length: 25 }, (_, index): BoxDetail => [
-    index % 4 === 0 ? "#966f4c" : "#614237", [(index - 12) * .17, .556, .437], [.083, .66, .032],
-  ]),
-];
-
-const terracePaving: BoxDetail[] = [
-  ["#625852", [0, .011, -4.46], [17.65,.022,4.02]],
-  // The ribs are separate stone pieces in the same draw as the mortar bed.
-  ...Array.from({ length: 28 }, (_, index): BoxDetail => [
-    index % 5 === 0 ? "#61534c" : "#544942", [(index - 13.5) * .625,.02,-4.46], [.602,.009,3.963],
+    index % 4 === 0 ? "#c49d62" : "#5e3e33", [(index - 12) * .17, .556, .437], [.083, .66, .032],
   ]),
 ];
 
@@ -136,17 +96,46 @@ const terraceShadows = [
 ] as const;
 
 function Deck({ floor }: { floor: number }) {
+  const isRoof = floor > 10;
   return <>
-    {/* The open roof slab is matte so the harbour key lights do not form a mirror hotspot near the camera. */}
-    <Block position={[0, -.18, 0]} size={[22, .36, 17.2]} color="#19171d" metalness={floor > 10 ? .3 : .6} roughness={floor > 10 ? .62 : .22} />
+    {/* Honed dark granite PBR slab on Level 1, matte architectural basalt on open roof (no mirror hotspot). */}
+    <mesh position={[0, -.18, 0]}>
+      <boxGeometry args={[22, .36, 17.2]} />
+      <GraniteFloorMaterial color={isRoof ? "#9aa0a8" : "#c6ccd4"} roughness={isRoof ? 0.72 : 0.48} />
+    </mesh>
     {[-8.45, 8.45].map((z) => <group key={z}>
-      <Block position={[0, .94, z]} size={[22, .1, .12]} color={gilt} metalness={.8} />
-      <mesh position={[0, .44, z]}><boxGeometry args={[21.9, .91, .03]} /><meshPhysicalMaterial color="#a0bec7" transparent opacity={.2} depthWrite={false} roughness={.1} /></mesh>
+      <Block position={[0, .94, z]} size={[22, .1, .12]} color={gilt} metalness={.84} />
+      <mesh position={[0, .44, z]}><boxGeometry args={[21.9, .91, .03]} /><meshPhysicalMaterial color="#a0bec7" transparent opacity={.18} depthWrite={false} roughness={.08} /></mesh>
+      {isRoof && <mesh position={[0, .05, z - Math.sign(z) * .1]} userData={{ studioOcclusion: false }}><boxGeometry args={[21.6, .016, .022]} /><meshBasicMaterial color="#f0ca86" /></mesh>}
     </group>)}
     {[-10.9, 10.9].map((x) => <Block key={x} position={[x, .62, 0]} size={[.1, 1.24, 17.2]} color="#30252b" metalness={.52} />)}
-    {[-7.2, 0, 7.2].map((x) => <Block key={x} position={[x, .009, 0]} size={[.028, .018, 16.6]} color={gilt} metalness={.84} />)}
-    <pointLight position={[0, 4.4, 2]} intensity={floor > 10 ? 22 : 48} distance={19} color="#ffe1ac" />
+    {[-7.2, 0, 7.2].map((x) => <Block key={x} position={[x, .009, 0]} size={[.028, .018, 16.6]} color={gilt} metalness={.86} />)}
   </>;
+}
+
+const deckLights = { upper: { y: 6 + 4.4, intensity: 48 }, roof: { y: 11.5 + 4.4, intensity: 22 } } as const;
+const deckVisible = {
+  upper: (y: number) => y >= 5.65 && y < 12.4,
+  roof: (y: number, area: Area) => y >= 10.9 && (y < 20 || area === "rooftop"),
+};
+
+/**
+ * The deck point light, mounted with the base lighting before any warmup stage. A hidden light leaves
+ * three's light count, which changes every program key and relinks the whole scene mid-transition. One
+ * always-visible light moves to the deck in view instead: every shader carries one extra light, not two
+ * (three unrolls a block per light, so each light lengthens every program's compile). Where both decks
+ * are drawn (camera y 10.9–12.4, in the lift) the camera is nearer the roof, so the roof keeps the light.
+ */
+export function DeckLights({ area }: { area: Area }) {
+  const light = useRef<PointLight>(null);
+  useFrame(({ camera }) => {
+    if (!light.current) return;
+    const y = camera.position.y;
+    const deck = deckVisible.roof(y, area) ? deckLights.roof : deckVisible.upper(y) ? deckLights.upper : null;
+    light.current.intensity = deck ? deck.intensity : 0;
+    if (deck) light.current.position.y = deck.y;
+  });
+  return <pointLight ref={light} position={[0, deckLights.upper.y, 2]} intensity={0} distance={19} color="#ffe1ac" />;
 }
 
 function LiftCabin() {
@@ -170,10 +159,12 @@ function LiftCabin() {
 }
 
 export function HeadquartersDecks({ area, onSelect }: { area: Area; onSelect: (area: Area) => void }) {
+  const { quality } = useSceneClock();
+  const rich = quality.tier !== "low";
   const upper = useRef<Group>(null), roof = useRef<Group>(null);
   useFrame(({ camera }) => {
-    if (upper.current) upper.current.visible = camera.position.y >= 5.65 && camera.position.y < 12.4;
-    if (roof.current) roof.current.visible = camera.position.y >= 10.9 && (camera.position.y < 20 || area === "rooftop");
+    if (upper.current) upper.current.visible = deckVisible.upper(camera.position.y);
+    if (roof.current) roof.current.visible = deckVisible.roof(camera.position.y, area);
   });
   return <>
     <LiftCabin />
@@ -183,10 +174,21 @@ export function HeadquartersDecks({ area, onSelect }: { area: Area; onSelect: (a
     </group>
     <group ref={roof} position={[0, 11.5, 0]} visible={false}>
       <Deck floor={11.5} />
-      <DetailBoxes pieces={terracePaving} metalness={.08} roughness={.84} />
-      <FixtureShadows fixtures={terraceShadows} height={.027} />
-      {[-6.8, 6.8].map((x) => <TerraceSeating key={x} x={x} />)}
-      <group position={[0, 0, -4.6]}><DetailBoxes pieces={roofConsole} metalness={.19} roughness={.57} /></group>
+      {/* Honed Sydney sandstone rooftop terrace paving (Poly Haven CC0 PBR) raised above deck inlay to prevent z-fighting */}
+      <mesh position={[0, .022, -4.46]}>
+        <boxGeometry args={[17.8, .016, 4.35]} />
+        <TerraceStoneMaterial />
+      </mesh>
+      <Block position={[0, .031, -2.28]} size={[17.85, .008, .03]} color={gilt} metalness={.85} />
+      <Block position={[0, .031, -6.64]} size={[17.85, .008, .03]} color={gilt} metalness={.85} />
+      <FixtureShadows fixtures={terraceShadows} height={.033} />
+      {[-6.8, 6.8].map((x) => <TerraceSeating key={x} x={x} rich={rich} />)}
+      <group position={[0, 0, -4.6]}>
+        <DetailBoxes pieces={roofConsole} metalness={.22} roughness={.52} />
+        <mesh position={[0, .98, -.055]}><boxGeometry args={[4.56, .095, 1.05]} /><MarbleMaterial /></mesh>
+        <AuthoredProp model="brassVase" position={[1.45, 1.03, -.05]} scale={0.85} visible={rich} />
+        <AuthoredProp model="botanicalFeature" position={[-1.45, 1.03, -.05]} scale={0.55} visible={rich} />
+      </group>
       <Hotspot area="rooftop" label="Start a project from the rooftop" position={[0, 1.25, -2.5]} onSelect={onSelect} />
     </group>
   </>;

@@ -1,0 +1,81 @@
+{
+ "windows": 359,
+ "raycastTotalMs": 60,
+ "windowsWithRaycastOver8ms": 4,
+ "topRaycast": [
+  {
+   "atMs": 2167,
+   "busy": 16.7,
+   "raycast": 13.1,
+   "program": 0
+  },
+  {
+   "atMs": 2183,
+   "busy": 16.4,
+   "raycast": 11.5,
+   "program": 0
+  },
+  {
+   "atMs": 3133,
+   "busy": 16.3,
+   "raycast": 10.4,
+   "program": 0
+  },
+  {
+   "atMs": 2200,
+   "busy": 16.7,
+   "raycast": 8.2,
+   "program": 0
+  },
+  {
+   "atMs": 2150,
+   "busy": 16.7,
+   "raycast": 7.6,
+   "program": 0
+  },
+  {
+   "atMs": 3117,
+   "busy": 6,
+   "raycast": 4.7,
+   "program": 0
+  }
+ ],
+ "topBusy": [
+  {
+   "atMs": 383,
+   "busy": 23.7,
+   "raycast": 0,
+   "program": 0
+  },
+  {
+   "atMs": 417,
+   "busy": 20,
+   "raycast": 0,
+   "program": 0
+  },
+  {
+   "atMs": 500,
+   "busy": 17.6,
+   "raycast": 0,
+   "program": 2.4
+  },
+  {
+   "atMs": 300,
+   "busy": 17.5,
+   "raycast": 0,
+   "program": 0
+  },
+  {
+   "atMs": 350,
+   "busy": 17.4,
+   "raycast": 0,
+   "program": 0
+  },
+  {
+   "atMs": 1100,
+   "busy": 17.1,
+   "raycast": 0.6,
+   "program": 0
+  }
+ ]
+}

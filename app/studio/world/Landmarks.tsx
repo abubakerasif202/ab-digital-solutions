@@ -7,6 +7,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { useSceneClock } from "./SceneClock";
 import { layout } from "./world-layout";
 import { mulberry32 } from "./sim/rng";
+import { disposeAfterNextFrames } from "./deferred-dispose";
 
 /** Nocturnal Sydney harbour haze colour for `scene.fog` and the horizon. Landmarks bake their own haze and ignore fog. */
 export const skyFog = "#0b0e16";
@@ -48,6 +49,17 @@ function createBag() {
       g.translate(...pos);
       this.add(g, color);
     },
+    strut(from: [number, number, number], to: [number, number, number], radius: number, color: THREE.Color, segs = 5) {
+      const a = new THREE.Vector3(...from), b = new THREE.Vector3(...to);
+      const dir = b.clone().sub(a);
+      const len = dir.length();
+      if (len < 1e-4) return;
+      const g = new THREE.CylinderGeometry(radius, radius, len, segs);
+      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      g.applyQuaternion(q);
+      g.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2);
+      this.add(g, color);
+    },
     build() { return list.length ? mergeGeometries(list) : null; },
     dispose() { list.forEach((g) => g.dispose()); list.length = 0; },
   };
@@ -57,16 +69,17 @@ function buildSky() {
   const geometry = new THREE.SphereGeometry(SKY_RADIUS, 48, 40);
   const stops: Array<[number, THREE.Color]> = [
     [-1, new THREE.Color(skyFog)],
-    [-0.04, new THREE.Color("#141522")],
-    [0, new THREE.Color("#2a1921")],
-    [0.08, new THREE.Color("#1d1724")],
-    [0.24, new THREE.Color("#101421")],
-    [0.55, new THREE.Color("#090b13")],
-    [1, new THREE.Color("#05060a")],
+    [-0.04, new THREE.Color("#161524")],
+    [0, new THREE.Color("#361d28")],
+    [0.07, new THREE.Color("#261a2c")],
+    [0.2, new THREE.Color("#121728")],
+    [0.5, new THREE.Color("#090c17")],
+    [1, new THREE.Color("#04060b")],
   ];
-  const horizonGlow = new THREE.Color("#c9814b");
-  const rubyWash = new THREE.Color("#8a152c");
-  const sun = new THREE.Vector3(0.28, 0.08, -0.96).normalize();
+  const horizonGlow = new THREE.Color("#d98b52");
+  const rubyWash = new THREE.Color("#9e1834");
+  const duskBlue = new THREE.Color("#253758");
+  const sun = new THREE.Vector3(0.32, 0.07, -0.94).normalize();
   const position = geometry.getAttribute("position");
   const colors = new Float32Array(position.count * 3);
   const dir = new THREE.Vector3();
@@ -77,9 +90,10 @@ function buildSky() {
     while (k < stops.length - 1 && dir.y > stops[k][0]) k++;
     const [t0, c0] = stops[k - 1], [t1, c1] = stops[k];
     color.copy(c0).lerp(c1, smooth(t0, t1, dir.y));
-    const horizonBand = 1 - smooth(0, 0.32, Math.abs(dir.y));
-    color.lerp(horizonGlow, Math.pow(Math.max(0, dir.dot(sun)), 5) * 0.24 * horizonBand);
-    color.lerp(rubyWash, Math.pow(Math.max(0, -dir.z), 3) * 0.14 * horizonBand);
+    const horizonBand = 1 - smooth(0, 0.34, Math.abs(dir.y));
+    color.lerp(horizonGlow, Math.pow(Math.max(0, dir.dot(sun)), 4.5) * 0.3 * horizonBand);
+    color.lerp(rubyWash, Math.pow(Math.max(0, -dir.z), 2.8) * 0.16 * horizonBand);
+    color.lerp(duskBlue, smooth(0.06, 0.28, dir.y) * (1 - smooth(0.28, 0.62, dir.y)) * 0.14);
     colors.set([color.r, color.g, color.b], i * 3);
   }
   geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
@@ -87,16 +101,17 @@ function buildSky() {
   const mesh = new THREE.Mesh(geometry, material);
   mesh.renderOrder = -1000;
   mesh.frustumCulled = false;
+  mesh.userData.studioOcclusion = false;
   return { mesh, geometry, material };
 }
 
 function buildStars(detail: number) {
-  const count = detail >= 2 ? 220 : detail === 1 ? 140 : 80;
+  const count = detail >= 2 ? 260 : detail === 1 ? 150 : 80;
   const positions = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
   const rng = mulberry32(1932);
-  const warm = new THREE.Color("#f3e0b8");
-  const cool = new THREE.Color("#b7cae6");
+  const warm = new THREE.Color("#f6e4be");
+  const cool = new THREE.Color("#bdd2f0");
   const c = new THREE.Color();
   for (let i = 0; i < count; i++) {
     const theta = rng() * Math.PI * 2;
@@ -105,16 +120,17 @@ function buildStars(detail: number) {
     positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
     positions[i * 3 + 1] = r * Math.cos(phi);
     positions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
-    c.copy(cool).lerp(warm, rng()).multiplyScalar(0.35 + rng() * 0.55);
+    c.copy(cool).lerp(warm, rng()).multiplyScalar(0.35 + rng() * 0.6);
     colors.set([c.r, c.g, c.b], i * 3);
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
   geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-  const material = new THREE.PointsMaterial({ size: 1.5, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: 0.78, fog: false, depthWrite: false, toneMapped: false });
+  const material = new THREE.PointsMaterial({ size: 1.55, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: 0.82, fog: false, depthWrite: false, toneMapped: false });
   const points = new THREE.Points(geometry, material);
   points.renderOrder = -999;
   points.frustumCulled = false;
+  points.userData.studioOcclusion = false;
   return { mesh: points, geometry, material };
 }
 
@@ -123,17 +139,17 @@ function buildWater() {
   geometry.rotateX(-Math.PI / 2);
   geometry.translate(0, layout.harbour.waterY, layout.harbour.waterZ - 145);
   const time = { value: 0 };
-  // Intersect the reflection ray with planes at the landmark light positions. These are
-  // analytic light envelopes, so the water needs no reflection camera or render target.
+  // Multi-octave harbour wave normal shader with analytic Fresnel landmark + skyline reflections.
   const material = new THREE.ShaderMaterial({
     toneMapped: false,
     uniforms: {
       uTime: time,
-      uDeep: { value: new THREE.Color("#07101a") },
-      uSky: { value: new THREE.Color("#363347") },
-      uGold: { value: new THREE.Color("#dc9a4a") },
-      uRuby: { value: new THREE.Color("#ad2d45") },
-      uOpal: { value: new THREE.Color("#ead8b3") },
+      uDeep: { value: new THREE.Color("#060e18") },
+      uSky: { value: new THREE.Color("#3b354d") },
+      uGold: { value: new THREE.Color("#e8a856") },
+      uRuby: { value: new THREE.Color("#c02948") },
+      uOpal: { value: new THREE.Color("#f0dfc0") },
+      uCyan: { value: new THREE.Color("#4e7ea0") },
     },
     vertexShader: `
       varying vec3 vWorld;
@@ -145,7 +161,7 @@ function buildWater() {
     `,
     fragmentShader: `
       uniform float uTime;
-      uniform vec3 uDeep, uSky, uGold, uRuby, uOpal;
+      uniform vec3 uDeep, uSky, uGold, uRuby, uOpal, uCyan;
       varying vec3 vWorld;
 
       vec2 projectLight(vec3 ray, float shoreZ) {
@@ -159,58 +175,75 @@ function buildWater() {
       void main() {
         float distanceFromCamera = distance(cameraPosition, vWorld);
         vec2 p = vWorld.xz;
-        // Three independent wave directions keep the highlight breakup irregular.
-        float a = cos(dot(p, vec2(0.38, 1.41)) + uTime * 1.7);
-        float b = cos(dot(p, vec2(-0.59, 2.1)) - uTime * 1.15);
-        float c = cos(dot(p, vec2(0.21, 0.57)) + uTime * 0.82);
-        float fine = 1.0 - smoothstep(25.0, 155.0, distanceFromCamera);
-        vec3 normal = normalize(vec3((a * 0.006 - b * 0.007) * fine + c * 0.014,
-          1.0, (a * 0.024 + b * 0.019) * fine + c * 0.031));
+        // Four directional harbour swells create realistic capillary shimmer without reflection render targets.
+        float a = cos(dot(p, vec2(0.36, 1.44)) + uTime * 1.55);
+        float b = cos(dot(p, vec2(-0.62, 2.08)) - uTime * 1.18);
+        float c = cos(dot(p, vec2(0.22, 0.54)) + uTime * 0.78);
+        float d = sin(dot(p, vec2(1.15, -1.72)) + uTime * 2.15);
+        float fine = 1.0 - smoothstep(22.0, 165.0, distanceFromCamera);
+        vec3 normal = normalize(vec3(
+          (a * 0.0065 - b * 0.0075 + d * 0.004) * fine + c * 0.014,
+          1.0,
+          (a * 0.025 + b * 0.02 + d * 0.009) * fine + c * 0.032
+        ));
         vec3 eye = normalize(cameraPosition - vWorld);
         vec3 ray = reflect(-eye, normal);
         float horizon = clamp(1.0 - abs(ray.y), 0.0, 1.0);
-        float fresnel = 0.05 + 0.63 * pow(clamp(1.0 - dot(normal, eye), 0.0, 1.0), 4.0);
+        float fresnel = 0.06 + 0.68 * pow(clamp(1.0 - dot(normal, eye), 0.0, 1.0), 4.0);
         vec3 color = mix(uDeep, uSky, 0.14 + fresnel * horizon);
 
         vec2 opera = projectLight(ray, -150.0);
         vec2 bridge = projectLight(ray, -175.0);
         vec2 city = projectLight(ray, -261.0);
-        float facingShore = smoothstep(0.12, 0.6, -ray.z);
-        float glint = clamp(0.64 + (a + c) * 0.14 + b * 0.07, 0.0, 1.0);
-        vec3 shore = uOpal * envelope(opera, vec2(-50.0, 13.0), vec2(20.0, 18.0)) * 0.74;
-        shore += uGold * envelope(bridge, vec2(42.0, 22.0), vec2(64.0, 3.9)) * 0.75;
-        shore += uRuby * envelope(bridge, vec2(72.0, 20.0), vec2(35.0, 13.0)) * 0.72;
-        shore += uGold * envelope(city, vec2(146.0, 19.0), vec2(83.0, 21.0)) * 0.44;
-        color += shore * facingShore * glint * (0.22 + 0.78 * fresnel);
-        color += uSky * pow(max(0.0, c), 6.0) * fine * 0.11;
+        float facingShore = smoothstep(0.1, 0.58, -ray.z);
+        float glint = clamp(0.62 + (a + c) * 0.16 + b * 0.08 + d * 0.06 * fine, 0.0, 1.15);
+
+        vec3 shore = uOpal * envelope(opera, vec2(-46.0, 14.0), vec2(23.0, 19.0)) * 0.82;
+        shore += uGold * envelope(opera, vec2(-46.0, 5.0), vec2(26.0, 6.0)) * 0.45;
+        shore += uGold * envelope(bridge, vec2(46.0, 22.0), vec2(68.0, 4.2)) * 0.82;
+        shore += uRuby * envelope(bridge, vec2(74.0, 21.0), vec2(36.0, 14.0)) * 0.75;
+        shore += uGold * envelope(city, vec2(128.0, 22.0), vec2(92.0, 24.0)) * 0.52;
+        shore += uCyan * envelope(city, vec2(-120.0, 15.0), vec2(65.0, 16.0)) * 0.24;
+
+        color += shore * facingShore * glint * (0.24 + 0.76 * fresnel);
+        // Subtle organic horizon ripple catchlight (non-periodic)
+        float swell = clamp((a * 0.45 + b * 0.35 + c * 0.2) * 0.5 + 0.5, 0.0, 1.0);
+        color += mix(uSky, uGold, 0.3) * pow(swell, 6.0) * fine * horizon * 0.14;
         gl_FragColor = vec4(color, 1.0);
         #include <colorspace_fragment>
       }
     `,
   });
   const mesh = new THREE.Mesh(geometry, material);
+  mesh.userData.studioOcclusion = false;
   return { mesh, geometry, material, update: (seconds: number) => { time.value = seconds; } };
 }
 
-// Opera-house-like shells: warmly uplit champagne sandstone against the night harbour.
+// Sculpted Sydney Opera House sail shells: ceramic tile ribbing with warm architectural champagne uplighting.
 function addShell(bag: Bag, detail: number, x: number, z: number, height: number, yaw: number, baseY: number) {
-  const theta = 1.3, spread = 0.78;
+  const theta = 1.32, spread = 0.82;
   const radius = height / (1 - Math.cos(theta));
-  const wSeg = detail === 0 ? 6 : detail === 1 ? 14 : 24, hSeg = detail === 0 ? 5 : detail === 1 ? 8 : 14;
+  const wSeg = detail === 0 ? 8 : detail === 1 ? 16 : 26;
+  const hSeg = detail === 0 ? 6 : detail === 1 ? 10 : 16;
   const g = new THREE.SphereGeometry(radius, wSeg, hSeg, Math.PI / 2 - spread / 2, spread, 0, theta);
   const positions = g.getAttribute("position");
   const colors = new Float32Array(positions.count * 3);
-  const top = haze("#f0ece4", 0.13), bottom = haze("#aaa6a1", 0.23), c = new THREE.Color();
+  const crown = haze("#f7f1e5", 0.08);
+  const mid = haze("#e4d8c5", 0.14);
+  const warmBase = haze("#caa47a", 0.18);
+  const c = new THREE.Color();
   for (let iy = 0, i = 0; iy <= hSeg; iy++) for (let ix = 0; ix <= wSeg; ix++, i++) {
     const slope = iy / hSeg;
     const sweep = (1 - slope) ** 2;
-    positions.setX(i, positions.getX(i) + height * 0.43 * sweep);
-    positions.setY(i, positions.getY(i) + height * 0.1 * sweep * (1 - slope));
-    positions.setZ(i, positions.getZ(i) - height * 0.21 * sweep);
+    const ribPhase = Math.sin((ix / wSeg) * Math.PI * (detail >= 2 ? 12 : 6));
+    const ribRelief = detail > 0 ? ribPhase * height * 0.008 * (1 - slope * 0.4) : 0;
+    positions.setX(i, positions.getX(i) + height * 0.44 * sweep);
+    positions.setY(i, positions.getY(i) + height * 0.11 * sweep * (1 - slope));
+    positions.setZ(i, positions.getZ(i) - height * 0.22 * sweep + ribRelief);
     const seam = ix === 0 || ix === wSeg;
-    c.copy(top).lerp(bottom, slope ** 2.4);
-    // Alternating ribs and tile tones read as a continuous ceramic surface at harbour distance.
-    c.multiplyScalar(seam ? 0.73 : detail > 0 && ix % 2 === 1 ? 0.86 : 1);
+    // Warm amber uplight fades gently up the cream-white glossy ceramic sails.
+    c.copy(crown).lerp(mid, smooth(0.15, 0.72, slope)).lerp(warmBase, smooth(0.65, 1.0, slope) * 0.75);
+    c.multiplyScalar(seam ? 0.68 : detail > 0 && ix % 2 === 1 ? 0.91 : 1.0);
     colors.set([c.r, c.g, c.b], i * 3);
   }
   g.setAttribute("color", new THREE.BufferAttribute(colors, 3));
@@ -221,37 +254,76 @@ function addShell(bag: Bag, detail: number, x: number, z: number, height: number
   bag.add(g, null);
 }
 
-function buildOpera(bag: Bag, glow: Bag, detail: number) {
-  const sandstone = haze("#8b7058", 0.24), foyerGlow = new THREE.Color("#c99d63");
-  const masonry = haze("#554539", 0.31);
-  const podiumTop = 6;
-  bag.box([126, 2.5, 112], [-5, -0.7, -18], masonry);
-  bag.box([122, podiumTop, 108], [-5, podiumTop / 2 - 0.2, -18], sandstone);
-  bag.box([122.5, 0.58, 109], [-5, podiumTop - 0.35, -18], haze("#9a8368", 0.25));
-  for (let s = 0; s < 8; s++) {
-    bag.box([80 - s * 0.8, 0.72, 5.2], [-10, 0.56 + s * 0.72, 46 - s * 1.9], s % 2 ? sandstone : masonry);
-  }
-  const shells: Array<[number, number, number, number]> = [
-    [-46, 0, 54, 0.05], [-27, -8, 47, -0.04], [-9, -16, 39, 0.06], [8, -24, 30, -0.05], // concert hall
-    [-36, -40, 44, 0.03], [-17, -48, 37, -0.05], [1, -56, 29, 0.05], // opera theatre, behind
-    [34, 8, 15, 0.1], [44, 14, 11, -0.08], // restaurant shells
-  ];
-  const count = detail === 0 ? 7 : shells.length;
-  const used = detail === 0 ? [0, 1, 2, 3, 4, 5, 7] : shells.map((_, i) => i);
-  for (const i of used.slice(0, count)) { const [x, z, h, yaw] = shells[i]; addShell(bag, detail, x, z, h, yaw, podiumTop); }
-  const foyers = [
-    { x: -30, z: 28, w: 41, h: 7.8 },
-    { x: 26, z: 20, w: 27, h: 5.6 },
-  ];
-  for (const { x, z, w, h } of foyers) {
-    bag.box([w + 1.1, h + 0.65, 2.3], [x, podiumTop + h / 2, z - 0.5], masonry);
-    const bays = detail === 0 ? 6 : 11;
-    const bayWidth = w / bays;
-    for (let i = 0; i < bays; i++) {
-      const glass = i % 4 === 1 ? haze("#554f53", 0.1) : foyerGlow.clone().multiplyScalar(0.65 + (i % 3) * 0.13);
-      glow.box([bayWidth - 0.42, h * 0.73, 0.2], [x - w / 2 + (i + 0.5) * bayWidth, podiumTop + h * 0.51, z + 0.72], glass);
+/** Vaulted bronze-mullioned glass chevron foyer under the Opera House shells (replaces flat brown boxes). */
+function addOperaGlassVault(bag: Bag, glow: Bag, cx: number, cz: number, width: number, height: number, baseY: number, detail: number) {
+  const bronze = haze("#463932", 0.22);
+  const warmGlass = new THREE.Color("#e8b972");
+  const deepGlass = new THREE.Color("#a87440");
+  const bays = detail === 0 ? 5 : 9;
+  for (let i = 0; i < bays; i++) {
+    const u = (i + 0.5) / bays;
+    const arch = Math.sin(u * Math.PI);
+    const bayH = height * (0.45 + 0.58 * arch);
+    const bx = cx - width / 2 + u * width;
+    const bw = width / bays;
+    const tone = i % 3 === 1 ? deepGlass : warmGlass.clone().multiplyScalar(0.72 + 0.22 * arch);
+    glow.box([bw - 0.34, bayH, 0.35], [bx, baseY + bayH / 2, cz], tone);
+    // Slender bronze vertical mullion & chevron ribs
+    bag.box([0.28, bayH + 0.3, 0.75], [bx - bw / 2, baseY + bayH / 2, cz + 0.16], bronze);
+    if (detail > 0) {
+      bag.box([bw, 0.22, 0.6], [bx, baseY + bayH * 0.55, cz + 0.22], bronze);
     }
-    bag.box([w, 0.32, 1], [x, podiumTop + h * 0.53, z + 0.96], masonry);
+  }
+  bag.box([width + 0.6, 0.45, 1.1], [cx, baseY + 0.22, cz + 0.2], bronze);
+}
+
+function buildOpera(bag: Bag, glow: Bag, detail: number) {
+  const sandstone = haze("#9a8066", 0.2);
+  const masonry = haze("#5e4d40", 0.26);
+  const podiumTrim = haze("#b79b7c", 0.18);
+  const stepGlow = new THREE.Color("#e8be7d");
+  const podiumTop = 6.2;
+
+  // Bennelong Point broad granite seawall & podium
+  bag.box([132, 2.8, 118], [-5, -0.75, -18], masonry);
+  bag.box([126, podiumTop, 110], [-5, podiumTop / 2 - 0.15, -18], sandstone);
+  bag.box([126.8, 0.62, 111], [-5, podiumTop - 0.3, -18], podiumTrim);
+  // Subtle perimeter uplight wash along the waterfront edge of the podium
+  glow.box([118, 0.22, 0.35], [-5, podiumTop - 0.55, 37.2], stepGlow.clone().multiplyScalar(0.65));
+
+  // Iconic Monumental Steps with recessed warm tread illumination
+  for (let s = 0; s < 9; s++) {
+    const sw = 82 - s * 0.9;
+    const sy = 0.48 + s * 0.66;
+    const sz = 47 - s * 1.85;
+    bag.box([sw, 0.66, 4.8], [-10, sy, sz], s % 2 ? sandstone : masonry);
+    if (detail > 0 && s % 2 === 0) {
+      glow.box([sw - 2, 0.1, 0.16], [-10, sy + 0.28, sz + 2.42], stepGlow.clone().multiplyScalar(0.55));
+    }
+  }
+
+  // Concert Hall (front-left), Joan Sutherland Theatre (back-left), Bennelong Restaurant (right)
+  const shells: Array<[number, number, number, number]> = [
+    [-46, 0, 56, 0.05], [-26, -8, 48, -0.04], [-8, -16, 40, 0.06], [9, -24, 31, -0.05],
+    [-36, -40, 46, 0.03], [-16, -48, 38, -0.05], [2, -56, 30, 0.05],
+    [34, 8, 16.5, 0.1], [45, 14, 12, -0.08],
+  ];
+  const used = detail === 0 ? [0, 1, 2, 3, 4, 5, 7] : shells.map((_, i) => i);
+  for (const i of used) {
+    const [x, z, h, yaw] = shells[i];
+    addShell(bag, detail, x, z, h, yaw, podiumTop);
+  }
+
+  // Vaulted amber-glowing chevron glass foyers nested into the shells
+  addOperaGlassVault(bag, glow, -32, 26.5, 42, 11.8, podiumTop, detail);
+  addOperaGlassVault(bag, glow, 36, 19.5, 24, 6.8, podiumTop, detail);
+
+  // Foreshore Bennelong promenade bollards
+  if (detail > 0) {
+    for (let x = -56; x <= 48; x += 13) {
+      bag.box([0.55, 2.2, 0.55], [x, podiumTop + 1.1, 35], masonry);
+      glow.box([0.65, 0.45, 0.65], [x, podiumTop + 2.25, 35], stepGlow);
+    }
   }
 }
 
@@ -260,25 +332,30 @@ function member(bag: Bag, p0: [number, number], p1: [number, number], z: number,
   bag.box([len, thick, thick], [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, z], color, Math.atan2(p1[1] - p0[1], p1[0] - p0[0]));
 }
 
-// Steel through-arch bridge: dark steel silhouette with gilt deck lights and ruby pylon beacons.
+// Sydney Harbour Bridge: authentic steel through-arch, granite Art Deco pylons, warm deck lighting & ruby beacons.
 function buildBridge(bag: Bag, glow: Bag, detail: number, cx: number, cz: number) {
-  const steel = haze("#515d70", 0.32), deckColor = haze("#323d4e", 0.34), granite = haze("#786e63", 0.34);
-  const deckGlow = new THREE.Color("#e8c37a"), rubyBeacon = new THREE.Color("#d91e3e");
-  const span = 100, deckY = 19, ribZ = 4.5;
-  const lower = (x: number) => 7 + 33 * (1 - (x / (span / 2)) ** 2);
-  const depth = (x: number) => 4 + 9 * (x / (span / 2)) ** 2;
-  const panels = detail === 0 ? 14 : 28;
+  const steel = haze("#57657b", 0.28), steelDark = haze("#394456", 0.32), deckColor = haze("#2f3949", 0.32);
+  const granite = haze("#82766a", 0.3), pylonTrim = haze("#a08d76", 0.28);
+  const deckGlow = new THREE.Color("#f0c980"), rubyBeacon = new THREE.Color("#e01f44"), archLight = new THREE.Color("#c8d6eb");
+  const span = 102, deckY = 19, ribZ = 4.6;
+  const lower = (x: number) => 7 + 34 * (1 - (x / (span / 2)) ** 2);
+  const depth = (x: number) => 4.2 + 9.2 * (x / (span / 2)) ** 2;
+  const panels = detail === 0 ? 16 : 30;
   const px = (x: number) => x + cx;
-  bag.box([span + 24, 1.8, 9.5], [cx, deckY, cz], deckColor);
-  bag.box([span + 24, 0.2, 8.4], [cx, deckY + 0.95, cz], haze("#1b1f27", 0.35));
-  const parapet = haze("#4b4b51", 0.28);
+
+  // Roadway deck & approach girders
+  bag.box([span + 34, 1.9, 9.8], [cx, deckY, cz], deckColor);
+  bag.box([span + 34, 0.22, 8.6], [cx, deckY + 1.0, cz], haze("#181c24", 0.34));
+  const parapet = haze("#4f525c", 0.26);
   for (const side of [-1, 1]) {
-    bag.box([span + 22, 0.45, 0.27], [cx, deckY + 1.15, cz + side * ribZ], parapet);
-    for (let x = -58; x <= 58; x += detail === 0 ? 6 : 4) {
-      bag.box([0.19, 1.15, 0.16], [cx + x, deckY + 1.6, cz + side * ribZ], steel);
-      glow.box([0.46, 0.25, 0.3], [cx + x, deckY + 2.18, cz + side * ribZ], deckGlow);
+    bag.box([span + 30, 0.5, 0.3], [cx, deckY + 1.2, cz + side * ribZ], parapet);
+    for (let x = -60; x <= 60; x += detail === 0 ? 6 : 3.5) {
+      bag.box([0.18, 1.2, 0.16], [cx + x, deckY + 1.65, cz + side * ribZ], steel);
+      glow.box([0.5, 0.26, 0.32], [cx + x, deckY + 2.25, cz + side * ribZ], deckGlow);
     }
   }
+
+  // Twin parabolic steel through-arches with cross-trusses and hangers
   for (const side of [-1, 1]) {
     const z = cz + side * ribZ;
     let prev: { x: number; lo: number; up: number } | null = null;
@@ -286,63 +363,72 @@ function buildBridge(bag: Bag, glow: Bag, detail: number, cx: number, cz: number
       const x = -span / 2 + (span * i) / panels;
       const lo = lower(x), up = lo + depth(x);
       if (prev) {
-        member(bag, [px(prev.x), prev.lo], [px(x), lo], z, 1.3, steel);
-        member(bag, [px(prev.x), prev.up], [px(x), up], z, 1.6, steel);
-        if (detail > 0 || i % 2 === 0) member(bag, [px(prev.x), i % 2 ? prev.lo : prev.up], [px(x), i % 2 ? up : lo], z, 0.48, parapet);
+        member(bag, [px(prev.x), prev.lo], [px(x), lo], z, 1.38, steel);
+        member(bag, [px(prev.x), prev.up], [px(x), up], z, 1.68, steel);
+        if (detail > 0 || i % 2 === 0) member(bag, [px(prev.x), i % 2 ? prev.lo : prev.up], [px(x), i % 2 ? up : lo], z, 0.5, steelDark);
       }
       if (detail >= 1 && i > 0 && i < panels) {
-        // Hangers below the arch, or posts when the deck sits inside the truss.
-        if (lo > deckY + 0.5) bag.box([0.45, lo - deckY, 0.45], [px(x), (lo + deckY) / 2, z], steel);
-        else if (up < deckY - 0.5) bag.box([0.6, deckY - up, 0.6], [px(x), (up + deckY) / 2, z], steel);
-        if (detail >= 2) bag.box([0.5, up - lo, 0.5], [px(x), (up + lo) / 2, z], steel);
+        if (lo > deckY + 0.5) bag.box([0.46, lo - deckY, 0.46], [px(x), (lo + deckY) / 2, z], steel);
+        else if (up < deckY - 0.5) bag.box([0.62, deckY - up, 0.62], [px(x), (up + deckY) / 2, z], steel);
+        if (detail >= 2) {
+          bag.box([0.52, up - lo, 0.52], [px(x), (up + lo) / 2, z], steel);
+          if (i % 4 === 0) glow.box([0.45, 0.24, 0.45], [px(x), up + 0.9, z], archLight.clone().multiplyScalar(0.52));
+        }
       }
       prev = { x, lo, up };
     }
   }
   if (detail >= 1) for (let i = 2; i < panels - 1; i += detail >= 2 ? 1 : 3) {
     const x = -span / 2 + (span * i) / panels;
-    bag.box([0.6, 0.6, ribZ * 2], [px(x), lower(x) + depth(x), cz], steel); // top lateral bracing
+    bag.box([0.62, 0.62, ribZ * 2], [px(x), lower(x) + depth(x), cz], steel);
   }
+
+  // Four stepped Art Deco granite pylons with illuminated lookout arches & ruby beacons
   for (const end of [-1, 1]) for (const side of [-1, 1]) {
-    const x = cx + end * (span / 2 + 2), z = cz + side * 6.5;
-    const pylonTrim = haze("#8f7c65", 0.34);
-    bag.box([8.4, 4.6, 7.6], [x, 1.5, z], granite);
-    bag.box([6.8, 17, 6.3], [x, 12.1, z], granite);
-    bag.box([6, 13.5, 5.7], [x, 25.8, z], granite);
-    bag.box([5.35, 5.2, 5.35], [x, 35.1, z], granite);
-    for (const [width, y] of [[7.1, 5], [7.08, 19.3], [6.35, 31.6], [5.85, 37.25]]) {
-      bag.box([width, 0.56, width - 0.22], [x, y, z], pylonTrim);
+    const x = cx + end * (span / 2 + 2.2), z = cz + side * 6.5;
+    bag.box([8.8, 4.8, 7.8], [x, 1.6, z], granite);
+    bag.box([7.0, 17.2, 6.4], [x, 12.2, z], granite);
+    bag.box([6.1, 13.8, 5.8], [x, 26.0, z], granite);
+    bag.box([5.45, 5.4, 5.45], [x, 35.4, z], granite);
+    for (const [width, y] of [[7.3, 5.1], [7.2, 19.4], [6.5, 31.8], [6.0, 37.5]]) {
+      bag.box([width, 0.58, width - 0.2], [x, y, z], pylonTrim);
     }
-    for (const dx of [-1.23, 0, 1.23]) {
-      bag.box([0.52, 2.65, 0.2], [x + dx, 34.8, z + 2.72], haze("#333741", 0.34));
-      glow.box([0.28, 1.65, 0.08], [x + dx, 34.5, z + 2.84], deckGlow.clone().multiplyScalar(0.27));
+    for (const dx of [-1.25, 0, 1.25]) {
+      bag.box([0.55, 2.75, 0.22], [x + dx, 35.0, z + 2.75], haze("#323640", 0.3));
+      glow.box([0.32, 1.85, 0.1], [x + dx, 34.7, z + 2.88], deckGlow.clone().multiplyScalar(0.45));
     }
-    bag.box([5.65, 0.6, 5.52], [x, 38, z], pylonTrim);
-    glow.box([0.48, 0.48, 0.48], [x, 38.8, z], rubyBeacon);
+    // Lower arched portal recess with soft warm floodlight
+    glow.box([2.2, 3.6, 0.14], [x, 22.8, z + 3.0], deckGlow.clone().multiplyScalar(0.28));
+    bag.box([5.8, 0.62, 5.65], [x, 38.3, z], pylonTrim);
+    glow.box([0.55, 0.55, 0.55], [x, 39.2, z], rubyBeacon);
   }
-  if (detail >= 2) for (const x of [-58, -40, 40, 58]) bag.box([2.6, deckY + 3, 3], [px(x), (deckY - 3) / 2, cz], granite); // approach piers
+  if (detail >= 2) for (const x of [-62, -42, 42, 62]) bag.box([2.7, deckY + 3, 3.1], [px(x), (deckY - 3) / 2, cz], granite);
 }
 
 function buildSkyline(bag: Bag, detail: number) {
   const rng = mulberry32(55);
-  const tones = ["#222432", "#2c303b", "#202739", "#191f2f", "#33323d"];
-  const windows = ["#b48957", "#d5b58a", "#95a6c1", "#7b899a"].map((hex) => new THREE.Color(hex));
-  const rubyLight = new THREE.Color("#b02e43");
-  const base = new THREE.Color("#161923");
-  bag.box([460, 1.8, 32], [3, -1.03, -258], base);
-  bag.box([460, 1.25, 1.2], [3, -0.55, -241.3], haze("#403944", 0.4));
-  // Waterfront warehouses give the CBD a readable, continuous land edge behind the bridge.
+  const tones = ["#222534", "#2c313f", "#1e273a", "#182032", "#313240"];
+  const windows = ["#c2945e", "#e2c08e", "#9eb3d1", "#7e90a8"].map((hex) => new THREE.Color(hex));
+  const rubyLight = new THREE.Color("#c82746");
+  const goldAccent = new THREE.Color("#e4be76");
+  const base = new THREE.Color("#151924");
+
+  bag.box([470, 1.8, 34], [3, -1.03, -258], base);
+  bag.box([470, 1.25, 1.3], [3, -0.55, -241.3], haze("#463f4a", 0.38));
+
+  // Circular Quay / The Rocks waterfront warehouses & wharf lights
   for (let i = 0; i < 18; i++) {
     const x = -213 + i * 25;
-    const h = 2.6 + rng() * 3.7;
+    const h = 2.8 + rng() * 3.8;
     const width = 13 + rng() * 8;
-    const stone = haze(i % 3 === 0 ? "#645048" : "#423944", 0.44);
+    const stone = haze(i % 3 === 0 ? "#6c564c" : "#443b46", 0.4);
     bag.box([width, h, 8.4], [x, h / 2 - 0.2, -248], stone);
-    bag.box([width + 0.65, 0.35, 8.7], [x, h - 0.07, -248], base);
+    bag.box([width + 0.65, 0.36, 8.7], [x, h - 0.07, -248], base);
     for (let w = -2; w <= 2; w++) {
-      bag.box([0.82, 0.68, 0.09], [x + w * (width / 6), h * 0.54, -243.78], windows[(i + w + 4) % windows.length]);
+      bag.box([0.9, 0.72, 0.1], [x + w * (width / 6), h * 0.54, -243.76], windows[(i + w + 4) % windows.length]);
     }
   }
+
   const cluster = (x0: number, x1: number, z: number, hMin: number, hMax: number, step: number, amount: number) => {
     for (let x = x0; x < x1; x += step * (0.85 + rng() * 0.5)) {
       const width = step * (0.7 + rng() * 0.4);
@@ -350,51 +436,100 @@ function buildSkyline(bag: Bag, detail: number) {
       const depth = 14 + rng() * 10;
       const bz = z - rng() * 12;
       const body = haze(tones[Math.floor(rng() * tones.length)], amount);
-      const crown = body.clone().multiplyScalar(1.18);
-      const lobby = 4 + rng() * 3;
-      bag.box([width + 0.85, lobby, depth + 0.6], [x, lobby / 2 - 1.5, bz], crown);
+      const crown = body.clone().multiplyScalar(1.22);
+      const lobby = 4.2 + rng() * 3;
+      bag.box([width + 0.9, lobby, depth + 0.6], [x, lobby / 2 - 1.5, bz], crown);
       bag.box([width, height - lobby, depth], [x, (height + lobby) / 2 - 1.5, bz], body);
       if (height > 32) {
-        bag.box([width * 0.71, 2.1, depth * 0.71], [x, height - 0.7, bz], crown);
-        bag.box([width * 0.5, 0.28, 0.1], [x, height - 0.7, bz + depth * 0.356], rng() < 0.25 ? rubyLight : windows[0]);
+        // Stepped modern Sydney skyscraper crown with architectural cornice illumination
+        bag.box([width * 0.72, 2.6, depth * 0.72], [x, height - 0.4, bz], crown);
+        bag.box([width * 0.56, 0.34, 0.14], [x, height - 0.2, bz + depth * 0.365], rng() < 0.3 ? rubyLight : goldAccent);
       }
-      // Window detail changes without consuming the random sequence used to position buildings.
       const occupants = mulberry32(Math.round(x * 100 + bz * 10));
       const columns = detail === 0 ? 2 : 4;
       const horizontalPitch = width / (columns + 1);
-      const floorHeight = detail === 0 ? 5.8 : 3.6;
+      const floorHeight = detail === 0 ? 5.6 : 3.4;
       for (let y = lobby; y < height - 3.1; y += floorHeight) {
         for (let col = 1; col <= columns; col++) {
-          if (occupants() > 0.61) continue;
-          const tint = windows[Math.floor(occupants() * windows.length)].clone().multiplyScalar(0.42 + 0.52 * occupants());
-          bag.box([horizontalPitch * 0.58, 1.1, 0.07], [x - width / 2 + col * horizontalPitch, y, bz + depth / 2 + 0.04], tint);
+          if (occupants() > 0.62) continue;
+          const tint = windows[Math.floor(occupants() * windows.length)].clone().multiplyScalar(0.46 + 0.54 * occupants());
+          bag.box([horizontalPitch * 0.6, 1.15, 0.08], [x - width / 2 + col * horizontalPitch, y, bz + depth / 2 + 0.05], tint);
         }
       }
     }
   };
-  cluster(36, 166, -274, 22, 77, 11, 0.34);
-  cluster(-210, -95, -262, 12, 34, 9, 0.48);
-  cluster(165, 240, -245, 14, 40, 9, 0.46);
-  // A slim observation tower among the distant blocks with golden/ruby crown rings.
-  const mast = new THREE.CylinderGeometry(0.9, 1.6, 83, 8);
-  mast.translate(112, 40, -259);
-  bag.add(mast, haze("#262b38", 0.4));
-  const pod = new THREE.CylinderGeometry(5.3, 3.3, 5.6, 14);
-  pod.translate(112, 79, -259);
-  bag.add(pod, haze("#8d785b", 0.22));
-  const ring = new THREE.CylinderGeometry(5.35, 5.2, 1.3, 14);
-  ring.translate(112, 80.75, -259);
-  bag.add(ring, windows[1]);
-  const antenna = new THREE.CylinderGeometry(0.22, 0.42, 15, 6);
-  antenna.translate(112, 89, -259);
-  bag.add(antenna, haze("#5a5d69", 0.28));
-  bag.box([0.68, 0.68, 0.68], [112, 96.7, -259], rubyLight);
+  cluster(36, 166, -274, 24, 82, 11, 0.32);
+  cluster(-210, -95, -262, 12, 36, 9, 0.45);
+  cluster(165, 240, -245, 16, 44, 9, 0.44);
+
+  // Iconic Barangaroo-inspired sculptural glass tower on the western CBD waterfront
+  const bX = 162, bZ = -256;
+  for (let tier = 0; tier < 6; tier++) {
+    const t = tier / 5;
+    const h = 11.5;
+    const w = 13.5 - t * 3.8;
+    const d = 10.5 - t * 2.2;
+    const g = new THREE.BoxGeometry(w, h, d);
+    g.rotateY(t * 0.48);
+    g.translate(bX, tier * h + h / 2 - 1, bZ);
+    bag.add(g, haze(tier % 2 === 0 ? "#28394e" : "#344861", 0.26));
+    bag.box([w * 0.85, 0.28, 0.14], [bX, tier * h + h - 0.8, bZ + d * 0.52], goldAccent.clone().multiplyScalar(0.75));
+  }
+  bag.box([6.8, 0.5, 6.8], [bX, 68.5, bZ], goldAccent);
+
+  // Iconic Sydney Tower Eye: fluted golden multi-tier turret, observation band, spire & hyperboloid cable net!
+  const tx = 112, tz = -259;
+  const mast = new THREE.CylinderGeometry(1.05, 1.75, 82, 12);
+  mast.translate(tx, 40, tz);
+  bag.add(mast, haze("#2c3242", 0.34));
+  // Signature criss-cross hyperboloid tension cables surrounding the shaft
+  const cableColor = haze("#7e8798", 0.34);
+  const cableCount = detail === 0 ? 6 : 12;
+  for (let i = 0; i < cableCount; i++) {
+    const a0 = (i / cableCount) * Math.PI * 2;
+    const a1 = a0 + 0.92;
+    const rBase = 5.4, rTop = 4.6;
+    bag.strut(
+      [tx + Math.cos(a0) * rBase, 6, tz + Math.sin(a0) * rBase],
+      [tx + Math.cos(a1) * rTop, 74, tz + Math.sin(a1) * rTop],
+      0.13,
+      cableColor,
+      4
+    );
+    if (detail > 0) {
+      const a2 = a0 - 0.92;
+      bag.strut(
+        [tx + Math.cos(a0) * rBase, 6, tz + Math.sin(a0) * rBase],
+        [tx + Math.cos(a2) * rTop, 74, tz + Math.sin(a2) * rTop],
+        0.13,
+        cableColor,
+        4
+      );
+    }
+  }
+  // Golden fluted multi-tier turret
+  const lowerTurret = new THREE.CylinderGeometry(5.9, 3.2, 3.6, 20);
+  lowerTurret.translate(tx, 76.2, tz);
+  bag.add(lowerTurret, haze("#c7a264", 0.16));
+  const obsGlass = new THREE.CylinderGeometry(6.15, 5.95, 2.1, 20);
+  obsGlass.translate(tx, 79.0, tz);
+  bag.add(obsGlass, new THREE.Color("#f0d49c"));
+  const upperTurret = new THREE.CylinderGeometry(4.6, 6.0, 2.8, 20);
+  upperTurret.translate(tx, 81.4, tz);
+  bag.add(upperTurret, haze("#b58f55", 0.18));
+  const crownCap = new THREE.CylinderGeometry(2.1, 4.2, 2.2, 16);
+  crownCap.translate(tx, 83.8, tz);
+  bag.add(crownCap, haze("#d4b274", 0.18));
+  const antenna = new THREE.CylinderGeometry(0.18, 0.46, 17, 8);
+  antenna.translate(tx, 93, tz);
+  bag.add(antenna, haze("#6e7382", 0.24));
+  bag.box([0.75, 0.75, 0.75], [tx, 101.8, tz], rubyLight);
 }
 
 function buildQuay(masonry: Bag, glow: Bag, detail: number) {
   const edge = layout.harbour.waterZ;
   const darkStone = haze("#25262d", 0.17);
-  const sandstone = haze("#67584f", 0.16);
+  const sandstone = haze("#746256", 0.15);
   const steel = haze("#343239", 0.14);
   masonry.box([800, 2.3, 1.2], [0, -1.17, edge - 0.4], darkStone);
   masonry.box([95, 0.18, 3.6], [0, 0.035, edge + 1.54], sandstone);
@@ -404,23 +539,23 @@ function buildQuay(masonry: Bag, glow: Bag, detail: number) {
     masonry.box([0.058, 0.91, 0.058], [x, 0.485, edge + 0.18], steel);
     masonry.box([0.04, 0.012, 3.3], [x, 0.131, edge + 1.55], darkStone);
     if (detail > 0) {
-      masonry.box([0.06, 1.16, 0.07], [x + 0.57, -0.62, edge - 0.7], sandstone); // seawall joints
+      masonry.box([0.06, 1.16, 0.07], [x + 0.57, -0.62, edge - 0.7], sandstone);
     }
   }
   for (let x = -42; x <= 42; x += 7) {
     masonry.box([0.21, 0.9, 0.23], [x, 0.47, edge + 2.4], steel);
-    glow.box([0.18, 0.093, 0.24], [x, 0.76, edge + 2.4], new THREE.Color("#bc9156"));
+    glow.box([0.18, 0.11, 0.24], [x, 0.76, edge + 2.4], new THREE.Color("#d9a966"));
   }
 }
 
 function buildRidge() {
   const steps = 120, a0 = -1.75, a1 = 1.75;
   const positions: number[] = [], colors: number[] = [], index: number[] = [];
-  const top = haze("#121722", 0.38), bottom = haze("#0d1018", 0.6);
+  const top = haze("#141a28", 0.36), bottom = haze("#0d1018", 0.6);
   for (let i = 0; i <= steps; i++) {
     const a = a0 + ((a1 - a0) * i) / steps;
     const taper = smooth(0, 0.12, i / steps) * smooth(0, 0.12, 1 - i / steps);
-    const h = (6 + 3.2 * Math.sin(a * 7 + 1) + 2.2 * Math.sin(a * 17) + 1.2 * Math.sin(a * 41 + 2)) * taper + 0.4;
+    const h = (6.4 + 3.4 * Math.sin(a * 7 + 1) + 2.2 * Math.sin(a * 17) + 1.2 * Math.sin(a * 41 + 2)) * taper + 0.4;
     const x = RIDGE_RADIUS * Math.sin(a), z = -RIDGE_RADIUS * Math.cos(a);
     positions.push(x, layout.harbour.waterY + h, z, x, layout.harbour.waterY - 1.5, z);
     colors.push(top.r, top.g, top.b, bottom.r, bottom.g, bottom.b);
@@ -431,14 +566,94 @@ function buildRidge() {
   geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
   geometry.setIndex(index);
   const material = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false, toneMapped: false });
-  return { mesh: new THREE.Mesh(geometry, material), geometry, material };
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.userData.studioOcclusion = false;
+  return { mesh, geometry, material };
+}
+
+/** Two classic emerald-and-gold Sydney Harbour ferries + bridge traffic light beads (2 tiny draw calls). */
+function buildHarbourLife() {
+  const hullBag = createBag();
+  const emerald = new THREE.Color("#1c6449");
+  const cream = new THREE.Color("#e8dec8");
+  const goldBand = new THREE.Color("#d6ad60");
+  const warmCabin = new THREE.Color("#ffe09e");
+  const darkRoof = new THREE.Color("#1c242b");
+  // Classic double-ended Sydney Freshwater/Emerald class ferry (14m long)
+  hullBag.box([13.5, 1.35, 3.8], [0, 0.55, 0], emerald);
+  hullBag.box([11.8, 0.28, 3.9], [0, 1.3, 0], goldBand);
+  hullBag.box([10.4, 1.45, 3.3], [0, 2.1, 0], cream);
+  hullBag.box([9.6, 0.72, 3.42], [0, 2.15, 0], warmCabin);
+  hullBag.box([6.2, 0.95, 2.5], [0, 3.25, 0], cream);
+  hullBag.box([5.4, 0.45, 2.6], [0, 3.3, 0], warmCabin);
+  hullBag.box([6.6, 0.2, 2.7], [0, 3.8, 0], darkRoof);
+  hullBag.box([0.35, 0.35, 0.35], [6.6, 1.4, 1.7], new THREE.Color("#36e078")); // starboard green
+  hullBag.box([0.35, 0.35, 0.35], [6.6, 1.4, -1.7], new THREE.Color("#e82e46")); // port red
+  const ferryGeo = hullBag.build()!;
+  hullBag.dispose();
+  const ferryMat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, toneMapped: false });
+  const ferries = new THREE.InstancedMesh(ferryGeo, ferryMat, 2);
+  ferries.userData.studioOcclusion = false;
+  ferries.frustumCulled = false;
+
+  // Bridge deck traffic beads (warm headlights + ruby taillights gliding across Sydney Harbour Bridge)
+  const beadCount = 12;
+  const beadGeo = new THREE.BoxGeometry(1.15, 0.45, 0.65);
+  const beadMat = new THREE.MeshBasicMaterial({ fog: false, toneMapped: false });
+  const beads = new THREE.InstancedMesh(beadGeo, beadMat, beadCount);
+  beads.userData.studioOcclusion = false;
+  beads.frustumCulled = false;
+  const c = new THREE.Color();
+  for (let i = 0; i < beadCount; i++) {
+    beads.setColorAt(i, c.set(i % 2 === 0 ? "#ffe5b0" : "#e32445"));
+  }
+  if (beads.instanceColor) beads.instanceColor.needsUpdate = true;
+
+  const dummy = new THREE.Object3D();
+  const update = (time: number) => {
+    // Ferry 1: westbound across mid-harbour in front of Opera House & Bridge
+    const f1x = ((time * 2.4 + 45) % 210) - 105;
+    dummy.position.set(f1x, layout.harbour.waterY + 0.05 + Math.sin(time * 1.4) * 0.08, -78 + Math.sin(time * 0.12) * 5);
+    dummy.rotation.set(Math.sin(time * 1.2) * 0.015, 0, Math.cos(time * 0.9) * 0.02);
+    dummy.scale.setScalar(1);
+    dummy.updateMatrix();
+    ferries.setMatrixAt(0, dummy.matrix);
+
+    // Ferry 2: eastbound deeper in the harbour near Circular Quay
+    const f2x = 115 - ((time * 1.9 + 120) % 230);
+    dummy.position.set(f2x, layout.harbour.waterY + 0.05 + Math.cos(time * 1.3) * 0.07, -116);
+    dummy.rotation.set(Math.cos(time * 1.1) * 0.015, Math.PI, Math.sin(time * 0.8) * 0.018);
+    dummy.scale.setScalar(1.05);
+    dummy.updateMatrix();
+    ferries.setMatrixAt(1, dummy.matrix);
+    ferries.instanceMatrix.needsUpdate = true;
+
+    // Harbour Bridge crossing traffic (bridge world origin: x=48, z=-175, scale=1.2, deckY=19*1.2=22.8)
+    const bridgeDeckY = 19 * 1.2 + 1.5;
+    for (let i = 0; i < beadCount; i++) {
+      const dir = i % 2 === 0 ? 1 : -1;
+      const offset = ((time * (11 + (i % 3) * 2.5) + i * 19) % 130) - 65;
+      dummy.position.set(48 + offset * dir, bridgeDeckY, -175 + dir * 2.2);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.setScalar(1);
+      dummy.updateMatrix();
+      beads.setMatrixAt(i, dummy.matrix);
+    }
+    beads.instanceMatrix.needsUpdate = true;
+  };
+
+  return {
+    meshes: [ferries, beads],
+    disposables: [ferryGeo, ferryMat, ferries, beadGeo, beadMat, beads],
+    update,
+  };
 }
 
 /**
- * Stylised nocturnal Sydney harbour backdrop: night sky dome, seeded stars, calm water with
- * gold/ruby reflections, uplit opera shells, steel arch bridge with beacons, skyline lights and far shore.
- * Everything is `fog: false` with haze baked into the colours, so `scene.fog` cannot erase it.
- * Requires `camera.far >= landmarkFarClip` (420). Draw calls: sky, stars, ridge, water, lit landmarks, flat skyline/beacons = 6.
+ * Nocturnal Sydney harbour panorama: atmospheric sky dome, seeded stars, multi-wave water with
+ * gold/ruby reflections, sculpted Opera House sails + glass chevron foyers, steel Harbour Bridge with
+ * traffic & beacons, Sydney Tower Eye with hyperboloid cables, CBD skyline and animated ferries.
+ * All meshes opt out of interior hotspot occlusion raycasting (`studioOcclusion: false`).
  */
 export function Landmarks() {
   const { scheduler, quality } = useSceneClock();
@@ -475,22 +690,35 @@ export function Landmarks() {
     const litGeometry = lit.build(), flatGeometry = flat.build();
     if (litGeometry) {
       const material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false });
-      parent.add(new THREE.Mesh(litGeometry, material));
+      const mesh = new THREE.Mesh(litGeometry, material);
+      mesh.userData.studioOcclusion = false;
+      parent.add(mesh);
       disposables.push(litGeometry, material);
     }
     if (flatGeometry) {
       const material = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, toneMapped: false });
-      parent.add(new THREE.Mesh(flatGeometry, material));
+      const mesh = new THREE.Mesh(flatGeometry, material);
+      mesh.userData.studioOcclusion = false;
+      parent.add(mesh);
       disposables.push(flatGeometry, material);
     }
     lit.dispose(); flat.dispose();
+
+    const life = buildHarbourLife();
+    parent.add(...life.meshes);
+    disposables.push(...life.disposables);
+
     water.update(scheduler.time);
+    life.update(scheduler.time);
     invalidate();
-    const stop = scheduler.add("landmarks-water", (_dt, time) => water.update(time), detail === 0 ? 0.07 : 0);
+    const stop = scheduler.add("landmarks-water", (_dt, time) => {
+      water.update(time);
+      life.update(time);
+    }, detail === 0 ? 0.07 : 0);
     return () => {
       stop();
       parent.clear();
-      for (const item of disposables) item.dispose();
+      disposeAfterNextFrames(disposables);
     };
   }, [scheduler, quality.landmarkDetail, invalidate]);
 

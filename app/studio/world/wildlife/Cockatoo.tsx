@@ -13,11 +13,11 @@ const SCALE = 1.3;
 const AT = { x: CX, y: CY + 0.2, z: CZ };
 const FEATHERS = 5;
 
-/** White sulphur-crested cockatoo: yellow crest, dark hooked bill, yellow under-wings, grey feet. */
+/** White sulphur-crested cockatoo: vibrant yellow crest, slate hooked bill, pale-blue eye ring & catchlights. */
 function createCockatooRig() {
   const b = makeBuilder();
-  const white = b.standard("#f6f4ee", 0.85), yellow = b.standard("#f1cf2e", 0.8), cheek = b.standard("#f1e3a0", 0.85);
-  const bill = b.standard("#34353a", 0.4), eye = b.standard("#0d0b0b", 0.2), ring = b.standard("#e6e1d4", 0.8), foot = b.standard("#5d5d62", 0.7);
+  const white = b.standard("#f8f6f0", 0.78), yellow = b.standard("#f5d128", 0.74), cheek = b.standard("#f4e49c", 0.8);
+  const bill = b.standard("#2e3036", 0.34, 0.1), eye = b.standard("#0b090a", 0.1, 0.15), ring = b.standard("#d4dfe6", 0.72), foot = b.standard("#5a5b60", 0.68), shine = b.standard("#ffffff", 0.1);
   const root = new THREE.Group();
   root.scale.setScalar(SCALE);
   const body = b.group(root, 0, 0.12, 0, "XYZ");
@@ -36,6 +36,7 @@ function createCockatooRig() {
   b.blob(head, bill, [0.019, 0.016, 0.022], [0, -0.018, 0.052]);
   const pupils = ([-1, 1] as const).map((m) => {
     b.blob(head, ring, [0.017, 0.017, 0.012], [m * 0.045, 0.04, 0.028]);
+    b.blob(head, shine, [0.0032, 0.0032, 0.003], [m * 0.051, 0.044, 0.038]);
     return b.blob(head, eye, [0.011, 0.012, 0.01], [m * 0.047, 0.04, 0.034]);
   });
   // Crest: a fan of curved yellow feathers that lie back and lift when the bird is excited.
@@ -59,6 +60,7 @@ function createCockatooRig() {
     b.blob(leg, foot, [0.01, 0.025, 0.01], [0, 0.0, 0]);
     b.blob(leg, foot, [0.014, 0.008, 0.03], [0, -0.012, 0.02]);
   });
+  root.traverse((o) => { if (o instanceof THREE.Mesh) o.userData.studioOcclusion = false; });
   const update = (pose: CockatooPose) => {
     root.position.set(CX + pose.dx, CY + pose.dy, CZ + pose.dz);
     root.rotation.y = pose.flying ? pose.heading : REST_HEADING;
@@ -73,7 +75,7 @@ function createCockatooRig() {
       wing.rotation.x = pose.wingSpread * 0.15;
     });
   };
-  const dispose = () => { b.sphere.dispose(); b.cylinder.dispose(); [white, yellow, cheek, bill, eye, ring, foot].forEach((mat) => mat.dispose()); };
+  const dispose = () => { b.sphere.dispose(); b.cylinder.dispose(); [white, yellow, cheek, bill, eye, ring, foot, shine].forEach((mat) => mat.dispose()); };
   return { root, update, dispose };
 }
 

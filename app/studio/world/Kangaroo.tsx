@@ -12,18 +12,20 @@ import type { KangarooPose } from "./sim/kangaroo-behavior";
 type Vec = [number, number, number];
 
 function createCoatTexture() {
-  const width = 32, height = 64;
+  const width = 128, height = 128;
   const pixels = new Uint8Array(width * height * 4);
   const random = mulberry32(1406);
   for (let x = 0; x < width; x++) {
-    const strand = random() * 20;
+    const strand = (random() - 0.5) * 28;
     for (let y = 0; y < height; y++) {
-      const grain = Math.round(225 + strand + random() * 10);
+      const wave = Math.sin(y * 0.25 + x * 0.08) * 10;
+      const grain = Math.max(165, Math.min(255, Math.round(218 + strand + wave + random() * 14)));
       pixels.set([grain, grain, grain, 255], (y * width + x) * 4);
     }
   }
   const texture = new THREE.DataTexture(pixels, width, height);
-  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(2, 2);
   texture.generateMipmaps = true;
   texture.minFilter = THREE.LinearMipmapLinearFilter;
   texture.magFilter = THREE.LinearFilter;
@@ -32,22 +34,22 @@ function createCoatTexture() {
 }
 
 
-/** Procedural red kangaroo (about 1.5 m standing) built from shared unit spheres; faces +z in its own frame. */
+/** Sculpted red kangaroo (about 1.5 m standing) with directional fur bump & glossy corneal eyes; faces +z. */
 export function createKangarooRig() {
-  const sphere = new THREE.SphereGeometry(1, 14, 10);
+  const sphere = new THREE.SphereGeometry(1, 18, 14);
   const coat = createCoatTexture();
   const mats = {
-    fur: new THREE.MeshStandardMaterial({ color: "#a4573a", map: coat, roughness: 0.92 }),
-    dark: new THREE.MeshStandardMaterial({ color: "#6d3b2b", map: coat, roughness: 0.9 }),
-    cream: new THREE.MeshStandardMaterial({ color: "#e3d3b5", map: coat, roughness: 0.95 }),
-    black: new THREE.MeshStandardMaterial({ color: "#161010", roughness: 0.4 }),
-    inner: new THREE.MeshStandardMaterial({ color: "#d9b8a0", roughness: 0.9 }),
+    fur: new THREE.MeshStandardMaterial({ color: "#ab5a3a", map: coat, bumpMap: coat, bumpScale: 0.015, roughness: 0.88 }),
+    dark: new THREE.MeshStandardMaterial({ color: "#693727", map: coat, bumpMap: coat, bumpScale: 0.012, roughness: 0.86 }),
+    cream: new THREE.MeshStandardMaterial({ color: "#e6d6b8", map: coat, bumpMap: coat, bumpScale: 0.01, roughness: 0.92 }),
+    black: new THREE.MeshStandardMaterial({ color: "#140e0e", roughness: 0.14, metalness: 0.12 }),
+    inner: new THREE.MeshStandardMaterial({ color: "#d9b49c", roughness: 0.88 }),
   };
   const group = (parent: THREE.Object3D, x = 0, y = 0, z = 0, order: THREE.EulerOrder = "XYZ") => {
     const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.order = order; parent.add(g); return g;
   };
   const blob = (parent: THREE.Object3D, m: THREE.Material, s: Vec, p: Vec) => {
-    const o = new THREE.Mesh(sphere, m); o.scale.set(...s); o.position.set(...p); parent.add(o); return o;
+    const o = new THREE.Mesh(sphere, m); o.scale.set(...s); o.position.set(...p); o.userData.studioOcclusion = false; parent.add(o); return o;
   };
 
   const root = new THREE.Group();

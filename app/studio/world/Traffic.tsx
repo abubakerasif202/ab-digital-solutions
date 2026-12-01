@@ -9,6 +9,7 @@ import { worldState } from "./worldState";
 import { createTraffic, VEHICLE_SPECS, type VehicleKind } from "./sim/traffic";
 import { signalAt } from "./sim/signals";
 import { layout } from "./world-layout";
+import { disposeAfterNextFrames } from "./deferred-dispose";
 
 const SEED = 4107;
 type Group = "sedan" | "van" | "bus";
@@ -283,8 +284,7 @@ export function Traffic() {
       refresh.current = null;
       worldState.walk = false;
       parent.remove(...meshes);
-      for (const mesh of meshes) mesh.dispose();
-      for (const item of disposables) item.dispose();
+      disposeAfterNextFrames([...meshes, ...disposables]);
     };
   }, [scheduler, quality.cars, invalidate, camera]);
 

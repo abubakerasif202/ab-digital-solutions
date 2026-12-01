@@ -4,25 +4,26 @@ import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { monogramUrl, screenTextureUrl } from "../studio-assets";
 import { Block, MarbleBlock, brass } from "./Architecture";
+import { AuthoredProp } from "./AuthoredProps";
 import { useStudioModel } from "./load-model";
-import { BrassMaterial, MarbleMaterial } from "./Materials";
+import { BrassMaterial, MarbleMaterial, VelvetMaterial, WalnutMaterial } from "./Materials";
 import { AtelierBackdrop, ConsultationDetail, FixtureShadows, GalleryBackdrop, GalleryStatusLight, ReceptionDetail, ServiceExhibit } from "./RoomDetails";
 import { useSceneClock } from "../world/SceneClock";
 import type { Area } from "../studio-state";
 import type { StudioProject } from "../studio-data";
 import { galleryDisplaySlots } from "./gallery-layout";
 import { departments, isDepartment } from "../departments";
-import { collectHotspotOccluders } from "./hotspot-occlusion";
+import { createOcclusionScheduler } from "./hotspot-occlusion";
 
 /** Room labels step aside while an animal is framed, so they never cover it or swallow taps meant for it. */
 export const HotspotsHiddenContext = createContext(false);
 export const HotspotFloorContext = createContext<number | null>(null);
 export const HotspotPortalContext = createContext<RefObject<HTMLDivElement | null> | undefined>(undefined);
 
-type HotspotSlot = { distance: number; x: number; y: number; occluded: boolean; frame: number };
+type HotspotSlot = { distance: number; x: number; y: number; occluded: boolean; testedAt?: number };
 const hotspotSlots = new Map<string, HotspotSlot>();
 const hotspotRay = new THREE.Raycaster();
-const hotspotOccluders: THREE.Object3D[] = [];
+const hotspotOcclusion = createOcclusionScheduler();
 const hotspotHits: THREE.Intersection[] = [];
 const hotspotNdc = new THREE.Vector2();
 const hotspotA = new THREE.Vector3();
@@ -36,6 +37,7 @@ export function Hotspot({ area, label, position, onSelect }: { area: Area; label
   const activeFloor = useContext(HotspotFloorContext);
   const hidden = hiddenByAnimal || (activeFloor !== null && (isDepartment(area) ? departments[area].floor : 0) !== activeFloor);
   const scene = useThree((state) => state.scene);
+  const gl = useThree((state) => state.gl);
   const button = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (hidden) hotspotSlots.delete(label);
@@ -67,20 +69,20 @@ export function Hotspot({ area, label, position, onSelect }: { area: Area; label
     // Reserve the stage footer for the room caption and orbit hint, including the button half-height.
     const y = Math.max(marginY, Math.min(rawY, size.height - 84));
     const previous = hotspotSlots.get(label);
-    const frame = (previous?.frame ?? 0) + 1;
     let occluded = previous?.occluded ?? false;
-    if (!behind && !wayOff && frame % 4 === 1) {
+    let testedAt = previous?.testedAt;
+    const frame = gl.info.render.frame;
+    if (!behind && !wayOff && hotspotOcclusion.take(frame, testedAt)) {
       hotspotNdc.set(projected.x, projected.y);
       hotspotRay.setFromCamera(hotspotNdc, camera);
       hotspotRay.far = distance;
-      collectHotspotOccluders(scene, hotspotOccluders);
-      hotspotRay.intersectObjects(hotspotOccluders, false, hotspotHits);
+      hotspotRay.intersectObjects(hotspotOcclusion.occluders(frame, scene), false, hotspotHits);
       occluded = hotspotHits.length > 0 && hotspotHits[0].distance + 0.2 < distance;
       hotspotHits.length = 0;
-      hotspotOccluders.length = 0;
       hotspotRay.far = Infinity;
+      testedAt = frame;
     }
-    hotspotSlots.set(label, { distance, x, y, occluded, frame });
+    hotspotSlots.set(label, { distance, x, y, occluded, testedAt });
     let crowded = false;
     if (!behind && !wayOff && !occluded) {
       for (const [other, slot] of hotspotSlots) {
@@ -94,7 +96,7 @@ export function Hotspot({ area, label, position, onSelect }: { area: Area; label
       node.style.pointerEvents = hide ? "none" : "auto";
     }
     return [x, y] as [number, number];
-  }, [label, scene]);
+  }, [label, scene, gl]);
   if (hidden) return null;
   // Drei retains the pre-React-19 non-null RefObject signature; Html guards current.
   return <Html portal={portal as RefObject<HTMLElement> | undefined} position={position} center zIndexRange={[10, 0]} calculatePosition={calculatePosition} style={{ pointerEvents: "auto" }}>
@@ -123,9 +125,9 @@ function Sculpture({ animate }: { animate: boolean }) {
   }, [animate, scheduler]);
   // The monogram is roughly 3.2 x 1.8 m at source scale. Raised and pulled forward so the brass arch frames the letters.
   return <>
-    <mesh ref={halo} position={[-5, 3.15, 1.56]}>
+    <mesh ref={halo} position={[-5, 3.15, 1.56]} userData={{ studioOcclusion: false }}>
       <ringGeometry args={[1.08, 1.13, 48]} />
-      <meshBasicMaterial color="#c8173a" transparent opacity={0.48} side={THREE.DoubleSide} depthWrite={false} />
+      <meshBasicMaterial color="#c8173a" transparent opacity={0.55} side={THREE.DoubleSide} depthWrite={false} />
     </mesh>
     <group ref={group} position={[-5, 3.15, 1.7]} scale={.4}><primitive object={model} /></group>
   </>;
@@ -153,20 +155,32 @@ function HarbourInlay() {
 }
 
 export function Reception({ animate, onSelect }: { animate: boolean; onSelect: (area: Area) => void }) {
+  const { quality } = useSceneClock();
+  const rich = quality.tier !== "low";
   return <group>
-    <Block position={[-5,.08,3.4]} size={[7,.08,5]} color="#171d20" roughness={.8} />
+    {/* Reception dais with smoked-walnut inlay trim */}
+    <Block position={[-5,.08,3.4]} size={[7,.08,5]} color="#161a1e" roughness={.72} />
+    <Block position={[-5,.085,5.92]} size={[7.08,.09,.04]} color="#c9a45c" metalness={.86} />
     <MarbleBlock position={[-5,.46,4.25]} size={[5.6,.88,.6]} />
-    <Block position={[-5,.15,4.56]} size={[5.5,.09,.03]} color="#c2a166" metalness={.8} />
-    <RoundedBox position={[-5,.94,4.25]} args={[5.8,.12,.9]} radius={.06} smoothness={1} bevelSegments={2}><MarbleMaterial /></RoundedBox>
-    <mesh position={[-5,.23,4.55]}><boxGeometry args={[5.3,.018,.02]} /><meshBasicMaterial color="#f4ce89" /></mesh>
+    <Block position={[-5,.15,4.56]} size={[5.5,.09,.03]} color="#c2a166" metalness={.84} />
+    <RoundedBox position={[-5,.94,4.25]} args={[5.8,.12,.9]} radius={.06} smoothness={2} bevelSegments={2}><MarbleMaterial /></RoundedBox>
+    <mesh position={[-5,.23,4.55]} userData={{ studioOcclusion: false }}><boxGeometry args={[5.3,.018,.02]} /><meshBasicMaterial color="#f4ce89" /></mesh>
     <HarbourInlay />
     <ReceptionDetail />
-    <Bench position={[-8.6,0,5.9]} />
-    {/* Staff-side work shelf: the receptionist’s keyboard and monitor sit here, hidden from visitors by the counter. */}
-    <Block position={[-5.6,.755,3.52]} size={[4.4,.05,.85]} color="#2b2f31" metalness={.3} roughness={.45} />
-    {[-7.6,-3.6].map((x) => <Block key={x} position={[x,.38,3.52]} size={[.05,.76,.8]} color="#bca06b" metalness={.8} />)}
-    <mesh position={[-5,2.45,2.6]}><torusGeometry args={[2,.055,8,48,Math.PI]} /><meshStandardMaterial {...brass} /></mesh>
-    {[-7,-3].map((x) => <Block key={x} position={[x,1.3,2.6]} size={[.11,2.6,.11]} color="#bca06b" metalness={.8} />)}
+    {/* Authored Poly Haven CC0 botanical & brass counter accents */}
+    <AuthoredProp model="botanicalFeature" position={[-7.14, 1.0, 4.24]} scale={0.58} visible={rich} />
+    <AuthoredProp model="brassVase" position={[-2.72, 1.0, 4.26]} scale={0.82} visible={rich} />
+    {/* Luxury client waiting lounge: two ruby velvet modern armchairs (Poly Haven CC0) + architectural botanical */}
+    <AuthoredProp model="accentChair" position={[-9.25, 0.04, 5.55]} rotation={[0, 0.72, 0]} scale={0.96} />
+    <AuthoredProp model="accentChair" position={[-8.05, 0.04, 6.45]} rotation={[0, 0.35, 0]} scale={0.96} />
+    <AuthoredProp model="indoorPlant" position={[-10.05, 0.04, 2.3]} scale={1.1} visible={rich} />
+    <AuthoredProp model="pendantLamp" position={[-5, 3.95, 4.25]} scale={0.85} visible={rich} />
+    {/* Staff-side smoked-walnut work shelf: keyboard & monitor sit here behind the counter. */}
+    <mesh position={[-5.6,.755,3.52]}><boxGeometry args={[4.4,.05,.85]} /><WalnutMaterial /></mesh>
+    {[-7.6,-3.6].map((x) => <Block key={x} position={[x,.38,3.52]} size={[.05,.76,.8]} color="#bca06b" metalness={.84} />)}
+    {/* Brushed-brass reception portal arch */}
+    <mesh position={[-5,2.45,2.6]}><torusGeometry args={[2,.058,12,56,Math.PI]} /><BrassMaterial /></mesh>
+    {[-7,-3].map((x) => <Block key={x} position={[x,1.3,2.6]} size={[.11,2.6,.11]} color="#bca06b" metalness={.84} />)}
     <Sculpture animate={animate} />
     <Hotspot area="reception" label="Reception" position={[-5,.4,6]} onSelect={onSelect} />
   </group>;
@@ -194,11 +208,11 @@ function ProjectDisplay({ project, position, selected, crisp, onOpen }: { projec
   const [hover, setHover] = useState(false);
   const preview = <DisplayImage image={screenTextureUrl(project.slug, false)} dimmed={crisp && !selected && !hover} />;
   return <group position={position}>
-    <Block position={[0,-1.55,0]} size={[.19,.95,.15]} color="#c9a45c" metalness={.85} />
+    <Block position={[0,-1.55,0]} size={[.19,.95,.15]} color="#c9a45c" metalness={.88} />
     <Block position={[0,-2.01,.1]} size={[1.2,.07,.69]} color="#16181c" metalness={.55} />
     <mesh onClick={(event) => { event.stopPropagation(); onOpen(); }} onPointerOver={() => setHover(true)} onPointerOut={() => setHover(false)}>
       <boxGeometry args={[3.65,2.58,.22]} />
-      <meshStandardMaterial color={selected ? "#c9a45c" : hover ? "#9b7e47" : "#2b2520"} emissive={selected ? "#523811" : hover ? "#2d1a0b" : "#000000"} emissiveIntensity={selected ? .35 : hover ? .18 : 0} metalness={.78} roughness={.32} />
+      <meshStandardMaterial color={selected ? "#d2af66" : hover ? "#9b7e47" : "#2b2520"} emissive={selected ? "#523811" : hover ? "#2d1a0b" : "#000000"} emissiveIntensity={selected ? .35 : hover ? .18 : 0} metalness={.82} roughness={.28} />
     </mesh>
     <Suspense fallback={null}>
       {crisp && selected
@@ -210,25 +224,34 @@ function ProjectDisplay({ project, position, selected, crisp, onOpen }: { projec
 }
 /** Three physical frames slide over the whole portfolio, so at most three textures are live at once. */
 export function Gallery({ projects, selected, crisp, onSelect, onProject }: { projects: StudioProject[]; selected: number; crisp: boolean; onSelect: (area: Area) => void; onProject: (index: number) => void }) {
+  const { quality } = useSceneClock();
+  const rich = quality.tier !== "low";
   const slots = galleryDisplaySlots(selected, projects.length);
   return <group>
     <GalleryBackdrop />
-    <Block position={[-5,.13,-4.5]} size={[10,.22,5.3]} color="#171d20" />
+    <Block position={[-5,.13,-4.5]} size={[10,.22,5.3]} color="#161a1e" roughness={.68} />
+    <Block position={[-5,.245,-1.86]} size={[10.04,.025,.04]} color="#c9a45c" metalness={.88} />
+    <AuthoredProp model="indoorPlant" position={[-9.65, 0.24, -2.5]} scale={0.92} visible={rich} />
+    <AuthoredProp model="pendantLamp" position={[-5, 3.98, -3.9]} scale={0.78} visible={rich} />
     {slots.map((index, slot) => index === null ? null : <ProjectDisplay key={projects[index].slug} project={projects[index]} position={[-8.7 + slot * 3.8, 2.45, index === selected ? -4.8 : -5]} selected={index === selected} crisp={crisp} onOpen={() => onProject(index)} />)}
     <Hotspot area="gallery" label="Portfolio" position={[-3.7,1.2,-1.6]} onSelect={onSelect} />
   </group>;
 }
 
 export function Services({ onSelect, onService }: { onSelect: (area: Area) => void; onService: (index: number) => void }) {
+  const { quality } = useSceneClock();
+  const rich = quality.tier !== "low";
   return <group>
     <AtelierBackdrop />
     <FixtureShadows fixtures={serviceShadows} height={.061} />
     {[0,1,2,3].map((index) => <group key={index} position={[2.2 + index*2.2,0,-4.4]}>
       <MarbleBlock position={[0,.5,0]} size={[1.35,1,1.35]} />
-      <Block position={[0,1.03,0]} size={[1.4,.05,1.4]} color="#a38a5e" metalness={.8} />
+      <Block position={[0,1.03,0]} size={[1.42,.055,1.42]} color="#c9a45c" metalness={.86} roughness={.24} />
+      <Block position={[0,.04,0]} size={[1.42,.05,1.42]} color="#201b1e" metalness={.4} />
       <ServiceExhibit index={index} onOpen={() => onService(index)} />
-      <mesh position={[0,.08,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.95,.98,32]} /><meshBasicMaterial color="#b99a61" /></mesh>
+      <mesh position={[0,.08,0]} rotation={[-Math.PI/2,0,0]} userData={{ studioOcclusion: false }}><ringGeometry args={[.95,.98,32]} /><meshBasicMaterial color="#d2af66" /></mesh>
     </group>)}
+    <AuthoredProp model="indoorPlant" position={[10.1, 0.04, -6.9]} scale={0.95} visible={rich} />
     <Hotspot area="services" label="Services" position={[5.5,.5,-1.6]} onSelect={onSelect} />
   </group>;
 }
@@ -238,41 +261,42 @@ const serviceShadows = [
   [6.6, -4.4, 1.03, .91], [8.8, -4.4, 1.03, .91],
 ] as const;
 
-function Chair({ position, rotation = 0 }: { position: [number,number,number]; rotation?: number }) {
-  return <group position={position} rotation={[0,rotation,0]}>
-    <RoundedBox position={[0,.64,0]} args={[1.12,.28,1.08]} radius={.12} smoothness={1} bevelSegments={2}><meshStandardMaterial color="#581425" roughness={.86} /></RoundedBox>
-    <RoundedBox position={[0,1.08,-.43]} rotation={[-.12,0,0]} args={[1.22,1.02,.24]} radius={.11} smoothness={1} bevelSegments={2}><meshStandardMaterial color="#731a30" roughness={.84} /></RoundedBox>
-    {[-.57,.57].map(x => <RoundedBox key={x} position={[x,.91,0]} args={[.17,.36,.88]} radius={.08} smoothness={1} bevelSegments={2}><meshStandardMaterial color="#64172b" roughness={.84} /></RoundedBox>)}
-    <mesh position={[0,.3,0]}><cylinderGeometry args={[.075,.075,.58,12]} /><BrassMaterial /></mesh>
-    <mesh position={[0,.035,0]}><cylinderGeometry args={[.49,.52,.06,24]} /><BrassMaterial /></mesh>
-  </group>;
-}
-function Bench({ position }: { position: [number,number,number] }) {
-  return <group position={position} rotation={[0,.3,0]}>
-    <RoundedBox position={[0,.58,0]} args={[2.2,.3,.85]} radius={.12} smoothness={1} bevelSegments={2}><meshStandardMaterial color="#651629" roughness={.86} /></RoundedBox>
-    {[-.85,.85].map(x => <mesh key={x} position={[x,.24,0]}><boxGeometry args={[.06,.48,.65]} /><BrassMaterial /></mesh>)}
-  </group>;
-}
-
 const consultationShadows = [
   [5.6, 4.3, 1.71, 1.63], [5.6, 1.85, .79, .72], [5.6, 6.75, .79, .72],
   [3.15, 4.3, .72, .79], [8.05, 4.3, .72, .79],
 ] as const;
 
 export function Consultation({ onSelect }: { onSelect: (area: Area) => void }) {
+  const { quality } = useSceneClock();
+  const rich = quality.tier !== "low";
   return <group>
-    <mesh position={[5.6,.08,4.3]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[3.4,48]} /><meshStandardMaterial color="#171316" roughness={.95} /></mesh>
-    <mesh position={[5.6,.085,4.3]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[3.35,3.41,48]} /><meshBasicMaterial color="#c9a45c" /></mesh>
+    {/* Deep charcoal-velvet circular rug ringed with brushed champagne brass */}
+    <mesh position={[5.6,.08,4.3]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[3.4,48]} /><VelvetMaterial color="#1b151a" /></mesh>
+    <mesh position={[5.6,.085,4.3]} rotation={[-Math.PI/2,0,0]} userData={{ studioOcclusion: false }}><ringGeometry args={[3.35,3.41,48]} /><meshBasicMaterial color="#d2af66" /></mesh>
     <FixtureShadows fixtures={consultationShadows} height={.086} />
+    {/* Honed Nero Marquina marble executive conference table on fluted brass drum pedestal */}
     <mesh position={[5.6,1.13,4.3]}><cylinderGeometry args={[1.8,1.8,.14,48]} /><MarbleMaterial /></mesh>
-    <mesh position={[5.6,.56,4.3]}><cylinderGeometry args={[.42,.7,1.02,24]} /><meshStandardMaterial {...brass} /></mesh>
-    {[0,1,2,3].map((i) => { const angle = i * Math.PI/2; return <Chair key={i} position={[5.6+Math.sin(angle)*2.45,0,4.3+Math.cos(angle)*2.45]} rotation={angle+Math.PI} />; })}
+    <mesh position={[5.6,.56,4.3]}><cylinderGeometry args={[.42,.7,1.02,32]} /><BrassMaterial /></mesh>
+    {/* Four authentic Poly Haven CC0 mid-century luxury armchairs preserving the exact r=2.45m ring */}
+    {[0,1,2,3].map((i) => {
+      const angle = i * Math.PI / 2;
+      return (
+        <AuthoredProp
+          key={i}
+          model="loungeChair"
+          position={[5.6 + Math.sin(angle) * 2.45, 0.08, 4.3 + Math.cos(angle) * 2.45]}
+          rotation={[0, angle + Math.PI, 0]}
+          scale={1.08}
+        />
+      );
+    })}
     <ConsultationDetail />
-    <mesh position={[5.6,3.82,4.3]} rotation={[Math.PI/2,0,0]}><torusGeometry args={[1.5,.068,8,48]} /><meshStandardMaterial {...brass} /></mesh>
-    <mesh position={[5.6,3.75,4.3]} rotation={[Math.PI/2,0,0]}><torusGeometry args={[1.5,.029,6,48]} /><meshBasicMaterial color="#ffe1a6" /></mesh>
-    {[4.6,6.6].map((x) => <Block key={x} position={[x,4.2,4.3]} size={[.015,.8,.015]} color="#bca06b" metalness={.8} />)}
+    <AuthoredProp model="brassVase" position={[5.6, 1.2, 4.3]} scale={0.78} visible={rich} />
+    <AuthoredProp model="indoorPlant" position={[9.45, 0.04, 6.8]} scale={1.08} visible={rich} />
+    {/* Sculptural suspended champagne-brass architectural halo chandelier */}
+    <mesh position={[5.6,3.82,4.3]} rotation={[Math.PI/2,0,0]}><torusGeometry args={[1.5,.068,12,56]} /><BrassMaterial /></mesh>
+    <mesh position={[5.6,3.75,4.3]} rotation={[Math.PI/2,0,0]} userData={{ studioOcclusion: false }}><torusGeometry args={[1.5,.029,8,56]} /><meshBasicMaterial color="#ffe1a6" /></mesh>
+    {[4.6,6.6].map((x) => <Block key={x} position={[x,4.2,4.3]} size={[.015,.8,.015]} color="#bca06b" metalness={.84} />)}
     <Hotspot area="consultation" label="Let’s talk" position={[5.6,.4,7.3]} onSelect={onSelect} />
   </group>;
 }
-
-

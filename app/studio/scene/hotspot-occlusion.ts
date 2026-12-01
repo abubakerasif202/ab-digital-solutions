@@ -9,3 +9,27 @@ export function collectHotspotOccluders(root: Object3D, results: Object3D[]) {
     if (materials.some((material) => material.visible && (!material.transparent || material.opacity >= .9))) results.push(object);
   });
 }
+
+/**
+ * Occlusion raycasts walk every triangle of the large merged meshes whose bounds contain the camera, so a
+ * burst of labels testing on the same frame used up most of a 16.7 ms frame during camera moves. Share one
+ * occluder list per frame and cap the raycasts per frame; each label is still rechecked every `interval`
+ * frames when the budget allows.
+ */
+export function createOcclusionScheduler(budget = 2, interval = 4) {
+  let frame = -1, used = 0, collectedFor = -1;
+  const list: Object3D[] = [];
+  return {
+    take(currentFrame: number, lastTestedAt: number | undefined) {
+      if (currentFrame !== frame) { frame = currentFrame; used = 0; }
+      if (lastTestedAt !== undefined && currentFrame - lastTestedAt < interval) return false;
+      if (used >= budget) return false;
+      used++;
+      return true;
+    },
+    occluders(currentFrame: number, root: Object3D) {
+      if (collectedFor !== currentFrame) { collectHotspotOccluders(root, list); collectedFor = currentFrame; }
+      return list;
+    },
+  };
+}

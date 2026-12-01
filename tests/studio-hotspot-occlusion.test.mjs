@@ -1,7 +1,34 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
-import { collectHotspotOccluders } from "../app/studio/scene/hotspot-occlusion.ts";
+import { collectHotspotOccluders, createOcclusionScheduler } from "../app/studio/scene/hotspot-occlusion.ts";
+
+test("occlusion raycasts are budgeted per frame and each label is still rechecked every few frames", () => {
+  const scheduler = createOcclusionScheduler(2, 4);
+  // Five labels due on the same frame: only two raycast, the rest wait instead of bursting.
+  assert.deepEqual([0, 1, 2, 3, 4].map(() => scheduler.take(10, undefined)), [true, true, false, false, false]);
+  // A new frame restores the budget; a label tested on frame 10 is not due again until frame 14.
+  assert.equal(scheduler.take(11, 10), false);
+  assert.equal(scheduler.take(11, undefined), true);
+  assert.equal(scheduler.take(13, 10), false);
+  assert.equal(scheduler.take(14, 10), true);
+});
+
+test("the occluder list is collected once per frame and shared by every label", () => {
+  const scheduler = createOcclusionScheduler(3, 4);
+  const scene = new THREE.Scene();
+  scene.add(new THREE.Mesh());
+  let traversals = 0;
+  const traverseVisible = scene.traverseVisible.bind(scene);
+  scene.traverseVisible = (callback) => { traversals++; return traverseVisible(callback); };
+  const first = scheduler.occluders(5, scene);
+  const second = scheduler.occluders(5, scene);
+  assert.equal(first, second);
+  assert.equal(first.length, 1);
+  assert.equal(traversals, 1);
+  scheduler.occluders(6, scene);
+  assert.equal(traversals, 2);
+});
 
 test("hotspot occlusion retains solid visible set pieces, not skinned cast or glass", () => {
   const scene = new THREE.Scene();

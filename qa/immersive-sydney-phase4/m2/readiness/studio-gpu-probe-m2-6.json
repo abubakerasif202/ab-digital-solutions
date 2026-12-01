@@ -1,0 +1,28 @@
+{
+  "base": "http://127.0.0.1:3100",
+  "capturedAt": "2026-12-01T08:20:05.653Z",
+  "headless": false,
+  "viewport": "1440x900",
+  "watchArrival": false,
+  "tag": "m2-6",
+  "commit": "e3a55fb",
+  "dirty": true,
+  "readyMs": [
+    5645
+  ],
+  "browser": "156.0.8078.4",
+  "linksBeforeReady": [
+    33
+  ],
+  "readyMsMedian": 5645,
+  "rooms": [],
+  "walks": [],
+  "totals": {
+    "programLinksAfterWarmup": 0,
+    "framesOver50ms": 0,
+    "settleFramesOver50ms": null,
+    "arrivalFramesOver50ms": null
+  },
+  "pageErrors": [],
+  "conditions": "Browser-side WebGL instrumentation. GPU ms comes from EXT_disjoint_timer_query_webgl2 when exposed; otherwise null. Not a controlled benchmark on a contended machine."
+}

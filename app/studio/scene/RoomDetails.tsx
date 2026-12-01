@@ -91,21 +91,7 @@ const counter: readonly BoxDetail[] = [
 export function ReceptionDetail() {
   return <>
     <DetailBoxes pieces={counter} />
-    <group position={[-7.14,1.02,4.26]}>
-      <mesh position={[0,.164,0]} raycast={noRaycast}>
-        <cylinderGeometry args={[.12,.092,.328,12]} />
-        <meshStandardMaterial color="#c7aa81" metalness={.28} roughness={.32} />
-      </mesh>
-      <mesh position={[0,.354,0]} raycast={noRaycast}>
-        <cylinderGeometry args={[.068,.091,.12,10]} />
-        <meshStandardMaterial color="#c7aa81" metalness={.28} roughness={.32} />
-      </mesh>
-      {[-.12, 0, .09].map((x, index) => <mesh key={x} position={[x,.47 + index * .06,0]} rotation={[.27,0,x * 4]} raycast={noRaycast}>
-        <icosahedronGeometry args={[.127,1]} />
-        <meshStandardMaterial color={["#637867", "#344d41", "#748a74"][index]} roughness={.91} />
-      </mesh>)}
-    </group>
-    <mesh position={[-5,2.45,2.635]} raycast={noRaycast}>
+    <mesh position={[-5,2.45,2.635]} raycast={noRaycast} userData={{ studioOcclusion: false }}>
       <torusGeometry args={[1.97,.019,6,32,Math.PI]} />
       <meshBasicMaterial color="#ffdfa9" />
     </mesh>

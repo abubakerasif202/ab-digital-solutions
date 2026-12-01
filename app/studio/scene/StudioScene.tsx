@@ -9,11 +9,11 @@ import { createStudioEnvironment } from "./environment";
 import { MaterialLibrary } from "./Materials";
 import { cameraFov, cameraProgress, cameraFieldOfView, facadeWaypoint, panelFrameOffset } from "./camera-motion";
 import { Architecture } from "./Architecture";
-import { environmentUrl, monogramUrl, screenTextureUrl } from "../studio-assets";
+import { environmentUrl, monogramUrl, screenTextureUrl, studioModelUrls, studioTextureUrls } from "../studio-assets";
 import { Consultation, Gallery, HotspotFloorContext, HotspotPortalContext, HotspotsHiddenContext, Reception, Services } from "./Spaces";
 import { galleryDisplaySlots } from "./gallery-layout";
 import { useStudioModel } from "./load-model";
-import { HeadquartersDecks } from "./HeadquartersDecks";
+import { DeckLights, HeadquartersDecks } from "./HeadquartersDecks";
 import { isDepartment, departments } from "../departments";
 import { planWalkRoute, type WalkPoint } from "../world/sim/walk";
 import { WalkCamera } from "./WalkCamera";
@@ -42,8 +42,10 @@ const Exterior = lazy(loadExterior);
 const Traffic = lazy(loadTraffic);
 const Pedestrians = lazy(loadPedestrians);
 
-// This module is imported only after Enter; preload the small essential model.
+// This module is imported only after Enter; preload the essential model & PBR textures in parallel.
 useStudioModel.preload(monogramUrl);
+for (const url of Object.values(studioTextureUrls)) useTexture.preload(url);
+for (const url of Object.values(studioModelUrls)) useStudioModel.preload(url);
 
 const shots: Record<Exclude<Area, keyof typeof departments>, { position: [number,number,number]; target: [number,number,number] }> = {
   reception: { position: arrivalEnd(false).p, target: arrivalEnd(false).l },
@@ -70,7 +72,7 @@ const portraitMapShot = { position: [3, 34, 18] as [number,number,number], targe
 function attachEnvironment(scene: THREE.Scene, texture: THREE.Texture) {
   const previous = scene.environment;
   scene.environment = texture;
-  scene.environmentIntensity = .6;
+  scene.environmentIntensity = .74;
   return () => { scene.environment = previous; };
 }
 
@@ -425,20 +427,26 @@ export default function StudioScene({ state, reduced, walking, thirdPerson, walk
       const debug = context.getExtension("WEBGL_debug_renderer_info");
       const renderer = debug ? String(context.getParameter(debug.UNMASKED_RENDERER_WEBGL)) : "";
       if (/swiftshader|llvmpipe|software|microsoft basic render/i.test(renderer)) { setSoftware(true); setAutoTier("low"); }
+      // three reads every program's info log on first use; on ANGLE/D3D11 each read blocks until the driver
+      // finishes that program (measured 273 ms on the first explore frames). Production keeps the existing
+      // context-loss/compile failure path; development keeps the diagnostics.
+      gl.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
       gl.domElement.setAttribute("aria-hidden", "true");
       gl.domElement.tabIndex = -1;
-      gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.1;
+      gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.16;
       scene.background = new THREE.Color(skyFog);
       scene.fog = new THREE.Fog(skyFog, 52, 175);
     }}>
       <ContextGuard onFailure={onFailure} />
       <Suspense fallback={null}><Lighting onReady={onEnvironmentReady} /></Suspense>
+      <DeckLights area={state.area} />
       {walking ? <WalkCamera area={state.area} outside={state.outside} thirdPerson={thirdPerson} reduced={reduced} walkTarget={walkTarget} onPosition={onWalkPosition} /> : <CameraRig state={state} reduced={reduced} mapOpen={mapOpen} visible={visible} onManual={onManual} onArrive={onArrive} onGreet={() => setGreetedShot(state.shot)} />}
       <HotspotPortalContext.Provider value={portal}>
       <HotspotsHiddenContext.Provider value={!!state.animal || state.mode === "arrival" || state.mode === "loading"}>
       <HotspotFloorContext.Provider value={state.outside || state.overview ? null : isDepartment(state.area) ? departments[state.area].floor : 0}>
       {/* Render cadence is intentionally capped/idle; SceneClock samples display callbacks instead. */}
       <SceneClock tier={tier} active={visible && phase === "done" && !reduced} paused={state.mode === "arrival" && state.arrivalPaused} onDowngrade={downgrade}>
+      <Suspense fallback={null}>
       <MaterialLibrary>
         <WarmupStage name="core" phase={phase} onPhase={setPhase} onReady={onReady} {...preparation}>
           <Architecture />
@@ -462,6 +470,7 @@ export default function StudioScene({ state, reduced, walking, thirdPerson, walk
         <WarmupStage name="wildlife" phase={phase} onPhase={setPhase} onReady={onReady} {...preparation}><Wildlife /></WarmupStage>
         <WarmupStage name="staff" phase={phase} onPhase={setPhase} onReady={onReady} {...preparation}><StudioStaff /></WarmupStage>
       </MaterialLibrary>
+      </Suspense>
       </SceneClock>
       </HotspotFloorContext.Provider>
       </HotspotsHiddenContext.Provider>
@@ -486,6 +495,8 @@ function ContextGuard({ onFailure }: { onFailure: () => void }) {
 export function resetStudioResources(projects: StudioProject[]) {
   useLoader.clear(THREE.FileLoader, environmentUrl);
   useStudioModel.clear(monogramUrl);
+  for (const url of Object.values(studioTextureUrls)) useTexture.clear(url);
+  for (const url of Object.values(studioModelUrls)) useStudioModel.clear(url);
   for (const project of projects) {
     useTexture.clear(screenTextureUrl(project.slug, false));
     useTexture.clear(screenTextureUrl(project.slug, true));

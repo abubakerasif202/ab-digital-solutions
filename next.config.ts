@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 // This file is loaded in isolation by the security test, so it cannot import the app.
 // Keep this string identical to STUDIO_ASSET_REV in app/studio/studio-assets.ts.
-const STUDIO_ASSET_REV = "r2";
+const STUDIO_ASSET_REV = "r3";
 
 const isDevelopment = process.env.NODE_ENV === "development";
 const contentSecurityPolicy = [
@@ -15,7 +15,7 @@ const contentSecurityPolicy = [
   `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self' data:",
-  `connect-src 'self'${isDevelopment ? " ws: wss:" : ""}`,
+  `connect-src 'self' blob:${isDevelopment ? " ws: wss:" : ""}`,
   "manifest-src 'self'",
   "worker-src 'self' blob:",
   ...(!isDevelopment ? ["upgrade-insecure-requests"] : []),
@@ -65,6 +65,8 @@ const nextConfig: NextConfig = {
       { source: `/studio/${STUDIO_ASSET_REV}/ab-monogram.glb`, destination: "/studio/ab-monogram.glb" },
       { source: `/studio/${STUDIO_ASSET_REV}/room-environment.bin`, destination: "/studio/room-environment.bin" },
       { source: `/studio/${STUDIO_ASSET_REV}/screens/:file`, destination: "/studio/screens/:file" },
+      { source: `/studio/${STUDIO_ASSET_REV}/models/:file`, destination: "/studio/models/:file" },
+      { source: `/studio/${STUDIO_ASSET_REV}/textures/:file`, destination: "/studio/textures/:file" },
     ];
   },
   async redirects() {
