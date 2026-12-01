@@ -284,3 +284,11 @@ test("unsupported browsers report it and every call is a safe no-op", () => {
   assert.equal(audio.play("hop"), false);
   audio.dispose();
 });
+
+test("the kangaroo tap target is parented to its rig so it follows every hop", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../app/studio/world/wildlife/ResidentKangaroo.tsx", import.meta.url), "utf8");
+  // A world-space target stays at the starting spot while the kangaroo hops away from it.
+  assert.match(source, /<primitive object=\{rig\.root\}>\s*<HitTarget animal="kangaroo"/);
+  assert.doesNotMatch(source, /<HitTarget animal="kangaroo" position=\{\[AT\./);
+});

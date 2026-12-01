@@ -36,8 +36,10 @@ export function ResidentKangaroo() {
   });
 
   return <>
-    <primitive object={rig.root} />
+    {/* Parented to the rig so the tap target travels with every hop (scaled by KANGAROO_SCALE). */}
+    <primitive object={rig.root}>
+      <HitTarget animal="kangaroo" position={[0, 0.8, 0]} radius={0.8} />
+    </primitive>
     <primitive object={rig.shadow} />
-    <HitTarget animal="kangaroo" position={[AT.x, 0.12 + 0.95, AT.z]} radius={0.95} />
   </>;
 }
