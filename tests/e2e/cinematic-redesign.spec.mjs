@@ -126,7 +126,7 @@ test("mobile menu preserves keyboard focus and homepage enquiries retain submiss
   await page.locator(".home-hero").getByRole("link", { name: "Start Your Project" }).click();
   await expect(page).toHaveURL(/#contact$/);
   await expect(page.locator('input[name="service"]:checked')).toHaveCount(0);
-  await page.getByRole("radio", { name: "Website", exact: true }).check();
+  await page.getByRole("checkbox", { name: "Website", exact: true }).check();
   await page.getByLabel("Name").fill("Cinematic QA");
   await page.getByLabel("Email").fill("qa@example.invalid");
   await page.getByLabel(/Project details/).fill("Automated browser validation. No real email is sent.");

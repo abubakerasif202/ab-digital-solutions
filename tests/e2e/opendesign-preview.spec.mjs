@@ -154,7 +154,7 @@ test("disciplines: accordion semantics and 'Discuss this' selects the service in
   await expect(page.locator(".odp-card-body").nth(1)).toBeVisible();
   await page.locator(".odp-card-body").nth(1).getByRole("button", { name: "Discuss this" }).click();
   const checked = await page.locator('#contact input[name="service"]:checked').evaluateAll((inputs) => inputs.map((input) => input.value));
-  expect(checked).toEqual(["Custom software & business systems"]);
+  expect(checked).toEqual(["AI automation & business systems"]);
   await expect(page.locator("#full-name")).toBeFocused();
 });
 

@@ -59,7 +59,7 @@ export const servicePages = [
       },
       {
         question: "How much does a custom website design in Sydney typically cost?",
-        answer: "Focused service websites and high-converting landing platforms typically range from $2,000 to $4,000, while larger multi-page commercial websites with custom interactions, CMS architectures or booking flows generally scope between $4,000 and $8,000+. You receive a fixed-price written proposal before any work begins.",
+        answer: "Websites start from $500 AUD, with the scope agreed before work begins. Typical custom projects cost more: focused custom service websites and landing platforms usually range from $2,000 to $4,000, while larger multi-page commercial websites with custom interactions, CMS architectures or booking flows generally scope between $4,000 and $8,000+. Final pricing depends on scope, and you receive a fixed-price written proposal before any work begins.",
       },
       {
         question: "How long does it take to design and launch a new website?",
@@ -265,15 +265,15 @@ export const servicePages = [
   },
   {
     slug: "custom-software-business-systems",
-    title: "Custom Software & Business Systems",
-    h1: "Custom Business Software & Web Applications",
+    title: "AI Automation & Business Systems",
+    h1: "AI Automation & Custom Business Software",
     seoTitle: "Custom Business Software & Web Apps Sydney | AB Web Studio",
     seoDescription: "Custom business software, inventory systems, staff portals and web applications engineered in Sydney with Next.js, TypeScript, Supabase and PostgreSQL.",
-    summary: "Role-protected web applications, inventory platforms and internal tools built around the way your team works.",
-    intro: "Role-protected web applications, inventory platforms and internal tools built around the exact workflows your team runs every day.",
+    summary: "Workflow automation, role-protected web applications, inventory platforms and internal tools built around the way your team works.",
+    intro: "Workflow automation, role-protected web applications, inventory platforms and internal tools built around the exact workflows your team runs every day, with a person reviewing the results that matter.",
     detailTitle: "Software shaped around the way your business actually operates.",
     detail: "Off-the-shelf software often forces your team into clumsy workarounds or expensive per-seat licences. We design and engineer custom web applications using Next.js, TypeScript, Supabase and PostgreSQL that bring stock control, purchasing, customer quoting, invoicing and staff operations into one fast, secure interface.",
-    benefits: ["Inventory, stock & purchasing systems", "Staff portals & role-based dashboards", "Quote engines, invoicing & CRM workflows", "Supabase, PostgreSQL & API integrations"],
+    benefits: ["Workflow automation with human review", "Inventory, stock & purchasing systems", "Staff portals & role-based dashboards", "Quote engines, invoicing & API integrations"],
     featuredProject: "247-inventory-system",
     contactKey: "custom-software",
     ctaLabel: "Scope Your System",
@@ -305,6 +305,28 @@ export const servicePages = [
 
 export type ServicePage = (typeof servicePages)[number];
 
+/** The service that carries AI automation; its URL predates the automation wording and stays stable. */
+export const AUTOMATION_SERVICE_SLUG = "custom-software-business-systems";
+
+export type WorkflowStep = { stage: "Starts" | "Automated" | "Reviewed" | "Result"; title: string; copy: string };
+
+/**
+ * Illustrative automation workflow for the AI Automation & Business Systems service. It is built from
+ * records the 247 Inventory System already manages (quotes, invoices, customers, stock) and the quote
+ * requests our service websites collect. It is an example, not a description of a client's live system.
+ */
+export const automationWorkflow: { label: string; title: string; note: string; steps: readonly WorkflowStep[] } = {
+  label: "Example workflow",
+  title: "From quote request to approved quote, with a person in control.",
+  note: "Illustrative example. It uses the kind of quote, customer and invoice records the 247 Inventory System manages; it does not describe a client’s live automation or results.",
+  steps: [
+    { stage: "Starts", title: "A quote request arrives", copy: "A customer submits the quote form on your website, the same kind of request our removals sites collect." },
+    { stage: "Automated", title: "Details are checked and a draft is prepared", copy: "The system checks for missing details, matches the customer record and drafts a quote from your current price list." },
+    { stage: "Reviewed", title: "A staff member approves it", copy: "The draft waits in a staff dashboard. Someone on your team checks it, edits it if needed and decides whether it is sent." },
+    { stage: "Result", title: "Records stay in step", copy: "An approved quote can become an invoice in the same system, so customer, job and payment records stay together." },
+  ],
+};
+
 export function findService(slug: string): ServicePage | undefined {
   return servicePages.find((service) => service.slug === slug);
 }
@@ -324,7 +346,7 @@ export type ServiceDiscipline = {
 export const serviceDisciplines: readonly ServiceDiscipline[] = [
   { name: "Websites", description: "Responsive sites, brand identity and content that help customers find and enquire.", services: ["web-design-sydney", "branding-content"] },
   { name: "Online stores", description: "Product catalogues and checkout built around how customers buy.", services: ["ecommerce-website-development"] },
-  { name: "Business systems", description: "Custom software for day-to-day operations.", services: ["custom-software-business-systems"] },
+  { name: "Business systems", description: "AI automation and custom software for day-to-day operations.", services: ["custom-software-business-systems"] },
   { name: "Marketing & visibility", description: "Local SEO and digital marketing to help customers find your business.", services: ["seo-local-visibility", "digital-marketing"] },
   { name: "Ongoing support", description: "Updates, maintenance and improvements for your existing website.", services: ["website-maintenance"] },
 ];

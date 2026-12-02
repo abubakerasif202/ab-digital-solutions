@@ -76,7 +76,7 @@ test("all seven SEO-named services use one registry across the hub and footer", 
     "Branding & Website Content",
     "Digital Marketing",
     "Website Maintenance & Support",
-    "Custom Software & Business Systems",
+    "AI Automation & Business Systems",
   ]);
   const [hub, footer, layout, header] = await Promise.all([
     read("../app/services/page.tsx"),
@@ -103,6 +103,7 @@ test("all seven SEO-named services use one registry across the hub and footer", 
 
 test("both enquiry routes and API use exactly the same allowed budget values", async () => {
   assert.deepEqual([...BUDGET_OPTIONS], [
+    "$500\u2013$2,000",
     "$2,000\u2013$4,000",
     "$4,000\u2013$8,000",
     "$8,000\u2013$15,000",
@@ -120,6 +121,10 @@ test("both enquiry routes and API use exactly the same allowed budget values", a
   assert.match(form, /BUDGET_OPTIONS\.map/);
   assert.match(route, /\.\.\.BUDGET_OPTIONS/);
   assert.equal(contactServices.length, 7);
+  // The AI automation enquiry option carries the Services page name, so the email names the same service.
+  const automation = servicePages.find(({ slug }) => slug === "custom-software-business-systems");
+  assert.equal(contactServiceKeys[automation.slug].toLowerCase(), automation.title.toLowerCase());
+  assert.equal(contactServiceKeys["ai-automation"], contactServiceKeys[automation.slug]);
   for (const service of servicePages) {
     assert.equal(contactServiceKeys[service.slug], contactServiceKeys[service.contactKey]);
     assert.equal(serviceContactHref(service), `/contact?service=${service.slug}`);

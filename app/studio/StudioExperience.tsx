@@ -404,6 +404,12 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
         <p>{state.mode === "failed" ? "3D could not load on this device. The studio’s projects, services and enquiry links are still available." : (state.still ? "Pick a room below to see its details, or switch to the 3D view." : "Visit our reception and portfolio gallery, or browse the work and services directly.")}</p>
         {<button ref={enterButton} type="button" className={styles.primary} onClick={() => enter(state.still)}>{state.mode === "failed" ? "Try 3D again" : state.still ? "Switch to 3D view" : "Enter the Studio"} <StudioArrow /></button>}
         <a href="#studio-content" className={styles.textLink}>Explore without 3D <span aria-hidden="true">↓</span></a>
+        {/* First-visit sound choice: sound starts off unless the visitor saved "on" earlier; the toggle below the stage stays in sync.
+            It follows both entry paths so Enter and "Explore without 3D" stay adjacent in the tab order. */}
+        {state.mode !== "failed" && sound.status !== "unsupported" && <div className={styles.entrySound} data-entry-sound>
+          <span>{sound.enabled ? "Sound is on." : "Sound is off."}</span>
+          <button type="button" onClick={toggleSound}>{sound.enabled ? "Turn sound off" : "Turn sound on"}</button>
+        </div>}
       </div> : <h1 className="sr-only">The Virtual Studio</h1>}
       {pendingIntro && <div className={styles.loading} data-stage={state.mode}>
         <p role="status">{state.mode === "loading" ? (state.resume ? "Returning to the 3D view…" : "Preparing your studio…") : state.mode === "arrival" ? "Arriving in Sydney…" : "Welcome inside AB Web Studio"}</p>

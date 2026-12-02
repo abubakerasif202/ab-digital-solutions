@@ -139,7 +139,7 @@ test("original small GLB is valid and studio content uses canonical destinations
   const { contactServices } = await import("../app/contact-options.ts");
   assert.equal(studioServices.length, servicePages.length);
   for (const page of servicePages) assert.ok(studioServices.some((service) => service.href === `/services/${page.slug}`));
-  assert.ok(studioServices.some((service) => service.title === "Custom Software & Business Systems" && service.href === "/services/custom-software-business-systems"));
+  assert.ok(studioServices.some((service) => service.title === "AI Automation & Business Systems" && service.href === "/services/custom-software-business-systems"));
   for (const service of studioServices) assert.ok(contactServices.includes(service.contactService), service.title);
 });
 

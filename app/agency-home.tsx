@@ -12,14 +12,17 @@ import { EnquirySection } from "./components/studio/EnquirySection";
 import { HeroWorkWall } from "./components/cinematic/HeroWorkWall";
 import "./components/cinematic/work-wall.css";
 import { projects, type Project } from "./project-data";
-import { ProjectArtwork } from "./project-artwork";
 import { siteConfig } from "./site-config";
 import { SectionEyebrow } from "./components/SectionEyebrow";
 import { HomeServiceGroup } from "./components/HomeServiceGroup";
 import { TickerToggle } from "./components/cinematic/TickerToggle";
 
-const proofSlugs = ["mrk-removals-adelaide", "wild-pest-solutions", "pept-up-labs"];
-const proofProjects: readonly Project[] = proofSlugs.flatMap(slug => projects.filter(project => project.slug === slug));
+// One concrete, verified example beside the hero CTA (see the MRK case study's key features).
+const leadProject: Project = (() => {
+  const project = projects.find(item => item.slug === "mrk-removals-adelaide");
+  if (!project) throw new Error("Unknown hero example project: mrk-removals-adelaide");
+  return project;
+})();
 
 const bandWords = ["Websites", "Online stores", "Business systems", "Made in Sydney"] as const;
 
@@ -30,19 +33,6 @@ export default function AgencyHome({ currentYear }: { currentYear: number }) {
       <main id="main-content" className="cinematic-home cinema-page ruby-page">
         <section className="cinema-hero ruby-hero work-first-hero home-hero" aria-labelledby="hero-heading">
           <HeroWorkWall />
-          <div className="hero-project-inspector" aria-hidden="true">
-            {proofProjects.map((project, index) => (
-              <div className="hero-project-inspector-view" key={project.slug} data-inspect-index={index}>
-                <div className="hero-project-inspector-art">
-                  <ProjectArtwork project={project} sizes="(max-width: 900px) 50vw, 28vw" decorative />
-                </div>
-                <div className="hero-project-inspector-details">
-                  <strong>{project.titleName ?? project.name}</strong>
-                  <span>{project.techStack.slice(0, 3).join(" / ")}</span>
-                </div>
-              </div>
-            ))}
-          </div>
           <div className="ruby-hero-shade" aria-hidden="true" />
           <div className="ruby-hero-light" aria-hidden="true" />
           <div className="cinema-shell ruby-hero-topline">
@@ -62,21 +52,15 @@ export default function AgencyHome({ currentYear }: { currentYear: number }) {
                 <a className="ruby-project-cta" href="#contact"><span>Start Your Project</span><ArrowIcon /></a>
                 <a className="ruby-ghost-cta" href="#work"><span>Explore Our Work</span><ArrowIcon direction="right" /></a>
               </div>
+              <p className="hero-founder-line">Led by founder and lead developer <a href="#about">Abubakar Asif</a>, based in Sydney.</p>
             </div>
           </div>
           <div className="cinema-shell ruby-hero-bottomline">
             <div className="ruby-proof">
               <Link href="/work" prefetch={false} className="ruby-proof-index"><strong>{projects.length}</strong><span>Case studies</span></Link>
-              <ul role="list" aria-label="Selected case studies">
-                {proofProjects.map((project, index) => (
-                  <li key={project.slug}>
-                    <Link href={`/work/${project.slug}`} prefetch={false} aria-label={project.name} data-project-inspect={index}>
-                      <ProjectArtwork project={project} sizes="90px" decorative />
-                      <span aria-hidden="true">{project.titleName ?? project.name}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <p className="ruby-proof-example">
+                For example: <Link href={`/work/${leadProject.slug}`} prefetch={false}>{leadProject.titleName ?? leadProject.name}</Link>, quote requests and one-tap calls from the first screen.
+              </p>
             </div>
           </div>
         </section>

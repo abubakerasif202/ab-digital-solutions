@@ -6,7 +6,8 @@ import { findProject, projects } from "../project-data";
 import { ServiceIndex, type ServiceIndexItem } from "../components/ServiceIndex";
 import { SiteHeader } from "../site-chrome";
 import { SiteFooter } from "../site-footer";
-import { servicePages } from "./service-data";
+import { AUTOMATION_SERVICE_SLUG, servicePages } from "./service-data";
+import { AutomationWorkflow } from "../components/AutomationWorkflow";
 import { siteConfig } from "../site-config";
 import { ArrowIcon } from "../icons";
 
@@ -107,6 +108,7 @@ export default function ServicesPage() {
                 <Link className="button button-primary" href="/contact" data-magnetic>Start a Project <ArrowIcon /></Link>
                 <Link className="button button-ghost" href="/work" data-magnetic>View Our Work</Link>
               </div>
+              <a className="text-link services-automation-jump" href="#ai-automation">AI Automation &amp; Business Systems: see an example workflow <ArrowIcon direction="right" /></a>
             </div>
             {/* Decorative detail crop of the lead portfolio project. */}
             <figure className="service-hero-visual cinema-service-cover">
@@ -134,9 +136,10 @@ export default function ServicesPage() {
           </div>
         </section>
 
-        <section className="container studio-systems-proof" aria-labelledby="systems-proof-heading">
-          <div><p className="eyebrow">Beyond the website</p><h2 id="systems-proof-heading">Software for the way a business actually works.</h2><p>Web applications, business systems and automation begin with the workflow. The 247 Inventory System brings stock, purchasing, sales and invoicing into a role-protected interface.</p><Link className="text-link" href="/services/custom-software-business-systems">Explore custom software and business systems <ArrowIcon /></Link></div>
+        <section id="ai-automation" className="container studio-systems-proof services-automation" aria-labelledby="systems-proof-heading">
+          <div><p className="eyebrow">Beyond the website</p><h2 id="systems-proof-heading">AI Automation &amp; Business Systems</h2><p>Automation and business systems begin with the workflow. The 247 Inventory System brings stock, purchasing, sales and invoicing into a role-protected interface, and the same kind of records can drive automated steps that your team still reviews.</p><Link className="text-link" href={`/services/${AUTOMATION_SERVICE_SLUG}`}>Explore AI automation and business systems <ArrowIcon /></Link></div>
           <Link className="studio-system-image" href="/work/247-inventory-system"><span className="studio-system-media"><ProjectArtwork project={findProject("247-inventory-system")!} sizes="(max-width: 900px) 92vw, 600px" /></span><span>Public staff-access screen · View case study <ArrowIcon /></span></Link>
+          <div className="services-automation-workflow"><AutomationWorkflow headingId="automation-workflow-heading" headingAs="h3" showServiceLink /></div>
         </section>
 
         <section className="gr-svc-process cinema-paper" aria-labelledby="services-process-heading">

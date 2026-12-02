@@ -1,20 +1,21 @@
 import { test, expect } from "@playwright/test";
 
 const expectedBudgets = [
-  "$2,000\u2013$4,000", "$4,000\u2013$8,000",
+  "$500\u2013$2,000", "$2,000\u2013$4,000", "$4,000\u2013$8,000",
   "$8,000\u2013$15,000", "$15,000+", "Not sure yet",
 ];
 const expectedServices = [
   "Web Design Sydney", "E-commerce Website Development",
   "SEO & Local Visibility", "Branding & Website Content",
   "Digital Marketing", "Website Maintenance & Support",
-  "Custom Software & Business Systems",
+  "AI Automation & Business Systems",
 ];
 
 test("homepage and contact use identical budget choices and preselect canonical service slugs", async ({ page }) => {
   await page.goto("/");
-  const homeOptions = await page.locator('form.enquiry-form input[name="budget"]').evaluateAll(
-    (inputs) => inputs.map((input) => input.value),
+  // The homepage form offers budget as a select; its empty "no budget" option is not a band.
+  const homeOptions = await page.locator('form.enquiry-form select[name="budget"] option').evaluateAll(
+    (options) => options.map((option) => option.value).filter(Boolean),
   );
   expect(homeOptions).toEqual(expectedBudgets);
 
@@ -23,7 +24,7 @@ test("homepage and contact use identical budget choices and preselect canonical 
     (inputs) => inputs.map((input) => input.value),
   );
   expect(contactOptions).toEqual(homeOptions);
-  await expect(page.locator('form.enquiry-form input[name="service"]:checked')).toHaveValue("Custom software & business systems");
+  await expect(page.locator('form.enquiry-form input[name="service"]:checked')).toHaveValue("AI automation & business systems");
 });
 
 test("work index displays all 20 case-study cards, current Jufaja domain and technology badges", async ({ page }) => {

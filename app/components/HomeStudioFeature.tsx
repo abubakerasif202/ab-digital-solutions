@@ -5,9 +5,10 @@ import { SectionEyebrow } from "./SectionEyebrow";
 import { Reveal } from "./motion/Reveal";
 import "./HomeStudioFeature.css";
 
-// Mirrors `areaLabels` in app/studio/studio-state.ts. Kept local so the homepage never imports studio code;
-// tests/home-studio-feature.test.mjs fails if the two lists drift apart.
-const rooms = ["Reception", "Portfolio gallery", "Services atelier", "Consultation lounge"] as const;
+// Mirrors `areaOrder` and `areaLabels` in app/studio/studio-state.ts. Kept local so the homepage never imports
+// studio code; tests/home-studio-feature.test.mjs fails if the names, order or count drift apart.
+const rooms = ["Reception", "Portfolio gallery", "Services atelier", "Development", "AI automation lab", "SEO and marketing", "Creative design", "Rooftop terrace", "Consultation lounge"] as const;
+const roomCount = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"][rooms.length] ?? String(rooms.length);
 
 /** Server-rendered homepage entry to /studio: a still, never the 3D scene. */
 export function HomeStudioFeature() {
@@ -17,8 +18,8 @@ export function HomeStudioFeature() {
         <div className="home-studio-copy">
           <SectionEyebrow section="virtual-studio" />
           <Reveal as="h2" id="home-studio-heading">A different <em>perspective.</em></Reveal>
-          <p className="home-studio-lede">A place for ideas to take shape. Four spaces. One considered approach.</p>
-          <ol className="home-studio-rooms" aria-label="The four spaces of the virtual studio">
+          <p className="home-studio-lede">A fully immersive 3D studio. {roomCount} rooms, from the portfolio gallery to the AI automation lab.</p>
+          <ol className="home-studio-rooms" aria-label={`The ${roomCount.toLowerCase()} rooms of the virtual studio`}>
             {rooms.map((room, index) => (
               <li key={room}><span className="cinema-label">{String(index + 1).padStart(2, "0")}</span>{room}</li>
             ))}
