@@ -59,7 +59,7 @@ export const servicePages = [
       },
       {
         question: "How much does a custom website design in Sydney typically cost?",
-        answer: "Websites start from $500 AUD, with the scope agreed before work begins. Typical custom projects cost more: focused custom service websites and landing platforms usually range from $2,000 to $4,000, while larger multi-page commercial websites with custom interactions, CMS architectures or booking flows generally scope between $4,000 and $8,000+. Final pricing depends on scope, and you receive a fixed-price written proposal before any work begins.",
+        answer: "Basic small business websites start from $500 AUD, with the scope agreed before work begins. Typical custom projects cost more: focused custom service websites and landing platforms usually range from $2,000 to $4,000, while larger multi-page commercial websites with custom interactions, CMS architectures or booking flows generally scope between $4,000 and $8,000+. Final pricing depends on scope, and you receive a fixed-price written proposal before any work begins.",
       },
       {
         question: "How long does it take to design and launch a new website?",

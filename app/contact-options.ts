@@ -67,4 +67,4 @@ export const contactScopeNote =
 
 /** Shown with the budget field on both forms. States only the approved starting price; inclusions are agreed per project. */
 export const budgetHelp =
-  "Websites start from $500 AUD. Typical custom projects cost more, and final pricing depends on scope.";
+  "Basic small business websites start from $500 AUD. Typical custom projects cost more, and final pricing depends on scope.";

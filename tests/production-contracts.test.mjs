@@ -4,7 +4,7 @@ import test from "node:test";
 
 import { projects } from "../app/project-data.ts";
 import { studioProjects } from "../app/studio/studio-data.ts";
-import { BUDGET_OPTIONS, contactServiceKeys, contactServices } from "../app/contact-options.ts";
+import { BUDGET_OPTIONS, budgetHelp, contactServiceKeys, contactServices } from "../app/contact-options.ts";
 import { serviceContactHref, servicePages } from "../app/services/service-data.ts";
 
 const read = (relativePath) => readFile(new URL(relativePath, import.meta.url), "utf8");
@@ -120,6 +120,8 @@ test("both enquiry routes and API use exactly the same allowed budget values", a
   assert.match(contact, /<ContactForm titleAs="h2"\s*\/>/);
   assert.match(form, /BUDGET_OPTIONS\.map/);
   assert.match(route, /\.\.\.BUDGET_OPTIONS/);
+  // Approved offer: a basic small business website from $500; nothing else is promised.
+  assert.equal(budgetHelp, "Basic small business websites start from $500 AUD. Typical custom projects cost more, and final pricing depends on scope.");
   assert.equal(contactServices.length, 7);
   // The AI automation enquiry option carries the Services page name, so the email names the same service.
   const automation = servicePages.find(({ slug }) => slug === "custom-software-business-systems");
