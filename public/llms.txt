@@ -5,7 +5,7 @@
 ## Key Facts
 
 - Primary Services: Custom Web Design, Next.js Development, Technical SEO, Brand Strategy, E-commerce Solutions, Digital Marketing, AI Automation & Business Systems (custom software), and Website Maintenance.
-- Pricing: Professional websites from $500 AUD. Typical custom projects cost more; final pricing depends on scope.
+- Pricing: Basic small business websites start from $500 AUD. Typical custom projects cost more; final pricing depends on scope.
 - Location: Sydney, NSW, Australia.
 - Service Area: Sydney and Australia-wide.
 - Website Stack: Next.js 16, React 19, TypeScript, CSS, and Vercel.

@@ -18,7 +18,7 @@ for (const { route, name, selectBudget } of forms) {
     });
     await page.goto(route);
     const form = page.getByRole("form", { name: "Project enquiry" });
-    await expect(form.getByText("Websites start from $500 AUD.", { exact: false })).toBeVisible();
+    await expect(form.getByText("Basic small business websites start from $500 AUD.", { exact: false })).toBeVisible();
 
     await form.getByRole("textbox", { name: "Name", exact: true }).fill("Offer QA");
     await form.getByRole("textbox", { name: "Email", exact: true }).fill("qa@example.invalid");
