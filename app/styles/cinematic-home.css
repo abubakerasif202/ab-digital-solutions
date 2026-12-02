@@ -1,9 +1,36 @@
+/* Hallmark · v2.0.0 · built: AB Web Studio · redesign: polish · genre: modern-minimal */
+/* Critique: keep Sydney and the real project wall; lead with the build work, not decorative typography. */
+/* Hallmark · waive 39b · enquiry submit is 56px · Keep the full-height enquiry action aligned with the existing form controls. */
+/* Hallmark · waive 49b · four complete service names wrap at 1024px · Keep descriptive service links readable without truncating them or compressing the details control. */
+/* Hallmark · waive 71 · Selected work and Services retain their section labels · Keep the label and heading visually grouped as a unit before the content. */
+/* Hallmark · waive 83 · real project captures occupy 36 percent · The work gallery is how visitors judge the studio's actual development work. */
+:root {
+  --home-work-divider: #523526;
+  --home-work-bg: #12100e;
+  --home-card-border: #604a39;
+  --home-card-bg: #1a1512;
+  --home-media-bg: #100e0d;
+  --home-card-copy: #e4d9ce;
+  --home-focus: #ffdd9f;
+  --home-field-border: #8d7568;
+  --home-field-text: #f8f0e5;
+  --home-field-bg: #181211;
+  --home-hero-muted: #d6d1cd;
+  --home-outcome-rule: #8a6b45;
+  --home-outcome-body: #cfc3b6;
+  --home-outcome-accent: #ff8a9b;
+  --home-outcome-text: #f4ede4;
+  --home-service-muted: #474340;
+  --home-hero-shade: #0c0b0b9c;
+  --home-disclosure-ink: #13110f;
+}
+
 .nav-wrap--home .brand-lockup { position: relative; }
 
 .home-work {
   padding-block: clamp(30px, 4vw, 60px) clamp(36px, 5vw, 76px);
-  border-block-start: 1px solid #523526;
-  background: #12100e;
+  border-block-start: 1px solid var(--home-work-divider);
+  background: var(--home-work-bg);
 }
 
 .cinematic-home .home-work { scroll-margin-top: 0; }
@@ -27,17 +54,17 @@
   margin: 0;
 }
 
-.home-work-card { min-width: 0; border: 1px solid #604a39; background: #1a1512; }
+.home-work-card { min-width: 0; border: 1px solid var(--home-card-border); background: var(--home-card-bg); color: var(--home-card-copy); }
 .home-work-card article { display: flex; flex-direction: column; height: 100%; }
-.home-work-image { position: relative; aspect-ratio: 16 / 11; background: #100e0d; border-bottom: 1px solid #604a39; }
+.home-work-image { position: relative; aspect-ratio: 16 / 11; background: var(--home-media-bg); border-bottom: 1px solid var(--home-card-border); }
 .home-work-image img { object-fit: contain; }
 .home-work-copy { display: flex; flex: 1; flex-direction: column; align-items: flex-start; padding: clamp(14px, 1.8vw, 26px); }
 .home-work-copy .cinema-label { margin: 0 0 7px; color: var(--cinema-gold); }
 .home-work-copy h3 { margin: 0 0 8px; font-size: clamp(21px, 2vw, 30px); line-height: 1.16; }
-.home-work-copy > p:not(.cinema-label) { margin-bottom: 12px; color: #e4d9ce; line-height: 1.55; }
+.home-work-copy > p:not(.cinema-label) { margin-bottom: 12px; color: var(--home-card-copy); line-height: 1.55; }
 .home-work .cinema-link { min-height: 44px; display: inline-flex; align-items: center; gap: 10px; color: var(--cinema-gold); }
 .home-work-copy .cinema-link { margin-top: auto; }
-.cinematic-home :is(a, button, select, summary):focus-visible { outline: 2px solid #ffdd9f; outline-offset: 3px; }
+.cinematic-home :is(a, button, select, summary):focus-visible { outline: 2px solid var(--home-focus); outline-offset: 3px; }
 
 .cinematic-home .ruby-services .ruby-discipline { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
 .cinematic-home .ruby-services .ruby-service-options { padding-inline-start: 0; }
@@ -49,9 +76,9 @@
   width: 100%;
   min-height: 48px;
   padding: 8px 12px;
-  border: 1px solid #8d7568;
-  color: #f8f0e5;
-  background: #181211;
+  border: 1px solid var(--home-field-border);
+  color: var(--home-field-text);
+  background: var(--home-field-bg);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -106,22 +133,22 @@
 }
 
 /* Hero proof: one verified example and a founder line beside the first CTA, in place of thumbnail previews. */
-.work-first-hero .ruby-hero-actionline > p.hero-founder-line { max-width: 44ch; margin: 14px 0 0; padding: 0; border: 0; color: #d6d1cd; font-size: .9375rem; }
+.work-first-hero .ruby-hero-actionline > p.hero-founder-line { max-width: 44ch; margin: 14px 0 0; padding: 0; border: 0; color: var(--home-hero-muted); font-size: .9375rem; }
 .home-hero .hero-founder-line a,
 .home-hero .ruby-proof-example a { color: var(--cinema-gold); text-decoration: underline; text-underline-offset: 3px; }
-.home-hero .ruby-proof-example { max-width: 60ch; margin: 0; color: #d6d1cd; font-size: .9375rem; }
+.home-hero .ruby-proof-example { max-width: 60ch; margin: 0; color: var(--home-hero-muted); font-size: .9375rem; }
 
 /* The project wall stays a secondary backdrop: quieter and desaturated so the headline and CTA lead. */
 .home-hero .work-wall { opacity: .5; filter: saturate(.7); }
 @media (max-width: 900px) { .home-hero .work-wall { opacity: .6; } }
 
 /* Outcome-led cards: problem, build and result read as one short sequence on a gold rule. */
-.home-work-outcome { display: grid; gap: 10px; width: 100%; margin: 2px 0 16px; padding-inline-start: 12px; border-inline-start: 2px solid #8a6b45; }
+.home-work-outcome { display: grid; gap: 10px; width: 100%; margin: 2px 0 16px; padding-inline-start: 12px; border-inline-start: 2px solid var(--home-outcome-rule); }
 .home-work-outcome div { display: grid; gap: 3px; }
-.home-work-outcome dt { color: var(--cinema-gold); font: 500 var(--fs-label)/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
-.home-work-outcome dd { margin: 0; color: #cfc3b6; line-height: 1.5; }
-.home-work-outcome div:last-child dt { color: var(--ruby-text-dark, #ff8a9b); }
-.home-work-outcome div:last-child dd { color: #f4ede4; }
+.home-work-outcome dt { color: var(--cinema-gold); font: 500 var(--fs-label)/1.3 var(--mono); letter-spacing: normal; text-transform: none; }
+.home-work-outcome dd { margin: 0; color: var(--home-outcome-body); line-height: 1.5; }
+.home-work-outcome div:last-child dt { color: var(--ruby-text-dark, var(--home-outcome-accent)); }
+.home-work-outcome div:last-child dd { color: var(--home-outcome-text); }
 
 /* Homepage section rhythm; diagonal clearance is contained within Services. */
 .cinematic-home { --section-y: clamp(48px, 5vw, 78px); }
@@ -139,7 +166,7 @@
   grid-column: auto;
   grid-row: auto;
   margin: 0;
-  color: #474340;
+  color: var(--home-service-muted);
   font: 1rem/1.55 var(--sans), sans-serif;
 }
 .cinematic-home .ruby-discipline-arrow { display: none; }
@@ -205,7 +232,7 @@
   .cinematic-home .work-wall-tile > span { display: none; }
   .cinematic-home .ruby-hero-shade {
     background: linear-gradient(0deg, var(--hero-ink), transparent 80%),
-      linear-gradient(90deg, #0c0b0b9c, transparent 95%);
+      linear-gradient(90deg, var(--home-hero-shade), transparent 95%);
   }
 }
 @media (max-width: 767px) {
@@ -223,7 +250,7 @@
     width: 44px;
     height: 44px;
     background: transparent;
-    color: #13110f;
+    color: var(--home-disclosure-ink);
   }
   .cinematic-home .ruby-discipline-arrow::before { position: static; width: auto; height: auto; background: none; content: "+"; font: 1.5rem/1 var(--sans), sans-serif; }
   .cinematic-home .ruby-discipline-arrow::after { content: none; }
@@ -262,3 +289,52 @@
   color: var(--hero-accent);
   font-weight: 600;
 }
+
+/* The hero stays cinematic, while the type and proof read like a developer studio. */
+.cinematic-home .home-hero .ruby-title,
+.cinematic-home h2 {
+  min-width: 0;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.cinematic-home .home-hero .ruby-title-row--signature em {
+  font: inherit;
+  font-family: inherit !important;
+  font-weight: inherit !important;
+  letter-spacing: inherit;
+}
+
+.cinematic-home .home-hero .ruby-hero-topline .cinema-label {
+  font-family: var(--sans);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.cinematic-home .home-hero .ruby-signal { display: none; }
+.cinematic-home .home-hero .ruby-hero-actionline > p { padding-inline-start: 0; border-inline-start: 0; }
+.cinematic-home .home-hero .ruby-hero-actionline > .hero-founder-line { margin-block-start: 4px; }
+.cinematic-home .home-hero .ruby-hero-actions a:active { opacity: .8; }
+
+@media (min-width: 768px) {
+  .cinematic-home .home-work-card:first-child { grid-column: 1 / -1; }
+  .cinematic-home .home-work-card:first-child .home-work-card-link {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+  .cinematic-home .home-work-card:first-child .home-work-image {
+    border-block-end: 0;
+    border-inline-end: 1px solid var(--home-card-border);
+    inline-size: 100%;
+  }
+  .cinematic-home .home-work-card:first-child .home-work-copy { justify-content: center; }
+  .cinematic-home .home-work-card:first-child .home-work-copy .cinema-link { margin-block-start: 0; }
+}
+
+@media (max-width: 767px) {
+  .cinematic-home .home-hero .ruby-title { font-size: clamp(30px, 7.6vw, 54px); }
+  .cinematic-home .home-work-head { gap: 8px 16px; }
+  .cinematic-home .ruby-service-row > :first-child { min-width: 0; overflow-wrap: anywhere; }
+}
+
+.cinematic-home .studio-facts > :last-child:nth-child(odd) { grid-column: 1 / -1; }

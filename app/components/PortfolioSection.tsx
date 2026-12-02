@@ -57,7 +57,7 @@ export function PortfolioSection() {
         </header>
         <div className="home-work-scroll" role="group" aria-labelledby="work-heading">
           <ul className="home-work-grid" role="list">
-            {featured.map(({ slug, category, description, outcome }) => {
+            {featured.map(({ slug, category, description, outcome }, index) => {
               const project: Project | undefined = projects.find((item) => item.slug === slug);
               if (!project) throw new Error(`Unknown featured project: ${slug}`);
               const title = project.titleName ?? project.name;
@@ -66,7 +66,9 @@ export function PortfolioSection() {
                   <article>
                     <Link className="home-work-card-link" href={`/work/${project.slug}`} prefetch={false}>
                       <div className="home-work-image">
-                        <ProjectArtwork project={project} sizes="(max-width: 767px) 77vw, (max-width: 1660px) 31vw, 495px" />
+                        <ProjectArtwork project={project} sizes={index === 0
+                          ? "(max-width: 767px) 77vw, (max-width: 1660px) 55vw, 912px"
+                          : "(max-width: 767px) 77vw, (max-width: 1660px) 31vw, 495px"} />
                       </div>
                       <div className="home-work-copy">
                         <p className="cinema-label">{category}</p>
