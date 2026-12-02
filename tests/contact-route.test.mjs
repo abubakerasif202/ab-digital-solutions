@@ -239,12 +239,55 @@ test("shared rate-limit store failure falls back without leaking details", async
   assert.ok(!JSON.stringify(body).includes("upstash"), "client response must not mention the store");
 });
 
-test("current budget tiers and custom software enquiries remain deliverable", async () => {
+test("current budget tiers and legacy custom software enquiries remain deliverable", async () => {
+  // Older clients (cached pages) still send the pre-rename label; it maps to the current option in the email.
   const response = await POST(contactRequest(validPayload({ budget: "$2,000–$4,000", service: "Custom software & business systems" }), { "x-real-ip": nextIp() }));
   assert.equal(response.status, 200);
   const sent = JSON.parse(fetchCalls[0].init.body);
-  assert.match(sent.text, /\$2,000–\$4,000/);
-  assert.match(sent.text, /Custom software & business systems/);
+  assert.match(sent.text, /Approx\. budget: \$2,000–\$4,000/);
+  assert.match(sent.text, /Services: AI automation & business systems\n/);
+});
+
+test("the $500–$2,000 starting band is accepted and reaches the email", async () => {
+  const response = await POST(contactRequest(validPayload({ budget: "$500–$2,000" }), { "x-real-ip": nextIp() }));
+  assert.equal(response.status, 200);
+  assert.match(JSON.parse(fetchCalls[0].init.body).text, /Approx\. budget: \$500–\$2,000\n/);
+});
+
+test("every earlier budget value is still accepted", async () => {
+  for (const budget of ["", "$2,000–$4,000", "$4,000–$8,000", "$8,000–$15,000", "$15,000+", "Not sure yet"]) {
+    const response = await POST(contactRequest(validPayload({ budget }), { "x-real-ip": nextIp() }));
+    assert.equal(response.status, 200, budget || "(no budget)");
+  }
+});
+
+test("several related services, including AI automation, are listed in the email", async () => {
+  const services = ["Website design & development", "SEO & local visibility", "AI automation & business systems"];
+  const response = await POST(contactRequest(validPayload({ service: undefined, services }), { "x-real-ip": nextIp() }));
+  assert.equal(response.status, 200);
+  assert.match(JSON.parse(fetchCalls[0].init.body).text,
+    /Services: Website design & development, SEO & local visibility, AI automation & business systems\n/);
+});
+
+test("the legacy and current AI automation labels collapse into one listed service", async () => {
+  const services = ["Custom software & business systems", "AI automation & business systems"];
+  const response = await POST(contactRequest(validPayload({ service: undefined, services }), { "x-real-ip": nextIp() }));
+  assert.equal(response.status, 200);
+  assert.match(JSON.parse(fetchCalls[0].init.body).text, /Services: AI automation & business systems\n/);
+});
+
+test("“Not sure yet” cannot be combined with another service", async () => {
+  const services = ["Not sure yet", "SEO & local visibility"];
+  const response = await POST(contactRequest(validPayload({ service: undefined, services }), { "x-real-ip": nextIp() }));
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), { error: "Please choose the form options provided." });
+  assert.equal(fetchCalls.length, 0);
+});
+
+test("an unknown budget band is rejected without sending", async () => {
+  const response = await POST(contactRequest(validPayload({ budget: "$500–$1,000" }), { "x-real-ip": nextIp() }));
+  assert.equal(response.status, 400);
+  assert.equal(fetchCalls.length, 0);
 });
 
 test("an undecided enquiry is delivered without a budget", async () => {

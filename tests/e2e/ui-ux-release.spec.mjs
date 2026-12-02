@@ -71,7 +71,7 @@ test("mobile service pillars expose keyboard focus and disclosure state", async 
     await page.emulateMedia({ reducedMotion });
     await page.goto("/", { waitUntil: "networkidle" });
     const toggle = page.locator("#services").getByRole("button", { name: "Business systems" });
-    const detail = page.locator("#services").getByRole("link", { name: /Custom Software & Business Systems/ });
+    const detail = page.locator("#services").getByRole("link", { name: /AI Automation & Business Systems/ });
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     await expect(detail).toBeHidden();
     await toggle.focus();
@@ -114,16 +114,16 @@ for (const width of [390, 1135]) {
     await page.locator(".ruby-hero-actions").getByRole("link", { name: "Start Your Project" }).click();
     const form = page.locator("#contact form");
     await expect(page.getByRole("heading", { name: "Tell us about your project" })).toBeVisible();
-    for (const label of ["Website", "Online store", "Business system", "SEO & local visibility", "Digital marketing", "Branding & content", "Website care & support", "Not sure yet"]) {
-      await expect(form.getByRole("radio", { name: label, exact: true }).locator("..")).toBeVisible();
+    for (const label of ["Website", "Online store", "AI automation & business systems", "SEO & local visibility", "Digital marketing", "Branding & content", "Website care & support", "Not sure yet"]) {
+      await expect(form.getByRole("checkbox", { name: label, exact: true }).locator("..")).toBeVisible();
     }
     await form.locator("#full-name").fill("Browser Test");
     await form.locator("#email").fill("browser@example.com");
     await form.locator("#message").fill("Local browser test of the enquiry form; do not send.");
     await form.getByRole("button", { name: /send/i }).click();
-    await expect(form.getByText("Choose a project type.")).toBeVisible();
+    await expect(form.getByText("Choose at least one service, or “Not sure yet”.")).toBeVisible();
     expect(submission).toBeUndefined();
-    const seo = form.getByRole("radio", { name: "SEO & local visibility" });
+    const seo = form.getByRole("checkbox", { name: "SEO & local visibility" });
     await seo.focus();
     await page.keyboard.press("Space");
     await expect(seo).toBeChecked();

@@ -18,8 +18,11 @@ test("brand variants are local accessible vectors and application icons are non-
 
 test("homepage features seven case studies in editorial order and Work retains the full registry", async () => {
   const [portfolio, work] = await Promise.all([read("../app/components/PortfolioSection.tsx"), read("../app/components/WorkIndexBody.tsx")]);
+  // Quote enquiries, booking journeys and internal software lead; every other project stays on /work.
   assert.deepEqual([...portfolio.matchAll(/slug: "([^"]+)"/g)].map(([, slug]) => slug),
-    ["jufaja-homes", "on-call-trailers", "wild-pest-solutions", "pept-up-labs", "hf-removals-adelaide", "zq-removals", "mrk-removals-adelaide"]);
+    ["mrk-removals-adelaide", "on-call-trailers", "247-inventory-system", "wild-pest-solutions", "pept-up-labs", "hf-removals-adelaide", "zq-removals"]);
+  assert.equal([...portfolio.matchAll(/outcome: \{/g)].length, 3, "the three lead projects state problem, build and result");
+  assert.doesNotMatch(portfolio, /home-work-stack/, "technical stacks stay on case study pages");
   assert.match(portfolio, /Explore all \{projects\.length\} projects/);
   assert.match(portfolio, /<ProjectArtwork/);
   assert.match(work, /projects/);

@@ -32,7 +32,7 @@ test.describe("contact form service group", () => {
 
     await web.uncheck();
     await seo.uncheck();
-    const alert = page.getByRole("alert").filter({ hasText: "Choose at least one service." });
+    const alert = page.getByRole("alert").filter({ hasText: "Choose at least one service, or “Not sure yet”." });
     await expect(alert).toBeVisible();
     await expect(group).toHaveAccessibleDescription(/Choose at least one service.*Choose at least one service/s);
 

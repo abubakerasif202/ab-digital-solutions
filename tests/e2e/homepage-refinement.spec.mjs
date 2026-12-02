@@ -20,13 +20,13 @@ test("hero work anchor focuses Selected work below the sticky header", async ({ 
 test("all featured work and both studio entries reach their destinations", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const links = [
-    [/Jufaja Homes.*View case study/, "/work/jufaja-homes"],
+    [/MRK Removals Adelaide.*View case study/, "/work/mrk-removals-adelaide"],
     [/On Call Trailers.*View case study/, "/work/on-call-trailers"],
+    [/247 Inventory System.*View case study/, "/work/247-inventory-system"],
     [/Wild Pest Solutions.*View case study/, "/work/wild-pest-solutions"],
     [/Pept Up Labs.*View case study/, "/work/pept-up-labs"],
     [/HF Removals Adelaide.*View case study/, "/work/hf-removals-adelaide"],
     [/ZQ Removals.*View case study/, "/work/zq-removals"],
-    [/MRK Removals Adelaide.*View case study/, "/work/mrk-removals-adelaide"],
     [/Explore all \d+ projects/, "/work"],
     ["Enter the Virtual Studio", "/studio"],
     ["Explore the studio without 3D", "/studio#studio-content"],
@@ -40,34 +40,31 @@ test("all featured work and both studio entries reach their destinations", async
   }
 });
 
-test("project wall previews follow pointer and keyboard without taking over the native case-study links", async ({ page }) => {
+test("hero keeps the project wall secondary, pausable and silent to assistive technology", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  const links = page.getByRole("list", { name: "Selected case studies" }).getByRole("link");
-  const previews = page.locator(".hero-project-inspector-view");
+  const hero = page.locator(".home-hero");
+  const wall = page.locator(".work-wall");
   const column = page.locator(".work-wall-column").first();
 
-  await links.nth(1).hover();
-  await expect(previews.nth(1)).toBeVisible();
-  await expect(previews.nth(1)).toContainText("Wild Pest Solutions");
-  await expect.poll(() => previews.nth(1).locator("img").evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+  // The decorative wall and the duplicate ticker copy add no tab stops and no announcements.
+  await expect(page.locator("#work-wall-track")).toHaveAttribute("aria-hidden", "true");
+  expect(await wall.locator("a, button, input, [tabindex]").count()).toBe(0);
+  await expect(page.locator(".ruby-service-ticker-group").nth(1)).toHaveAttribute("aria-hidden", "true");
+  expect(Number(await wall.evaluate(node => getComputedStyle(node).opacity))).toBeLessThan(0.7);
+
+  // No thumbnail previews compete with the copy; a founder line and one concrete example sit by the CTA.
+  await expect(page.locator(".hero-project-inspector, .ruby-proof ul")).toHaveCount(0);
+  await expect(hero.locator(".hero-founder-line")).toContainText("Abubakar Asif");
+  await expect(hero.getByRole("link", { name: "MRK Removals Adelaide", exact: true })).toHaveAttribute("href", "/work/mrk-removals-adelaide");
+
+  const pause = page.getByRole("button", { name: "Pause project wall" });
+  await expect(column).toHaveCSS("animation-play-state", "running");
+  await pause.click();
+  await expect(pause).toHaveAttribute("aria-pressed", "true");
   await expect(column).toHaveCSS("animation-play-state", "paused");
 
-  await page.mouse.move(0, 0);
-  await expect(previews.nth(1)).toBeHidden();
-  await expect(column).toHaveCSS("animation-play-state", "running");
-
-  await page.keyboard.press("Tab");
-  await links.nth(0).focus();
-  await expect(previews.nth(0)).toBeVisible();
-  await links.nth(2).hover();
-  await expect(previews.nth(0)).toBeHidden();
-  await expect(previews.nth(2)).toBeVisible();
-
-  await page.mouse.move(0, 0);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(previews.nth(0)).toBeVisible();
   await expect(column).toHaveCSS("animation-name", "none");
-  await links.nth(0).press("Enter");
-  await expect(page).toHaveURL(/\/work\/mrk-removals-adelaide$/);
+  await expect(pause).toBeHidden();
 });

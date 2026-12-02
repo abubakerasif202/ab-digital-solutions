@@ -6,7 +6,8 @@ import { ProjectArtwork } from "../../project-artwork";
 import { findProject, projectDisplayDomain } from "../../project-data";
 import { SiteHeader } from "../../site-chrome";
 import { SiteFooter } from "../../site-footer";
-import { findService, serviceContactHref, serviceDelivery, servicePages } from "../service-data";
+import { AUTOMATION_SERVICE_SLUG, findService, serviceContactHref, serviceDelivery, servicePages } from "../service-data";
+import { AutomationWorkflow } from "../../components/AutomationWorkflow";
 import { siteConfig } from "../../site-config";
 import { ArrowIcon } from "../../icons";
 
@@ -171,6 +172,12 @@ export default async function ServicePage({ params }: Props) {
               <Link className="text-link" href={contactHref}>Discuss your {service.title} project <ArrowIcon /></Link>
             </div>
           </section>
+
+          {service.slug === AUTOMATION_SERVICE_SLUG && (
+            <section className="service-automation-workflow" id="example-workflow" aria-labelledby="automation-workflow-heading">
+              <AutomationWorkflow headingId="automation-workflow-heading" />
+            </section>
+          )}
 
           <section className="service-showcase cinema-service-evidence" aria-labelledby="work-proof-heading">
             <div className="service-section-heading">

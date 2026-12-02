@@ -53,7 +53,7 @@ test("homepage enquiry keeps inputs after failure and accepts an undecided proje
   await page.locator(".home-hero").getByRole("link", { name: "Start Your Project" }).click();
   await expect(page).toHaveURL(/#contact$/);
   const form = page.getByRole("form", { name: "Project enquiry" });
-  await expect(form.getByRole("radio", { checked: true })).toHaveCount(0);
+  await expect(form.getByRole("checkbox", { checked: true })).toHaveCount(0);
   const submit = form.getByRole("button", { name: "Send project enquiry" });
   await form.getByRole("textbox", { name: "Name", exact: true }).fill("Homepage QA");
   await form.getByRole("textbox", { name: "Email", exact: true }).fill("qa@example.invalid");
@@ -69,11 +69,11 @@ test("homepage enquiry keeps inputs after failure and accepts an undecided proje
   await submit.click();
   await expect(form.locator("#services-error")).toBeVisible();
   expect(submissions).toBe(0);
-  await form.getByRole("radio", { name: "Not sure yet", exact: true }).check();
+  await form.getByRole("checkbox", { name: "Not sure yet", exact: true }).check();
   await submit.click();
   await expect(form.getByRole("status")).toContainText("Try again shortly.");
   await expect(form.getByRole("textbox", { name: "Name", exact: true })).toHaveValue("Homepage QA");
-  await expect(form.getByRole("radio", { name: "Not sure yet", exact: true })).toBeChecked();
+  await expect(form.getByRole("checkbox", { name: "Not sure yet", exact: true })).toBeChecked();
   await submit.click();
   await expect(form.getByRole("status")).toContainText("Enquiry received");
   expect(submissions).toBe(2);
@@ -82,11 +82,11 @@ test("homepage enquiry keeps inputs after failure and accepts an undecided proje
 test("homepage links to the service detail and preserves enquiry preselection", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
-  await page.locator("#services").getByRole("link", { name: /Custom Software & Business Systems/ }).click();
+  await page.locator("#services").getByRole("link", { name: /AI Automation & Business Systems/ }).click();
   await expect(page).toHaveURL(/\/services\/custom-software-business-systems$/);
 
   await page.goto("/?service=seo-local-visibility#contact");
-  await expect(page.getByRole("radio", { name: "SEO & local visibility" })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "SEO & local visibility" })).toBeChecked();
 });
 
 test("homepage metadata identifies the organisation and canonical public URL", async ({ page }) => {

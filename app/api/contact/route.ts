@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { siteConfig } from "../../site-config";
 import { RATE_LIMIT_RETRY_SECONDS, withinRateLimit } from "./rate-limit";
-import { BUDGET_OPTIONS, contactServices, UNSURE_SERVICE } from "../../contact-options";
+import { BUDGET_OPTIONS, contactServices, legacyServiceLabels, UNSURE_SERVICE } from "../../contact-options";
 
 export const runtime = "nodejs";
 
@@ -47,15 +47,19 @@ function singleLine(payload: ContactPayload, key: string, max: number) {
 
 // The enquiry form sends `services` (one or more checkbox choices); older
 // clients send a single `service` string. Either way every choice must be an
-// offered option, listed once. Returns null when the selection is invalid.
+// offered option, listed once. Labels from earlier form versions map to the
+// current option first, so a legacy and a current label for the same service
+// collapse into one. "Not sure yet" stands alone. Returns null when invalid.
 function selectedServices(payload: ContactPayload): string[] | null {
   const raw = "services" in payload ? payload.services : payload.service;
   const choices = typeof raw === "string" && !("services" in payload) ? [raw] : raw;
-  if (!Array.isArray(choices) || choices.length === 0 || choices.length > allowedServices.size) return null;
-  const services = choices.map((choice) => (typeof choice === "string" ? choice.trim() : ""));
+  if (!Array.isArray(choices) || choices.length === 0 || choices.length > allowedServices.size + Object.keys(legacyServiceLabels).length) return null;
+  const submitted = choices.map((choice) => (typeof choice === "string" ? choice.trim() : ""));
+  if (new Set(submitted).size !== submitted.length) return null;
+  const services = [...new Set(submitted.map((service) => (Object.hasOwn(legacyServiceLabels, service) ? legacyServiceLabels[service] : service)))];
   const valid = services.every((service) => allowedServices.has(service));
   const mixedUnsure = services.length > 1 && services.includes(UNSURE_SERVICE);
-  return valid && !mixedUnsure && new Set(services).size === services.length ? services : null;
+  return valid && !mixedUnsure ? services : null;
 }
 
 function allowedOrigin(request: NextRequest) {

@@ -4,7 +4,8 @@
 
 ## Key Facts
 
-- Primary Services: Custom Web Design, Next.js Development, Technical SEO, Brand Strategy, E-commerce Solutions, Digital Marketing, Custom Software & Business Systems, and Website Maintenance.
+- Primary Services: Custom Web Design, Next.js Development, Technical SEO, Brand Strategy, E-commerce Solutions, Digital Marketing, AI Automation & Business Systems (custom software), and Website Maintenance.
+- Pricing: Professional websites from $500 AUD. Typical custom projects cost more; final pricing depends on scope.
 - Location: Sydney, NSW, Australia.
 - Service Area: Sydney and Australia-wide.
 - Website Stack: Next.js 16, React 19, TypeScript, CSS, and Vercel.
@@ -18,7 +19,7 @@
 - [E-commerce Solutions](https://www.abwebstudio.com.au/services/ecommerce-website-development): Mobile-first storefronts, catalogue management, and checkout integration.
 - [Branding & Website Content](https://www.abwebstudio.com.au/services/branding-content): Visual direction, brand positioning, and website copy.
 - [Digital Marketing](https://www.abwebstudio.com.au/services/digital-marketing): Landing page design, lead generation, and campaign strategy.
-- [Custom Software & Business Systems](https://www.abwebstudio.com.au/services/custom-software-business-systems): Role-protected web applications, inventory platforms and internal tools.
+- [AI Automation & Business Systems](https://www.abwebstudio.com.au/services/custom-software-business-systems): Workflow automation with human review, role-protected web applications, inventory platforms and internal tools.
 - [Website Maintenance & Support](https://www.abwebstudio.com.au/services/website-maintenance): Ongoing support, technical health checks, and performance updates.
 - [Work & Case Studies](https://www.abwebstudio.com.au/work): Every portfolio project with its own case study.
 - [Services](https://www.abwebstudio.com.au/services): Index of all 7 services.

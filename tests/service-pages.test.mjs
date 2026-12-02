@@ -7,11 +7,12 @@ import { findService, serviceContactHref, serviceDelivery, servicePages } from "
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
-test("there are seven services, including the custom software page, with unique slugs", () => {
+test("there are seven services, including the AI automation and business systems page, with unique slugs", () => {
   assert.equal(servicePages.length, 7);
   assert.equal(new Set(servicePages.map((service) => service.slug)).size, 7);
   const custom = findService("custom-software-business-systems");
-  assert.equal(custom?.h1, "Custom Business Software & Web Applications");
+  assert.equal(custom?.title, "AI Automation & Business Systems");
+  assert.equal(custom?.h1, "AI Automation & Custom Business Software");
   assert.equal(custom?.ctaLabel, "Scope Your System");
   assert.equal(serviceContactHref(custom), "/contact?service=custom-software-business-systems");
   assert.equal(custom.benefits.length, 4);

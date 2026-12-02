@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { areaLabels } from "../app/studio/studio-state.ts";
+import { areaLabels, areaOrder } from "../app/studio/studio-state.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (path) => readFile(join(root, path), "utf8");
@@ -37,10 +37,12 @@ test("studio feature is a server-rendered still that links to /studio with prefe
   assert.match(source, /data-tilt/);
 });
 
-test("homepage studio feature highlights the four original rooms without inventing destinations", async () => {
+test("homepage studio feature lists every live room, in studio order, without inventing destinations", async () => {
   const source = await read("app/components/HomeStudioFeature.tsx");
   const declared = source.match(/const rooms = \[([^\]]+)\] as const/)?.[1].match(/"([^"]+)"/g)?.map((name) => name.slice(1, -1));
-  assert.deepEqual(declared, [areaLabels.reception, areaLabels.gallery, areaLabels.services, areaLabels.consultation]);
+  assert.deepEqual(declared, areaOrder.map((area) => areaLabels[area]));
+  assert.equal(declared.length, 9);
+  assert.doesNotMatch(source, /Four spaces|four spaces/, "the teaser no longer describes four spaces");
 });
 
 test("header and mobile menu share one primary navigation with Studio between Work and Services", async () => {

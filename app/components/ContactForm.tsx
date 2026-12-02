@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { ArrowIcon } from "../icons";
 import { siteConfig } from "../site-config";
-import { BUDGET_OPTIONS, contactScopedServices, contactScopeNote, contactServiceKeys, contactServices, UNSURE_SERVICE } from "../contact-options";
+import { AUTOMATION_SERVICE, BUDGET_OPTIONS, budgetHelp, contactScopedServices, contactScopeNote, contactServiceKeys, contactServices, legacyServiceLabels, UNSURE_SERVICE } from "../contact-options";
 import { trackEnquirySuccess } from "../lib/contact-analytics";
 
 type FormState = "idle" | "sending" | "success" | "error";
@@ -17,11 +17,14 @@ interface ContactFormProps {
 
 const SERVICES_ERROR_ID = "services-error";
 const SERVICES_HELP_ID = "services-help";
+const BUDGET_HELP_ID = "budget-help";
+const SERVICES_ERROR = "Choose at least one service, or “Not sure yet”.";
 
+// Both variants submit the same values; the homepage only shortens a few visible labels.
 const homepageServices = [
   [contactServiceKeys["web-design"], "Website"],
   [contactServiceKeys.ecommerce, "Online store"],
-  [contactServiceKeys["custom-software"], "Business system"],
+  [AUTOMATION_SERVICE, AUTOMATION_SERVICE],
   [contactServiceKeys.seo, contactServiceKeys.seo],
   [contactServiceKeys.marketing, contactServiceKeys.marketing],
   [contactServiceKeys.branding, contactServiceKeys.branding],
@@ -29,7 +32,15 @@ const homepageServices = [
   [UNSURE_SERVICE, UNSURE_SERVICE],
 ] as const;
 
-const detailedServices = contactServices.map((service) => [service, service] as const);
+const detailedServices = [...contactServices, UNSURE_SERVICE].map((service) => [service, service] as const);
+
+/** "Not sure yet" is exclusive: choosing it clears the other services, and choosing a service clears it. */
+function keepUnsureExclusive(form: HTMLFormElement, changed: HTMLInputElement) {
+  if (!changed.checked) return;
+  form.querySelectorAll<HTMLInputElement>('input[name="service"]:checked').forEach((input) => {
+    if (input !== changed && (changed.value === UNSURE_SERVICE || input.value === UNSURE_SERVICE)) input.checked = false;
+  });
+}
 
 export function ContactForm({ titleAs: Title = "h3", simplified = false }: ContactFormProps) {
   const titleId = useId();
@@ -58,7 +69,8 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
     const keyed = requested && Object.hasOwn(contactServiceKeys, requested)
       ? contactServiceKeys[requested as keyof typeof contactServiceKeys]
       : undefined;
-    const match = keyed ?? contactServices.find((service) => service === requested);
+    const legacy = requested && Object.hasOwn(legacyServiceLabels, requested) ? legacyServiceLabels[requested] : undefined;
+    const match = keyed ?? legacy ?? contactServices.find((service) => service === requested);
     if (!match) return;
     formRef.current?.querySelectorAll<HTMLInputElement>('input[name="service"]').forEach((input) => {
       input.checked = input.value === match;
@@ -75,7 +87,7 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
     return () => window.clearTimeout(timer);
   }, []);
 
-  const serviceError = simplified ? "Choose a project type." : "Choose at least one service.";
+  const serviceError = SERVICES_ERROR;
   const serviceChoices = simplified ? homepageServices : detailedServices;
 
   const clearError = (key: string) => setFieldErrors((current) => (current[key] ? { ...current, [key]: "" } : current));
@@ -151,6 +163,7 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
       onInput={(event) => {
         const field = event.target;
         if (field instanceof HTMLInputElement && field.name === "service") {
+          if (formRef.current) keepUnsureExclusive(formRef.current, field);
           syncScopeNote();
           // Deselecting the last service raises the error straight away so it is announced in context.
           const anyChecked = formRef.current?.querySelector('input[name="service"]:checked');
@@ -202,11 +215,11 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
 
       <fieldset className="form-chips form-services" aria-describedby={fieldErrors.services ? `${SERVICES_HELP_ID} ${SERVICES_ERROR_ID}` : SERVICES_HELP_ID}>
         <legend>What do you need? <span className="form-req" aria-hidden="true">*</span><span className="sr-only"> (required)</span></legend>
-        <span className="sr-only" id={SERVICES_HELP_ID}>{simplified ? "Choose one project type." : "Choose at least one service. You can select more than one."}</span>
+        <p className="form-help" id={SERVICES_HELP_ID}>Choose at least one service. You can select several; “Not sure yet” clears the others.</p>
         <div className="form-chip-row">
           {serviceChoices.map(([service, label]) => (
             <label className="form-chip" key={service}>
-              <input type={simplified ? "radio" : "checkbox"} name="service" value={service} />
+              <input type="checkbox" name="service" value={service} />
               <span>{label}</span>
             </label>
           ))}
@@ -217,14 +230,16 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
       {simplified ? (
         <div className="form-field">
           <label htmlFor="project-budget">Budget <span className="form-optional">(optional)</span></label>
-          <select id="project-budget" name="budget" defaultValue="">
+          <select id="project-budget" name="budget" defaultValue="" aria-describedby={BUDGET_HELP_ID}>
             <option value="">No budget selected</option>
             {BUDGET_OPTIONS.map((budget) => <option key={budget} value={budget}>{budget}</option>)}
           </select>
+          <p className="form-help" id={BUDGET_HELP_ID}>{budgetHelp}</p>
         </div>
       ) : (
-        <fieldset className="form-chips form-budget">
+        <fieldset className="form-chips form-budget" aria-describedby={BUDGET_HELP_ID}>
           <legend>Budget <span className="form-optional">(optional)</span></legend>
+          <p className="form-help" id={BUDGET_HELP_ID}>{budgetHelp}</p>
           <div className="form-chip-row">
             {BUDGET_OPTIONS.map((budget) => (
               <label className="form-chip form-chip--mono" key={budget}>

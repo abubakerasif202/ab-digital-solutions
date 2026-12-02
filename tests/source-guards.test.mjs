@@ -433,8 +433,11 @@ test("contact form posts to the protected server endpoint", async () => {
   assert.match(contactForm, /name="business"/);
   assert.equal([...contactForm.matchAll(/name="company"/g)].length, 1);
   assert.match(contactForm, /<div className="form-trap" aria-hidden="true" style=\{\{ display: "none" \}\}>/);
-  // Service chips are native inputs whose choices travel as one validated array.
-  assert.match(contactForm, /type=\{simplified \? "radio" : "checkbox"\} name="service"/);
+  // Service chips are native checkboxes on both forms; their choices travel as one validated array,
+  // and "Not sure yet" stays exclusive in the browser as well as in the route.
+  assert.match(contactForm, /<input type="checkbox" name="service"/);
+  assert.doesNotMatch(contactForm, /type=\{simplified \? "radio"/);
+  assert.match(contactForm, /keepUnsureExclusive\(formRef\.current, field\)/);
   assert.match(contactForm, /formData\.getAll\("service"\)/);
   assert.match(route, /function selectedServices/);
   assert.match(route, /tooLong\(payload, "business", 160\)/);

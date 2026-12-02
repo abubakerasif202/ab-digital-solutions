@@ -5,8 +5,10 @@
 .home-studio-copy > .cinema-label { color: var(--cinema-gold); margin-bottom: 26px; }
 .home-studio h2 { font-size: clamp(44px, 5.2vw, 84px); line-height: 1.04; font-weight: 400; letter-spacing: -.06em; margin: 0 0 26px; }
 .home-studio-lede { max-width: 36ch; margin: 0 0 30px; color: #c3b4c1; font-size: clamp(15px, 1.3vw, 17px); line-height: 1.7; }
-.home-studio-rooms { list-style: none; width: 100%; max-width: 420px; margin: 0 0 24px; padding: 0; border-top: 1px solid #f7f1eb33; counter-reset: none; }
-.home-studio-rooms li { display: flex; align-items: baseline; gap: 18px; padding: 13px 0; border-bottom: 1px solid #f7f1eb26; color: #f7f1eb; font-size: 15px; }
+/* Nine rooms read in studio order: down the first column, then the second. */
+.home-studio-rooms { list-style: none; width: 100%; max-width: 520px; margin: 0 0 24px; padding: 0; border-top: 1px solid #f7f1eb33; counter-reset: none; columns: 2; column-gap: 24px; }
+.home-studio-rooms li { display: flex; align-items: baseline; gap: 14px; padding: 10px 0; border-bottom: 1px solid #f7f1eb26; color: #f7f1eb; font-size: 15px; break-inside: avoid; }
+@media (max-width: 360px) { .home-studio-rooms { columns: 1; } }
 .home-studio-rooms .cinema-label { color: var(--cinema-gold); min-width: 2ch; }
 .home-studio-locals { margin: 0 0 34px; color: #bcb2bb; font-size: 14px; line-height: 1.7; }
 .home-studio-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px; }
