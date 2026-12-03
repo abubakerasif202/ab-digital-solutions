@@ -4,6 +4,7 @@ import "./styles/ruby-kinetic.css";
 import "./styles/ruby-mobile-motion.css";
 import "./styles/homepage-refinement.css";
 import type { Metadata } from "next";
+import { preload } from "react-dom";
 import AgencyHome from "./agency-home";
 import "./styles/cinematic-home.css";
 import { siteConfig } from "./site-config";
@@ -31,5 +32,7 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
+  preload("/cinematic/sydney-plate-harbour-mobile.webp", { as: "image", fetchPriority: "high", media: "(max-width: 900px)" });
+  preload("/cinematic/sydney-plate-harbour-desktop.webp", { as: "image", fetchPriority: "high", media: "(width > 900px)" });
   return <AgencyHome currentYear={new Date().getUTCFullYear()} />;
 }
