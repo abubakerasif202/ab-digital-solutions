@@ -1,12 +1,13 @@
 /**
  * The homepage chapters, in page order. Eyebrow numbers are derived from this
  * list so they stay sequential whenever a chapter is added, moved or removed.
- * Only the five main homepage sections are numbered.
+ * Only the main homepage sections are numbered.
  */
 export const homeSections = [
   { id: "work", label: "Work" },
   { id: "services", label: "Services" },
   { id: "process", label: "The process" },
+  { id: "about", label: "About AB" },
   { id: "virtual-studio", label: "The Virtual Studio" },
   { id: "contact", label: "Contact" },
 ] as const;

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { ArrowIcon } from "../../icons";
 import { projects } from "../../project-data";
 import { siteConfig } from "../../site-config";
@@ -15,8 +16,10 @@ const values = [
 interface StudioAboutProps {
   /** Section anchor, e.g. "about" on the homepage. */
   id?: string;
-  /** Editorial section number shown in the eyebrow. */
+  /** Optional editorial number for a standalone page. */
   index?: string;
+  /** Homepage chapter eyebrow, rendered instead of the standalone label. */
+  eyebrow?: ReactNode;
   headingAs?: "h1" | "h2";
   headingId?: string;
   /** Adds a route link to the full About page (used on the homepage). */
@@ -28,7 +31,8 @@ interface StudioAboutProps {
  */
 export function StudioAbout({
   id,
-  index = "06",
+  index,
+  eyebrow,
   headingAs: Heading = "h2",
   headingId = "about-heading",
   showStudioLink = false,
@@ -53,11 +57,13 @@ export function StudioAbout({
         </Reveal>
 
         <div className="studio-about-copy">
-          <Reveal as="p" className="eyebrow section-index" variant="fade-up">
-            <span className="section-index-num">{index}</span><span className="micro-rule" aria-hidden="true" />About AB
-          </Reveal>
+          {eyebrow ?? (
+            <Reveal as="p" className={index ? "eyebrow section-index" : "eyebrow"} variant="fade-up">
+              {index && <><span className="section-index-num">{index}</span><span className="micro-rule" aria-hidden="true" /></>}About AB
+            </Reveal>
+          )}
           <Heading id={headingId} className="studio-display">
-            Real people. Real expertise. <em>Real results.</em>
+            Founder-led. Real expertise. <em>Real projects.</em>
           </Heading>
           <Reveal as="p" className="studio-lead" variant="blur" delay={80}>
             Abubakar Asif is the founder and lead developer at AB Web Studio. Based in Sydney, he designs and builds websites, online stores and business systems for clients across Australia.

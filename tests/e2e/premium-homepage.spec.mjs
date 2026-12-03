@@ -9,7 +9,7 @@ test("homepage presents the studio offer, founder and selected client work", asy
   await expect(hero.getByText("Professional websites from $500 AUD.", { exact: true })).toBeVisible();
   await expect(hero.getByRole("link", { name: "Start Your Project" })).toHaveAttribute("href", "#contact");
   await expect(hero.getByRole("link", { name: "Explore Our Work" })).toHaveAttribute("href", "#work");
-  const founder = page.getByRole("region", { name: "Real people. Real expertise. Real results." });
+  const founder = page.getByRole("region", { name: "Founder-led. Real expertise. Real projects." });
   await expect(founder.getByText("Abubakar Asif", { exact: true })).toBeVisible();
   await expect(founder.getByRole("link", { name: "Email the studio" })).toBeVisible();
   const portrait = founder.getByRole("img", { name: "Abubakar Asif in a black suit" });
