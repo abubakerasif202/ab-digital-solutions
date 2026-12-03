@@ -234,7 +234,7 @@ test("stop() tears everything down immediately", () => {
 // ---------- wiring and performance guards ----------
 test("the homepage renders its content without mounting the opening overlay", async () => {
   const [page, styles] = await Promise.all([read("../app/page.tsx"), read("../app/styles/cinematic-home.css")]);
-  assert.match(page, /return <AgencyHome/);
+  assert.match(page, /<AgencyHome currentYear=\{/);
   assert.doesNotMatch(page, /OpeningIntro/);
   assert.match(styles, /prefers-reduced-motion: no-preference[\s\S]*?brand-lockup::after/);
   assert.match(styles, /home-monogram-reveal 650ms/);
