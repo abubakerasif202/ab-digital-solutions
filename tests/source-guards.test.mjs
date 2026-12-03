@@ -27,8 +27,8 @@ test("homepage exposes content directly instead of using an iframe", async () =>
 
   assert.doesNotMatch(page, /<iframe\b/i);
   assert.match(homepage, /id="hero-heading"/);
-  assert.match(homepage, /ruby-title-row">Premium websites/);
-  assert.match(homepage, /<em>Real business growth\.<\/em>/);
+  assert.match(homepage, /ruby-title-row">Website design<\/span>/);
+  assert.match(homepage, /<em>in Sydney\.<\/em>/);
   assert.match(homepage, /AI automation and digital solutions/);
   assert.match(homepage, /id="contact"/);
   assert.match(showcase, /aria-roledescription="carousel"/);

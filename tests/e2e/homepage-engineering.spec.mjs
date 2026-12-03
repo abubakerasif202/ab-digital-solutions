@@ -13,7 +13,7 @@ for (const [width, height] of [[320, 844], [360, 844], [390, 844], [768, 960], [
     await page.evaluate(() => document.fonts.ready);
     const hero = page.locator(".home-hero");
     const work = page.locator("#work");
-    await expect(hero.getByRole("heading")).toHaveText("Premium websites. Intelligent automation. Real business growth.");
+    await expect(hero.getByRole("heading")).toHaveText("Website design & development in Sydney.");
     await expect(work.getByRole("article")).toHaveCount(7);
     await expect(page.locator(".ruby-process-step")).toHaveCount(4);
     const initial = await hero.evaluate(element => {
