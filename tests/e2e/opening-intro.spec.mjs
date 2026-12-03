@@ -5,7 +5,7 @@ for (const reducedMotion of ["no-preference", "reduce"]) {
     const context = await browser.newContext({ javaScriptEnabled: false, reducedMotion });
     const page = await context.newPage();
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Premium websites. Intelligent automation. Real business growth.");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Website design & development in Sydney.");
     await expect(page.locator(".home-hero").getByRole("link", { name: "Start Your Project" })).toBeVisible();
     await expect(page.locator(".home-hero").getByRole("link", { name: "Explore Our Work" })).toBeVisible();
     await expect(page.locator(".nav-wrap--home .brand-monogram-image")).toBeVisible();

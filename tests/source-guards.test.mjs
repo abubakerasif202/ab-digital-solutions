@@ -27,8 +27,8 @@ test("homepage exposes content directly instead of using an iframe", async () =>
 
   assert.doesNotMatch(page, /<iframe\b/i);
   assert.match(homepage, /id="hero-heading"/);
-  assert.match(homepage, /ruby-title-row">Premium websites/);
-  assert.match(homepage, /<em>Real business growth\.<\/em>/);
+  assert.match(homepage, /ruby-title-row">Website design<\/span>/);
+  assert.match(homepage, /<em>in Sydney\.<\/em>/);
   assert.match(homepage, /AI automation and digital solutions/);
   assert.match(homepage, /id="contact"/);
   assert.match(showcase, /aria-roledescription="carousel"/);
@@ -200,7 +200,8 @@ test("reviewed design issues remain remediated", async () => {
     read("../app/agency-home.tsx"),
     read("../app/components/ProjectShowcase.tsx"),
     read("../app/site-chrome.tsx"),
-    read("../app/services/[slug]/page.tsx"),
+    // The detail template renders its FAQ and evidence sections through service-sections.tsx.
+    Promise.all([read("../app/services/[slug]/page.tsx"), read("../app/services/service-sections.tsx")]).then((parts) => parts.join("\n")),
     read("../app/globals.css"),
   ]);
 
@@ -266,7 +267,7 @@ test("SEO routes and metadata are configured", async () => {
     read("../app/robots.ts"),
     read("../app/sitemap.ts"),
     read("../public/llms.txt"),
-    read("../app/services/[slug]/page.tsx"),
+    Promise.all([read("../app/services/[slug]/page.tsx"), read("../app/services/service-sections.tsx")]).then((parts) => parts.join("\n")),
     read("../app/services/service-data.ts"),
     read("../app/site-footer.tsx"),
   ]);

@@ -165,7 +165,22 @@ test("breadcrumb templates name every ListItem and service templates include FAQ
       assert.match(next, /\bname:\s*(?:"[^"]+"|[\w.]+)/, path);
     }
   }
+  // Service and landing templates share the FAQPage builder in service-sections.tsx.
   const detail = await read("../app/services/[slug]/page.tsx");
-  assert.match(detail, /"@type": "FAQPage"/);
-  assert.match(detail, /name: question/);
+  const sections = await read("../app/services/service-sections.tsx");
+  assert.match(detail, /faqSchema\(faqs\)/);
+  assert.match(sections, /"@type": "FAQPage"/);
+  assert.match(sections, /name: question/);
+  assert.match(await read("../app/services/LandingPageView.tsx"), /faqSchema\(page\.faqs\)/);
+});
+
+test("landing and guide templates name every BreadcrumbList item", async () => {
+  const view = await read("../app/services/LandingPageView.tsx");
+  assert.match(view, /"@type": "BreadcrumbList"/);
+  assert.match(view, /"@type": "ListItem",\s*position: index \+ 1,\s*name,/);
+});
+
+test("the detail template still renders the FAQ list", async () => {
+  const detail = await read("../app/services/[slug]/page.tsx");
+  assert.match(detail, /<FaqList faqs=\{faqs\} \/>/);
 });

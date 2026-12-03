@@ -9,6 +9,7 @@ import { artworkDimensions } from "../../artwork-dimensions";
 import { ProjectArtwork, fillFrame, projectArtworkRatio } from "../../project-artwork";
 import { findProject, formatCategory, isSoftwareProject, projectDestinationLabel, projectVisitLabel, projects } from "../../project-data";
 import { findService, servicePages } from "../../services/service-data";
+import { landingPages, landingPath } from "../../services/landing-data";
 import { SiteHeader } from "../../site-chrome";
 import { SiteFooter } from "../../site-footer";
 import { siteConfig } from "../../site-config";
@@ -68,6 +69,8 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
   const relatedService =
     servicePages.find((service) => service.proof.some((entry) => entry.slug === project.slug))
     ?? findService(softwareProject ? "custom-software-business-systems" : "web-design-sydney");
+  // An audience page (tradies, small business) that cites this project as proof, when there is one.
+  const relatedLanding = landingPages.find((page) => page.kind === "audience" && page.proof.some((entry) => entry.slug === project.slug));
   const currentYear = new Date().getUTCFullYear();
 
   const schema = {
@@ -294,6 +297,9 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
         <nav className="container gr-cs-more" aria-label="Related pages">
           {relatedService ? (
             <Link href={`/services/${relatedService.slug}`}><span>Related service</span>{relatedService.title} <ArrowIcon direction="right" /></Link>
+          ) : null}
+          {relatedLanding ? (
+            <Link href={landingPath(relatedLanding)}><span>Related page</span>{relatedLanding.title} <ArrowIcon direction="right" /></Link>
           ) : null}
           <Link href={`/work/${previousProject.slug}`}><span>Previous project</span>{previousProject.name} <ArrowIcon direction="right" /></Link>
           <Link href="/work"><span>All work</span>{projects.length} case studies <ArrowIcon direction="right" /></Link>

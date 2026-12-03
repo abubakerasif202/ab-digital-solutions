@@ -12,7 +12,7 @@ test("ruby homepage keeps the founder chapter separate from the Virtual Studio",
   assert.ok(home.includes("<ProcessSection />"));
   assert.ok(!home.includes("<BrandFilmSection />"));
   assert.doesNotMatch(home, /<RubyMotion|<CinematicMedia/);
-  assert.ok(home.includes("Real business growth."));
+  assert.ok(home.includes("<em>in Sydney.</em>"));
   assert.ok(home.indexOf("<StudioAbout ") > home.indexOf("<ProcessSection />"));
   assert.ok(home.indexOf("<StudioAbout ") < home.indexOf("<HomeStudioFeature />"));
   assert.ok(home.indexOf("<PortfolioSection />") < home.indexOf('id="services"'));

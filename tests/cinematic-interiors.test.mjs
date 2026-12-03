@@ -25,7 +25,9 @@ test("editorial portfolio preserves filters, project destinations and transition
 
 test("service and studio compositions retain genuine evidence and warm-paper chapters", async () => {
   const [services, detail, about, index, css] = await Promise.all([
-    source("app/services/page.tsx"), source("app/services/[slug]/page.tsx"),
+    // The detail template's evidence and FAQ sections live in the shared service-sections module.
+    source("app/services/page.tsx"),
+    Promise.all([source("app/services/[slug]/page.tsx"), source("app/services/service-sections.tsx")]).then((parts) => parts.join("\n")),
     source("app/about/page.tsx"), source("app/components/ServiceIndex.tsx"),
     source("app/styles/cinematic-interiors.css"),
   ]);

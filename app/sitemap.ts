@@ -1,13 +1,14 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "./site-config";
 import { servicePages } from "./services/service-data";
+import { allLandingPages, landingPath } from "./services/landing-data";
 import { projects } from "./project-data";
 
 // Static content-change dates (never the current build time, which would make
 // every build differ). Bump the relevant constant when that content actually changes.
 const HOME_LAST_MODIFIED = "2026-11-19";
 const WORK_LAST_MODIFIED = "2026-11-20";
-const SERVICES_LAST_MODIFIED = "2026-10-20";
+const SERVICES_LAST_MODIFIED = "2026-12-03";
 const PRIVACY_LAST_MODIFIED = "2026-10-20";
 const STUDIO_LAST_MODIFIED = "2026-10-20";
 
@@ -48,6 +49,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: SERVICES_LAST_MODIFIED,
       changeFrequency: "monthly" as const,
       priority: 0.8,
+    })),
+    // Audience and location pages under /services, and long-form guides under /guides.
+    ...allLandingPages.map((page) => ({
+      url: `${siteConfig.url}${landingPath(page)}`,
+      lastModified: page.lastModified,
+      changeFrequency: "monthly" as const,
+      priority: page.kind === "guide" ? 0.6 : 0.7,
     })),
     {
       url: `${siteConfig.url}/about`,

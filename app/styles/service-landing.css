@@ -1,0 +1,47 @@
+/* Long-form audience, location and guide pages built on the service detail template.
+   They reuse the service-context layout; only the heading scale and lists differ, because
+   these sections carry full paragraphs rather than a single statement. */
+
+.service-landing .service-landing-section h2 {
+  max-width: 24ch;
+  font-size: clamp(2rem, 3.6vw, 3.6rem);
+}
+
+.service-landing .service-landing-section > div > p + p {
+  margin-top: 18px;
+}
+
+.service-landing-points {
+  display: grid;
+  max-width: 760px;
+  gap: 12px;
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.service-landing-points li {
+  position: relative;
+  padding: 14px 18px 14px 40px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--paper);
+  font-size: clamp(0.98rem, 1.4vw, 1.08rem);
+  line-height: 1.6;
+}
+
+.service-landing-points li::before {
+  position: absolute;
+  top: 1.35em;
+  left: 18px;
+  width: 8px;
+  height: 8px;
+  background: var(--gilt, var(--red));
+  content: "";
+}
+
+@media (max-width: 720px) {
+  .service-landing .service-landing-section h2 {
+    font-size: clamp(1.85rem, 8vw, 2.6rem);
+  }
+}

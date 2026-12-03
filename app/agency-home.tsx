@@ -41,9 +41,9 @@ export default function AgencyHome({ currentYear }: { currentYear: number }) {
           </div>
           <div className="cinema-shell ruby-hero-composition">
             <h1 id="hero-heading" className="ruby-title">
-              <span className="ruby-title-row">Premium websites.</span>{" "}
-              <span className="ruby-title-row">Intelligent automation.</span>{" "}
-              <span className="ruby-title-row ruby-title-row--signature"><em>Real business growth.</em></span>
+              <span className="ruby-title-row">Website design</span>{" "}
+              <span className="ruby-title-row">&amp; development</span>{" "}
+              <span className="ruby-title-row ruby-title-row--signature"><em>in Sydney.</em></span>
             </h1>
             <div className="ruby-hero-actionline">
               <p>From Sydney, we build websites, online stores, AI automation and digital solutions for businesses across Australia.</p>
