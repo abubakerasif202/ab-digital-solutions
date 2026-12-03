@@ -3,6 +3,7 @@ import test from "node:test";
 import sitemap from "../app/sitemap.ts";
 import { projects } from "../app/project-data.ts";
 import { servicePages } from "../app/services/service-data.ts";
+import { allLandingPages } from "../app/services/landing-data.ts";
 import { siteConfig } from "../app/site-config.ts";
 
 test("sitemap generates complete, valid, and deduplicated entries for all canonical routes", () => {
@@ -12,8 +13,8 @@ test("sitemap generates complete, valid, and deduplicated entries for all canoni
   // Check uniqueness
   assert.equal(new Set(urls).size, urls.length, "sitemap must not contain duplicate URLs");
 
-  // Expected count: 1 (home) + 1 (studio) + 1 (work) + 20 (projects) + 1 (services) + 7 (services pages) + 3 (about, contact, privacy) = 34
-  const expectedTotal = 1 + 1 + 1 + projects.length + 1 + servicePages.length + 3;
+  // Expected count: home, studio, work, projects, services, service pages, landing pages and guides, then about, contact, privacy.
+  const expectedTotal = 1 + 1 + 1 + projects.length + 1 + servicePages.length + allLandingPages.length + 3;
   assert.equal(entries.length, expectedTotal, `sitemap should contain exactly ${expectedTotal} URLs`);
 
   // Verify core static routes exist
@@ -35,6 +36,10 @@ test("sitemap generates complete, valid, and deduplicated entries for all canoni
   for (const { slug } of servicePages) {
     const serviceUrl = `${siteConfig.url}/services/${slug}`;
     assert.ok(urls.includes(serviceUrl), `sitemap is missing service URL: ${serviceUrl}`);
+  }
+
+  for (const path of ["/services/web-design-for-tradies", "/services/small-business-website-design", "/services/web-design-parramatta", "/services/web-design-penrith", "/guides/website-cost-australia"]) {
+    assert.ok(urls.includes(`${siteConfig.url}${path}`), `sitemap is missing landing URL: ${path}`);
   }
 
   // Verify ISO date format, valid priorities, and change frequencies

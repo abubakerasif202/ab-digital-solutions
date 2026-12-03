@@ -3,6 +3,7 @@ import Link from "next/link";
 import { siteConfig } from "./site-config";
 import { projects } from "./project-data";
 import { servicePages } from "./services/service-data";
+import { allLandingPages, landingPath } from "./services/landing-data";
 import { MessageCircle } from "lucide-react";
 import { ArrowIcon, Glyph } from "./icons";
 
@@ -52,6 +53,9 @@ export function SiteFooter({ currentYear, home = false }: { currentYear: number;
           <ul>
             {servicePages.map((service) => (
               <li key={service.slug}><Link href={`/services/${service.slug}`} prefetch={home ? false : undefined}>{service.title}</Link></li>
+            ))}
+            {allLandingPages.map((page) => (
+              <li key={page.slug}><Link href={landingPath(page)} prefetch={false}>{page.title}</Link></li>
             ))}
           </ul>
         </nav>

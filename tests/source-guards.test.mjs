@@ -200,7 +200,8 @@ test("reviewed design issues remain remediated", async () => {
     read("../app/agency-home.tsx"),
     read("../app/components/ProjectShowcase.tsx"),
     read("../app/site-chrome.tsx"),
-    read("../app/services/[slug]/page.tsx"),
+    // The detail template renders its FAQ and evidence sections through service-sections.tsx.
+    Promise.all([read("../app/services/[slug]/page.tsx"), read("../app/services/service-sections.tsx")]).then((parts) => parts.join("\n")),
     read("../app/globals.css"),
   ]);
 
@@ -266,7 +267,7 @@ test("SEO routes and metadata are configured", async () => {
     read("../app/robots.ts"),
     read("../app/sitemap.ts"),
     read("../public/llms.txt"),
-    read("../app/services/[slug]/page.tsx"),
+    Promise.all([read("../app/services/[slug]/page.tsx"), read("../app/services/service-sections.tsx")]).then((parts) => parts.join("\n")),
     read("../app/services/service-data.ts"),
     read("../app/site-footer.tsx"),
   ]);

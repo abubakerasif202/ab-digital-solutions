@@ -3,22 +3,28 @@ import Link from "next/link";
 import { PageTransition } from "../../components/motion/PageTransition";
 import { notFound } from "next/navigation";
 import { ProjectArtwork } from "../../project-artwork";
-import { findProject, projectDisplayDomain } from "../../project-data";
 import { SiteHeader } from "../../site-chrome";
 import { SiteFooter } from "../../site-footer";
 import { AUTOMATION_SERVICE_SLUG, findService, serviceContactHref, serviceDelivery, servicePages } from "../service-data";
 import { AutomationWorkflow } from "../../components/AutomationWorkflow";
+import { findLandingPage, landingPages, landingPath } from "../landing-data";
+import { LandingPageView, landingMetadata } from "../LandingPageView";
+import { FaqList, faqSchema, jsonLd, LinkList, ProofShowcase, resolveProof } from "../service-sections";
 import { siteConfig } from "../../site-config";
 import { ArrowIcon } from "../../icons";
 
 type Props = { params: Promise<{ slug: string }> };
 
+// Services and their audience/location landing pages share the /services/<slug> namespace.
 export function generateStaticParams() {
-  return servicePages.map(({ slug }) => ({ slug }));
+  return [...servicePages, ...landingPages].map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const service = findService((await params).slug);
+  const { slug } = await params;
+  const landing = findLandingPage(slug);
+  if (landing) return landingMetadata(landing);
+  const service = findService(slug);
   if (!service) return {};
   // Search titles carry the commercial and local intent; the SEO titles already end with the
   // brand, so they bypass the layout title template instead of repeating it.
@@ -51,16 +57,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ServicePage({ params }: Props) {
-  const service = findService((await params).slug);
+  const { slug } = await params;
+  const landing = findLandingPage(slug);
+  if (landing) return <LandingPageView page={landing} />;
+  const service = findService(slug);
   if (!service) notFound();
 
-  const proofProjects = service.proof.map(({ slug, role }) => {
-    const project = findProject(slug);
-    if (!project) throw new Error(`service ${service.slug}: unknown project "${slug}"`);
-    return { project, role };
-  });
-  const [primaryProof, ...supportingProof] = proofProjects;
+  const [primaryProof, ...supportingProof] = resolveProof(`service ${service.slug}`, service.proof);
   const featuredProject = primaryProof.project;
+  // Audience and location pages that specialise this service, linked from it.
+  const specialistPages = landingPages
+    .filter((page) => page.contactService === service.slug)
+    .map((page) => ({ href: landingPath(page), label: page.h1 }));
   const contactHref = serviceContactHref(service);
   const relatedMap: Record<string, string[]> = {
     "web-design-sydney": ["branding-content", "seo-local-visibility", "website-maintenance"],
@@ -104,14 +112,7 @@ export default async function ServicePage({ params }: Props) {
           { "@type": "ListItem", position: 3, name: service.title, item: `${siteConfig.url}/services/${service.slug}` },
         ],
       },
-      {
-        "@type": "FAQPage",
-        mainEntity: faqs.map(({ question, answer }) => ({
-          "@type": "Question",
-          name: question,
-          acceptedAnswer: { "@type": "Answer", text: answer },
-        })),
-      },
+      faqSchema(faqs),
     ],
   };
 
@@ -179,43 +180,11 @@ export default async function ServicePage({ params }: Props) {
             </section>
           )}
 
-          <section className="service-showcase cinema-service-evidence" aria-labelledby="work-proof-heading">
-            <div className="service-section-heading">
-              <p className="eyebrow">Relevant project experience</p>
-              <h2 id="work-proof-heading">{featuredProject.name}: the work behind the service.</h2>
-              <p>{featuredProject.overview}</p>
-            </div>
-            <Link
-              className="service-project"
-              href={`/work/${featuredProject.slug}`}
-            >
-              <div className="service-project-image">
-                <ProjectArtwork project={featuredProject} sizes="(max-width: 900px) 92vw, (max-width: 1440px) 52vw, 700px" />
-                <span>View Case Study <ArrowIcon direction="right" /></span>
-              </div>
-              <div>
-                <p>{primaryProof.role}</p>
-                <h3>{featuredProject.name}</h3>
-                <span>{featuredProject.description}</span>
-              </div>
-            </Link>
-            <ul className="service-project-supporting" aria-label="More project experience">
-              {supportingProof.map(({ project, role }) => (
-                <li key={project.slug}>
-                  <Link href={`/work/${project.slug}`}>
-                    <span className="service-project-supporting-image">
-                      <ProjectArtwork project={project} sizes="(max-width: 900px) 92vw, 380px" />
-                    </span>
-                    <span className="service-project-supporting-copy">
-                      <small>{role}</small>
-                      <strong>{project.name}</strong>
-                      <span>{projectDisplayDomain(project)} <ArrowIcon direction="right" /></span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <ProofShowcase
+            heading={`${featuredProject.name}: the work behind the service.`}
+            intro={featuredProject.overview}
+            proof={[primaryProof, ...supportingProof]}
+          />
 
           <section className="service-process" aria-labelledby="service-process-heading">
             <div className="service-section-heading">
@@ -232,20 +201,11 @@ export default async function ServicePage({ params }: Props) {
             </ol>
           </section>
 
-          <section className="service-faq" aria-labelledby="service-faq-heading">
-            <div className="service-section-heading">
-              <p className="eyebrow">Useful details</p>
-              <h2 id="service-faq-heading">Frequently asked questions</h2>
-            </div>
-            <div>
-              {faqs.map(({ question, answer }) => (
-                <details key={question}>
-                  <summary>{question}<span aria-hidden="true">+</span></summary>
-                  <p>{answer}</p>
-                </details>
-              ))}
-            </div>
-          </section>
+          <FaqList faqs={faqs} />
+
+          {specialistPages.length > 0 && (
+            <LinkList id="specialist-pages-heading" eyebrow="Across Sydney" heading="Websites for your area and industry" links={specialistPages} />
+          )}
 
           <section className="related-services" aria-labelledby="related-services-heading">
             <div className="service-section-heading">
@@ -271,7 +231,7 @@ export default async function ServicePage({ params }: Props) {
             </div>
           </section>
         </div>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(schema)} />
       </main>
       </PageTransition>
       <SiteFooter currentYear={new Date().getUTCFullYear()} />

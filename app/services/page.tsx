@@ -8,6 +8,8 @@ import { SiteHeader } from "../site-chrome";
 import { SiteFooter } from "../site-footer";
 import { AUTOMATION_SERVICE_SLUG, servicePages } from "./service-data";
 import { AutomationWorkflow } from "../components/AutomationWorkflow";
+import { allLandingPages, landingPath } from "./landing-data";
+import { LinkList } from "./service-sections";
 import { siteConfig } from "../site-config";
 import { ArrowIcon } from "../icons";
 
@@ -135,6 +137,15 @@ export default function ServicesPage() {
             <ServiceIndex items={serviceItems} />
           </div>
         </section>
+
+        <div className="container">
+          <LinkList
+            id="specialist-pages-heading"
+            eyebrow="By industry, area and budget"
+            heading="Websites for your business"
+            links={allLandingPages.map((page) => ({ href: landingPath(page), label: page.h1 }))}
+          />
+        </div>
 
         <section id="ai-automation" className="container studio-systems-proof services-automation" aria-labelledby="systems-proof-heading">
           <div><p className="eyebrow">Beyond the website</p><h2 id="systems-proof-heading">AI Automation &amp; Business Systems</h2><p>Automation and business systems begin with the workflow. The 247 Inventory System brings stock, purchasing, sales and invoicing into a role-protected interface, and the same kind of records can drive automated steps that your team still reviews.</p><Link className="text-link" href={`/services/${AUTOMATION_SERVICE_SLUG}`}>Explore AI automation and business systems <ArrowIcon /></Link></div>
