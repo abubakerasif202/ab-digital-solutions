@@ -179,6 +179,7 @@ const accentFont = Instrument_Serif({
   subsets: ["latin"],
   weight: "400",
   style: ["italic"],
+  preload: false,
   display: "swap",
   variable: "--font-accent",
 });
