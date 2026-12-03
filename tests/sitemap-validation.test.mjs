@@ -59,3 +59,10 @@ test("sitemap generates complete, valid, and deduplicated entries for all canoni
     }
   }
 });
+
+test("shared registries do not imply a content date for every detail route", () => {
+  const entries = new Map(sitemap().map((entry) => [new URL(entry.url).pathname, entry]));
+  for (const { slug } of projects) assert.equal(entries.get(`/work/${slug}`).lastModified, undefined);
+  for (const { slug } of servicePages) assert.equal(entries.get(`/services/${slug}`).lastModified, undefined);
+  assert.ok(entries.get("/guides/website-cost-australia").lastModified);
+});
