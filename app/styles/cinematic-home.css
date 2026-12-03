@@ -88,7 +88,7 @@
     position: absolute;
     inset: 0 auto 0 0;
     width: 36px;
-    background: url("/brand/ab-reveal-mark-bright.webp") center / contain no-repeat;
+    background: image-set(url("/brand/ab-reveal-mark-bright-72.webp") 1x, url("/brand/ab-reveal-mark-bright-144.webp") 2x) center / contain no-repeat;
     animation: home-monogram-reveal 650ms ease-out both;
     pointer-events: none;
   }
