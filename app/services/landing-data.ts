@@ -141,7 +141,7 @@ export const landingPages = [
       },
       {
         question: "How much does a website for a tradie cost?",
-        answer: "Focused service websites typically range from $2,000 to $4,000, while larger multi-page sites with custom interactions or booking flows generally scope between $4,000 and $8,000+. You receive a fixed-price written proposal before work begins. Our website cost guide explains what drives the price.",
+        answer: "Basic small business websites start from $500 AUD. Custom tradie websites typically range from $2,000 to $4,000, while larger multi-page sites with custom interactions or booking flows generally scope between $4,000 and $8,000+. You receive a fixed-price written proposal before work begins. Our website cost guide explains what drives the price.",
       },
     ],
     contactService: "web-design-sydney",
@@ -203,7 +203,7 @@ export const landingPages = [
         eyebrow: "Room to grow",
         heading: "A website that can grow with the business",
         paragraphs: [
-          "Small businesses rarely stay the same size, and the website should not hold them back. Fresh Stop started with a grocery catalogue that prepares a cart-based enquiry rather than a confirmed order. Gala Rentals needed a quick booking enquiry for weekly car hire, and Milestone Renovate added guided planning tools such as a renovation cost planner. Features like these can be scoped into the first build or added later without starting again.",
+          "Small businesses rarely stay the same size, and the website should not hold them back. Fresh Stop's grocery catalogue prepares a cart-based enquiry rather than a confirmed order. Gala Rentals needed a quick booking enquiry for weekly car hire, and Milestone Renovate is built around guided planning tools such as a renovation cost planner. Features like these can be scoped into the first build or added later without starting again.",
         ],
       },
       {
@@ -211,7 +211,7 @@ export const landingPages = [
         eyebrow: "Budget & timing",
         heading: "Budgets and timelines",
         paragraphs: [
-          "Focused service websites typically range from $2,000 to $4,000, while larger multi-page websites with custom interactions, content management or booking flows generally scope between $4,000 and $8,000+. You receive a fixed-price written proposal before any work begins, and most standard business websites go from discovery to launch in two to four weeks, depending on content readiness.",
+          "Basic small business websites start from $500 AUD, with the scope agreed before work begins. Custom projects cost more: focused custom service websites typically range from $2,000 to $4,000, while larger multi-page websites with custom interactions, content management or booking flows generally scope between $4,000 and $8,000+. You receive a fixed-price written proposal before any work begins, and most standard business websites go from discovery to launch in two to four weeks, depending on content readiness.",
         ],
       },
     ],
@@ -305,7 +305,7 @@ export const landingPages = [
       },
       {
         question: "How much does web design in Parramatta cost?",
-        answer: "The same as our other Sydney projects. Focused service websites typically range from $2,000 to $4,000, and larger multi-page sites with custom interactions or booking flows generally scope between $4,000 and $8,000+, confirmed in a fixed-price written proposal.",
+        answer: "The same as our other Sydney projects. Basic small business websites start from $500 AUD, focused custom service websites typically range from $2,000 to $4,000, and larger multi-page sites with custom interactions or booking flows generally scope between $4,000 and $8,000+, confirmed in a fixed-price written proposal.",
       },
       {
         question: "Can you redesign our existing Parramatta business website?",
@@ -384,7 +384,7 @@ export const landingPages = [
       },
       {
         question: "What does a Penrith business website cost?",
-        answer: "Focused service websites typically range from $2,000 to $4,000, and larger multi-page sites with custom interactions or booking flows generally scope between $4,000 and $8,000+. Pricing is the same wherever you are in Sydney and is confirmed in a fixed-price written proposal.",
+        answer: "Basic small business websites start from $500 AUD, focused custom service websites typically range from $2,000 to $4,000, and larger multi-page sites with custom interactions or booking flows generally scope between $4,000 and $8,000+. Pricing is the same wherever you are in Sydney and is confirmed in a fixed-price written proposal.",
       },
       {
         question: "Can you look after the website after launch?",
@@ -422,10 +422,12 @@ export const guidePages = [
         heading: "What website costs in Australia look like: typical ranges",
         paragraphs: [
           // TODO(owner): these ranges mirror the published service FAQs; confirm they are current before each pricing change.
+          // The catalogue range ($3,500 to $6,000) also conflicts with contactScopeNote ("e-commerce builds typically scope from $4,000+").
           "These are the typical ranges for AB Web Studio projects. They are the same ranges published on our service pages, and every project is confirmed in a fixed-price written proposal before work begins.",
         ],
         points: [
-          "Focused service websites and landing platforms: $2,000 to $4,000",
+          "Basic small business websites: from $500 AUD, with the scope agreed before work begins",
+          "Focused custom service websites and landing platforms: $2,000 to $4,000",
           "Larger multi-page websites with custom interactions, content management or booking flows: $4,000 to $8,000+",
           "Product catalogue websites and quote-driven storefronts: $3,500 to $6,000",
           "Full ecommerce platforms with payments, inventory syncing and custom filtering: $6,000 to $12,000+",
