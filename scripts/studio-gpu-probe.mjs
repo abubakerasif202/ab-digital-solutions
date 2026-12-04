@@ -247,6 +247,7 @@ async function openPage() {
   if (instrumented) await context.addInitScript(instrument);
   await context.route("**/va.vercel-scripts.com/**", (route) => route.fulfill({ status: 200, body: "" }));
   await context.route("**/api/analytics", (route) => route.fulfill({ status: 204 }));
+  await context.route("**/api/contact", (route) => route.fulfill({ json: { ok: true } }));
   return { browser, page: await context.newPage() };
 }
 const errors = [];
