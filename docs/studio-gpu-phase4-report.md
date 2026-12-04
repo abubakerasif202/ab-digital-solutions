@@ -28,7 +28,7 @@ All A/B figures below are medians of matched runs with the range in brackets. Si
 | `f8787b8`, `cb32eb6` | Probe blocks contact writes; probe saves progress after every re-entry snapshot and records the failing cycle |
 | `cb904c2` | Web vitals attributed to the navigation they measured (`navigationURL`), not the route current at send time |
 | `76072be` | Shader-completion poll without synchronous `gl.isProgram` calls |
-| (pending) | First-draw priming per warm-up stage |
+| `517674d` | First-draw priming: each warm-up stage is drawn once during loading with its frustum culling off |
 
 ## 3. G1 — re-entry memory (met)
 
@@ -72,18 +72,73 @@ Matched A/B, 3 + 3 headed runs, 10 re-entries each, after forced GC:
   metric id, so they cannot be deduplicated reliably; the records were left unchanged. Treat pre-release web-vitals
   aggregates by route as approximate.
 
-## 5. G2 — first-entry stalls
+## 5. G2 — first-entry stalls (improved, not met)
 
-FILL
+Attribution (Chrome traces with GPU-process categories, sampling CPU profile, probe frame records):
+
+- **Before ready:** the shader-completion poll called `gl.isProgram` for every program on every frame. Each call is a
+  synchronous round trip that waits for the GPU process to finish all queued work, including the compiles being polled:
+  about 5,300 calls (candidate) / 6,000 (`208dcee`) per first entry, 1.8–2.5 s of main-thread blocking, single stalls
+  up to 342 ms. Fixed in `76072be` (disposal is detected from `renderer.info.programs` membership).
+- **After ready:** the 6 s after ready on these runs is the arrival film. The main thread had no task over 200 ms; the
+  GPU process was busy about 4.6 of 6 s. The slow frames were first draws of content entering the arrival camera
+  (one frame: 94 first draws, 125 texture calls, 1.7 MB of buffers, `D3DCompile` 166 ms in the GPU process), because
+  `renderer.compile` links programs but neither uploads resources nor triggers ANGLE's draw-time shader variants.
+  Fixed in `517674d`.
+
+Arrival window (6 s after ready), untraced, 4 runs each, medians:
+
+| | `208dcee` | `76072be` | `517674d` |
+|---|---|---|---|
+| Time to ready | 6,520 ms | 6,592 ms | 6,951 ms |
+| p99 frame | 300 ms | 175 ms | 125 ms |
+| Frames over 100 ms | 14 | 9 | 5 |
+| Frames delivered | 154 | 201 | 250 |
+
+Trace of `517674d` against `76072be`, 6 s after ready, single run each: GPU `D3DCompile` 166 ms → 0; GPU flushes over
+100 ms 17 → 5; main-thread tasks over 50 ms 2 → 0.
+
+Settle window (probe: intro skipped, 4 s after ready), `76072be` vs `208dcee`, 2 × 3 runs: one frame over 50 ms per run
+on both builds (slowest 155–496 ms vs 274–333 ms), each a first-draw frame; room tour 0 frames over 50 ms and 0
+program links on all runs. The settle-window probe of `517674d` was interrupted when the machine ran out of memory and
+has not been repeated.
+
+**Verdict:** "no task > 200 ms" is met in the arrival window measured. "Idle p99 < 100 ms" is not met: 125 ms median.
+Readiness rose about 360 ms with priming, within the run-to-run range (6.4–7.6 s) but not yet confirmed by a matched
+interleaved run. No quality setting, scene feature or readiness signal was changed.
 
 ## 6. Visual parity
 
-FILL
+**Not yet performed.** The capture tool (same action sequence on both builds: arrival, reception, six departments,
+exterior, low and ultra tiers, re-entry, context loss, mobile portrait and landscape) was prepared, but the run was
+stopped by low system memory. The priming render draws the same scene from the same camera and restores culling, and
+no material, light, texture or geometry changed, so no visual difference is expected; this is reasoning, not evidence.
 
 ## 7. Verification
 
-FILL
+| Check | Result |
+|---|---|
+| `node --version` | v22.23.1 |
+| `npm run build` (lint, typecheck, 438 Node tests, `next build`) on `92edc59` | pass, 438/438 |
+| `npm audit --omit=dev --audit-level=high` | 0 vulnerabilities |
+| Studio browser specs (`virtual-studio`, `studio-reentry-lifecycle`), 1 worker, on `76072be` | 32 passed |
+| Earlier suites on the lifecycle fix (studio-immersive, virtual-studio, studio-sound, production-contracts, contact-form-a11y, enquiry-offer) | 54 passed |
+| `web-vitals-listeners`, `web-vitals-attribution` | pass (attribution ×3) |
+| Studio browser specs on `517674d` | **not run** (memory) |
+| Visual parity | **not run** (memory) |
+| Independent review of the final diff | lifecycle changes reviewed (no blockers); `76072be` and `517674d` not independently reviewed |
 
 ## 8. Backlog status
 
-FILL
+| # | Status |
+|---|---|
+| G1 Re-entry growth | Met (§3) |
+| G2 First-entry long tasks | Improved; p99 target not met (§5) |
+| G3 Progressive warm-up | Partly done: resources and first draws now happen per stage before ready (`517674d`); compile is GPU-bound and already parallel |
+| G4 Draw calls | Deferred: tour shows 0 frames over 50 ms; no evidence that draw count limits frame time on the test device |
+| G5 Geometry complexity | Deferred: no evidence collected |
+| G6 Shadows | Deferred: no evidence collected |
+| G7 Post-processing | Deferred: no pass identified |
+| G8 Animation loops | Deferred: no evidence collected |
+| G9 Device pixel ratio | Deferred: measured only at DPR 1 |
+| G10 Asset lifecycle | Met for renderers and Studio caches (§3); R3F's single retained root remains until an upstream release |
