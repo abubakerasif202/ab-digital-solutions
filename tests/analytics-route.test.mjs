@@ -59,6 +59,13 @@ test("an insecure ClickHouse URL never receives the credentials", async () => {
     console.error = errorLog;
   }
 });
+test("ClickHouse writes never follow a redirect with the credentials", async () => {
+  const inits = [];
+  globalThis.fetch = async (url, init) => { inits.push(init); return new Response(null, { status: 200 }); };
+  assert.equal((await POST(request({ event_name: "page_view", path: "/" }))).status, 204);
+  assert.equal(inits.length, 1);
+  assert.equal(inits[0].redirect, "error");
+});
 test("optional analytics stays inert without configuration", async () => {
   delete process.env.CLICKHOUSE_PASSWORD;
   assert.equal((await POST(request({ event_name: "page_view", path: "/" }))).status, 204);

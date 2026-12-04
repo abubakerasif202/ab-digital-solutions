@@ -184,6 +184,18 @@ test("compressed and expanded IPv6 forms and IPv4-mapped addresses are the same 
   assert.deepEqual(expanded, [200, 200, 200, 200, 200, 429]);
 });
 
+test("credentialed provider and store requests never follow redirects", async () => {
+  process.env.UPSTASH_REDIS_REST_URL = "https://upstash.example.test";
+  process.env.UPSTASH_REDIS_REST_TOKEN = "test-upstash-token";
+  fetchResponder = (url) => url.includes("/multi-exec")
+    ? new Response(JSON.stringify([{ result: 1 }, { result: 1 }]), { status: 200 })
+    : new Response(JSON.stringify({ id: "test-email" }), { status: 200 });
+  const response = await POST(contactRequest(validPayload(), { "x-real-ip": nextIp() }));
+  assert.equal(response.status, 200);
+  assert.equal(fetchCalls.length, 2);
+  for (const call of fetchCalls) assert.equal(call.init.redirect, "error", call.url);
+});
+
 test("hexadecimal IPv4-mapped addresses count as their IPv4 client, not a shared bucket", async () => {
   const { rateLimitSubject } = await import("../app/api/contact/rate-limit.ts");
   assert.equal(rateLimitSubject("::ffff:c000:201"), "192.0.2.1");

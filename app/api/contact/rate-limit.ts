@@ -47,6 +47,8 @@ async function upstashRateLimit(key: string, url: string, token: string, policy:
   const redisKey = `${policy.scope}-rate:${key}`;
   const response = await fetch(`${url.replace(/\/$/, "")}/multi-exec`, {
     method: "POST",
+    // The bearer token must never be replayed to a redirect target.
+    redirect: "error",
     headers: {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",

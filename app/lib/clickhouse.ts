@@ -55,6 +55,8 @@ export async function insertAnalyticsEvent(event: AnalyticsEvent) {
 
   const response = await fetch(endpoint, {
     method: "POST",
+    // Credentials are in headers: never replay them to a redirect target.
+    redirect: "error",
     headers: {
       "Content-Type": "application/x-ndjson",
       "X-ClickHouse-User": config.user,

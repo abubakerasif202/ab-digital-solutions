@@ -182,6 +182,8 @@ export async function POST(request: NextRequest) {
   try {
     response = await fetch("https://api.resend.com/emails", {
       method: "POST",
+      // The API key must never be replayed to a redirect target.
+      redirect: "error",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", "Idempotency-Key": idempotencyKey },
       body: JSON.stringify({
         from: process.env.CONTACT_FROM_EMAIL || `${siteConfig.name} <${siteConfig.email}>`,
