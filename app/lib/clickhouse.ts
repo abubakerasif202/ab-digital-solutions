@@ -1,5 +1,5 @@
 type AnalyticsEvent = {
-  event_name: "page_view" | "cta_click" | "web_vital" | "project_enquiry";
+  event_name: "page_view" | "cta_click" | "web_vital" | "project_enquiry" | "form_start";
   path: string;
   label?: string;
   metric_name?: string;
@@ -42,6 +42,11 @@ export async function insertAnalyticsEvent(event: AnalyticsEvent) {
   if (!config) return false;
 
   const endpoint = new URL(config.baseUrl);
+  // The credentials travel in headers, so refuse cleartext except for a local development server.
+  const local = endpoint.hostname === "localhost" || endpoint.hostname === "127.0.0.1";
+  if (endpoint.protocol !== "https:" && !(local && endpoint.protocol === "http:")) {
+    throw new Error("ClickHouse URL must use https");
+  }
   endpoint.searchParams.set(
     "query",
     `INSERT INTO \`${config.database}\`.\`${config.table}\` FORMAT JSONEachRow`,
@@ -50,6 +55,8 @@ export async function insertAnalyticsEvent(event: AnalyticsEvent) {
 
   const response = await fetch(endpoint, {
     method: "POST",
+    // Credentials are in headers: never replay them to a redirect target.
+    redirect: "error",
     headers: {
       "Content-Type": "application/x-ndjson",
       "X-ClickHouse-User": config.user,

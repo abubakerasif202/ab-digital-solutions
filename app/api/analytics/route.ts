@@ -1,4 +1,5 @@
 import { after, NextRequest, NextResponse } from "next/server";
+import { analyticsPath, storedLabel } from "../../lib/analytics-vocabulary";
 import { clickHouseConfigured, insertAnalyticsEvent } from "../../lib/clickhouse";
 import { withinRateLimit, type RateLimitPolicy } from "../contact/rate-limit";
 
@@ -8,7 +9,7 @@ const MAX_BODY_BYTES = 4_096;
 // Generous for real browsing (a page view plus up to six web vitals per page)
 // while capping what one address can write into the analytics table.
 const ANALYTICS_RATE_POLICY: RateLimitPolicy = { scope: "analytics", windowMs: 10 * 60 * 1000, maxRequests: 300, storeBackoffMs: 30_000, failOpenWhenFull: true };
-const allowedEvents = new Set(["page_view", "cta_click", "web_vital", "project_enquiry"]);
+const allowedEvents = new Set(["page_view", "cta_click", "web_vital", "project_enquiry", "form_start"]);
 const allowedMetrics = new Set(["CLS", "FCP", "FID", "INP", "LCP", "TTFB"]);
 const allowedRatings = new Set(["", "good", "needs-improvement", "poor"]);
 
@@ -108,9 +109,10 @@ export async function POST(request: NextRequest) {
   const writeEvent = async () => {
     try {
       await insertAnalyticsEvent({
-        event_name: eventName as "page_view" | "cta_click" | "web_vital" | "project_enquiry",
-        path,
-        label: textValue(payload, "label", 160),
+        event_name: eventName as "page_view" | "cta_click" | "web_vital" | "project_enquiry" | "form_start",
+        path: analyticsPath(path),
+        // Anyone can post here, so only each event's own label vocabulary is stored.
+        label: storedLabel(eventName, textValue(payload, "label", 160)),
         metric_name: metricName,
         metric_value: metricValue,
         metric_rating: metricRating,

@@ -41,9 +41,16 @@ function tooLong(payload: ContactPayload, key: string, max: number) {
   return typeof payload[key] === "string" && (payload[key] as string).trim().length > max;
 }
 
+// Every C0/C1 control and Unicode line or paragraph separator becomes one space, so a
+// single-line field (used in the subject and reply-to) can never span lines.
+const LINE_BREAKING = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g;
+
 function singleLine(payload: ContactPayload, key: string, max: number) {
-  return value(payload, key, max).replace(/[\r\n\t]+/g, " ");
+  return value(payload, key, max).replace(LINE_BREAKING, " ").trim();
 }
+
+// A plain mailbox only: no display names, quoting, comments or recipient separators.
+const REPLY_TO_ADDRESS = /^[^\s@,;<>"()[\]\\]+@[^\s@,;<>"()[\]\\]+\.[^\s@,;<>"()[\]\\]+$/;
 
 // The enquiry form sends `services` (one or more checkbox choices); older
 // clients send a single `service` string. Either way every choice must be an
@@ -145,7 +152,7 @@ export async function POST(request: NextRequest) {
   const timeline = singleLine(payload, "timeline", 100);
   const message = value(payload, "message", 4000);
   const submissionId = value(payload, "submissionId", 64);
-  if (!fullName || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (!fullName || !message || !REPLY_TO_ADDRESS.test(email)) {
     return NextResponse.json({ error: "Please complete your name, email and project details." }, { status: 400 });
   }
   if (!services || !allowedBudgets.has(budget) || !allowedTimelines.has(timeline)) {
@@ -175,6 +182,8 @@ export async function POST(request: NextRequest) {
   try {
     response = await fetch("https://api.resend.com/emails", {
       method: "POST",
+      // The API key must never be replayed to a redirect target.
+      redirect: "error",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", "Idempotency-Key": idempotencyKey },
       body: JSON.stringify({
         from: process.env.CONTACT_FROM_EMAIL || `${siteConfig.name} <${siteConfig.email}>`,

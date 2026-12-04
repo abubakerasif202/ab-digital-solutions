@@ -5,7 +5,7 @@ import type { FormEvent } from "react";
 import { ArrowIcon } from "../icons";
 import { siteConfig } from "../site-config";
 import { AUTOMATION_SERVICE, BUDGET_OPTIONS, budgetHelp, contactScopedServices, contactScopeNote, contactServiceKeys, contactServices, legacyServiceLabels, UNSURE_SERVICE } from "../contact-options";
-import { trackEnquirySuccess } from "../lib/contact-analytics";
+import { trackEnquiryStart, trackEnquirySuccess } from "../lib/contact-analytics";
 
 type FormState = "idle" | "sending" | "success" | "error";
 
@@ -45,6 +45,7 @@ function keepUnsureExclusive(form: HTMLFormElement, changed: HTMLInputElement) {
 export function ContactForm({ titleAs: Title = "h3", simplified = false }: ContactFormProps) {
   const titleId = useId();
   const sendingRef = useRef(false);
+  const startedRef = useRef(false);
   // One identifier per submission attempt, reused when the visitor retries after a
   // failure so the server can deduplicate; replaced only after a confirmed send.
   const submissionIdRef = useRef<string | null>(null);
@@ -133,6 +134,8 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
       form.reset();
       syncScopeNote();
       submissionIdRef.current = null;
+      // A delivered enquiry ends this lifecycle: typing a new one counts as a new form start.
+      startedRef.current = false;
       setFieldErrors({});
       if (!fields.company) trackEnquirySuccess();
       setFormState("success");
@@ -162,6 +165,13 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
       }}
       onInput={(event) => {
         const field = event.target;
+        // One form_start per enquiry lifecycle, so retyping never inflates the count. The
+        // hidden honeypot field is ignored: bots fill it, people do not.
+        const isHoneypot = field instanceof HTMLInputElement && field.name === "company";
+        if (!startedRef.current && !isHoneypot) {
+          startedRef.current = true;
+          trackEnquiryStart();
+        }
         if (field instanceof HTMLInputElement && field.name === "service") {
           if (formRef.current) keepUnsureExclusive(formRef.current, field);
           syncScopeNote();

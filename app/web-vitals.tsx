@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { useReportWebVitals } from "next/web-vitals";
+import { attributionLabel, linkLabel } from "./lib/analytics-labels";
 
 declare global {
   interface Window {
@@ -11,7 +12,7 @@ declare global {
 }
 
 type AnalyticsPayload = {
-  event_name: "page_view" | "cta_click" | "web_vital" | "project_enquiry";
+  event_name: "page_view" | "cta_click" | "web_vital" | "project_enquiry" | "form_start";
   path: string;
   label?: string;
   metric_name?: string;
@@ -49,8 +50,12 @@ export function WebVitals() {
 
   useEffect(() => {
     if (!pathname || lastPath.current === pathname) return;
+    const isLanding = lastPath.current === null;
     lastPath.current = pathname;
-    sendAnalytics({ event_name: "page_view", path: pathname });
+    // Only the landing view carries attribution: client-side navigations keep the original
+    // document.referrer and would otherwise repeat the same source on every page.
+    const label = isLanding ? attributionLabel(document.referrer, window.location.search, window.location.origin) : "";
+    sendAnalytics({ event_name: "page_view", path: pathname, ...(label ? { label } : {}) });
   }, [pathname]);
 
   useEffect(() => {
@@ -71,22 +76,7 @@ export function WebVitals() {
       }
 
       if (!(target instanceof HTMLAnchorElement)) return;
-      const href = target.getAttribute("href") || "";
-
-      let label = "";
-      if (href.startsWith("tel:")) label = "phone";
-      else if (href.startsWith("mailto:")) label = "email";
-      else if (href.startsWith("https://wa.me/")) label = "whatsapp";
-      else {
-        try {
-          const url = new URL(target.href, window.location.href);
-          if (url.origin !== window.location.origin) label = `outbound:${url.hostname}`;
-          else if (url.pathname === "/contact" || url.hash === "#contact") label = "project_cta";
-          else if (url.pathname.startsWith("/work/")) label = `portfolio:${url.pathname.split("/")[2]}`;
-        } catch {
-          return;
-        }
-      }
+      const label = linkLabel(target.getAttribute("href") || "", target.href, window.location.origin);
 
       if (label) {
         sendAnalytics({
@@ -100,11 +90,16 @@ export function WebVitals() {
     function trackEnquiry() {
       sendAnalytics({ event_name: "project_enquiry", path: window.location.pathname, label: "contact_form" });
     }
+    function trackEnquiryStart() {
+      sendAnalytics({ event_name: "form_start", path: window.location.pathname, label: "contact_form" });
+    }
     document.addEventListener("click", trackClick, { capture: true });
     window.addEventListener("ab:enquiry-success", trackEnquiry);
+    window.addEventListener("ab:enquiry-start", trackEnquiryStart);
     return () => {
       document.removeEventListener("click", trackClick, { capture: true });
       window.removeEventListener("ab:enquiry-success", trackEnquiry);
+      window.removeEventListener("ab:enquiry-start", trackEnquiryStart);
     };
   }, []);
 

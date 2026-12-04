@@ -312,7 +312,8 @@
         "Direct quote request form integration",
         "Adelaide service area positioning",
         "Residential vs commercial service breakdown",
-        "Touch-optimised mobile call & enquiry triggers"
+        "Touch-optimised mobile call & enquiry triggers",
+        "Cubic-metre and truck-size calculator for planning a move"
       ],
       "techStack": [
         "HTML",
@@ -471,7 +472,8 @@
         "Above-the-fold instant quote request form",
         "Published local rates and per-cubic-metre interstate routes",
         "Adelaide suburb and interstate route landing pages",
-        "Google review and insurance trust signals throughout"
+        "Google review and insurance trust signals throughout",
+        "Move-size planner answering how much truck space a move needs"
       ],
       "techStack": [
         "Next.js",
@@ -630,11 +632,11 @@
       "sector": "Trailer hire",
       "category": "Trailer Hire · Local Services Website",
       "description": "A trailer hire website for Sydney, presenting cage, motorcycle and car trailers with clear specifications, hire rates and booking pathways.",
-      "solution": "AB Web Studio built a responsive trailer hire website with a night-time Sydney skyline hero, fleet cards showing size, payload and towing weight, a side-by-side comparison table and a towing checklist. Booking routes straight to the live listing, while the car trailer uses an enquiry pathway until its details are confirmed. Customer reviews, pickup hours and a short FAQ sit alongside, and animations can be paused.",
+      "solution": "AB Web Studio built a responsive trailer hire website with a night-time Sydney skyline hero, fleet cards showing size, payload and towing weight, a side-by-side comparison table and a towing checklist. Each booking routes straight to that trailer's live listing, and specifications appear only where the owner has confirmed them. Customer reviews, pickup hours and a short FAQ sit alongside, and animations can be paused.",
       "keyFeatures": [
         "Fleet cards for cage, motorcycle and car trailers with size, payload and towing weight",
         "Side-by-side trailer comparison table",
-        "Direct booking pathways, with enquiry-only handling for the car trailer",
+        "Direct booking pathways for every trailer, including the car carrier",
         "Towing checklist, pickup details and customer reviews",
         "Pause control for page animations"
       ],

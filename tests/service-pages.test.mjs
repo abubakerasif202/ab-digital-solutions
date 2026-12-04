@@ -29,6 +29,33 @@ test("every service shows one primary and two supporting live projects that exis
   assert.equal(findService("website-maintenance").proof[0].slug, "247-truck-tyre-services");
 });
 
+test("the Sydney web design page leads with a credited Sydney project and keeps Maple Rentals linked", () => {
+  const service = findService("web-design-sydney");
+  assert.equal(service.featuredProject, "on-call-trailers");
+  assert.match(findProject(service.featuredProject).overview, /Sydney/);
+  assert.ok(service.proof.some((proof) => proof.slug === "maple-rentals"), "Maple Rentals keeps its related-service link");
+});
+
+test("the Sydney web design title states the approved starting price in plain language", () => {
+  const { seoTitle } = findService("web-design-sydney");
+  assert.equal(seoTitle, "Web Design Sydney | Websites from $500 AUD | AB Web Studio");
+  assert.doesNotMatch(seoTitle, /Next\.js/);
+});
+
+test("the search snippet does not imply custom work starts at $500", () => {
+  const { seoTitle, seoDescription } = findService("web-design-sydney");
+  assert.match(seoTitle, /from \$500 AUD/);
+  assert.match(seoDescription, /^Basic small business websites from \$500 AUD/);
+  assert.match(seoDescription, /custom websites (are )?quoted/i);
+  assert.ok(seoDescription.length > 80 && seoDescription.length <= 160, `${seoDescription.length} chars`);
+});
+
+test("the page a $500 title lands on states the same offer and that custom work costs more", async () => {
+  const { budgetHelp } = await import("../app/contact-options.ts");
+  assert.ok(findService("web-design-sydney").intro.endsWith(budgetHelp), "hero intro carries the approved offer sentence");
+  assert.match(budgetHelp, /^Basic small business websites start from \$500 AUD\. Typical custom projects cost more/);
+});
+
 test("service FAQs are unique across the site and the boilerplate is gone", () => {
   const questions = servicePages.flatMap((service) => service.faqs.map((faq) => faq.question));
   const answers = servicePages.flatMap((service) => service.faqs.map((faq) => faq.answer));
