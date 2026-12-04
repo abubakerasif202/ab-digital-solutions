@@ -65,3 +65,47 @@ test("re-entering the Studio releases every previous renderer and its DOM", asyn
   expect(await domNodes(cdp) - nodesAfterFirstReturn).toBeLessThan(150);
   expect(failures).toEqual([]);
 });
+
+test("context loss, leaving mid-load and a failed load also release their renderers", async ({ page }) => {
+  test.setTimeout(600_000);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const failures = [];
+  page.on("pageerror", (error) => failures.push(error.message));
+  const cdp = await page.context().newCDPSession(page);
+  // The failure path shows the site header instead of the Studio's own exit link.
+  const back = () => page.locator("[data-mode]").getByRole("link", { name: "Back to website" }).or(page.getByRole("link", { name: "AB Web Studio home" }));
+  const returnToStudio = async () => {
+    await back().first().click();
+    await page.waitForURL(/\/$/);
+    await page.waitForTimeout(1500);
+    await page.getByRole("link", { name: "Virtual Studio", exact: true }).first().click();
+  };
+
+  // A model that fails to load takes the failure path (first visit, before the loader caches it).
+  let blocked = true;
+  await page.route("**/ab-monogram.glb", (route) => (blocked ? route.abort() : route.continue()));
+  await page.goto("/studio");
+  await page.getByRole("button", { name: "Enter the Studio", exact: true }).click();
+  await expect(page.locator("[data-mode]")).toHaveAttribute("data-mode", "failed", { timeout: 60_000 });
+  blocked = false;
+
+  // The retry control clears the failed loads and builds a new renderer; a real context loss then hands over
+  // to the HTML failure path.
+  await page.getByRole("button", { name: "Try 3D again" }).click();
+  await page.locator(".ab-spatial-canvas[data-warmup='done']").waitFor({ timeout: 120_000 });
+  await page.locator(".ab-spatial-canvas canvas").evaluate((canvas) => canvas.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext());
+  await expect(page.locator("[data-mode]")).toHaveAttribute("data-mode", "failed", { timeout: 30_000 });
+
+  // Leave while the scene is still loading.
+  await returnToStudio();
+  await page.getByRole("button", { name: "Enter the Studio", exact: true }).click();
+  await expect(page.locator(".ab-spatial-canvas canvas")).toHaveCount(1);
+
+  await returnToStudio();
+  await enter(page);
+  // React logs the failed load, and Chrome's console keeps logged errors until the next full page load; that
+  // error links back to the failed renderer through React's captured-error record. The Studio holds nothing else.
+  await cdp.send("Runtime.discardConsoleEntries");
+  expect(await reachable(cdp, "WebGL2RenderingContext")).toBe(1);
+  expect(failures.filter((message) => !message.includes("ab-monogram.glb"))).toEqual([]);
+});
