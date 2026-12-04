@@ -61,6 +61,17 @@ test("mobile category pills stay on one horizontally scrollable row", async ({ p
   expect(result.buttonWraps).toBeFalsy();
 });
 
+test("desktop category rail is aligned with the content column instead of the viewport edge", async ({ page }) => {
+  for (const width of [1440, 2560]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto("/work");
+    const column = await page.locator(".work-index-hero h1").boundingBox();
+    const rail = await page.locator(".work-index-filters").boundingBox();
+    expect(Math.abs(rail.x - column.x), `rail left at ${width}px`).toBeLessThanOrEqual(2);
+    expect(rail.x + rail.width, `rail right at ${width}px`).toBeLessThanOrEqual(width - column.x + 2);
+  }
+});
+
 test("case-study pagination includes project 17 to 20 before wrapping", async ({ page }) => {
   for (const [slug, next] of [
     ["fresh-stop", "wild-pest-solutions"],
