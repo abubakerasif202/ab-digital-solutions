@@ -29,6 +29,19 @@ test("every service shows one primary and two supporting live projects that exis
   assert.equal(findService("website-maintenance").proof[0].slug, "247-truck-tyre-services");
 });
 
+test("the Sydney web design page leads with a credited Sydney project and keeps Maple Rentals linked", () => {
+  const service = findService("web-design-sydney");
+  assert.equal(service.featuredProject, "on-call-trailers");
+  assert.match(findProject(service.featuredProject).overview, /Sydney/);
+  assert.ok(service.proof.some((proof) => proof.slug === "maple-rentals"), "Maple Rentals keeps its related-service link");
+});
+
+test("the Sydney web design title states the approved starting price in plain language", () => {
+  const { seoTitle } = findService("web-design-sydney");
+  assert.equal(seoTitle, "Web Design Sydney | Websites from $500 AUD | AB Web Studio");
+  assert.doesNotMatch(seoTitle, /Next\.js/);
+});
+
 test("service FAQs are unique across the site and the boilerplate is gone", () => {
   const questions = servicePages.flatMap((service) => service.faqs.map((faq) => faq.question));
   const answers = servicePages.flatMap((service) => service.faqs.map((faq) => faq.answer));
