@@ -47,6 +47,18 @@ test("labels posted directly to the endpoint are screened on the server", async 
   await POST(request({ event_name: "cta_click", path: "/", label: "phone" }));
   assert.deepEqual(writes.map((write) => write.label), ["", "utm_source:google|utm_campaign:unlisted", "", "phone"]);
 });
+test("stored paths, portfolio slugs, destinations and referrers come from closed vocabularies", async () => {
+  await POST(request({ event_name: "page_view", path: "/work/jane-doe-0412345678", label: "ref:jane.doe" }));
+  await POST(request({ event_name: "cta_click", path: "/work", label: "portfolio:john-smith" }));
+  await POST(request({ event_name: "cta_click", path: "/work/on-call-trailers", label: "outbound:oncalltrailers.com.au" }));
+  await POST(request({ event_name: "cta_click", path: "/about", label: "outbound:johnsmith.com" }));
+  assert.deepEqual(writes.map((write) => [write.path, write.label]), [
+    ["/(other)", "ref:other"],
+    ["/work", ""],
+    ["/work/on-call-trailers", "outbound:client:on-call-trailers"],
+    ["/about", "outbound:other"],
+  ]);
+});
 test("unknown events and cross-origin writes are rejected", async () => {
   assert.equal((await POST(request({ event_name: "failed_enquiry", path: "/contact" }))).status, 400);
   assert.equal((await POST(request({ event_name: "project_enquiry", path: "/contact" }, { origin: "https://evil.example" }))).status, 403);

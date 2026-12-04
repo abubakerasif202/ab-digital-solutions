@@ -5,12 +5,15 @@
 --   * Events carry no session, visitor or cookie identifier. Counts are EVENT counts, not
 --     people or sessions. A "conversion rate" below is a ratio of event counts over the same
 --     period, never a per-session conversion rate.
---   * Attribution is recorded only on the landing page_view (label "ref:<domain>|utm_...").
+--   * Attribution is recorded only on the landing page_view (label "ref:<source>|utm_...").
+--     Referrers are stored as a known source (google, bing, linkedin...), "client:<project-slug>",
+--     "other", "private" or "redacted", never as a raw domain.
 --     It cannot be joined to a later enquiry; compare channels by landing volume only.
 --   * Visitors with Do Not Track or Global Privacy Control send nothing, and the table keeps
 --     180 days (TTL). Lighthouse and bots that run JavaScript may appear as page_view events.
 --   * Labels: form_start "contact_form"; project_enquiry "contact_form"; cta_click "phone",
---     "email", "whatsapp", "project_cta", "studio_entry", "portfolio:<slug>", "outbound:<host>".
+--     "email", "whatsapp", "project_cta", "studio_entry", "portfolio:<registered project slug>",
+--     "outbound:<category>" (a known destination, "client:<project-slug>" or "other").
 
 -- 1. Daily enquiries and form starts (Sydney time).
 SELECT
