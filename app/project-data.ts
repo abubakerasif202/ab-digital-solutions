@@ -41,7 +41,7 @@ export const projects = [
   {
     slug: "jufaja-homes",
     challenge: "Bring home designs, house and land, display homes, custom homes and knockdown rebuilds into one site, and send each kind of buyer to the right enquiry.",
-    searchImplementation: "Each offering has its own section of the site, listed in an XML sitemap and described by Organization structured data. Architectural concept imagery is labelled as illustrative rather than completed work.",
+    searchImplementation: "Each offering has its own section of the site, listed in an XML sitemap and described by structured data for the business. Architectural concept imagery is labelled as illustrative rather than completed work.",
     titleName: "Jufaja Homes",
     name: "Jufaja Construction / Jufaja Homes",
     category: "Construction / Property Digital Platform",
@@ -369,7 +369,7 @@ export const projects = [
   {
     slug: "1st-class-express",
     challenge: "Show an Australian-owned freight operator's fleet, service areas and careers clearly enough to win quote requests and recruit drivers.",
-    searchImplementation: "Service-area pages, an XML sitemap and Organization, ContactPoint and AdministrativeArea structured data describe where the business operates.",
+    searchImplementation: "Service-area pages, an XML sitemap and structured data for the business, its contact points and the areas it serves describe where it operates.",
     enquiryWorkflow: "A quote form on the homepage starts each freight enquiry, with phone and email contacts alongside.",
     name: "1st Class Express",
     category: "Transport & Logistics Website",
