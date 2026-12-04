@@ -1,7 +1,20 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
-import { collectHotspotOccluders, createOcclusionScheduler } from "../app/studio/scene/hotspot-occlusion.ts";
+import { collectHotspotOccluders, createOcclusionScheduler, hotspotOcclusionFor } from "../app/studio/scene/hotspot-occlusion.ts";
+
+test("each Studio scene has its own occlusion state, so a later visit never holds the previous scene's meshes", () => {
+  const previous = new THREE.Scene(), next = new THREE.Scene();
+  const oldMesh = new THREE.Mesh(), newMesh = new THREE.Mesh();
+  previous.add(oldMesh); next.add(newMesh);
+  const before = hotspotOcclusionFor(previous);
+  assert.equal(hotspotOcclusionFor(previous), before);
+  assert.deepEqual(before.scheduler.occluders(1, previous), [oldMesh]);
+  const after = hotspotOcclusionFor(next);
+  assert.notEqual(after, before);
+  assert.notEqual(after.ray, before.ray);
+  assert.deepEqual(after.scheduler.occluders(1, next), [newMesh]);
+});
 
 test("occlusion raycasts are budgeted per frame and each label is still rechecked every few frames", () => {
   const scheduler = createOcclusionScheduler(2, 4);

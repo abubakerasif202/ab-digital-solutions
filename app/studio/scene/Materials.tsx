@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, type ReactNode } from "react";
-import { useTexture } from "@react-three/drei";
+import { useStudioTexture } from "./load-model";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { studioTextureUrls } from "../studio-assets";
@@ -88,7 +88,7 @@ export function MaterialLibrary({ children }: { children: ReactNode }) {
     walnutAlbedo, walnutNormal, walnutRough,
     terraceAlbedo, terraceNormal, terraceRough,
     velvetNormal, velvetRough,
-  ] = useTexture(MATERIAL_TEXTURE_URLS);
+  ] = useStudioTexture(MATERIAL_TEXTURE_URLS);
 
   const textures = useMemo<TextureSet>(() => ({
     marbleAlbedo, marbleNormal, marbleRough,

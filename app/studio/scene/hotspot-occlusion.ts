@@ -1,4 +1,4 @@
-import { Mesh, SkinnedMesh, type Object3D } from "three";
+import { Mesh, Raycaster, SkinnedMesh, type Object3D } from "three";
 
 /** Only visible solid set pieces hide wayfinding labels. Cast can walk past without flickering them. */
 export function collectHotspotOccluders(root: Object3D, results: Object3D[]) {
@@ -32,4 +32,17 @@ export function createOcclusionScheduler(budget = 2, interval = 4) {
       return list;
     },
   };
+}
+
+type HotspotOcclusion = { scheduler: ReturnType<typeof createOcclusionScheduler>; ray: Raycaster };
+const occlusionByScene = new WeakMap<Object3D, HotspotOcclusion>();
+
+/**
+ * Occlusion state for one Studio scene, shared by its labels. Module-level state kept the last visit's meshes
+ * (and through R3F's instance state, its renderer and DOM) alive after leaving; this lives only as long as the scene.
+ */
+export function hotspotOcclusionFor(scene: Object3D) {
+  let occlusion = occlusionByScene.get(scene);
+  if (!occlusion) { occlusion = { scheduler: createOcclusionScheduler(), ray: new Raycaster() }; occlusionByScene.set(scene, occlusion); }
+  return occlusion;
 }

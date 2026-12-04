@@ -1,6 +1,6 @@
 "use client";
 
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { OrbitControls, useTexture } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
@@ -12,7 +12,8 @@ import { Architecture } from "./Architecture";
 import { environmentUrl, monogramUrl, screenTextureUrl, studioModelUrls, studioTextureUrls } from "../studio-assets";
 import { Consultation, Gallery, HotspotFloorContext, HotspotPortalContext, HotspotsHiddenContext, Reception, Services } from "./Spaces";
 import { galleryDisplaySlots } from "./gallery-layout";
-import { useStudioModel } from "./load-model";
+import { useStudioModel, useStudioTexture } from "./load-model";
+import { acquireStudioRenderer } from "./renderer-release";
 import { DeckLights, HeadquartersDecks } from "./HeadquartersDecks";
 import { isDepartment, departments } from "../departments";
 import { planWalkRoute, type WalkPoint } from "../world/sim/walk";
@@ -362,7 +363,7 @@ function WarmupStage({ name, phase, onPhase, onReady, children, ...preparation }
 
 function GalleryTextureWarmup({ image }: { image: string }) {
   // Match DisplayImage's singleton loader key, including retry/cache clearing.
-  useTexture(image);
+  useStudioTexture(image);
   return null;
 }
 
@@ -437,6 +438,8 @@ export default function StudioScene({ state, reduced, walking, thirdPerson, walk
       scene.background = new THREE.Color(skyFog);
       scene.fog = new THREE.Fog(skyFog, 52, 175);
     }}>
+      {/* First child: its layout cleanup runs before the rest of the scene is removed. */}
+      <RendererRelease />
       <ContextGuard onFailure={onFailure} />
       <Suspense fallback={null}><Lighting onReady={onEnvironmentReady} /></Suspense>
       <DeckLights area={state.area} />
@@ -477,6 +480,17 @@ export default function StudioScene({ state, reduced, walking, thirdPerson, walk
       </HotspotPortalContext.Provider>
     </Canvas>
   </div>;
+}
+
+/** Releases what this renderer left on resources that outlive the visit (see renderer-release.ts). */
+function RendererRelease() {
+  const gl = useThree((state) => state.gl);
+  const scene = useThree((state) => state.scene);
+  useLayoutEffect(() => {
+    const lease = acquireStudioRenderer(gl);
+    return () => lease.release(scene);
+  }, [gl, scene]);
+  return null;
 }
 
 function ContextGuard({ onFailure }: { onFailure: () => void }) {
