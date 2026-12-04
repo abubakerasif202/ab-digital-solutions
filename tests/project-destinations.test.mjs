@@ -62,6 +62,20 @@ test("On Call Trailers is listed as a live website with its real domain and prev
   assert.equal(project.image, "/site/ab-digital-premium/assets/ab-portfolio-on-call-trailers.webp");
 });
 
+test("On Call Trailers reflects the live car carrier booking listing (checked 4 December 2026)", () => {
+  const project = findProject("on-call-trailers");
+  assert.match(project.enquiryWorkflow, /including the car carrier/);
+  assert.doesNotMatch(JSON.stringify(project), /enquiry-only|available on enquiry|uses an enquiry pathway/i);
+});
+
+test("credited live projects carry a business challenge and enquiry or search detail", () => {
+  for (const slug of ["jufaja-homes", "aftab-sons-transport", "adelaide-wholesale-tyres", "1st-class-express", "zq-removals", "hf-removals-adelaide", "wild-pest-solutions", "on-call-trailers", "mrk-removals-adelaide"]) {
+    const project = findProject(slug);
+    assert.ok(project?.challenge, `${slug} challenge`);
+    assert.ok(project.enquiryWorkflow || project.searchImplementation, `${slug} detail`);
+  }
+});
+
 test("Wild Pest Solutions publishes a real screenshot gallery and NSW case study", async () => {
   const { existsSync } = await import("node:fs");
   const project = findProject("wild-pest-solutions");
