@@ -278,8 +278,8 @@ Every `/api/analytics` and `/api/contact` request in the browser tests was inter
 ## 14. Remaining risks and blockers
 
 - **Field Core Web Vitals:** not available. The PSI quota is exhausted and CrUX is locked.
-- **Headed Studio GPU measurement:** not run (§11).
-- **Responsive screenshots at 10 widths:** not completed before release. The release was approved before this QA step finished; see the PR.
+- **Headed Studio GPU measurement:** not run before release; completed after deployment (§18).
+- **Responsive screenshots at 10 widths:** not completed before release; completed on production after deployment, 200/200 combinations without problems (§18).
 - **Pre-existing advisories:**
   - The work-wall caption contrast is a decorative exemption.
   - The HF Removals CLS is 0.099.
@@ -300,3 +300,50 @@ Every `/api/analytics` and `/api/contact` request in the browser tests was inter
 ## 17. Preview
 
 The Vercel Preview for the pull request is linked in the PR.
+
+## 18. Post-deployment closure (added 4 December 2026, Phase 3)
+
+Phase 2 was merged as e22ec6d and deployed. The open items in §11 and §14 were closed as follows. Details and the Phase 3 changes are in `docs/phase-3-commercial-growth.md`.
+
+### Production Lighthouse after deployment
+
+Same runner and routes as §5 (Lighthouse 13.7.0, headless Chrome 158, simulated throttling, 5 runs each, sequential), 2026-12-04 03:24–03:47 UTC. 110 of 110 runs valid, none excluded. **This run blocked `/api/analytics` and `/api/contact`.** Laboratory data only.
+
+| Route | Mobile P / LCP / CLS / TBT (baseline → after) | Desktop P / LCP / CLS / TBT (after) |
+|---|---|---|
+| `/` | 99 / 1.89 s / 0.001 / 55 ms → **94** / 1.89 s / 0.001 / **181 ms** (see note) | 100 / 0.48 s / 0.002 / 0 ms |
+| `/services` | 100 / 1.22 s / 0.014 / 78 ms → 98 / 1.22 s / 0.014 / 175 ms | 100 / 0.39 s / 0.001 / 0 ms |
+| `/services/web-design-sydney` | 99 / 1.21 s / 0.014 / 118 ms → 99 / 1.21 s / 0.015 / 92 ms | 100 / 0.41 s / 0.012 / 0 ms |
+| `/services/ecommerce-website-development` | 98 / 1.21 s / 0.013 / 146 ms → 99 / 1.21 s / 0.014 / 107 ms | 100 / 0.39 s / 0.001 / 0 ms |
+| `/work` | 92 / **3.31 s** / 0.000 / 124 ms → 99 / **1.21 s** / 0.003 / 115 ms | 100 / 0.33 s / 0.005 / 0 ms |
+| `/work/hf-removals-adelaide` | 98 / 1.06 s / **0.099** / 52 ms → 100 / 1.06 s / **0.000** / 50 ms | 100 / 0.29 s / 0.000 / 0 ms |
+| `/work/on-call-trailers` | 100 / 1.06 s / 0.001 / 84 ms → 99 / 1.06 s / 0.001 / 121 ms | 100 / 0.29 s / 0.000 / 0 ms |
+| `/guides/website-cost-australia` | 99 / 1.06 s / 0.000 / 132 ms → 99 / 1.06 s / 0.000 / 99 ms | 100 / 0.29 s / 0.000 / 0 ms |
+| `/about` | 98 / 2.01 s / 0.001 / 136 ms → 98 / 2.00 s / 0.001 / 124 ms | 100 / 0.45 s / 0.000 / 0 ms |
+| `/contact` | 99 / 1.06 s / 0.021 / 123 ms → 99 / 1.06 s / 0.021 / 104 ms | 100 / 0.29 s / 0.001 / 0 ms |
+| `/studio` | 99 / 1.67 s / 0.000 / 93 ms → 99 / 1.67 s / 0.000 / 104 ms | 100 / 0.40 s / 0.000 / 0 ms |
+
+Accessibility, SEO and Best Practices are unchanged: 100 everywhere except desktop `/` accessibility 97 (the decorative caption exemption in §5). Median server response time 7–8 ms on every route.
+
+- **Confirmed improvement:** mobile `/work` LCP 3.31 s → 1.21 s (c8744ea), matching the local A/B.
+- **Mobile `/` TBT is not a regression.** The five post-deploy runs ranged 126–646 ms; the 646 ms run's main-thread time was dominated by document layout and unattributable work, not script. The baseline's own re-run (§5) already ranged 76–206 ms. A confirmation batch of 5 runs at 2026-12-04 05:19–05:20 UTC (analytics blocked) returned **P 99, TBT 94 ms, LCP 1.89 s**. JavaScript transferred changed by +1.4 KB. The three extra requests in the post-deploy runs are the beacon's `fetch` fallback after the blocked `sendBeacon` calls, an artefact of blocking.
+- **Mobile `/work/hf-removals-adelaide` CLS** read 0.000 after deployment (0.099 in the baseline, 3 of 5 runs). Not attributed to a change; font-swap timing varies by run.
+- **Field data:** still unavailable (CrUX lookup locked on the connector's plan). No field Core Web Vitals claim is made.
+
+### Analytics written by the §5 baseline
+
+The §5 baseline runner did **not** block `/api/analytics`. Its 125 production page loads (110 runs + 15 re-runs, 2026-12-04 01:18–01:46 UTC) received **375** HTTP 204 responses from the endpoint. A 204 means the requests were accepted, so test page views and Web Vitals were very likely stored, though a 204 alone does not prove every event persisted. The stored `user_agent` cannot separate them: the runs sent Lighthouse's standard emulated Chrome 158 strings (Android "moto g power (2022)" and macOS) with no Lighthouse marker (read from the saved reports' `environment.networkUserAgent`). No record was deleted. `docs/analytics-queries.sql` documents the window and all twelve queries exclude it (pinned by `tests/analytics-queries.test.mjs`); the exclusion also drops any genuine visits in those 29 minutes. Every later production run blocked the endpoint before navigation (0 analytics responses in the post-deploy batch), and `playwright.config.mjs` now refuses the production host unless `QA_ALLOW_PRODUCTION=1` is set for a spec that blocks writes itself.
+
+### Responsive QA on production
+
+`responsive.mjs` against production checked **200 route × width × motion combinations** (10 widths from 320 to 2560 px, standard and reduced motion), with `/api/contact` and `/api/analytics` fulfilled locally: **0 problems, 0 soft-image warnings, 0 small-target warnings**.
+
+Manual review of its screenshots found one defect the automated checks could not see: on `/work` the sector filter rail started at the viewport edge at every width, because `margin: 0` overrode the container's automatic inline margins. Fixed in Phase 3 commit 3502098 (`app/work/compositions.css`), with a browser test that measures the rail against the content column at 1440 and 2560 px, and a phone-width test that pins horizontal scrolling inside the viewport and the four-layer edge gradient (ink fades and gold cues).
+
+### Headed Studio GPU measurement
+
+Run once against production on a real GPU (Intel Iris Xe, Chrome 158, 1440 × 900 window): calibration 60 fps; first-entry idle 31.9 fps with p99 617 ms; moving through all departments 48 fps; heap 15.4 → 60.2 MB, DOM nodes 804 → 3,479 and listeners 1,826 → 6,852 after two leave/re-enter cycles; one canvas, no errors. These justify investigation but do **not** establish a leak. The investigation plan and backlog are in `docs/studio-gpu-optimisation-backlog.md`, to be done on a separate branch.
+
+### Pre-existing browser failures from §12
+
+Fixed in Phase 3 commit f6a707f without removing an assertion: the OpenDesign form tests now choose the required service; the footer test derives its expected list from the service and landing-page registries (and still pins the first seven names); the Studio phone-landscape test reads all room-button sizes in one call instead of 63 software-rendered round trips, with the same assertions and timeout. The skipped production-gate test needs `QA_PROD_GATE_URL`, and passes against the live site (GET only).
