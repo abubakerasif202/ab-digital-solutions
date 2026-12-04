@@ -24,6 +24,7 @@ import { layout } from "../world/world-layout";
 import { SceneClock } from "../world/SceneClock";
 import { nextWarmupPhase, warmupPhases, prepareWarmupStage, yieldToBrowser, type StudioPhase } from "./warmup";
 import { compileStageShaders } from "./shader-warmup";
+import { primeStageDraws } from "./draw-warmup";
 import { Landmarks, skyFog } from "../world/Landmarks";
 import { mobileWildlifeShots, wildlifeShots } from "../world/sim/wildlife";
 import { Receptionist } from "../world/characters/Receptionist";
@@ -331,7 +332,7 @@ function StudioWarmup({ phase, onPhase, onReady, environmentReady, onFailure, gr
         return compilation.ready;
       },
       cancelCompile: () => cancelCompilation(),
-      reveal: () => { root.visible = true; invalidate(); },
+      reveal: () => { root.visible = true; primeStageDraws(gl, root, scene, camera); invalidate(); },
       onFailure,
       advance: () => {
         invalidate();
