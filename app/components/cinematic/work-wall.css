@@ -190,7 +190,7 @@
 .ruby-page .ruby-hero.work-first-hero {
   background: linear-gradient(90deg, #090809 4%, transparent 74%),
     linear-gradient(0deg, #16080d 0%, transparent 55%),
-    url("/cinematic/sydney-plate-harbour.webp") right 24% / 68% auto no-repeat,
+    url("/cinematic/sydney-plate-harbour-desktop.webp") right 24% / 68% auto no-repeat,
     #090809;
 }
 .work-first-hero .work-wall {
@@ -207,7 +207,7 @@
 @media (max-width: 900px) {
   .ruby-page .ruby-hero.work-first-hero {
     background: linear-gradient(180deg, transparent 175px, #0c0b0b clamp(320px, 63vw, 475px)),
-      url("/cinematic/sydney-plate-harbour.webp") center 65px / auto clamp(235px, 48vw, 390px) no-repeat, #0c0b0b;
+      url("/cinematic/sydney-plate-harbour-mobile.webp") center 65px / auto clamp(235px, 48vw, 390px) no-repeat, #0c0b0b;
   }
   .work-first-hero .work-wall { inset: 170px 0 auto auto; height: 76px; width: 32%; }
 }

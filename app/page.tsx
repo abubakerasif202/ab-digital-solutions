@@ -4,6 +4,7 @@ import "./styles/ruby-kinetic.css";
 import "./styles/ruby-mobile-motion.css";
 import "./styles/homepage-refinement.css";
 import type { Metadata } from "next";
+import { HomeHeroPreloads } from "./components/HomeHeroPreloads";
 import AgencyHome from "./agency-home";
 import "./styles/cinematic-home.css";
 import { siteConfig } from "./site-config";
@@ -31,5 +32,10 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-  return <AgencyHome currentYear={new Date().getUTCFullYear()} />;
+  return (
+    <>
+      <HomeHeroPreloads />
+      <AgencyHome currentYear={new Date().getUTCFullYear()} />
+    </>
+  );
 }

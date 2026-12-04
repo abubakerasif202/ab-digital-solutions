@@ -109,7 +109,7 @@ export default function AgencyHome({ currentYear }: { currentYear: number }) {
         </section>
 
         <ProcessSection />
-        <StudioAbout id="about" showStudioLink />
+        <StudioAbout id="about" showStudioLink eyebrow={<SectionEyebrow section="about" />} />
         <HomeStudioFeature />
 
         <div className="ruby-contact">

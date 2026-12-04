@@ -182,6 +182,8 @@
   .cinema-work .gr-wi-block { margin-bottom: 54px; }
   .cinema-work .gr-wi-meta { gap: 15px; }
   .cinema-work .gr-wi-list { padding-top: 40px; }
+  /* Match the breadcrumb's inline metrics before the mono web font swaps in. */
+  .cinema-service-detail .content-breadcrumb { font-size-adjust: ch-width from-font; }
   .cinema-interior .service-hero-copy { grid-template-columns: 1fr; gap: 25px; }
   .cinema-interior .service-hero h1 { grid-row: auto; max-width: 16ch; font-size: clamp(2.7rem, 10vw, 4.5rem); }
   .cinema-interior .service-hero .content-lead { max-width: 48ch; }

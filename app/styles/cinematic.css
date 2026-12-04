@@ -14,26 +14,15 @@
 /* Media sits behind the composition; lift only its independently operable control. */
 .cinema-media { z-index: auto; pointer-events: none; }
 .cinema-media-poster, .cinema-media-video { z-index: -2; }
-.cinema-hero-wash { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg,#0a0807e0 0%,#0a08078c 43%,#0a080714 76%),linear-gradient(0deg,#0b0a0a 0%,transparent 40%,#0b0a0a26 80%); }
-.cinema-hero-meta { position: relative; padding-top: 36px; display: flex; justify-content: space-between; gap: 20px; font-size: var(--fs-label); letter-spacing: .08em; text-transform: uppercase; color: #e0ded6; }
-.cinema-hero-meta p { display: flex; align-items: center; gap: 14px; }
-.cinema-hero-meta p:last-child span { opacity: .5; }
 .cinema-status { width: 5px; height: 5px; border-radius: 50%; background: var(--cinema-gold); box-shadow: 0 0 14px #b1a69b66; }
-.cinema-hero-content { padding-block: clamp(72px, 12vh, 160px) 74px; }
-.cinema-hero-kicker { margin-bottom: 30px; color: #cdccca; animation: cinema-enter 1.2s both; }
 .cinema-title { max-width: 1120px; font-family: var(--font-sans), sans-serif; font-size: clamp(76px, 9.6vw, 156px); font-weight: 400; line-height: .96; letter-spacing: -.075em; margin-bottom: 54px; text-wrap: initial; }
 .cinema-title > span { display: block; animation: cinema-enter 1.15s cubic-bezier(.16,1,.3,1) both; }
 .cinema-title > span:nth-child(2) { animation-delay: .18s; }
 .cinema-title em { letter-spacing: -.065em; font-size: 1.15em; line-height: 1; }
-.cinema-hero-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; max-width: 1010px; animation: cinema-enter 1.4s .3s both; }
 .cinema-circle-link { display: inline-flex; align-items: center; gap: 18px; color: #f3efe7; font-size: var(--fs-label); text-decoration: none; }
 .cinema-circle { width: 62px; height: 62px; border: 1px solid #f3efe76b; border-radius: 50%; display: grid; place-items: center; transition: background .3s, transform .3s; }
 .cinema-circle svg { width: 24px; height: 24px; }
 .cinema-circle-link:hover .cinema-circle { background: #ffffff1a; transform: translateY(4px); }
-.cinema-hero-intro { width: 350px; max-width: 100%; }
-.cinema-hero-intro > p { color: #d5d3cd; font-size: 14px; line-height: 1.8; margin-bottom: 18px; }
-.cinema-hero-intro .cinema-link { color: #f3efe7; min-width: 190px; }
-.cinema-hero-caption { position: relative; padding-block: 18px; border-top: 1px solid #ffffff29; display: flex; justify-content: space-between; gap: 12px; color: #a7aaa9; font-family: var(--mono), monospace; text-transform: uppercase; font-size: var(--fs-label); letter-spacing: .1em; }
 .cinema-perspective { padding-block: clamp(90px, 11vw, 180px); }
 .cinema-perspective-grid { display: grid; grid-template-columns: 1fr 2.4fr; gap: 50px; }
 .cinema-perspective-grid > .cinema-label { color: var(--cinema-gold); padding-top: 12px; }
@@ -128,7 +117,6 @@
 .cinema-colophon a { display: flex; gap: 20px; color: #f3efe7; align-items: center; }
 .cinema-colophon svg { width: 16px; }
 @keyframes cinema-enter { from { opacity: 0; transform: translateY(25px); } to { opacity: 1; transform: none; } }
-@media (min-width: 1700px) { .cinema-hero-content { padding-top: 160px; } }
 @media (max-width: 1100px) {
   .cinema-perspective-grid { grid-template-columns: 1fr 3fr; gap: 35px; }
   .cinema-perspective-foot { align-items: flex-start; flex-direction: column; gap: 22px; margin-top: 30px; }
@@ -139,12 +127,6 @@
 @media (max-width: 960px) {
   .cinema-hero { min-height: 800px; }
   .cinema-title { font-size: clamp(68px,10.5vw,105px); }
-  .cinema-hero-meta p:last-child { max-width: 210px; text-align: right; display: block; line-height: 1.7; }
-  .cinema-hero-meta p:last-child span { margin-inline: 6px; }
-  .cinema-hero-content { padding-top: 100px; }
-  .cinema-hero-bottom { max-width: 86%; }
-  .cinema-hero-intro { width: 300px; }
-  .cinema-hero-wash { background: linear-gradient(90deg,#0a0807cf,#0a080718),linear-gradient(0deg,#0b0a0a 0%,#0b0a0a33 70%); }
   .cinema-section-head { column-gap: 35px; }
   .cinema-section-head > p:last-child { font-size: 13px; }
   .cinema-project--2 { width: 85%; }
@@ -161,24 +143,12 @@
 @media (max-width: 600px) {
   .cinema-shell { width: calc(100% - 40px); }
   .cinema-hero { min-height: max(760px, calc(100svh - var(--header-height))); }
-  .cinema-hero-meta { padding-top: 24px; font-size: var(--fs-label); gap: 20px; }
-  .cinema-hero-meta p:first-child { max-width: 130px; line-height: 1.7; align-items: baseline; gap: 8px; }
-  .cinema-hero-meta p:last-child { max-width: 145px; }
   .cinema-status { flex-shrink: 0; width: 4px; height: 4px; }
-  .cinema-hero-content { padding-block: 120px 42px; }
-  .cinema-hero-kicker { max-width: 220px; font-size: var(--fs-label); margin-bottom: 26px; }
   .cinema-title { font-size: clamp(46px,11.3vw,68px); letter-spacing: -.065em; margin-bottom: 38px; }
   .cinema-title em { font-size: 1.35em; }
-  .cinema-hero-bottom { flex-direction: column-reverse; align-items: flex-start; gap: 25px; max-width: 100%; }
-  .cinema-hero-intro { width: 270px; }
-  .cinema-hero-intro > p { font-size: var(--fs-label); line-height: 1.85; }
-  .cinema-hero-intro .cinema-link { font-size: var(--fs-label); }
   .cinema-circle { width: 42px; height: 42px; }
   .cinema-circle-link { gap: 12px; font-size: var(--fs-label); }
   .cinema-circle svg { width: 18px; }
-  .cinema-hero-caption { font-size: var(--fs-label); letter-spacing: .035em; padding-block: 17px; }
-  .cinema-hero-caption > span:last-child { max-width: 160px; text-align: right; }
-  .cinema-hero-wash { background: linear-gradient(0deg,#0b0a0a 0%,#0b0a0a9c 37%,#0b0a0a22 84%,#0b0a0a33),linear-gradient(90deg,#0b0a0a66,transparent); }
   .cinema-perspective-grid { grid-template-columns: 1fr; gap: 25px; }
   .cinema-perspective-grid > .cinema-label { font-size: var(--fs-label); }
   .cinema-statement { font-size: clamp(29px,8vw,43px); line-height: 1.2; }
@@ -227,7 +197,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .cinema-page *, .cinema-page *::before, .cinema-page *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-  .cinema-title > span, .cinema-hero-kicker, .cinema-hero-bottom { opacity: 1; transform: none; }
+  .cinema-title > span { opacity: 1; transform: none; }
 }
 
 /* Contrast and control hierarchy verified against the real paper chapter. */

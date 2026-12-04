@@ -1,52 +1,67 @@
+import { execFileSync, type ExecFileSyncOptionsWithStringEncoding } from "node:child_process";
 import type { MetadataRoute } from "next";
 import { siteConfig } from "./site-config";
 import { servicePages } from "./services/service-data";
 import { allLandingPages, landingPath } from "./services/landing-data";
 import { projects } from "./project-data";
 
-// Static content-change dates (never the current build time, which would make
-// every build differ). Bump the relevant constant when that content actually changes.
-const HOME_LAST_MODIFIED = "2026-11-19";
-const WORK_LAST_MODIFIED = "2026-11-20";
-const SERVICES_LAST_MODIFIED = "2026-12-03";
-const PRIVACY_LAST_MODIFIED = "2026-10-20";
-const STUDIO_LAST_MODIFIED = "2026-10-20";
+const gitOptions: ExecFileSyncOptionsWithStringEncoding = {
+  encoding: "utf8",
+  stdio: ["ignore", "pipe", "ignore"],
+  timeout: 2000,
+  windowsHide: true,
+};
+
+/** Do not date pages from the synthetic root of a shallow checkout. */
+function hasContentHistory(): boolean {
+  try {
+    return execFileSync("git", ["rev-parse", "--is-shallow-repository"], gitOptions).trim() === "false";
+  } catch {
+    return false;
+  }
+}
+
+function contentCommitDate(file: string): string | undefined {
+  try {
+    const date = execFileSync("git", ["log", "-1", "--format=%cs", "--", file], gitOptions).trim();
+    return /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const useGitDates = hasContentHistory();
   return [
     {
       url: siteConfig.url,
-      lastModified: HOME_LAST_MODIFIED,
+      lastModified: useGitDates ? contentCommitDate("app/agency-home.tsx") : undefined,
       changeFrequency: "monthly",
       priority: 1,
     },
     {
       url: `${siteConfig.url}/studio`,
-      lastModified: "2026-10-29",
       changeFrequency: "monthly",
       priority: 0.7,
     },
     {
       url: `${siteConfig.url}/work`,
-      lastModified: WORK_LAST_MODIFIED,
       changeFrequency: "monthly",
       priority: 0.9,
     },
+    // A shared registry's commit date cannot date each case study independently.
     ...projects.map(({ slug }) => ({
       url: `${siteConfig.url}/work/${slug}`,
-      lastModified: WORK_LAST_MODIFIED,
       changeFrequency: "monthly" as const,
       priority: 0.8,
     })),
     {
       url: `${siteConfig.url}/services`,
-      lastModified: SERVICES_LAST_MODIFIED,
       changeFrequency: "monthly" as const,
       priority: 0.9,
     },
     ...servicePages.map(({ slug }) => ({
       url: `${siteConfig.url}/services/${slug}`,
-      lastModified: SERVICES_LAST_MODIFIED,
       changeFrequency: "monthly" as const,
       priority: 0.8,
     })),
@@ -59,19 +74,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     {
       url: `${siteConfig.url}/about`,
-      lastModified: STUDIO_LAST_MODIFIED,
       changeFrequency: "monthly" as const,
       priority: 0.7,
     },
     {
       url: `${siteConfig.url}/contact`,
-      lastModified: STUDIO_LAST_MODIFIED,
       changeFrequency: "yearly" as const,
       priority: 0.7,
     },
     {
       url: `${siteConfig.url}/privacy`,
-      lastModified: PRIVACY_LAST_MODIFIED,
+      lastModified: useGitDates ? contentCommitDate("app/privacy/page.tsx") : undefined,
       changeFrequency: "yearly" as const,
       priority: 0.3,
     },
