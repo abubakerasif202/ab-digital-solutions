@@ -42,6 +42,12 @@ test("the Sydney web design title states the approved starting price in plain la
   assert.doesNotMatch(seoTitle, /Next\.js/);
 });
 
+test("the page a $500 title lands on states the same offer and that custom work costs more", async () => {
+  const { budgetHelp } = await import("../app/contact-options.ts");
+  assert.ok(findService("web-design-sydney").intro.endsWith(budgetHelp), "hero intro carries the approved offer sentence");
+  assert.match(budgetHelp, /^Basic small business websites start from \$500 AUD\. Typical custom projects cost more/);
+});
+
 test("service FAQs are unique across the site and the boilerplate is gone", () => {
   const questions = servicePages.flatMap((service) => service.faqs.map((faq) => faq.question));
   const answers = servicePages.flatMap((service) => service.faqs.map((faq) => faq.answer));
