@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { useTexture } from "@react-three/drei";
+import { useStudioTexture } from "../scene/load-model";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -390,7 +390,7 @@ export function Exterior() {
   const gl = useThree((state) => state.gl);
   const invalidate = useThree((state) => state.invalidate);
   const holder = useRef<THREE.Group>(null);
-  const [asphaltAlbedo, asphaltNormal, asphaltRough] = useTexture(ASPHALT_TEXTURE_URLS);
+  const [asphaltAlbedo, asphaltNormal, asphaltRough] = useStudioTexture(ASPHALT_TEXTURE_URLS);
 
   useLayoutEffect(() => {
     const aniso = Math.min(4, gl.capabilities.getMaxAnisotropy());

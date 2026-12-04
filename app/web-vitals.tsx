@@ -44,6 +44,44 @@ function sendAnalytics(payload: AnalyticsPayload) {
   }
 }
 
+/**
+ * The path of the navigation a metric measured. With soft-navigation reporting a metric (for example CLS) can be
+ * reported after the visitor has moved to another route, so the current location would credit the wrong page.
+ * Only the same-origin pathname is used, as before: no query string or fragment leaves the browser.
+ */
+function measuredPath(metric: { navigationURL?: unknown }) {
+  if (typeof metric.navigationURL === "string") {
+    try {
+      const url = new URL(metric.navigationURL, window.location.href);
+      if (url.origin === window.location.origin) return url.pathname;
+    } catch {
+      // Fall back to the current route.
+    }
+  }
+  return window.location.pathname;
+}
+
+// Module-level so its identity never changes: next/web-vitals registers every metric observer again (window
+// listeners web-vitals never removes, and duplicate reports) whenever the reporter function changes.
+function reportWebVital(metric: Parameters<Parameters<typeof useReportWebVitals>[0]>[0]) {
+  if (typeof window !== "undefined" && typeof window.reportWebVitals === "function") {
+    try {
+      window.reportWebVitals(metric);
+    } catch {
+      // Silently ignore monitoring callback errors.
+    }
+  }
+
+  sendAnalytics({
+    event_name: "web_vital",
+    path: measuredPath(metric as { navigationURL?: unknown }),
+    metric_name: metric.name,
+    metric_value: metric.value,
+    metric_rating: metric.rating || "",
+    navigation_type: metric.navigationType || "",
+  });
+}
+
 export function WebVitals() {
   const pathname = usePathname();
   const lastPath = useRef<string | null>(null);
@@ -103,24 +141,7 @@ export function WebVitals() {
     };
   }, []);
 
-  useReportWebVitals((metric) => {
-    if (typeof window !== "undefined" && typeof window.reportWebVitals === "function") {
-      try {
-        window.reportWebVitals(metric);
-      } catch {
-        // Silently ignore monitoring callback errors.
-      }
-    }
-
-    sendAnalytics({
-      event_name: "web_vital",
-      path: window.location.pathname,
-      metric_name: metric.name,
-      metric_value: metric.value,
-      metric_rating: metric.rating || "",
-      navigation_type: metric.navigationType || "",
-    });
-  });
+  useReportWebVitals(reportWebVital);
 
   return null;
 }

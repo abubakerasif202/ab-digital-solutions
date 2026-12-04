@@ -1,11 +1,11 @@
 import { createContext, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { Html, RoundedBox, useTexture } from "@react-three/drei";
+import { Html, RoundedBox } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { monogramUrl, screenTextureUrl } from "../studio-assets";
 import { Block, MarbleBlock, brass } from "./Architecture";
 import { AuthoredProp } from "./AuthoredProps";
-import { useStudioModel } from "./load-model";
+import { useStudioModel, useStudioTexture } from "./load-model";
 import { BrassMaterial, MarbleMaterial, VelvetMaterial, WalnutMaterial } from "./Materials";
 import { AtelierBackdrop, ConsultationDetail, FixtureShadows, GalleryBackdrop, GalleryStatusLight, ReceptionDetail, ServiceExhibit } from "./RoomDetails";
 import { useSceneClock } from "../world/SceneClock";
@@ -13,7 +13,7 @@ import type { Area } from "../studio-state";
 import type { StudioProject } from "../studio-data";
 import { galleryDisplaySlots } from "./gallery-layout";
 import { departments, isDepartment } from "../departments";
-import { createOcclusionScheduler } from "./hotspot-occlusion";
+import { hotspotOcclusionFor } from "./hotspot-occlusion";
 
 /** Room labels step aside while an animal is framed, so they never cover it or swallow taps meant for it. */
 export const HotspotsHiddenContext = createContext(false);
@@ -22,8 +22,6 @@ export const HotspotPortalContext = createContext<RefObject<HTMLDivElement | nul
 
 type HotspotSlot = { distance: number; x: number; y: number; occluded: boolean; testedAt?: number };
 const hotspotSlots = new Map<string, HotspotSlot>();
-const hotspotRay = new THREE.Raycaster();
-const hotspotOcclusion = createOcclusionScheduler();
 const hotspotHits: THREE.Intersection[] = [];
 const hotspotNdc = new THREE.Vector2();
 const hotspotA = new THREE.Vector3();
@@ -72,14 +70,15 @@ export function Hotspot({ area, label, position, onSelect }: { area: Area; label
     let occluded = previous?.occluded ?? false;
     let testedAt = previous?.testedAt;
     const frame = gl.info.render.frame;
-    if (!behind && !wayOff && hotspotOcclusion.take(frame, testedAt)) {
+    const { scheduler, ray } = hotspotOcclusionFor(scene);
+    if (!behind && !wayOff && scheduler.take(frame, testedAt)) {
       hotspotNdc.set(projected.x, projected.y);
-      hotspotRay.setFromCamera(hotspotNdc, camera);
-      hotspotRay.far = distance;
-      hotspotRay.intersectObjects(hotspotOcclusion.occluders(frame, scene), false, hotspotHits);
+      ray.setFromCamera(hotspotNdc, camera);
+      ray.far = distance;
+      ray.intersectObjects(scheduler.occluders(frame, scene), false, hotspotHits);
       occluded = hotspotHits.length > 0 && hotspotHits[0].distance + 0.2 < distance;
       hotspotHits.length = 0;
-      hotspotRay.far = Infinity;
+      ray.far = Infinity;
       testedAt = frame;
     }
     hotspotSlots.set(label, { distance, x, y, occluded, testedAt });
@@ -197,7 +196,7 @@ function applyScreenSampling(map: THREE.Texture, anisotropy: number) {
 }
 
 function DisplayImage({ image, dimmed }: { image: string; dimmed: boolean }) {
-  const texture = useTexture(image);
+  const texture = useStudioTexture(image);
   const gl = useThree((state) => state.gl);
   useLayoutEffect(() => {
     applyScreenSampling(texture, Math.min(4, gl.capabilities.getMaxAnisotropy()));
