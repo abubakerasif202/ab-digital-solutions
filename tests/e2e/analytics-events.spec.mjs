@@ -31,6 +31,33 @@ test.describe("conversion analytics events", () => {
     expect(events.find((event) => event.event_name === "form_start")).toMatchObject({ path: "/contact", label: "contact_form" });
   });
 
+  test("each enquiry lifecycle has one form_start and one project_enquiry", async ({ page }) => {
+    await page.unroute("**/api/contact");
+    let submissions = 0;
+    await page.route("**/api/contact", async (route) => { submissions += 1; await route.fulfill({ json: { ok: true } }); });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/contact", { waitUntil: "networkidle" });
+    const form = page.getByRole("form", { name: "Project enquiry" });
+    const fillAndSend = async () => {
+      await form.getByRole("textbox", { name: "Name", exact: true }).fill("Lifecycle QA");
+      await form.getByRole("textbox", { name: "Email", exact: true }).fill("qa@example.invalid");
+      await form.getByLabel("Project details").fill("Local analytics lifecycle test. Nothing is sent.");
+      await form.getByRole("checkbox", { name: /^Website/ }).first().check();
+      await form.getByRole("radio", { name: "$500–$2,000" }).check();
+      await form.getByRole("button", { name: "Send project enquiry" }).click();
+      await expect(form.getByRole("status")).toContainText("Enquiry received");
+    };
+    await fillAndSend();
+    await expect.poll(() => events.filter((event) => event.event_name === "project_enquiry").length).toBe(1);
+    expect(events.filter((event) => event.event_name === "form_start")).toHaveLength(1);
+
+    // A second enquiry from the same page starts a new lifecycle.
+    await fillAndSend();
+    await expect.poll(() => events.filter((event) => event.event_name === "project_enquiry").length).toBe(2);
+    expect(events.filter((event) => event.event_name === "form_start")).toHaveLength(2);
+    expect(submissions).toBe(2);
+  });
+
   test("the landing page view carries campaign attribution and later views do not", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/about?utm_source=newsletter&utm_medium=email&utm_campaign=launch", { waitUntil: "networkidle" });

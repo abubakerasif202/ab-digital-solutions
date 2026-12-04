@@ -134,6 +134,8 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
       form.reset();
       syncScopeNote();
       submissionIdRef.current = null;
+      // A delivered enquiry ends this lifecycle: typing a new one counts as a new form start.
+      startedRef.current = false;
       setFieldErrors({});
       if (!fields.company) trackEnquirySuccess();
       setFormState("success");
