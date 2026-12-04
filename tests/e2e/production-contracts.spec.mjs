@@ -1,4 +1,6 @@
 import { test, expect } from "@playwright/test";
+import { servicePages } from "../../app/services/service-data.ts";
+import { allLandingPages } from "../../app/services/landing-data.ts";
 
 const expectedBudgets = [
   "$500\u2013$2,000", "$2,000\u2013$4,000", "$4,000\u2013$8,000",
@@ -10,6 +12,8 @@ const expectedServices = [
   "Digital Marketing", "Website Maintenance & Support",
   "AI Automation & Business Systems",
 ];
+// The footer lists every core service, then every keyword landing page, straight from the registries.
+const expectedFooterLinks = [...servicePages.map((service) => service.title), ...allLandingPages.map((page) => page.title)];
 
 test("homepage and contact use identical budget choices and preselect canonical service slugs", async ({ page }) => {
   await page.goto("/");
@@ -82,8 +86,10 @@ test("global header/footer, service index and JSON-LD remain complete across rou
       await expect(header.locator(`a[href="${href}"]`)).toHaveCount(1);
     }
     const footerServices = page.locator('footer nav[aria-label="Footer services"] a');
-    await expect(footerServices).toHaveCount(7);
-    expect(await footerServices.allTextContents()).toEqual(expectedServices);
+    await expect(footerServices).toHaveCount(expectedFooterLinks.length);
+    const footerLabels = await footerServices.allTextContents();
+    expect(footerLabels).toEqual(expectedFooterLinks);
+    expect(footerLabels.slice(0, expectedServices.length)).toEqual(expectedServices);
     for (const label of ["WhatsApp", "LinkedIn", "GitHub", "Facebook", "Instagram"]) {
       await expect(page.locator("footer").getByRole("link", { name: new RegExp(label, "i") }).first()).toBeAttached();
     }
