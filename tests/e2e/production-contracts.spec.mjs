@@ -1,4 +1,6 @@
 import { test, expect } from "@playwright/test";
+import { servicePages } from "../../app/services/service-data.ts";
+import { allLandingPages } from "../../app/services/landing-data.ts";
 
 const expectedBudgets = [
   "$500\u2013$2,000", "$2,000\u2013$4,000", "$4,000\u2013$8,000",
@@ -10,6 +12,8 @@ const expectedServices = [
   "Digital Marketing", "Website Maintenance & Support",
   "AI Automation & Business Systems",
 ];
+// The footer lists every core service, then every keyword landing page, straight from the registries.
+const expectedFooterLinks = [...servicePages.map((service) => service.title), ...allLandingPages.map((page) => page.title)];
 
 test("homepage and contact use identical budget choices and preselect canonical service slugs", async ({ page }) => {
   await page.goto("/");
@@ -57,6 +61,40 @@ test("mobile category pills stay on one horizontally scrollable row", async ({ p
   expect(result.buttonWraps).toBeFalsy();
 });
 
+test("desktop category rail is aligned with the content column instead of the viewport edge", async ({ page }) => {
+  for (const width of [1440, 2560]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto("/work");
+    const column = await page.locator(".work-index-hero h1").boundingBox();
+    const rail = await page.locator(".work-index-filters").boundingBox();
+    expect(Math.abs(rail.x - column.x), `rail left at ${width}px`).toBeLessThanOrEqual(2);
+    expect(rail.x + rail.width, `rail right at ${width}px`).toBeLessThanOrEqual(width - column.x + 2);
+  }
+});
+
+test("phone category rail still scrolls sideways inside the viewport with its gold edge cue", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/work");
+  const rail = page.locator(".work-index-filters");
+  const state = await rail.evaluate((element) => {
+    const style = getComputedStyle(element);
+    const before = element.scrollLeft;
+    element.scrollLeft = 120;
+    const box = element.getBoundingClientRect();
+    return {
+      overflowX: style.overflowX, overflows: element.scrollWidth > element.clientWidth, scrolled: element.scrollLeft > before,
+      left: box.left, right: box.right, gradients: (style.backgroundImage.match(/linear-gradient/g) || []).length,
+    };
+  });
+  expect(state.overflowX).toBe("auto");
+  expect(state.overflows).toBe(true);
+  expect(state.scrolled).toBe(true);
+  expect(state.left).toBeGreaterThanOrEqual(0);
+  expect(state.right).toBeLessThanOrEqual(390);
+  // Two ink fades and two gold edge cues.
+  expect(state.gradients).toBe(4);
+});
+
 test("case-study pagination includes project 17 to 20 before wrapping", async ({ page }) => {
   for (const [slug, next] of [
     ["fresh-stop", "wild-pest-solutions"],
@@ -82,8 +120,10 @@ test("global header/footer, service index and JSON-LD remain complete across rou
       await expect(header.locator(`a[href="${href}"]`)).toHaveCount(1);
     }
     const footerServices = page.locator('footer nav[aria-label="Footer services"] a');
-    await expect(footerServices).toHaveCount(7);
-    expect(await footerServices.allTextContents()).toEqual(expectedServices);
+    await expect(footerServices).toHaveCount(expectedFooterLinks.length);
+    const footerLabels = await footerServices.allTextContents();
+    expect(footerLabels).toEqual(expectedFooterLinks);
+    expect(footerLabels.slice(0, expectedServices.length)).toEqual(expectedServices);
     for (const label of ["WhatsApp", "LinkedIn", "GitHub", "Facebook", "Instagram"]) {
       await expect(page.locator("footer").getByRole("link", { name: new RegExp(label, "i") }).first()).toBeAttached();
     }

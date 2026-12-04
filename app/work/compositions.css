@@ -57,7 +57,9 @@
 
 .gr-wi-filter-bar .work-index-filters {
   flex-wrap: nowrap;
-  margin: 0;
+  /* Keep .container's auto inline margins so the rail lines up with the content column. */
+  margin-block: 0;
+  margin-inline: auto;
   padding-block: 12px;
   overflow-x: auto;
   scrollbar-width: none;

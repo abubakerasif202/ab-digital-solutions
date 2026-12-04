@@ -8,7 +8,7 @@ import { Reveal } from "../../components/motion/Reveal";
 import { artworkDimensions } from "../../artwork-dimensions";
 import { ProjectArtwork, fillFrame, projectArtworkRatio } from "../../project-artwork";
 import { findProject, formatCategory, isSoftwareProject, projectDestinationLabel, projectVisitLabel, projects } from "../../project-data";
-import { findService, servicePages } from "../../services/service-data";
+import { findService, serviceContactHref, servicePages } from "../../services/service-data";
 import { landingPages, landingPath } from "../../services/landing-data";
 import { SiteHeader } from "../../site-chrome";
 import { SiteFooter } from "../../site-footer";
@@ -70,6 +70,8 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
     servicePages.find((service) => service.proof.some((entry) => entry.slug === project.slug))
     ?? findService(softwareProject ? "custom-software-business-systems" : "web-design-sydney");
   // An audience page (tradies, small business) that cites this project as proof, when there is one.
+  // Quote buttons open the enquiry form with that service already selected.
+  const quoteHref = relatedService ? serviceContactHref(relatedService) : "/contact";
   const relatedLanding = landingPages.find((page) => page.kind === "audience" && page.proof.some((entry) => entry.slug === project.slug));
   const currentYear = new Date().getUTCFullYear();
 
@@ -140,7 +142,7 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
                 >
                   {projectVisitLabel(project)} <ArrowIcon />
                 </a>
-                <Link className="button button-ghost" href="/contact" data-magnetic>
+                <Link className="button button-ghost" href={quoteHref} data-magnetic>
                   Get a Website Quote <ArrowIcon />
                 </Link>
               </div>
@@ -331,7 +333,7 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
               )}
             </h2>
             <div className="content-actions">
-              <Link className="button button-primary" href="/contact" data-magnetic>
+              <Link className="button button-primary" href={quoteHref} data-magnetic>
                 Get a Website Quote <ArrowIcon />
               </Link>
               <a className="button button-ghost" href={`tel:${siteConfig.phoneInternational}`}>

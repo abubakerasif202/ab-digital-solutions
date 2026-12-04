@@ -384,8 +384,12 @@ test("initial phone landscape caps DPR and all requested layouts stay within vie
     await page.setViewportSize({ width, height: 900 });
     await page.getByRole("navigation", { name: "Studio rooms" }).getByRole("button", { name: "Reception" }).click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    for (const button of await page.getByRole("navigation", { name: "Studio rooms" }).getByRole("button").all()) {
-      const bounds = await button.boundingBox();
+    // One round-trip for every room button: under software WebGL each separate boundingBox() waits
+    // on a ~4 fps frame, which alone pushed this test past its timeout. The assertions are unchanged.
+    const sizes = await page.getByRole("navigation", { name: "Studio rooms" }).getByRole("button")
+      .evaluateAll((buttons) => buttons.map((button) => { const r = button.getBoundingClientRect(); return { width: r.width, height: r.height }; }));
+    expect(sizes.length).toBeGreaterThan(0);
+    for (const bounds of sizes) {
       expect(bounds.width).toBeGreaterThanOrEqual(44); expect(bounds.height).toBeGreaterThanOrEqual(44);
     }
     await page.keyboard.press("Escape");

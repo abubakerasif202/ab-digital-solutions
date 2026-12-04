@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { contactServiceKeys } from "../../app/contact-options.ts";
 
 // Both enquiry forms: the $500 starting band, several related services, an exclusive
 // "Not sure yet", readable validation and the payload the API receives. Delivery is
@@ -77,3 +78,55 @@ test("Services page leads to the AI automation workflow and its enquiry option",
   await expect(page).toHaveURL(/\/contact\?service=custom-software-business-systems$/);
   await expect(page.locator('form.enquiry-form input[name="service"]:checked')).toHaveValue("AI automation & business systems");
 });
+
+// A case study's quote buttons carry the service that case study evidences, so the enquiry form
+// opens with that service already chosen instead of a blank form. 247-inventory-system is cited
+// as proof by a service; mrk-removals-adelaide is not and uses the fallback service. The second
+// case runs at phone width with the keyboard.
+const caseStudies = [
+  { slug: "247-inventory-system", viewport: { width: 1440, height: 900 }, activate: (link) => link.click() },
+  { slug: "mrk-removals-adelaide", viewport: { width: 390, height: 844 }, activate: async (link) => { await link.focus(); await link.press("Enter"); } },
+];
+for (const { slug, viewport, activate } of caseStudies) {
+  test(`case study ${slug} opens the enquiry form with its related service selected (${viewport.width}px)`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const events = [];
+    // Registered before navigation so no event can reach a real endpoint.
+    await page.route("**/api/analytics", async (route) => {
+      try { events.push(JSON.parse(route.request().postData() || "{}")); } catch { /* not JSON */ }
+      await route.fulfill({ status: 204 });
+    });
+    await page.route("**/api/contact", (route) => route.fulfill({ json: { ok: true } }));
+    await page.goto(`/work/${slug}`);
+    const related = await page.getByRole("link", { name: /^Related service/ }).getAttribute("href");
+    const serviceSlug = related.replace("/services/", "");
+    const expectedHref = `/contact?service=${serviceSlug}`;
+    const quotes = page.getByRole("link", { name: /Get a Website Quote/ });
+    await expect(quotes).toHaveCount(2);
+    for (const quote of await quotes.all()) await expect(quote).toHaveAttribute("href", expectedHref);
+
+    await activate(quotes.first());
+    await expect(page).toHaveURL(new RegExp(`/contact\\?service=${serviceSlug}$`));
+    const form = page.getByRole("form", { name: "Project enquiry" });
+    const checked = form.locator('input[name="service"]:checked');
+    await expect(checked).toHaveCount(1);
+    await expect(checked).toHaveValue(contactServiceKeys[serviceSlug]);
+
+    // One quote click is recorded once, with its usual label; the service query never reaches analytics.
+    await expect.poll(() => events.filter((e) => e.event_name === "page_view" && e.path === "/contact").length).toBe(1);
+    const clicks = events.filter((e) => e.event_name === "cta_click");
+    expect(clicks).toEqual([expect.objectContaining({ label: "project_cta", path: `/work/${slug}` })]);
+    expect(events.filter((e) => e.event_name === "form_start")).toHaveLength(0);
+    expect(JSON.stringify(events)).not.toContain("service=");
+
+    // The preselection is only a starting point: other services can be added, and "Not sure yet" still clears it.
+    const preselected = form.locator(`input[name="service"][value="${contactServiceKeys[serviceSlug]}"]`);
+    const other = form.getByRole("checkbox", { name: "SEO & local visibility" });
+    await other.check();
+    await expect(checked).toHaveCount(contactServiceKeys[serviceSlug] === "SEO & local visibility" ? 1 : 2);
+    await form.getByRole("checkbox", { name: "Not sure yet" }).check();
+    await expect(preselected).not.toBeChecked();
+    await expect(checked).toHaveCount(1);
+  });
+}

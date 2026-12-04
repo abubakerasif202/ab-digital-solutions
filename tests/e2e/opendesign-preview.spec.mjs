@@ -44,6 +44,8 @@ async function fillForm(page) {
   await page.fill("#full-name", VALID.name);
   await page.fill("#email", VALID.email);
   await page.fill("#message", VALID.message);
+  // The shared ContactForm requires at least one service before it will send.
+  await page.locator("#contact").getByRole("checkbox", { name: "Website design & development" }).check();
 }
 
 for (const size of viewports) {
