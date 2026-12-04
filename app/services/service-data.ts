@@ -38,7 +38,7 @@ export const servicePages = [
     title: "Web Design Sydney",
     h1: "Web Design in Sydney",
     seoTitle: "Web Design Sydney | Websites from $500 AUD | AB Web Studio",
-    seoDescription: "Custom website design from a Sydney web design studio: fast, search-ready Next.js websites built to turn visits into qualified enquiries.",
+    seoDescription: "Basic small business websites from $500 AUD; custom websites are quoted in writing. Fast, search-ready web design from a Sydney studio.",
     summary: "Premium, responsive websites designed around your customers, your offer and the enquiries your business needs.",
     intro: "Web design in Sydney for businesses that need a clearer path from first visit to genuine enquiry. Work directly with a Sydney web designer and developer on custom websites and website redesigns, not templates. Basic small business websites start from $500 AUD. Typical custom projects cost more, and final pricing depends on scope.",
     detailTitle: "A website shaped around the decision your customer needs to make.",

@@ -42,6 +42,14 @@ test("the Sydney web design title states the approved starting price in plain la
   assert.doesNotMatch(seoTitle, /Next\.js/);
 });
 
+test("the search snippet does not imply custom work starts at $500", () => {
+  const { seoTitle, seoDescription } = findService("web-design-sydney");
+  assert.match(seoTitle, /from \$500 AUD/);
+  assert.match(seoDescription, /^Basic small business websites from \$500 AUD/);
+  assert.match(seoDescription, /custom websites (are )?quoted/i);
+  assert.ok(seoDescription.length > 80 && seoDescription.length <= 160, `${seoDescription.length} chars`);
+});
+
 test("the page a $500 title lands on states the same offer and that custom work costs more", async () => {
   const { budgetHelp } = await import("../app/contact-options.ts");
   assert.ok(findService("web-design-sydney").intro.endsWith(budgetHelp), "hero intro carries the approved offer sentence");
