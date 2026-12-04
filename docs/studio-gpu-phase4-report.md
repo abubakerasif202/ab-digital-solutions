@@ -109,10 +109,19 @@ interleaved run. No quality setting, scene feature or readiness signal was chang
 
 ## 6. Visual parity
 
-**Not yet performed.** The capture tool (same action sequence on both builds: arrival, reception, six departments,
-exterior, low and ultra tiers, re-entry, context loss, mobile portrait and landscape) was prepared, but the run was
-stopped by low system memory. The priming render draws the same scene from the same camera and restores culling, and
-no material, light, texture or geometry changed, so no visual difference is expected; this is reasoning, not evidence.
+**Performed 2026-12-04, software rendering only.** `b178626` (before priming) against `ee27782` (main, with `76072be`
+and `517674d`), same action sequence on both builds (`parity.mjs`: reduced motion, so the scene clock is frozen and frames
+are deterministic):
+
+| Viewport | Poses | Result |
+|---|---|---|
+| Desktop 1440 × 900, DPR 1 | ready + reception, portfolio, services, development, automation, marketing, creative, roof, consultation | pixel-identical (0 changed pixels, max diff 0) |
+| Tablet 768 × 1024, touch | ready + reception, portfolio, services | pixel-identical |
+| Mobile 390 × 844, touch | ready + reception, portfolio, services | pixel-identical |
+
+Conditions: headless Chromium with SwiftShader, quality tier `low`, DPR 1. Not covered: high/ultra tiers, hardware GPU,
+motion enabled, re-entry, context loss and landscape. The only console errors were local `/_vercel/speed-insights` 404s,
+which do not occur on Vercel.
 
 ## 7. Verification
 
@@ -124,9 +133,21 @@ no material, light, texture or geometry changed, so no visual difference is expe
 | Studio browser specs (`virtual-studio`, `studio-reentry-lifecycle`), 1 worker, on `76072be` | 32 passed |
 | Earlier suites on the lifecycle fix (studio-immersive, virtual-studio, studio-sound, production-contracts, contact-form-a11y, enquiry-offer) | 54 passed |
 | `web-vitals-listeners`, `web-vitals-attribution` | pass (attribution ×3) |
-| Studio browser specs on `517674d` | **not run** (memory) |
-| Visual parity | **not run** (memory) |
-| Independent review of the final diff | lifecycle changes reviewed (no blockers); `76072be` and `517674d` not independently reviewed |
+| Studio browser specs on `517674d` | **not run** (memory); see 2026-12-04 row |
+| Visual parity | see §6 (2026-12-04, software) |
+| Independent review of the final diff | lifecycle changes reviewed (no blockers); `76072be` and `517674d` reviewed 2026-12-04 (below) |
+| 2026-12-04, cloud container, Node v22.23.5, `ee27782`: lint, typecheck, Node tests, `next build` | pass, 438/438 |
+| 2026-12-04, Studio specs (`virtual-studio`, `studio-reentry-lifecycle`, `studio-immersive`, `studio-sound`), SwiftShader | 40 passed (12.9 min) |
+
+Review notes, 2026-12-04:
+
+- `76072be` (`shader-warmup.ts`): membership in `renderer.info.programs` replaces `gl.isProgram`. three reassigns
+  `info.programs` in `initGLContext` on context restore, so a reference captured before a loss would go stale; the
+  `isContextLost()` check that runs first covers this. Low risk; keep the order if the code is touched. The per-frame
+  `includes` scan is O(n²) over a few dozen programs, which is negligible.
+- `517674d` (`draw-warmup.ts`): turns off `frustumCulled` on the stage subtree, renders once and restores culling in
+  `finally`. The extra render runs outside the R3F loop and redraws earlier stages. There is no `onBeforeRender`,
+  Reflector, CubeCamera or EffectComposer in `app/studio`, so the extra render has no side effects. No blockers.
 
 ## 8. Backlog status
 
@@ -142,3 +163,20 @@ no material, light, texture or geometry changed, so no visual difference is expe
 | G8 Animation loops | Deferred: no evidence collected |
 | G9 Device pixel ratio | Deferred: measured only at DPR 1 |
 | G10 Asset lifecycle | Met for renderers and Studio caches (§3); R3F's single retained root remains until an upstream release |
+
+## 9. Phase 4 status and Phase 4.1 readiness (2026-12-04)
+
+Closed with software evidence: visual parity (§6), Studio browser specs on `517674d`, review of `76072be` and `517674d`.
+
+Still open, and needing real GPU hardware (Codespaces and the cloud container render with SwiftShader, which is not GPU
+evidence):
+
+1. G2 idle p99 < 100 ms (125 ms median on Iris Xe). Repeat the arrival and settle probes of `517674d` on the owner's
+   laptop or the approved AWS g6.2xlarge (NVIDIA L4), interleaving builds to confirm the ~360 ms readiness change.
+2. Parity at high and ultra tiers and at DPR > 1.
+3. G4–G9 evidence collection, which needs a real GPU frame-time profile.
+
+Phase 4.1 can start on the tooling side now (the Codespace has Node 22, Playwright and both agents). GPU validation
+waits on hardware: AWS quota approval for the pilot (case 179639252100950) was not verifiable from the agent session, and
+nothing has been launched.
+
