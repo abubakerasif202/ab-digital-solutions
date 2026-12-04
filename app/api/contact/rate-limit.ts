@@ -104,7 +104,12 @@ export function rateLimitSubject(clientIp: string) {
   if (mapped) return mapped[1];
   if (!address.includes(":")) return address;
   const hextets = ipv6Hextets(address);
-  return hextets ? `${hextets.slice(0, 4).map((value) => value.toString(16)).join(":")}::/64` : address.toLowerCase();
+  if (!hextets) return address.toLowerCase();
+  // ::ffff:c000:201 is the hexadecimal spelling of the IPv4-mapped ::ffff:192.0.2.1.
+  if (hextets.slice(0, 5).every((value) => value === 0) && hextets[5] === 0xffff) {
+    return [hextets[6] >> 8, hextets[6] & 0xff, hextets[7] >> 8, hextets[7] & 0xff].join(".");
+  }
+  return `${hextets.slice(0, 4).map((value) => value.toString(16)).join(":")}::/64`;
 }
 
 export async function withinRateLimit(clientIp: string, policy: RateLimitPolicy = CONTACT_POLICY) {

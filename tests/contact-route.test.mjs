@@ -184,6 +184,23 @@ test("compressed and expanded IPv6 forms and IPv4-mapped addresses are the same 
   assert.deepEqual(expanded, [200, 200, 200, 200, 200, 429]);
 });
 
+test("hexadecimal IPv4-mapped addresses count as their IPv4 client, not a shared bucket", async () => {
+  const { rateLimitSubject } = await import("../app/api/contact/rate-limit.ts");
+  assert.equal(rateLimitSubject("::ffff:c000:201"), "192.0.2.1");
+  assert.equal(rateLimitSubject("0:0:0:0:0:ffff:c000:201"), "192.0.2.1");
+  assert.equal(rateLimitSubject("::ffff:192.0.2.1"), "192.0.2.1");
+  assert.notEqual(rateLimitSubject("::ffff:c000:201"), rateLimitSubject("::1"));
+  assert.equal(rateLimitSubject("unknown"), "unknown");
+});
+
+test("ordinary spacing in single-line fields is delivered unchanged", async () => {
+  const response = await POST(contactRequest(validPayload({ fullName: "Mary  Ann Lee", phone: "+61  400  000" }), { "x-real-ip": nextIp() }));
+  assert.equal(response.status, 200);
+  const sent = JSON.parse(fetchCalls[0].init.body);
+  assert.equal(sent.subject, "Website enquiry from Mary  Ann Lee");
+  assert.match(sent.text, /\+61 {2}400 {2}000/);
+});
+
 test("reply-to addresses that could name extra recipients are rejected", async () => {
   for (const email of ["a@example.com,b@example.com", "Name <a@example.com>", "a@example.com;b@example.com", "\"a\"@example.com"]) {
     const response = await POST(contactRequest(validPayload({ email }), { "x-real-ip": nextIp() }));

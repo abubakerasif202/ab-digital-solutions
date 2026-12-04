@@ -46,7 +46,7 @@ function tooLong(payload: ContactPayload, key: string, max: number) {
 const LINE_BREAKING = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g;
 
 function singleLine(payload: ContactPayload, key: string, max: number) {
-  return value(payload, key, max).replace(LINE_BREAKING, " ").replace(/ {2,}/g, " ").trim();
+  return value(payload, key, max).replace(LINE_BREAKING, " ").trim();
 }
 
 // A plain mailbox only: no display names, quoting, comments or recipient separators.
