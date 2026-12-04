@@ -438,8 +438,11 @@ export default function StudioScene({ state, reduced, walking, thirdPerson, walk
       scene.background = new THREE.Color(skyFog);
       scene.fog = new THREE.Fog(skyFog, 52, 175);
     }}>
-      {/* First child: its layout cleanup runs before the rest of the scene is removed. */}
+      {/* First child: its layout cleanup runs before the rest of the scene is removed. It sits outside this
+          boundary so that a child suspending later hides only the scene, never the lease (React runs layout
+          cleanups of hidden content, which would release the cached assets of a renderer still in use). */}
       <RendererRelease />
+      <Suspense fallback={null}>
       <ContextGuard onFailure={onFailure} />
       <Suspense fallback={null}><Lighting onReady={onEnvironmentReady} /></Suspense>
       <DeckLights area={state.area} />
@@ -478,6 +481,7 @@ export default function StudioScene({ state, reduced, walking, thirdPerson, walk
       </HotspotFloorContext.Provider>
       </HotspotsHiddenContext.Provider>
       </HotspotPortalContext.Provider>
+      </Suspense>
     </Canvas>
   </div>;
 }

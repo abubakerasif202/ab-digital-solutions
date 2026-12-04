@@ -107,5 +107,8 @@ test("context loss, leaving mid-load and a failed load also release their render
   // error links back to the failed renderer through React's captured-error record. The Studio holds nothing else.
   await cdp.send("Runtime.discardConsoleEntries");
   expect(await reachable(cdp, "WebGL2RenderingContext")).toBe(1);
-  expect(failures.filter((message) => !message.includes("ab-monogram.glb"))).toEqual([]);
+  // Only the blocked request's own loader error is expected; anything else (even about the same file) fails.
+  const blockedLoad = /^Could not load \/studio\/r3\/ab-monogram\.glb: Failed to fetch$/;
+  expect(failures.some((message) => blockedLoad.test(message))).toBe(true);
+  expect(failures.filter((message) => !blockedLoad.test(message))).toEqual([]);
 });
