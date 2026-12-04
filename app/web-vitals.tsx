@@ -44,6 +44,27 @@ function sendAnalytics(payload: AnalyticsPayload) {
   }
 }
 
+// Module-level so its identity never changes: next/web-vitals registers every metric observer again (window
+// listeners web-vitals never removes, and duplicate reports) whenever the reporter function changes.
+function reportWebVital(metric: Parameters<Parameters<typeof useReportWebVitals>[0]>[0]) {
+  if (typeof window !== "undefined" && typeof window.reportWebVitals === "function") {
+    try {
+      window.reportWebVitals(metric);
+    } catch {
+      // Silently ignore monitoring callback errors.
+    }
+  }
+
+  sendAnalytics({
+    event_name: "web_vital",
+    path: window.location.pathname,
+    metric_name: metric.name,
+    metric_value: metric.value,
+    metric_rating: metric.rating || "",
+    navigation_type: metric.navigationType || "",
+  });
+}
+
 export function WebVitals() {
   const pathname = usePathname();
   const lastPath = useRef<string | null>(null);
@@ -103,24 +124,7 @@ export function WebVitals() {
     };
   }, []);
 
-  useReportWebVitals((metric) => {
-    if (typeof window !== "undefined" && typeof window.reportWebVitals === "function") {
-      try {
-        window.reportWebVitals(metric);
-      } catch {
-        // Silently ignore monitoring callback errors.
-      }
-    }
-
-    sendAnalytics({
-      event_name: "web_vital",
-      path: window.location.pathname,
-      metric_name: metric.name,
-      metric_value: metric.value,
-      metric_rating: metric.rating || "",
-      navigation_type: metric.navigationType || "",
-    });
-  });
+  useReportWebVitals(reportWebVital);
 
   return null;
 }
