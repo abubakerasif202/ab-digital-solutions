@@ -32,6 +32,14 @@ test("successful enquiry event uses existing first-party pipeline without enquir
   assert.equal(writes[0].email, undefined);
   assert.equal(writes[0].message, undefined);
 });
+test("form start event is accepted without form field data", async () => {
+  const response = await POST(request({ event_name: "form_start", path: "/contact", label: "contact_form", name: "Private Person" }));
+  assert.equal(response.status, 204);
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].event_name, "form_start");
+  assert.equal(writes[0].label, "contact_form");
+  assert.equal(writes[0].name, undefined);
+});
 test("unknown events and cross-origin writes are rejected", async () => {
   assert.equal((await POST(request({ event_name: "failed_enquiry", path: "/contact" }))).status, 400);
   assert.equal((await POST(request({ event_name: "project_enquiry", path: "/contact" }, { origin: "https://evil.example" }))).status, 403);
