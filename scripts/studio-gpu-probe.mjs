@@ -8,7 +8,7 @@
 //      listeners after a forced GC; PROBE_REENTRY sets the number of re-entry cycles (default 2).
 //      PROBE_INSTRUMENT=0 is the control: no page hooks, re-entry metrics from DevTools only (needs PROBE_LEAK=1).
 import { chromium } from "@playwright/test";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import { execSync } from "node:child_process";
 import path from "node:path";
 
@@ -178,8 +178,9 @@ async function enterStudio(page, { watchArrival = false } = {}) {
   return readyMs;
 }
 
-// Repeated quality switches and studio re-entry must return to the same live GPU object counts.
-async function leakCycles(page) {
+// Repeated quality switches and studio re-entry must return to the same live GPU object counts. Progress is saved
+// after every snapshot; a cycle that fails records where and in what state instead of discarding the run.
+async function leakCycles(page, save) {
   // DevTools metrics after a forced collection: DOM nodes and listeners separate retained UI from GPU caches.
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Performance.enable");
@@ -212,23 +213,43 @@ async function leakCycles(page) {
   };
   const reentries = Math.max(1, Number(process.env.PROBE_REENTRY || 2));
   const result = { entry: await snapshot(), quality: [], reentry: [] };
+  await save(result);
   if (instrumented) await label(page, "leak");
   await page.getByRole("button", { name: "View options" }).click();
   for (let cycle = 0; cycle < 5; cycle++) {
     await page.getByLabel("Graphics quality").selectOption("low"); await wait(1500);
     await page.getByLabel("Graphics quality").selectOption("ultra"); await wait(1500);
     result.quality.push(await snapshot());
+    await save(result);
   }
   for (let cycle = 0; cycle < reentries; cycle++) {
-    await page.getByRole("link", { name: "Back to website" }).click();
-    await page.waitForURL(/\/$/); await wait(1500);
-    await page.getByRole("link", { name: "Virtual Studio", exact: true }).first().click();
-    await page.getByRole("button", { name: "Enter the Studio", exact: true }).click();
-    await page.locator(".ab-spatial-canvas[data-warmup='done']").waitFor({ timeout: 120_000 });
-    await page.getByRole("button", { name: "Skip intro" }).click({ timeout: 60_000 }).catch(() => {});
-    await page.locator("[data-mode='explore']").waitFor({ timeout: 60_000 });
-    await wait(2000);
-    result.reentry.push(await snapshot());
+    const started = Date.now();
+    try {
+      await page.getByRole("link", { name: "Back to website" }).click();
+      await page.waitForURL(/\/$/); await wait(1500);
+      await page.getByRole("link", { name: "Virtual Studio", exact: true }).first().click();
+      await page.getByRole("button", { name: "Enter the Studio", exact: true }).click();
+      await page.locator(".ab-spatial-canvas[data-warmup='done']").waitFor({ timeout: 120_000 });
+      const readyMs = Date.now() - started;
+      await page.getByRole("button", { name: "Skip intro" }).click({ timeout: 60_000 }).catch(() => {});
+      await page.locator("[data-mode='explore']").waitFor({ timeout: 60_000 });
+      await wait(2000);
+      result.reentry.push({ ...(await snapshot()), readyMs });
+      await save(result);
+    } catch (error) {
+      const state = await page.evaluate(() => ({
+        path: location.pathname,
+        mode: document.querySelector("[data-mode]")?.getAttribute("data-mode") ?? null,
+        warmup: document.querySelector(".ab-spatial-canvas")?.getAttribute("data-warmup") ?? null,
+        canvases: document.querySelectorAll("canvas").length,
+        contextLost: document.querySelector(".ab-spatial-canvas canvas")?.getContext("webgl2")?.isContextLost() ?? null,
+      })).catch(() => null);
+      const screenshot = path.join(output, `studio-gpu-probe-${report.tag || report.commit || "unknown"}-failure-cycle${cycle + 1}.png`);
+      await page.screenshot({ path: screenshot }).catch(() => {});
+      result.failure = { cycle: cycle + 1, afterMs: Date.now() - started, message: String(error.message).split("\n")[0], state, screenshot, pageErrors: [...errors] };
+      await save(result);
+      break;
+    }
   }
   return result;
 }
@@ -257,6 +278,10 @@ try {
   report.dirty = execSync("git status --porcelain -- app", { encoding: "utf8" }).trim().length > 0;
 } catch { report.commit = null; }
 
+const reportFile = path.join(output, `studio-gpu-probe-${report.tag || report.commit || "unknown"}.json`);
+// Written after every leak snapshot, so an interrupted run keeps the cycles it completed.
+const savePartial = async (leak) => { report.leak = leak; await writeFile(`${reportFile}.partial`, JSON.stringify(report, null, 2)); };
+
 // Time to interactive: "Enter the Studio" until every warmup stage has committed.
 report.readyMs = [];
 for (let run = 0; run < runs; run++) {
@@ -267,7 +292,7 @@ for (let run = 0; run < runs; run++) {
   // Deterministic warmup work: programs linked before the studio reported ready.
   if (instrumented) (report.linksBeforeReady ??= []).push(await page.evaluate(() => window.__probe.links.filter((link) => link.label === "boot").length));
   // Control: no page hooks at all, only the re-entry cycles measured from DevTools.
-  if (run === runs - 1 && !instrumented && process.env.PROBE_LEAK === "1") report.leak = await leakCycles(page);
+  if (run === runs - 1 && !instrumented && process.env.PROBE_LEAK === "1") report.leak = await leakCycles(page, savePartial);
   if (run === runs - 1 && instrumented && process.env.PROBE_TOUR !== "0") {
     report.renderer = await page.evaluate(() => {
       const gl = window.__probe.gl;
@@ -320,7 +345,7 @@ for (let run = 0; run < runs; run++) {
       await page.keyboard.press("Escape");
       await wait(500);
     }
-    if (process.env.PROBE_LEAK === "1") report.leak = await leakCycles(page);
+    if (process.env.PROBE_LEAK === "1") report.leak = await leakCycles(page, savePartial);
   }
   await browser.close();
 }
@@ -334,6 +359,9 @@ report.totals = {
 };
 report.pageErrors = errors;
 report.conditions = "Browser-side WebGL instrumentation. GPU ms comes from EXT_disjoint_timer_query_webgl2 when exposed; otherwise null. Not a controlled benchmark on a contended machine.";
-const file = path.join(output, `studio-gpu-probe-${report.tag || report.commit || "unknown"}.json`);
+const file = reportFile;
 await writeFile(file, JSON.stringify(report, null, 2));
-console.log(JSON.stringify({ file, renderer: report.renderer, readyMs: report.readyMs, totals: report.totals, errors: errors.length }));
+await rm(`${file}.partial`, { force: true });
+console.log(JSON.stringify({ file, renderer: report.renderer, readyMs: report.readyMs, totals: report.totals, errors: errors.length, leakFailure: report.leak?.failure ?? null }));
+// A failed cycle is a failed run, even though its evidence is kept.
+if (report.leak?.failure) process.exitCode = 1;
