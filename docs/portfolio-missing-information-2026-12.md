@@ -42,6 +42,8 @@ Project-specific gaps:
 | Wild Pest Solutions, On Call Trailers | Both list 0490 176 809. Confirm whether this is a shared line or a placeholder. |
 | HF Removals Adelaide, Cheap Adelaide Removalist | They share phone numbers. Confirm the ownership relationship before cross-referencing. |
 | Milestone Renovate | The live button reads "Book 15-min call"; the case study says "a call request rather than a confirmed booking". Confirm which is accurate. |
+| On Call Trailers | The case study says "specifications appear only where the owner has confirmed them". Confirm this describes the owner's process. |
+| MRK Removals Adelaide | The case study says "Quote requests and calls go directly to the owner". Confirm there is no dispatcher or call centre. |
 | Pept Up Labs | Regulated product category. The case study's laboratory-research disclaimer was not found in the first screen of the live page. Client and legal sign-off are needed before any further copy. |
 
 ## Client-site observations (outside this repository)

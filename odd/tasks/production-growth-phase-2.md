@@ -1,0 +1,46 @@
+# Production growth — Phase 2
+
+Objective: verified SEO, conversion, portfolio, analytics and security improvements without changing the brand or the immersive Studio. Branch `feat/production-growth-phase-2` from `origin/main` 650d10d (PR #83). Delivery: `ask-on-risk`; push and PR only after verification. Test runner: `npm test` (node:test via `scripts/run-tests.mjs`), Playwright for browser specs.
+
+## Specs
+
+- S1 Preserve: "Existing Gilt & Ruby luxury identity", "Animated logo and service ticker", "Existing correct phone and WhatsApp numbers". "The `/studio` experience must remain **100% immersive 3D**." "Do not invent testimonials, awards, employees, client statistics or business results." "Do not change approved pricing without permission."
+- S2 Performance: "Use five consistent Lighthouse runs per priority route and report median results." "Separate Lighthouse laboratory results from actual field Core Web Vitals. Do not claim that TBT is a direct measurement of INP." "Do not optimise blindly."
+- S3 Technical SEO: "Perform an independent crawl of every indexable production route." "Verify the current count dynamically rather than hardcoding it." "Prevent keyword cannibalisation. Do not create duplicate location pages that merely replace suburb names." "If unavailable, document the missing evidence and do not fabricate search volumes or rankings."
+- S4 Conversion: "Preserve the current approved starting offer for a basic small business website from $500 AUD". "Improve customer-facing copy only where it produces a demonstrable clarity or conversion benefit." "Avoid aggressive sales popups, fake urgency, misleading discounts and unsupported guarantees."
+- S5 Portfolio: improve case studies "Where supported by repository evidence, approved client information or existing public client websites". "Do not fabricate conversion improvements, revenue figures, ranking increases, client quotes or technical features." "Create a missing-information register for projects requiring additional client evidence."
+- S6 Analytics: measure "Enquiry form starts", "Traffic sources and campaign attribution", "Virtual Studio entrances" with "existing analytics infrastructure where possible". "Prevent duplicate events, accidental collection of personal information, and exposure of credentials." "Do not install unnecessary analytics packages or send real test enquiries".
+- S7 Security: focused defensive review; "Do not modify DNS without explicit approval." CSP: "do not introduce a nonce migration that breaks static rendering, caching, Next.js hydration, analytics, Three.js, WebGL or animations."
+- S8 Verification: TDD for behaviour changes; lint, typecheck, test, verify, build; Playwright where applicable; isolated QA output dirs; before/after screenshots for meaningful visual changes.
+- S9 Delivery: "Push only the verified feature branch and open a pull request for review". "Do not merge into main, deploy to production, modify DNS, change billing settings or send real customer enquiries without explicit approval."
+
+## Tasks
+
+| ID | Specs | Route | Status | Evidence |
+|---|---|---|---|---|
+| T1 Production baseline (Lighthouse ×5, crawl, GSC, DNS) | S2 S3 S7 | inline scripts | in progress | scratch evidence, see Log |
+| T2 Analytics: form start, attribution, Studio entry | S6 | inline | done | 7abb94b; RED 2 fail → GREEN 13/13 |
+| T3 Case-study enrichment + missing-information register | S1 S5 | explorer (evidence) → inline write | done | cb845ef, c964c10 (spelling guard fix) |
+| T4 Keyword map, service ↔ case-study internal links, metadata | S3 S4 | inline | done (map in report) | c259e30; RED 2 → GREEN 72/72 |
+| T5 Confirmed security fixes | S7 | inline + independent verifier (Risk item 2) | done | 851537a, 6b3ef5b (verifier blocker fixed) |
+| T8 Review of the six commits (follow-up brief L10) | S6 S7 S4 | inline | done | 5091c42 (redirect: error), ebff137 (UTM/referrer redaction, form lifecycle), 987a6bc (hero offer sentence); RED 7 → GREEN 65/65, RED 1 → GREEN 81/81 |
+| T9 Production perf finding: /work LCP | S2 | inline | done | c8744ea; RED 1 → GREEN 2/2 |
+| T6 Local A/B performance, Studio QA, responsive screenshots | S1 S2 S8 | inline | pending | |
+| T7 Report, verify gate, PR | S8 S9 | inline | pending | |
+
+## Log
+
+- L1 (2026-12-04) User brief "AB Web Studio — Phase 2: Production Excellence, SEO Growth & Conversion Engineering" (sections 1–16); spec fragments quoted verbatim above.
+- L2 Worktree created at `../ab-digital-solutions-worktrees/production-growth-phase-2` from `origin/main` 650d10d (includes PR #83). Main checkout's 159 dirty paths untouched. Node v22.23.1.
+- L3 DNS (read-only, 1.1.1.1): DMARC already published `v=DMARC1; p=none; rua=mailto:enquiry@abwebstudio.com.au`; apex SPF `redirect=icloud.com`; `send.` SPF `include:amazonses.com`; DKIM `resend._domainkey` and `sig1._domainkey` present; MX iCloud.
+- L4 GSC: `sc-domain:abwebstudio.com.au` not permitted; URL-prefix property readable. 90-day: home 22 clicks / 741 impr / pos 7.5; `/services/web-design-sydney` 0 / 980 / 57.8; maintenance 0 / 680 / 54.8; ecommerce 1 / 484 / 75.1. Homepage pos ~1 for "web design merrylands". Case studies earn brand-name clicks (MRK 6 clicks, 16% CTR). Landing pages added 2026-12-03 (#82): no impressions yet, expected. CrUX: Advanced GSC locked; PSI API 429 (keyless quota).
+- L5 Production crawl: 39 sitemap URLs (dynamic), 47 URLs crawled, 0 non-200, canonicals correct (contact `?service=` → `/contact`), one H1 each, no missing alt/OG, max depth 2. LinkedIn returns 999 (bot block, not broken). Case-study pages 252–412 words including chrome: thin.
+- L6 Security review (read-only agent): no CRITICAL/HIGH; `npm audit --omit=dev` 0 vulnerabilities. Fixed: IPv6 /64 rate-limit subject, plain-mailbox reply-to, control-character stripping, HTTPS-only ClickHouse. Not fixed (documented): contact store backoff (module state would leak across tests), CSP `unsafe-inline` (nonce forces dynamic rendering per Next docs; SRI path recommended as separate PR), CSP report endpoint, honeypot timing.
+- L7 Independent verifier on 851537a: S7a/b/d PASS; S7c blocker (double spaces collapsed vs baseline). One correction 6b3ef5b; blocker reproduction pinned as a test and passing.
+- L8 Portfolio evidence agent: 20 projects, all live URLs 200. Parent re-verified every added claim on the live sites. On Call Trailers car carrier is now directly bookable (case study corrected). Missing-information register: `docs/portfolio-missing-information-2026-12.md`.
+- L9 `/services/web-design-sydney` (980 impressions) featured Maple Rentals (no build credit, unverifiable SPA); now leads with On Call Trailers. Title "Custom Next.js Websites" → "Websites from $500 AUD" (approved offer wording). Homepage title intentionally untouched (only page earning clicks; #1 for Merrylands queries).
+- L10 (2026-12-04) User follow-up brief "AB Web Studio — Complete Phase 2, Independent Verification & Release Preparation": "Character filtering alone is not sufficient to guarantee privacy." "Do not describe these as unique-session conversion rates unless the existing data model genuinely supports session-level attribution." "Do not merge or deploy to production until I explicitly approve the release."
+- L11 Review of 7abb94b..c259e30 confirmed three defects: (a) UTM values were only filtered ("Jane Doe" → "JaneDoe", phone digits and tokens kept) and referrer hosts kept personal subdomains; (b) credentialed fetches (Resend, Upstash, ClickHouse) followed redirects by default; (c) `startedRef` never reset, so a second enquiry from the same page had no form_start. Also: the $500 title landed on a hero with no price. All fixed test-first. No session id exists in the schema, so queries report event counts only (`docs/analytics-queries.sql`).
+- L12 Production Lighthouse complete: 110 runs, 3 excluded (`NO_NAVSTART`, transient). Medians recomputed excluding failed runs (the runner had counted a failed run's LCP 0). Findings: mobile /work LCP 3.31 s (hero copy faded from opacity 0) → fixed c8744ea; desktop / a11y 97 from aria-hidden decorative work-wall labels (WCAG 1.4.3 decoration exemption; not changed); mobile HF CLS 0.099 from web-font swap in 3/5 runs (next/font fallbacks already metric-adjusted; documented).
+- L13 Gate on 14e0c46: node v22.23.1; lint, typecheck, npm test 417/417, verify, build all exit 0; `npm audit --omit=dev --audit-level=high` 0 vulnerabilities. Full suite caught stale `opendesign/luxury-homepage/data.json` from cb845ef (regenerated with `npm run opendesign:data`, 14e0c46). Clean production re-run of home, /services, /services/web-design-sydney (mobile ×5) matched the original medians.
+- L14 Independent reviewer (read-only) on 650d10d..c8744ea: NOT READY, blocker B1 — dashed/dotted phone numbers ("0412-345-678") and names ("john_smith") survived UTM screening; advisory A3 — /api/analytics stored any posted label. One correction batch: cd4920a (closed vocabularies; APPROVED_CAMPAIGNS empty by default → "unlisted"; server-side sanitizeLabel; honeypot ignored for form_start) and e8f368e (snippet description leads with the approved basic offer; custom websites quoted in writing). RED 6 → GREEN 22/22; RED 1 → GREEN; full suite 422/422. Recheck limited to B1 requested.
