@@ -230,7 +230,14 @@ Each candidate was built and served locally with `next start`.
 - **Node:** `npm test` passes 422/422 at e8f368e. `npm run verify` and `npm run build` exit 0 on Node v22.23.1. `npm audit --omit=dev --audit-level=high` finds 0 vulnerabilities.
 - **New browser spec:** `tests/e2e/analytics-events.spec.mjs` (5 tests) passes on the branch. Against base 650d10d, 4 of its 5 tests fail, which is the expected RED. The honeypot test passes trivially on base, because base never sends form starts.
 - **Enquiry and contact specs:** `enquiry-offer`, `contact-form-a11y`: 7/7 pass.
-- **Full Playwright suite:** see the PR description for the final counts.
+- **Full Playwright suite** (159 tests, one worker, headless SwiftShader, branch build): 152 passed, 6 failed, 1 skipped. Every failure was classified:
+  - **Pre-existing, also failing on base 650d10d:**
+    - `opendesign-preview` form posts and failure reporting (×2);
+    - `production-contracts` footer service count: expected 7, found 12;
+    - `virtual-studio` phone landscape, 180 s timeout. Studio files are unchanged in this release.
+  - **Passed on re-run:**
+    - `cinematic-redesign` at 1920 px. The first run failed with `net::ERR_NETWORK_CHANGED`.
+    - `virtual-studio` touch orbit. The first run hit a screenshot stability timeout.
 
 ## 13. Analytics verification (browser, intercepted requests)
 
@@ -258,7 +265,10 @@ Every `/api/analytics` and `/api/contact` request in the browser tests was inter
 - **Referrers:** reduced to the registrable domain. IP and internal hosts become `private`.
 - **Server-side check:** the endpoint re-screens every label against its event's vocabulary.
 - **Honouring opt-outs:** Do Not Track and Global Privacy Control are respected.
-- **Residual risk:** a direct POST can still store a digit-free name shaped like a slug or domain, for example `portfolio:john-smith`.
+- **Stored values come from closed vocabularies** (e83226d), so a direct POST can no longer store a name shaped like a slug or domain:
+  - **Paths:** stored only when they are site routes; anything else becomes `/(other)`.
+  - **Portfolio slugs:** stored only when they are in the project registry.
+  - **Outbound links and referrers:** stored only as a known source (google, linkedin...), `client:<project-slug>`, or `other`.
 
 **Reporting:**
 
