@@ -157,6 +157,48 @@ test("repeated enquiries from one client are rate limited", async () => {
   assert.equal(fetchCalls.length, 5);
 });
 
+test("IPv6 clients share one budget per /64 network", async () => {
+  const statuses = [];
+  for (let attempt = 1; attempt <= 6; attempt += 1) {
+    // Rotating the interface identifier inside one /64 must not mint a fresh budget.
+    const response = await POST(contactRequest(validPayload(), { "x-forwarded-for": `2001:db8:abcd:12::${attempt.toString(16)}` }));
+    statuses.push(response.status);
+  }
+  assert.deepEqual(statuses, [200, 200, 200, 200, 200, 429]);
+  const otherNetwork = await POST(contactRequest(validPayload(), { "x-forwarded-for": "2001:db8:abcd:13::1" }));
+  assert.equal(otherNetwork.status, 200);
+  assert.equal(fetchCalls.length, 6);
+});
+
+test("compressed and expanded IPv6 forms and IPv4-mapped addresses are the same client", async () => {
+  const ip = nextIp();
+  const forms = [ip, `::ffff:${ip}`, ip, `::FFFF:${ip}`, ip, ip];
+  const statuses = [];
+  for (const form of forms) statuses.push((await POST(contactRequest(validPayload(), { "x-forwarded-for": form }))).status);
+  assert.deepEqual(statuses, [200, 200, 200, 200, 200, 429]);
+
+  const expanded = [];
+  for (const form of ["2001:db8:0:7::1", "2001:0db8:0000:0007:0000:0000:0000:0002", "2001:db8::7:0:0:0:3", "2001:db8:0:7::4", "2001:db8:0:7::5", "2001:db8:0:7::6"]) {
+    expanded.push((await POST(contactRequest(validPayload(), { "x-forwarded-for": form }))).status);
+  }
+  assert.deepEqual(expanded, [200, 200, 200, 200, 200, 429]);
+});
+
+test("reply-to addresses that could name extra recipients are rejected", async () => {
+  for (const email of ["a@example.com,b@example.com", "Name <a@example.com>", "a@example.com;b@example.com", "\"a\"@example.com"]) {
+    const response = await POST(contactRequest(validPayload({ email }), { "x-real-ip": nextIp() }));
+    assert.equal(response.status, 400, email);
+  }
+  assert.equal(fetchCalls.length, 0);
+});
+
+test("single-line fields drop every control and line-separator character", async () => {
+  const response = await POST(contactRequest(validPayload({ fullName: "Test\u2028Sender\u0085Name\u000bX\u0000Y" }), { "x-real-ip": nextIp() }));
+  assert.equal(response.status, 200);
+  const sent = JSON.parse(fetchCalls[0].init.body);
+  assert.equal(sent.subject, "Website enquiry from Test Sender Name X Y");
+});
+
 test("malformed, null and non-object JSON bodies are rejected with 400", async () => {
   const ip = nextIp();
   const bodies = ["null", "[1,2,3]", "\"just a string\"", "{not valid json", "42"];

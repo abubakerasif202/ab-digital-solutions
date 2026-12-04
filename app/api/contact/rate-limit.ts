@@ -80,10 +80,37 @@ function isProduction() {
     || (!process.env.VERCEL_ENV && process.env.NODE_ENV === "production");
 }
 
+/** Expands an IPv6 address into its eight hextets, or returns null when it is not valid IPv6. */
+function ipv6Hextets(address: string): number[] | null {
+  const [head, tail, ...rest] = address.split("::");
+  if (rest.length) return null;
+  const parse = (part: string | undefined) => (part ? part.split(":") : []);
+  const left = parse(head);
+  const right = parse(tail);
+  const missing = 8 - left.length - right.length;
+  if (tail === undefined ? missing !== 0 : missing < 1) return null;
+  const groups = [...left, ...Array<string>(tail === undefined ? 0 : missing).fill("0"), ...right];
+  if (!groups.every((group) => /^[0-9a-f]{1,4}$/i.test(group))) return null;
+  return groups.map((group) => Number.parseInt(group, 16));
+}
+
+/**
+ * The identity a client is limited by. One IPv6 subscriber usually controls a whole /64, so
+ * every address inside it shares a budget; IPv4-mapped IPv6 counts as the plain IPv4 address.
+ */
+export function rateLimitSubject(clientIp: string) {
+  const address = clientIp.trim().replace(/^\[|\]$/g, "").split("%")[0];
+  const mapped = address.match(/^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i);
+  if (mapped) return mapped[1];
+  if (!address.includes(":")) return address;
+  const hextets = ipv6Hextets(address);
+  return hextets ? `${hextets.slice(0, 4).map((value) => value.toString(16)).join(":")}::/64` : address.toLowerCase();
+}
+
 export async function withinRateLimit(clientIp: string, policy: RateLimitPolicy = CONTACT_POLICY) {
   // Keep raw visitor addresses out of both Redis and the bounded local store.
   // The scope keeps each endpoint's budget separate in both stores.
-  const key = createHash("sha256").update(clientIp).digest("hex");
+  const key = createHash("sha256").update(rateLimitSubject(clientIp)).digest("hex");
   const memoryKey = `${policy.scope}:${key}`;
   const url = process.env.UPSTASH_REDIS_REST_URL?.trim();
   const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();

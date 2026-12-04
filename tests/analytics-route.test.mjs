@@ -45,6 +45,20 @@ test("unknown events and cross-origin writes are rejected", async () => {
   assert.equal((await POST(request({ event_name: "project_enquiry", path: "/contact" }, { origin: "https://evil.example" }))).status, 403);
   assert.equal(writes.length, 0);
 });
+test("an insecure ClickHouse URL never receives the credentials", async () => {
+  const errorLog = console.error;
+  console.error = () => {};
+  try {
+    process.env.CLICKHOUSE_URL = "http://analytics.example.test";
+    assert.equal((await POST(request({ event_name: "page_view", path: "/" }))).status, 204);
+    assert.equal(writes.length, 0);
+    process.env.CLICKHOUSE_URL = "http://localhost:8123";
+    assert.equal((await POST(request({ event_name: "page_view", path: "/" }))).status, 204);
+    assert.equal(writes.length, 1);
+  } finally {
+    console.error = errorLog;
+  }
+});
 test("optional analytics stays inert without configuration", async () => {
   delete process.env.CLICKHOUSE_PASSWORD;
   assert.equal((await POST(request({ event_name: "page_view", path: "/" }))).status, 204);
