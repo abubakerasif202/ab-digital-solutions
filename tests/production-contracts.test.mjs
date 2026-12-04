@@ -128,6 +128,7 @@ test("both enquiry routes and API use exactly the same allowed budget values", a
   assert.equal(contactServiceKeys[automation.slug].toLowerCase(), automation.title.toLowerCase());
   assert.equal(contactServiceKeys["ai-automation"], contactServiceKeys[automation.slug]);
   for (const service of servicePages) {
+    assert.ok(contactServiceKeys[service.slug], `${service.slug} preselects an enquiry service`);
     assert.equal(contactServiceKeys[service.slug], contactServiceKeys[service.contactKey]);
     assert.equal(serviceContactHref(service), `/contact?service=${service.slug}`);
   }
