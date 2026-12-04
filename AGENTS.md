@@ -1,5 +1,17 @@
 # Repository Instructions
 
+This file is the single source of truth for Claude Code and Codex (`CLAUDE.md` imports it). Detailed permanent requirements are in `docs/project-requirements.md`; read it before design, Studio, content, pricing or deployment work.
+
+## Permanent requirements (summary)
+
+- **Design:** Gilt & Ruby (obsidian, charcoal, ruby, crimson, gold, ivory; tokens in `app/styles/ruby-palette.css`). The "Harbour After Dark" rebuild on `redesign/studio-2026` was rejected; do not revive it. Font choice for headlines is an open owner decision.
+- **Homepage:** cinematic Sydney, conversion-focused; prefer video and imagery over heavy 3D; preserve working animations, ticker and navigation.
+- **Studio (`/studio`):** must stay 100% immersive real-time 3D, with adaptive quality, accessible controls, context-loss recovery and fallbacks that never replace the primary experience.
+- **Content:** never invent business facts, reviews, statistics or prices; never change the confirmed phone, WhatsApp or email in `app/site-config.ts`; Australian English.
+- **Quality:** WCAG 2.2 AA; CWV p75 targets LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1; review at 360–1920 px; label software-rendered WebGL results as such; report checks as passed, failed, skipped or unavailable.
+- **Agents:** check `git status` and other agents' work first; one branch or worktree per concurrent task; never overwrite work you did not make; handover notes list branch, files, tests, blockers, risks and next steps.
+- **Cost and production:** no new Codespaces, AWS resources or other spending, and no production deploys, without owner approval (AWS GPU pilot limits are in the requirements doc).
+
 ## Commands and verification
 
 - Use Node.js 22.x and `npm ci`. Keep native WSL dependencies in a separate Linux source/dependency mirror; never install them into Windows `node_modules`.
