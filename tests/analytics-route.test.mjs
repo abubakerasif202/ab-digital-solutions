@@ -40,6 +40,13 @@ test("form start event is accepted without form field data", async () => {
   assert.equal(writes[0].label, "contact_form");
   assert.equal(writes[0].name, undefined);
 });
+test("labels posted directly to the endpoint are screened on the server", async () => {
+  await POST(request({ event_name: "page_view", path: "/", label: "Jane Doe 0412 345 678" }));
+  await POST(request({ event_name: "page_view", path: "/", label: "utm_source:google|utm_campaign:john_smith" }));
+  await POST(request({ event_name: "cta_click", path: "/", label: "jane@example.com" }));
+  await POST(request({ event_name: "cta_click", path: "/", label: "phone" }));
+  assert.deepEqual(writes.map((write) => write.label), ["", "utm_source:google|utm_campaign:unlisted", "", "phone"]);
+});
 test("unknown events and cross-origin writes are rejected", async () => {
   assert.equal((await POST(request({ event_name: "failed_enquiry", path: "/contact" }))).status, 400);
   assert.equal((await POST(request({ event_name: "project_enquiry", path: "/contact" }, { origin: "https://evil.example" }))).status, 403);

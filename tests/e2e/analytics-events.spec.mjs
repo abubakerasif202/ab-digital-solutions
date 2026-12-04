@@ -31,6 +31,14 @@ test.describe("conversion analytics events", () => {
     expect(events.find((event) => event.event_name === "form_start")).toMatchObject({ path: "/contact", label: "contact_form" });
   });
 
+  test("filling only the hidden honeypot field is not a form start", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/contact", { waitUntil: "networkidle" });
+    await page.locator('form.enquiry-form input[name="company"]').fill("Bot Company", { force: true });
+    await page.waitForTimeout(500);
+    expect(events.filter((event) => event.event_name === "form_start")).toHaveLength(0);
+  });
+
   test("each enquiry lifecycle has one form_start and one project_enquiry", async ({ page }) => {
     await page.unroute("**/api/contact");
     let submissions = 0;
@@ -62,7 +70,8 @@ test.describe("conversion analytics events", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/about?utm_source=newsletter&utm_medium=email&utm_campaign=launch", { waitUntil: "networkidle" });
     await expect.poll(() => events.filter((event) => event.event_name === "page_view").length).toBeGreaterThan(0);
-    expect(events.find((event) => event.event_name === "page_view").label).toBe("utm_source:newsletter|utm_medium:email|utm_campaign:launch");
+    // Campaign names are stored only when approved in APPROVED_CAMPAIGNS (empty by default).
+    expect(events.find((event) => event.event_name === "page_view").label).toBe("utm_source:newsletter|utm_medium:email|utm_campaign:unlisted");
 
     await page.locator('a[href="/services"]').first().click();
     await page.waitForURL("**/services");

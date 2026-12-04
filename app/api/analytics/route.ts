@@ -1,4 +1,5 @@
 import { after, NextRequest, NextResponse } from "next/server";
+import { sanitizeLabel } from "../../lib/analytics-labels";
 import { clickHouseConfigured, insertAnalyticsEvent } from "../../lib/clickhouse";
 import { withinRateLimit, type RateLimitPolicy } from "../contact/rate-limit";
 
@@ -110,7 +111,8 @@ export async function POST(request: NextRequest) {
       await insertAnalyticsEvent({
         event_name: eventName as "page_view" | "cta_click" | "web_vital" | "project_enquiry" | "form_start",
         path,
-        label: textValue(payload, "label", 160),
+        // Anyone can post here, so only each event's own label vocabulary is stored.
+        label: sanitizeLabel(eventName, textValue(payload, "label", 160)),
         metric_name: metricName,
         metric_value: metricValue,
         metric_rating: metricRating,

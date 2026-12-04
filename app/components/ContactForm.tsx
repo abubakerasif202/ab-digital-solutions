@@ -164,12 +164,14 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
         }
       }}
       onInput={(event) => {
-        // One form_start per mounted form, so retyping never inflates the count.
-        if (!startedRef.current) {
+        const field = event.target;
+        // One form_start per enquiry lifecycle, so retyping never inflates the count. The
+        // hidden honeypot field is ignored: bots fill it, people do not.
+        const isHoneypot = field instanceof HTMLInputElement && field.name === "company";
+        if (!startedRef.current && !isHoneypot) {
           startedRef.current = true;
           trackEnquiryStart();
         }
-        const field = event.target;
         if (field instanceof HTMLInputElement && field.name === "service") {
           if (formRef.current) keepUnsureExclusive(formRef.current, field);
           syncScopeNote();
