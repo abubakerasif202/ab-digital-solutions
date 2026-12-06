@@ -4,6 +4,16 @@ const TAGGED = "/?utm_source=google&utm_medium=organic&utm_campaign=gbp";
 
 async function submitFromContactPage(page) {
   const submissions = [];
+  // Every analytics body, however it is sent, so the test can prove no customer detail is in it.
+  await page.addInitScript(() => {
+    const send = navigator.sendBeacon.bind(navigator);
+    navigator.sendBeacon = (url, body) => {
+      Promise.resolve(typeof body === "string" ? body : body?.text()).then((text) => {
+        sessionStorage.setItem("qa:beacons", (sessionStorage.getItem("qa:beacons") ?? "") + text);
+      });
+      return send(url, body);
+    };
+  });
   await page.route("**/api/analytics", (route) => route.fulfill({ status: 204 }));
   await page.route("**/api/contact", (route) => {
     submissions.push(route.request().postDataJSON());
@@ -20,6 +30,9 @@ async function submitFromContactPage(page) {
   await form.locator('textarea[name="message"]').fill("Intercepted test enquiry.");
   await form.locator('button[type="submit"]').click();
   await expect(form).toHaveAttribute("data-state", "success");
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem("qa:beacons") ?? "")).toContain("event_name");
+  const sent = await page.evaluate(() => sessionStorage.getItem("qa:beacons"));
+  for (const personal of ["Test Sender", "sender@example.com", "Intercepted test enquiry"]) expect(sent).not.toContain(personal);
   return submissions;
 }
 

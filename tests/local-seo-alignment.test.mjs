@@ -47,7 +47,9 @@ test("the starter price is $500 AUD and is written in one place", () => {
     assert.doesNotMatch(read(file), /\$500 AUD/, `${file} hardcodes the starter price`);
   }
   assert.ok(read("public/llms.txt").includes(`start from ${STARTER_PRICE}`));
-  assert.match(read("app/agency-home.tsx"), /Basic small business websites from \{STARTER_PRICE\}\./);
+  const hero = read("app/agency-home.tsx");
+  assert.match(hero, />Professional websites from \{STARTER_PRICE\}</);
+  assert.ok(hero.includes("Starter websites for small businesses, with tailored solutions for custom websites, e-commerce and advanced business systems."));
 });
 
 test("portfolio totals come from the registry", () => {
@@ -114,7 +116,7 @@ test("the two profile campaigns are approved for measurement", () => {
 });
 
 test("page titles match the search intent of each page", () => {
-  assert.match(read("app/page.tsx"), /"Web Design Sydney & Custom Business Software \| AB Web Studio"/);
+  assert.match(read("app/page.tsx"), /"Web Design & Development Sydney \| AB Web Studio"/);
   assert.match(read("app/contact/page.tsx"), /"Start Your Website or Software Project \| AB Web Studio Sydney"/);
   const parramatta = landingPages.find(({ slug }) => slug === "web-design-parramatta");
   assert.equal(parramatta.seoTitle, "Web Design Parramatta & Western Sydney | AB Web Studio");

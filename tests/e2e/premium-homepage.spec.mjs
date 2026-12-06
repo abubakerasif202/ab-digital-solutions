@@ -6,7 +6,8 @@ test("homepage presents the studio offer, founder and selected client work", asy
   await page.goto("/");
   const hero = page.locator(".home-hero");
   await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Website design & development in Sydney.");
-  await expect(hero.getByText("Basic small business websites from $500 AUD.", { exact: true })).toBeVisible();
+  await expect(hero.getByText("Professional websites from $500 AUD", { exact: true })).toBeVisible();
+  await expect(hero.getByText("Starter websites for small businesses, with tailored solutions for custom websites, e-commerce and advanced business systems.", { exact: true })).toBeVisible();
   await expect(hero.getByRole("link", { name: "Start Your Project" })).toHaveAttribute("href", "#contact");
   await expect(hero.getByRole("link", { name: "Explore Our Work" })).toHaveAttribute("href", "#work");
   const founder = page.getByRole("region", { name: "Founder-led. Real expertise. Real projects." });

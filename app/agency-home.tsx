@@ -48,7 +48,8 @@ export default function AgencyHome({ currentYear }: { currentYear: number }) {
             </h1>
             <div className="ruby-hero-actionline">
               <p>From Sydney, we build websites, online stores, AI automation and digital solutions for businesses across Australia.</p>
-              <p className="hero-starting-price">Basic small business websites from {STARTER_PRICE}.</p>
+              <p className="hero-starting-price">Professional websites from {STARTER_PRICE}</p>
+              <p className="hero-price-scope">Starter websites for small businesses, with tailored solutions for custom websites, e-commerce and advanced business systems.</p>
               <div className="ruby-hero-actions">
                 <a className="ruby-project-cta" href="#contact"><span>Start Your Project</span><ArrowIcon /></a>
                 <a className="ruby-ghost-cta" href="#work"><span>Explore Our Work</span><ArrowIcon direction="right" /></a>

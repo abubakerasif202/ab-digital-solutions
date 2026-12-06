@@ -625,3 +625,30 @@ test("hostile campaign details are dropped without blocking the enquiry", async 
     assert.doesNotMatch(JSON.parse(fetchCalls.at(-1).init.body).text, /How they found|Bcc|evil/);
   }
 });
+
+test("malformed, oversized, non-ASCII and personal campaign values never reach the email or block it", async () => {
+  const dropped = [
+    null, 42, true, [], {}, { source: null, medium: 7, campaign: ["gbp"], content: { a: "b" } },
+    { source: "ｇｏｏｇｌｅ", medium: "or\u202eganic", campaign: "gbp😀", term: "caf\u00e9" },
+    { source: "<img src=x onerror=alert(1)>", term: "visitor@example.com", content: "0423 332 037" },
+    { source: "a".repeat(81), landingPage: "/" + "a".repeat(200) },
+    { landingPage: "/%0d%0aBcc:x" }, { landingPage: "javascript:alert(1)" }, { landingPage: "/contact?email=a@b.com" },
+    { source: "%", medium: "%E0%A4%A", campaign: "\u0000" },
+  ];
+  for (const attribution of dropped) {
+    const response = await POST(contactRequest(validPayload({ attribution }), { "x-real-ip": nextIp() }));
+    assert.equal(response.status, 200, JSON.stringify(attribution));
+    assert.doesNotMatch(JSON.parse(fetchCalls.at(-1).init.body).text, /How they found the site/, JSON.stringify(attribution));
+  }
+});
+
+test("both approved profile campaigns reach the notification, and extra keys are ignored", async () => {
+  for (const campaign of ["gbp", "gbp-booking"]) {
+    const attribution = { campaign, email: "leak@example.com", "__proto__": "x" };
+    const response = await POST(contactRequest(validPayload({ attribution }), { "x-real-ip": nextIp() }));
+    assert.equal(response.status, 200);
+    const { text } = JSON.parse(fetchCalls.at(-1).init.body);
+    assert.ok(text.endsWith(`How they found the site:\nCampaign: ${campaign}`), campaign);
+    assert.doesNotMatch(text, /leak@/);
+  }
+});

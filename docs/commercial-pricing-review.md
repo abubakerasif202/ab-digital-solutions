@@ -89,6 +89,6 @@ This is a refactor of copy plumbing, roughly 150 changed lines with tests, and s
 ## Decisions applied, 6 December 2026
 
 - D1 (C1): the owner chose $3,500 as the e-commerce floor. The enquiry scope note now states e-commerce from $3,500 and custom business software from $4,000.
-- D3 (C3): applied to meet the 6 December brief's consistency and starter-versus-custom requirements; the owner was not asked about this line specifically and can revert it. The homepage now says "Basic small business websites from $500 AUD."
+- D3 (C3): owner decision, 6 December 2026. The homepage says "Professional websites from $500 AUD" with "Starter websites for small businesses, with tailored solutions for custom websites, e-commerce and advanced business systems." Other pages keep "Basic small business websites".
 - Enquiry budget ranges (P13) are now: Under $1,000 · $1,000–$2,000 · $2,000–$4,000 · $4,000–$8,000 · $8,000+ · Not sure — discuss my project. Older values are still accepted by the API.
 - D2, D4 and D6 (inclusions, maintenance price, GST wording) remain open.
