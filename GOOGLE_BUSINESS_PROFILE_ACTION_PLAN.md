@@ -62,5 +62,5 @@ Do not offer discounts or gifts for reviews, do not ask only happy clients, and 
 - [ ] Request indexing for `/`, `/contact`, `/services/web-design-parramatta`, `/services/web-design-penrith`.
 - [ ] Open the tracked homepage link, send nothing, and confirm the page loads with the tags intact.
 - [ ] With your own test mailbox or a real enquiry, confirm the email shows "How they found the site".
-- [ ] After 4 weeks compare queries for "web design sydney" on `/` and `/services/web-design-sydney` (both now target it) and "greystanes web design", and "website development" on `/` (position 1 before the title change).
+- [ ] After 4 weeks compare queries for "web design sydney" on `/` and `/services/web-design-sydney` (both now target it) and "greystanes web design", and "website development" on `/` (81 impressions on two days, position 1; the final title keeps "Development").
 - [ ] Send the profile's public URL if you want it linked from the site; none is stored in the repository.
