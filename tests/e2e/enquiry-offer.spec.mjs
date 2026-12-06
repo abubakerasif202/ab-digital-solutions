@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { contactServiceKeys } from "../../app/contact-options.ts";
+import { captureAnalytics } from "./analytics-capture.mjs";
 
 // Both enquiry forms: the $500 starting band, several related services, an exclusive
 // "Not sure yet", readable validation and the payload the API receives. Delivery is
@@ -91,12 +92,8 @@ for (const { slug, viewport, activate } of caseStudies) {
   test(`case study ${slug} opens the enquiry form with its related service selected (${viewport.width}px)`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.emulateMedia({ reducedMotion: "reduce" });
-    const events = [];
     // Registered before navigation so no event can reach a real endpoint.
-    await page.route("**/api/analytics", async (route) => {
-      try { events.push(JSON.parse(route.request().postData() || "{}")); } catch { /* not JSON */ }
-      await route.fulfill({ status: 204 });
-    });
+    const { events } = await captureAnalytics(page);
     await page.route("**/api/contact", (route) => route.fulfill({ json: { ok: true } }));
     await page.goto(`/work/${slug}`);
     const related = await page.getByRole("link", { name: /^Related service/ }).getAttribute("href");
@@ -106,6 +103,8 @@ for (const { slug, viewport, activate } of caseStudies) {
     await expect(quotes).toHaveCount(2);
     for (const quote of await quotes.all()) await expect(quote).toHaveAttribute("href", expectedHref);
 
+    // The landing page view is sent by the same commit that starts click tracking, so activate only after it.
+    await expect.poll(() => events.filter((e) => e.event_name === "page_view" && e.path === `/work/${slug}`).length).toBe(1);
     await activate(quotes.first());
     await expect(page).toHaveURL(new RegExp(`/contact\\?service=${serviceSlug}$`));
     const form = page.getByRole("form", { name: "Project enquiry" });
@@ -115,8 +114,7 @@ for (const { slug, viewport, activate } of caseStudies) {
 
     // One quote click is recorded once, with its usual label; the service query never reaches analytics.
     await expect.poll(() => events.filter((e) => e.event_name === "page_view" && e.path === "/contact").length).toBe(1);
-    const clicks = events.filter((e) => e.event_name === "cta_click");
-    expect(clicks).toEqual([expect.objectContaining({ label: "project_cta", path: `/work/${slug}` })]);
+    await expect.poll(() => events.filter((e) => e.event_name === "cta_click")).toEqual([expect.objectContaining({ label: "project_cta", path: `/work/${slug}` })]);
     expect(events.filter((e) => e.event_name === "form_start")).toHaveLength(0);
     expect(JSON.stringify(events)).not.toContain("service=");
 

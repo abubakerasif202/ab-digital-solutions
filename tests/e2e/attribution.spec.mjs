@@ -1,20 +1,11 @@
 import { test, expect } from "@playwright/test";
+import { captureAnalytics } from "./analytics-capture.mjs";
 
 const TAGGED = "/?utm_source=google&utm_medium=organic&utm_campaign=gbp";
 
-async function submitFromContactPage(page) {
+async function submitFromContactPage(page, { measured = true } = {}) {
   const submissions = [];
-  // Every analytics body, however it is sent, so the test can prove no customer detail is in it.
-  await page.addInitScript(() => {
-    const send = navigator.sendBeacon.bind(navigator);
-    navigator.sendBeacon = (url, body) => {
-      Promise.resolve(typeof body === "string" ? body : body?.text()).then((text) => {
-        sessionStorage.setItem("qa:beacons", (sessionStorage.getItem("qa:beacons") ?? "") + text);
-      });
-      return send(url, body);
-    };
-  });
-  await page.route("**/api/analytics", (route) => route.fulfill({ status: 204 }));
+  const analytics = await captureAnalytics(page);
   await page.route("**/api/contact", (route) => {
     submissions.push(route.request().postDataJSON());
     return route.fulfill({ json: { ok: true } });
@@ -30,8 +21,15 @@ async function submitFromContactPage(page) {
   await form.locator('textarea[name="message"]').fill("Intercepted test enquiry.");
   await form.locator('button[type="submit"]').click();
   await expect(form).toHaveAttribute("data-state", "success");
-  await expect.poll(() => page.evaluate(() => sessionStorage.getItem("qa:beacons") ?? "")).toContain("event_name");
-  const sent = await page.evaluate(() => sessionStorage.getItem("qa:beacons"));
+  if (measured) {
+    await expect.poll(() => analytics.events.map((event) => event.event_name)).toContain("project_enquiry");
+  } else {
+    // With an opt-out signal on, nothing is sent at all, by beacon or any other request.
+    await page.waitForLoadState("networkidle");
+    expect(analytics.requests()).toBe(0);
+    expect(analytics.events).toEqual([]);
+  }
+  const sent = JSON.stringify(analytics.events);
   for (const personal of ["Test Sender", "sender@example.com", "Intercepted test enquiry"]) expect(sent).not.toContain(personal);
   return submissions;
 }
@@ -44,6 +42,6 @@ test("a tagged arrival travels with the enquiry after internal navigation", asyn
 
 test("Global Privacy Control keeps campaign details out of the enquiry", async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(Navigator.prototype, "globalPrivacyControl", { get: () => true }));
-  const submissions = await submitFromContactPage(page);
+  const submissions = await submitFromContactPage(page, { measured: false });
   expect(submissions[0].attribution).toEqual({});
 });

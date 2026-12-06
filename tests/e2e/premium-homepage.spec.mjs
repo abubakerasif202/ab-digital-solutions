@@ -14,8 +14,11 @@ test("homepage presents the studio offer, founder and selected client work", asy
   await expect(founder.getByText("Abubakar Asif", { exact: true })).toBeVisible();
   await expect(founder.getByRole("link", { name: "Email the studio" })).toBeVisible();
   const portrait = founder.getByRole("img", { name: "Abubakar Asif in a black suit" });
-  await portrait.scrollIntoViewIfNeeded();
-  await expect.poll(() => portrait.evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+  // An instant scroll: WebKit left the page where it was for scrollIntoViewIfNeeded under smooth scrolling.
+  await expect.poll(() => portrait.evaluate((image) => {
+    image.scrollIntoView({ block: "center", behavior: "instant" });
+    return image.naturalWidth;
+  })).toBeGreaterThan(0);
   expect((await portrait.boundingBox()).height).toBeGreaterThan(100);
   const work = page.getByRole("region", { name: "Selected work" });
   for (const slug of selectedSlugs) {
