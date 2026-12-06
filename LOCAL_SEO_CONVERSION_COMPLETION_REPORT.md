@@ -10,6 +10,7 @@
 | Homepage shows 20 projects, About shows 19 | **Not reproduced.** Production showed 20 on `/`, `/about` and `/work`; all counters already use the registry. Added a test for the one hard-coded number, in `public/llms.txt`. |
 | Missing Western Sydney coverage | Partly confirmed: Parramatta and Penrith pages existed but named few of the suburbs. |
 | Missing profile campaign attribution | Confirmed: no campaign reached enquiries, and the approved-campaign list was empty. |
+| Emerging visibility for "greystanes web design" | **Not seen in Search Console:** no Greystanes query rows in 90 days (to 5 December). The local query that does appear is Merrylands: homepage at about position 1, 141 impressions across two queries. The audit figure may come from the Business Profile, which was not checked. |
 | Rating, reviews, impressions, clicks | Not verified; not published on the site. |
 
 ## Changes
@@ -31,7 +32,37 @@
 
 ## Modified files
 
-Run `git diff --stat 0acbdea a579218` for the exact list (27 files): the enquiry route and form, `contact-options.ts`, `pricing.ts`, `enquiry-attribution.ts`, `AttributionCapture.tsx`, `analytics-labels.ts`, layout, home, contact and privacy pages, service and landing data and view, two documents, and tests.
+Code commit `a579218` (M modified, A added):
+
+```text
+M	app/agency-home.tsx
+M	app/api/contact/route.ts
+A	app/components/AttributionCapture.tsx
+M	app/components/ContactForm.tsx
+M	app/contact-options.ts
+M	app/contact/page.tsx
+M	app/layout.tsx
+M	app/lib/analytics-labels.ts
+A	app/lib/enquiry-attribution.ts
+M	app/page.tsx
+A	app/pricing.ts
+M	app/privacy/page.tsx
+M	app/services/LandingPageView.tsx
+M	app/services/landing-data.ts
+M	app/services/service-data.ts
+M	docs/commercial-pricing-review.md
+M	docs/production-growth-phase-2.md
+M	tests/contact-route.test.mjs
+M	tests/e2e/analytics-events.spec.mjs
+A	tests/e2e/attribution.spec.mjs
+M	tests/e2e/enquiry-offer.spec.mjs
+M	tests/e2e/homepage-engineering.spec.mjs
+M	tests/e2e/premium-homepage.spec.mjs
+M	tests/e2e/production-contracts.spec.mjs
+M	tests/landing-pages.test.mjs
+A	tests/local-seo-alignment.test.mjs
+M	tests/production-contracts.test.mjs
+```
 
 ## Evidence
 
@@ -42,7 +73,7 @@ Tests, performance before and after, Studio notes and screenshots: `LOCAL_SEO_RE
 1. What the $500 basic website includes, maintenance pricing and GST wording (`docs/commercial-pricing-review.md` D2, D4, D6).
 2. Headline font decision.
 3. Whether you meet Parramatta and Penrith clients in person, and any genuine local work to show.
-4. The homepage and `/services/web-design-sydney` now both target "web design Sydney". Search Console showed the service page at position 90 for it; compare after 4 weeks.
+4. The homepage and `/services/web-design-sydney` now both target "web design Sydney". Search Console showed the service page at position 90 for it. The homepage also showed at position 1 for "website development" (81 impressions), and its new title drops "Development" (the H1 and description keep it). Compare both after 4 weeks; the title can be reverted on its own.
 5. `http://abwebstudio.com.au` redirects to `https://abwebstudio.com.au` before `www` (two hops). A hosting setting, not changed.
 6. Google review link or profile URL, if you want it on the site.
 
@@ -54,4 +85,4 @@ Tests, performance before and after, Studio notes and screenshots: `LOCAL_SEO_RE
 - Rollback: promote the previous production deployment (built from `0acbdea`) in Vercel, or revert the merge commit. No data or schema changes. A tab opened on the new form could then send a new budget value the old code rejects; refreshing fixes it.
 - **Readiness:** ready for review and preview. Not yet verified for production: Safari over HTTPS, real devices and real email delivery.
 
-Pull request: see the branch on GitHub; the link is added to the pull request itself.
+Pull request: PR_LINK

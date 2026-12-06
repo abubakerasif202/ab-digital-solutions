@@ -22,7 +22,7 @@
 - **Skipped:** `opendesign-preview.spec.mjs` production gate (needs `VERCEL_ENV=production`).
 - **WebKit over plain HTTP:** the production CSP's `upgrade-insecure-requests` makes WebKit request `https://localhost`, so nothing hydrates. The WebKit run used a test-only proxy that drops the CSP header, so CSP behaviour was **not** tested in WebKit. Verify on the HTTPS preview.
 - **Remaining WebKit failures (3 per engine):** two case-study specs count analytics beacons and received none; the likely cause is that WebKit does not expose `sendBeacon` bodies to Playwright (not confirmed). The third is the web-vitals spec.
-- **web-vitals-attribution spec:** fails on Firefox and WebKit, which lack the soft-navigation metric it asserts. It passed in the full desktop Chromium run. It also failed under Pixel 7 emulation; not investigated, and no code it covers changed.
+- **web-vitals-attribution spec:** fails on Firefox and WebKit, which lack the soft-navigation metric it asserts. It passed in the full desktop Chromium run. It also fails under Pixel 7 emulation on an untouched build of `0acbdea`, so that failure predates this change.
 - **Lighthouse home desktop 97:** `color-contrast` on a hero work-wall caption, present before this change.
 - **Not run:** real iOS or Android devices, a real screen reader, hardware GPU testing, load testing.
 
