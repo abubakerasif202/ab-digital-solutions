@@ -85,3 +85,10 @@ This is a refactor of copy plumbing, roughly 150 changed lines with tests, and s
 - No guarantee, discount, deadline or availability claim is proposed.
 - "From $500" must always be paired with "basic" and with "custom projects cost more" wording.
 - When a figure changes, update every row in §1 in one commit, plus `public/llms.txt` and the pinned tests, so the site never shows two prices for the same thing again.
+
+## Decisions applied, 6 December 2026
+
+- D1 (C1): the owner chose $3,500 as the e-commerce floor. The enquiry scope note now states e-commerce from $3,500 and custom business software from $4,000.
+- D3 (C3): the homepage now says "Basic small business websites from $500 AUD.", matching the rest of the site.
+- Enquiry budget ranges (P13) are now: Under $1,000 · $1,000–$2,000 · $2,000–$4,000 · $4,000–$8,000 · $8,000+ · Not sure — discuss my project. Older values are still accepted by the API.
+- D2, D4 and D6 (inclusions, maintenance price, GST wording) remain open.

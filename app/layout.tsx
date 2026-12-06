@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, IBM_Plex_Mono, Instrument_Serif, Schibsted_Grotesk } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { AnchorSettle } from "./components/AnchorSettle";
+import { AttributionCapture } from "./components/AttributionCapture";
 
 
 import { PointerFX } from "./components/PointerFX";
@@ -110,6 +111,7 @@ const structuredData = {
       areaServed: [
         { "@type": "City", name: "Sydney" },
         { "@type": "Country", name: "Australia" },
+        { "@type": "AdministrativeArea", name: "Western Sydney" },
       ],
       sameAs: [siteConfig.social.linkedin, siteConfig.social.github, siteConfig.social.facebook, siteConfig.social.instagram].filter((url): url is string => Boolean(url)),
       address: {
@@ -200,6 +202,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
 
 
         <WebVitals />
+        <AttributionCapture />
         <AnchorSettle />
         <PointerFX />
         {children}

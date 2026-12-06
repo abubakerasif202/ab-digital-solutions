@@ -1,3 +1,4 @@
+import { STARTER_PRICE } from "../pricing";
 import type { ServiceFaq, ServiceProof } from "./service-data";
 
 /**
@@ -141,7 +142,7 @@ export const landingPages = [
       },
       {
         question: "How much does a website for a tradie cost?",
-        answer: "Basic small business websites start from $500 AUD. Custom tradie websites typically range from $2,000 to $4,000, while larger multi-page sites with custom interactions or booking flows generally scope between $4,000 and $8,000+. You receive a fixed-price written proposal before work begins. Our website cost guide explains what drives the price.",
+        answer: `Basic small business websites start from ${STARTER_PRICE}. Custom tradie websites typically range from $2,000 to $4,000, while larger multi-page sites with custom interactions or booking flows generally scope between $4,000 and $8,000+. You receive a fixed-price written proposal before work begins. Our website cost guide explains what drives the price.`,
       },
     ],
     contactService: "web-design-sydney",
@@ -211,7 +212,7 @@ export const landingPages = [
         eyebrow: "Budget & timing",
         heading: "Budgets and timelines",
         paragraphs: [
-          "Basic small business websites start from $500 AUD, with the scope agreed before work begins. Custom projects cost more: focused custom service websites typically range from $2,000 to $4,000, while larger multi-page websites with custom interactions, content management or booking flows generally scope between $4,000 and $8,000+. You receive a fixed-price written proposal before any work begins, and most standard business websites go from discovery to launch in two to four weeks, depending on content readiness.",
+          `Basic small business websites start from ${STARTER_PRICE}, with the scope agreed before work begins. Custom projects cost more: focused custom service websites typically range from $2,000 to $4,000, while larger multi-page websites with custom interactions, content management or booking flows generally scope between $4,000 and $8,000+. You receive a fixed-price written proposal before any work begins, and most standard business websites go from discovery to launch in two to four weeks, depending on content readiness.`,
         ],
       },
     ],
@@ -261,8 +262,8 @@ export const landingPages = [
     kind: "location",
     title: "Web Design Parramatta",
     h1: "Web Design in Parramatta",
-    seoTitle: "Web Design Parramatta | AB Web Studio",
-    seoDescription: "Custom website design and development for Parramatta and Western Sydney businesses. Premium, fast, search-ready sites from AB Web Studio.",
+    seoTitle: "Web Design Parramatta & Western Sydney | AB Web Studio",
+    seoDescription: "Websites for Parramatta, Greystanes, Guildford and Western Sydney businesses: fast, search-ready and designed to turn local visits into enquiries.",
     eyebrow: "Parramatta · Western Sydney",
     // TODO(owner): confirm whether you meet Parramatta clients in person, and add any Parramatta client
     // work or local details here. Until then the copy promises only what applies to all Sydney projects.
@@ -283,7 +284,21 @@ export const landingPages = [
         heading: "Web design for Western Sydney and local search",
         paragraphs: [
           "Being found by nearby customers depends on clear local signals: service-area information, consistent business details across your website and Google Business Profile, structured data and pages written for the places you actually serve. We build those foundations into every site and can extend them with ongoing local SEO work.",
-          "Nearby areas we cover include Harris Park, North Parramatta, Westmead, Granville, Merrylands, Wentworthville, Rydalmere, Northmead and the Hills District, as well as the rest of Sydney and Australia.",
+          "We serve businesses in Parramatta, Harris Park, North Parramatta, Westmead, Rydalmere and Northmead; in Guildford, Greystanes, Merrylands, Granville, Wentworthville, South Wentworthville and Pemulwuy; in Auburn and Silverwater; and across Blacktown, Penrith, Liverpool, Bankstown, Castle Hill, Norwest and the Hills District. We also work with businesses elsewhere in Sydney and right across Australia.",
+        ],
+      },
+      {
+        id: "western-sydney-industries",
+        eyebrow: "Who we build for",
+        heading: "Websites for the businesses that keep Western Sydney moving",
+        paragraphs: ["What a website needs to do depends on how your customers choose. Common starting points are:"],
+        points: [
+          "Tradespeople and builders: services, service area, project photos and a quick quote request",
+          "Removalists and transport operators: booking or quote forms that capture the job details up front",
+          "Retail businesses: a product catalogue or online store, with clear ordering and pick-up information",
+          "Restaurants and cafés: menu, opening hours, location and a simple way to book or order",
+          "Professional services: credibility, plain explanations of each service and easy contact",
+          "Small and medium businesses with manual admin: custom booking systems, inventory management software and AI business automation",
         ],
       },
     ],
@@ -305,7 +320,7 @@ export const landingPages = [
       },
       {
         question: "How much does web design in Parramatta cost?",
-        answer: "The same as our other Sydney projects. Basic small business websites start from $500 AUD, focused custom service websites typically range from $2,000 to $4,000, and larger multi-page sites with custom interactions or booking flows generally scope between $4,000 and $8,000+, confirmed in a fixed-price written proposal.",
+        answer: `The same as our other Sydney projects. Basic small business websites start from ${STARTER_PRICE}, focused custom service websites typically range from $2,000 to $4,000, and larger multi-page sites with custom interactions or booking flows generally scope between $4,000 and $8,000+, confirmed in a fixed-price written proposal.`,
       },
       {
         question: "Can you redesign our existing Parramatta business website?",
@@ -319,10 +334,17 @@ export const landingPages = [
       { href: "/services/web-design-penrith", label: "Web design in Penrith" },
       { href: "/services/seo-local-visibility", label: "Local SEO in Sydney" },
       { href: "/services/web-design-for-tradies", label: "Websites for tradies" },
+      { href: "/services/small-business-website-design", label: "Small business website design" },
+      { href: "/services/ecommerce-website-development", label: "Ecommerce website development" },
+      { href: "/services/custom-software-business-systems", label: "Custom business software and AI automation" },
     ],
     serviceType: "Website design and development",
-    areaServed: ["Parramatta", "Western Sydney", "Sydney"],
-    lastModified: CONTENT_DATE,
+    areaServed: [
+      "Parramatta", "Guildford", "Greystanes", "Merrylands", "Granville", "Wentworthville", "South Wentworthville",
+      "Pemulwuy", "Auburn", "Silverwater", "Blacktown", "Penrith", "Liverpool", "Bankstown", "Castle Hill", "Norwest",
+      "Western Sydney", "Sydney", "Australia",
+    ],
+    lastModified: "2026-12-06",
   },
   {
     slug: "web-design-penrith",
@@ -351,6 +373,7 @@ export const landingPages = [
         heading: "Built to be found around Penrith",
         paragraphs: [
           "We build local search foundations into every site: service-area pages where they help, consistent business details for your website and Google Business Profile, structured data and page titles that match how people search. Nearby areas we cover include Kingswood, Jamisontown, Emu Plains, Glenmore Park, St Marys, Cranebrook, Werrington and the lower Blue Mountains, as well as the rest of Sydney and Australia.",
+          "Builders, removalists, restaurants, professional services and other small businesses between Penrith and Blacktown get the same process, and custom booking or inventory systems can be scoped alongside the website.",
         ],
       },
       {
@@ -384,7 +407,7 @@ export const landingPages = [
       },
       {
         question: "What does a Penrith business website cost?",
-        answer: "Basic small business websites start from $500 AUD, focused custom service websites typically range from $2,000 to $4,000, and larger multi-page sites with custom interactions or booking flows generally scope between $4,000 and $8,000+. Pricing is the same wherever you are in Sydney and is confirmed in a fixed-price written proposal.",
+        answer: `Basic small business websites start from ${STARTER_PRICE}, focused custom service websites typically range from $2,000 to $4,000, and larger multi-page sites with custom interactions or booking flows generally scope between $4,000 and $8,000+. Pricing is the same wherever you are in Sydney and is confirmed in a fixed-price written proposal.`,
       },
       {
         question: "Can you look after the website after launch?",
@@ -395,13 +418,14 @@ export const landingPages = [
     ctaLabel: "Start a Project",
     related: [
       { href: "/services/web-design-sydney", label: "Web design in Sydney" },
-      { href: "/services/web-design-parramatta", label: "Web design in Parramatta" },
+      { href: "/services/web-design-parramatta", label: "Web design in Parramatta and Western Sydney" },
       { href: "/services/web-design-for-tradies", label: "Websites for tradies" },
+      { href: "/services/seo-local-visibility", label: "Local SEO in Sydney" },
       { href: "/services/website-maintenance", label: "Website maintenance services" },
     ],
     serviceType: "Website design and development",
     areaServed: ["Penrith", "Western Sydney", "Sydney"],
-    lastModified: CONTENT_DATE,
+    lastModified: "2026-12-06",
   },
 ] as const satisfies readonly LandingDefinition[];
 
@@ -422,11 +446,10 @@ export const guidePages = [
         heading: "What website costs in Australia look like: typical ranges",
         paragraphs: [
           // TODO(owner): these ranges mirror the published service FAQs; confirm they are current before each pricing change.
-          // The catalogue range ($3,500 to $6,000) also conflicts with contactScopeNote ("e-commerce builds typically scope from $4,000+").
           "These are the typical ranges for AB Web Studio projects. They are the same ranges published on our service pages, and every project is confirmed in a fixed-price written proposal before work begins.",
         ],
         points: [
-          "Basic small business websites: from $500 AUD, with the scope agreed before work begins",
+          `Basic small business websites: from ${STARTER_PRICE}, with the scope agreed before work begins`,
           "Focused custom service websites and landing platforms: $2,000 to $4,000",
           "Larger multi-page websites with custom interactions, content management or booking flows: $4,000 to $8,000+",
           "Product catalogue websites and quote-driven storefronts: $3,500 to $6,000",

@@ -186,7 +186,7 @@ test("landing copy uses Australian spelling and leaves owner TODOs for missing l
 
 test("the homepage carries the website design Sydney title and description", async () => {
   const home = await read("../app/page.tsx");
-  assert.match(home, /"Website Design & Development Sydney \| AB Web Studio"/);
+  assert.match(home, /"Web Design Sydney & Custom Business Software \| AB Web Studio"/);
   assert.match(home, /title: \{ absolute: homeTitle \}/);
   assert.match(home, /alternates: \{ canonical: "\/" \}/);
 });

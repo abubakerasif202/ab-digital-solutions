@@ -5,8 +5,8 @@ import { contactServiceKeys } from "../../app/contact-options.ts";
 // "Not sure yet", readable validation and the payload the API receives. Delivery is
 // intercepted here; tests/contact-route.test.mjs covers the route itself.
 const forms = [
-  { route: "/#contact", name: "homepage", selectBudget: (form) => form.getByLabel("Budget").selectOption("$500–$2,000") },
-  { route: "/contact", name: "contact page", selectBudget: (form) => form.getByRole("radio", { name: "$500–$2,000" }).check() },
+  { route: "/#contact", name: "homepage", selectBudget: (form) => form.getByLabel("Budget").selectOption("Under $1,000") },
+  { route: "/contact", name: "contact page", selectBudget: (form) => form.getByRole("radio", { name: "Under $1,000" }).check() },
 ];
 
 for (const { route, name, selectBudget } of forms) {
@@ -52,7 +52,7 @@ for (const { route, name, selectBudget } of forms) {
     await send.click();
     await expect(form.getByRole("status")).toContainText("Enquiry received");
     expect(submissions).toHaveLength(1);
-    expect(submissions[0].budget).toBe("$500–$2,000");
+    expect(submissions[0].budget).toBe("Under $1,000");
     expect([...submissions[0].services].sort()).toEqual(
       [await website.getAttribute("value"), "SEO & local visibility", "AI automation & business systems"].sort(),
     );

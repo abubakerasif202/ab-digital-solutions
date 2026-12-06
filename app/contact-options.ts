@@ -1,3 +1,5 @@
+import { STARTER_PRICE } from "./pricing";
+
 /** Enquiry label for the AI automation, custom software and business systems service (`/services/custom-software-business-systems`). */
 export const AUTOMATION_SERVICE = "AI automation & business systems";
 
@@ -43,18 +45,21 @@ export const UNSURE_SERVICE = "Not sure yet";
 
 export type ContactServiceKey = keyof typeof contactServiceKeys;
 
-/**
- * Optional budget bands. Values are append-only in spirit: never rename or remove a band that
- * earlier clients may still send. The first band starts at the advertised $500 website price.
- */
+/** Optional project budget ranges offered by both enquiry forms. They are not packages. */
 export const BUDGET_OPTIONS = [
-  "$500–$2,000",
+  "Under $1,000",
+  "$1,000–$2,000",
   "$2,000–$4,000",
   "$4,000–$8,000",
-  "$8,000–$15,000",
-  "$15,000+",
-  "Not sure yet",
+  "$8,000+",
+  "Not sure — discuss my project",
 ] as const;
+
+/**
+ * Values earlier versions of the form sent. Open tabs and cached pages still post them, so the API keeps
+ * accepting them and the enquiry email shows what the visitor chose. Never remove one.
+ */
+export const LEGACY_BUDGET_OPTIONS = ["$500–$2,000", "$8,000–$15,000", "$15,000+", "Not sure yet"] as const;
 
 /** Services whose scope typically starts above the lowest budget bracket. */
 export const contactScopedServices: readonly string[] = [
@@ -63,8 +68,11 @@ export const contactScopedServices: readonly string[] = [
 ];
 
 export const contactScopeNote =
-  "Note: Custom business software, inventory platforms and e-commerce builds typically scope from $4,000+ depending on integrations.";
+  "Note: E-commerce builds typically start from $3,500, and custom business software and inventory platforms from $4,000, depending on integrations.";
 
 /** Shown with the budget field on both forms. States only the approved starting price; inclusions are agreed per project. */
 export const budgetHelp =
-  "Basic small business websites start from $500 AUD. Typical custom projects cost more, and final pricing depends on scope.";
+  `Basic small business websites start from ${STARTER_PRICE}. Typical custom projects cost more, and final pricing depends on scope.`;
+
+/** Form-only note, so the ranges are not read as package prices. */
+export const budgetNote = "Ranges are project budgets, not fixed packages.";

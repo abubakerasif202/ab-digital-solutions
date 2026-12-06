@@ -68,6 +68,15 @@ function pageSchema(page: LandingPage) {
   return {
     "@context": "https://schema.org",
     "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: page.seoTitle,
+        isPartOf: { "@id": `${siteConfig.url}/#website` },
+        about: { "@id": `${siteConfig.url}/#organization` },
+        inLanguage: "en-AU",
+      },
       main,
       {
         "@type": "BreadcrumbList",

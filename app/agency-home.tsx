@@ -11,6 +11,7 @@ import { ProcessSection } from "./components/ProcessSection";
 import { EnquirySection } from "./components/studio/EnquirySection";
 import { HeroWorkWall } from "./components/cinematic/HeroWorkWall";
 import "./components/cinematic/work-wall.css";
+import { STARTER_PRICE } from "./pricing";
 import { projects, type Project } from "./project-data";
 import { siteConfig } from "./site-config";
 import { SectionEyebrow } from "./components/SectionEyebrow";
@@ -47,7 +48,7 @@ export default function AgencyHome({ currentYear }: { currentYear: number }) {
             </h1>
             <div className="ruby-hero-actionline">
               <p>From Sydney, we build websites, online stores, AI automation and digital solutions for businesses across Australia.</p>
-              <p className="hero-starting-price">Professional websites from $500 AUD.</p>
+              <p className="hero-starting-price">Basic small business websites from {STARTER_PRICE}.</p>
               <div className="ruby-hero-actions">
                 <a className="ruby-project-cta" href="#contact"><span>Start Your Project</span><ArrowIcon /></a>
                 <a className="ruby-ghost-cta" href="#work"><span>Explore Our Work</span><ArrowIcon direction="right" /></a>

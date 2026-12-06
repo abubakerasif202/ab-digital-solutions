@@ -594,3 +594,34 @@ test("exhausting the analytics budget never blocks contact submissions", async (
     delete process.env.CLICKHOUSE_PASSWORD;
   }
 });
+
+test("current budget ranges and values from older forms are both accepted", async () => {
+  for (const budget of ["Under $1,000", "$1,000–$2,000", "$8,000+", "Not sure — discuss my project", "$500–$2,000", "$15,000+", "Not sure yet"]) {
+    const response = await POST(contactRequest(validPayload({ budget }), { "x-real-ip": nextIp() }));
+    assert.equal(response.status, 200, budget);
+    assert.ok(JSON.parse(fetchCalls.at(-1).init.body).text.includes(`Approx. budget: ${budget}\n`), budget);
+  }
+});
+
+test("campaign details are added to the notification and change the delivery key", async () => {
+  const submissionId = "11111111-2222-3333-4444-555555555555";
+  const send = async (attribution) => {
+    const response = await POST(contactRequest(validPayload({ submissionId, attribution }), { "x-real-ip": nextIp() }));
+    assert.equal(response.status, 200);
+    const call = fetchCalls.at(-1).init;
+    return { text: JSON.parse(call.body).text, key: call.headers["Idempotency-Key"] };
+  };
+  const tagged = await send({ source: "google", medium: "organic", campaign: "gbp-booking", landingPage: "/contact" });
+  assert.ok(tagged.text.endsWith("How they found the site:\nSource: google\nMedium: organic\nCampaign: gbp-booking\nLanding page: /contact"));
+  const plain = await send(undefined);
+  assert.doesNotMatch(plain.text, /How they found the site/);
+  assert.notEqual(plain.key, tagged.key);
+});
+
+test("hostile campaign details are dropped without blocking the enquiry", async () => {
+  for (const attribution of ["utm_source=google", ["google"], { source: "a\nBcc: x@example.com", landingPage: "//evil.example" }]) {
+    const response = await POST(contactRequest(validPayload({ attribution }), { "x-real-ip": nextIp() }));
+    assert.equal(response.status, 200);
+    assert.doesNotMatch(JSON.parse(fetchCalls.at(-1).init.body).text, /How they found|Bcc|evil/);
+  }
+});

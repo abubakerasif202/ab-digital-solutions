@@ -1,3 +1,4 @@
+import { STARTER_PRICE } from "../pricing";
 import type { ContactServiceKey } from "../contact-options";
 
 export type ServiceProof = {
@@ -37,10 +38,10 @@ export const servicePages = [
     slug: "web-design-sydney",
     title: "Web Design Sydney",
     h1: "Web Design in Sydney",
-    seoTitle: "Web Design Sydney | Websites from $500 AUD | AB Web Studio",
-    seoDescription: "Basic small business websites from $500 AUD; custom websites are quoted in writing. Fast, search-ready web design from a Sydney studio.",
+    seoTitle: `Web Design Sydney | Websites from ${STARTER_PRICE} | AB Web Studio`,
+    seoDescription: `Basic small business websites from ${STARTER_PRICE}; custom websites are quoted in writing. Fast, search-ready web design from a Sydney studio.`,
     summary: "Premium, responsive websites designed around your customers, your offer and the enquiries your business needs.",
-    intro: "Web design in Sydney for businesses that need a clearer path from first visit to genuine enquiry. Work directly with a Sydney web designer and developer on custom websites and website redesigns, not templates. Basic small business websites start from $500 AUD. Typical custom projects cost more, and final pricing depends on scope.",
+    intro: `Web design in Sydney for businesses that need a clearer path from first visit to genuine enquiry. Work directly with a Sydney web designer and developer on custom websites and website redesigns, not templates. Basic small business websites start from ${STARTER_PRICE}. Typical custom projects cost more, and final pricing depends on scope.`,
     detailTitle: "A website shaped around the decision your customer needs to make.",
     detail: "We bring positioning, content hierarchy, responsive UX and dependable development into one delivery process. We can modernise an existing site or build a new one, with accessibility-conscious implementation, technical SEO foundations and clear review points. Custom dashboards, integrations and operational workflows can be scoped alongside the public website.",
     benefits: ["Custom UX and visual direction", "Responsive, accessibility-conscious development", "Conversion-focused content structure", "Launch and measurement foundations"],
@@ -59,7 +60,7 @@ export const servicePages = [
       },
       {
         question: "How much does a custom website design in Sydney typically cost?",
-        answer: "Basic small business websites start from $500 AUD, with the scope agreed before work begins. Typical custom projects cost more: focused custom service websites and landing platforms usually range from $2,000 to $4,000, while larger multi-page commercial websites with custom interactions, CMS architectures or booking flows generally scope between $4,000 and $8,000+. Final pricing depends on scope, and you receive a fixed-price written proposal before any work begins.",
+        answer: `Basic small business websites start from ${STARTER_PRICE}, with the scope agreed before work begins. Typical custom projects cost more: focused custom service websites and landing platforms usually range from $2,000 to $4,000, while larger multi-page commercial websites with custom interactions, CMS architectures or booking flows generally scope between $4,000 and $8,000+. Final pricing depends on scope, and you receive a fixed-price written proposal before any work begins.`,
       },
       {
         question: "How long does it take to design and launch a new website?",

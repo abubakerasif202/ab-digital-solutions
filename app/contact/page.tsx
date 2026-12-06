@@ -10,12 +10,15 @@ import { siteConfig } from "../site-config";
 const description =
   "Start a project with AB Web Studio. Tell us what you are building and where you want the business to go — we will come back with a practical next step.";
 
+const title = "Start Your Website or Software Project | AB Web Studio Sydney";
+
 export const metadata: Metadata = {
-  title: "Start a Project",
+  // Already carries the brand, so it bypasses the layout title template.
+  title: { absolute: title },
   description,
   alternates: { canonical: "/contact" },
   openGraph: {
-    title: `Start a Project | ${siteConfig.name}`,
+    title,
     description,
     url: "/contact",
     siteName: siteConfig.name,
@@ -23,7 +26,7 @@ export const metadata: Metadata = {
     locale: "en_AU",
     images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: `Start a project with ${siteConfig.name}` }],
   },
-  twitter: { card: "summary_large_image", title: `Start a Project | ${siteConfig.name}`, description, images: ["/opengraph-image"] },
+  twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image"] },
 };
 
 const schema = {
@@ -33,7 +36,9 @@ const schema = {
       "@type": "ContactPage",
       name: "Start a Project",
       description,
+      "@id": `${siteConfig.url}/contact#webpage`,
       url: `${siteConfig.url}/contact`,
+      isPartOf: { "@id": `${siteConfig.url}/#website` },
       about: { "@id": `${siteConfig.url}/#organization` },
     },
     {

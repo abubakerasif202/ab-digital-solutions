@@ -14,7 +14,7 @@ const UNLISTED = "unlisted";
  * listed here are stored; any other campaign is recorded as "unlisted". Add a lower-case name
  * here before using it in a link, for example "spring-2027".
  */
-export const APPROVED_CAMPAIGNS: readonly string[] = [];
+export const APPROVED_CAMPAIGNS: readonly string[] = ["gbp", "gbp-booking"];
 
 /** Traffic sources stored as given; any other source is recorded as "other". */
 const KNOWN_SOURCES = new Set([

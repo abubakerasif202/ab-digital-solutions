@@ -2,7 +2,8 @@ import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { siteConfig } from "../../site-config";
 import { RATE_LIMIT_RETRY_SECONDS, withinRateLimit } from "./rate-limit";
-import { BUDGET_OPTIONS, contactServices, legacyServiceLabels, UNSURE_SERVICE } from "../../contact-options";
+import { BUDGET_OPTIONS, contactServices, LEGACY_BUDGET_OPTIONS, legacyServiceLabels, UNSURE_SERVICE } from "../../contact-options";
+import { attributionLines, sanitizeAttribution } from "../../lib/enquiry-attribution";
 
 export const runtime = "nodejs";
 
@@ -29,7 +30,7 @@ function logDeliveryFailure(reason: string) {
   console.error(JSON.stringify({ event: "contact_delivery_failed", reason }));
 }
 const allowedServices = new Set<string>([...contactServices, UNSURE_SERVICE]);
-const allowedBudgets = new Set<string>(["", ...BUDGET_OPTIONS]);
+const allowedBudgets = new Set<string>(["", ...BUDGET_OPTIONS, ...LEGACY_BUDGET_OPTIONS]);
 const allowedTimelines = new Set(["", "As soon as possible", "Within 1 month", "Within 2–3 months", "Just exploring"]);
 
 function value(payload: ContactPayload, key: string, max: number) {
@@ -177,7 +178,11 @@ export async function POST(request: NextRequest) {
     `Services: ${services.join(", ")}`, `Approx. budget: ${budget || "Not selected"}`,
     `Ideal timeline: ${timeline || "Not selected"}`, "", "Project details:", message,
   ];
-  const idempotencyKey = deliveryKey(submissionId, [fullName, email, phone, business, services, budget, timeline, message]);
+  // Optional and untrusted: unusable values are dropped and never block an enquiry.
+  const campaign = attributionLines(sanitizeAttribution(payload.attribution));
+  if (campaign.length) lines.push("", "How they found the site:", ...campaign);
+  // The key covers everything in the email, because Resend rejects a reused key with a changed body.
+  const idempotencyKey = deliveryKey(submissionId, [fullName, email, phone, business, services, budget, timeline, message, ...campaign]);
   let response: Response;
   try {
     response = await fetch("https://api.resend.com/emails", {
