@@ -85,4 +85,6 @@ Tests, performance before and after, Studio notes and screenshots: `LOCAL_SEO_RE
 - Rollback: promote the previous production deployment (built from `0acbdea`) in Vercel, or revert the merge commit. No data or schema changes. A tab opened on the new form could then send a new budget value the old code rejects; refreshing fixes it.
 - **Readiness:** ready for review and preview. Not yet verified for production: Safari over HTTPS, real devices and real email delivery.
 
-Pull request: PR_LINK
+Pull request: https://github.com/abubakerasif202/ab-digital-solutions/pull/89
+
+Preview: https://ab-digital-solutions-git-feat-c6e9aa-abubakerasif202s-projects.vercel.app (may require Vercel sign-in; not browser-tested by the agent). At head `93f8f5e` the GitHub `verify` check and the Vercel preview deployment passed.
