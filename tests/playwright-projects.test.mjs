@@ -36,6 +36,19 @@ test("every project runs the engine it is named for", async () => {
 });
 
 test("certificate errors are only ignored for a local server", async () => {
-  const config = await load("firefox");
-  assert.equal(config.use.ignoreHTTPSErrors, false);
+  const saved = { flag: process.env.QA_IGNORE_HTTPS_ERRORS, url: process.env.QA_BASE_URL };
+  const ignores = async (url, run) => {
+    process.env.QA_IGNORE_HTTPS_ERRORS = "1";
+    process.env.QA_BASE_URL = url;
+    return (await load(run)).use.ignoreHTTPSErrors;
+  };
+  try {
+    assert.equal(await ignores("https://example.com", "firefox"), false);
+    assert.equal(await ignores("https://localhost:3443", "webkit"), true);
+  } finally {
+    for (const [name, value] of [["QA_IGNORE_HTTPS_ERRORS", saved.flag], ["QA_BASE_URL", saved.url]]) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  }
 });

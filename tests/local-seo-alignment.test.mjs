@@ -186,3 +186,10 @@ test("an opt-out signal switched on later also stops stored details being sent",
   assert.deepEqual(readAttribution(storage, { globalPrivacyControl: true }), {});
   assert.deepEqual(readAttribution(storage, { doNotTrack: "1" }), {});
 });
+
+test("a stored campaign survives later pages even when its landing path was unusable", () => {
+  const storage = memoryStorage();
+  captureAttribution({ search: "?utm_source=google", pathname: "/x.html" }, storage, {});
+  captureAttribution({ search: "", pathname: "/contact" }, storage, {});
+  assert.deepEqual(readAttribution(storage), { source: "google" });
+});

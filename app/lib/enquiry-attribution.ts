@@ -85,7 +85,7 @@ export function captureAttribution(
     landingPage: location.pathname,
   });
   const stored = readAttribution(storage);
-  if (stored.landingPage && (hasCampaign(stored) || !hasCampaign(arrival))) return;
+  if (hasCampaign(stored) || (stored.landingPage && !hasCampaign(arrival))) return;
   try {
     storage.setItem(STORAGE_KEY, JSON.stringify(arrival));
   } catch {
