@@ -45,7 +45,7 @@ The first cross-engine run (on `5b301db`) had 14 failures in 156 tests. None was
 ## Not run, or not possible
 
 - **Real Safari on iOS or macOS, real Android devices, a real screen reader**: not run. WebKit results above are Playwright's engine.
-- **The Vercel preview in a browser**: it sits behind Vercel login (HTTP 302), so the agent could not load it without creating a share link. The same code was tested over HTTPS locally. After the merge, production was checked instead (see the completion report).
+- **The Vercel preview in a browser**: it sits behind Vercel login (HTTP 302), so the agent could not load it without creating a share link. The same code was tested over HTTPS locally. Production verification follows the merge; its results are reported in the pull request and are not part of this document.
 - **GPU performance of the 3D Studio, load testing, INP.**
 - **Real email delivery.**
 

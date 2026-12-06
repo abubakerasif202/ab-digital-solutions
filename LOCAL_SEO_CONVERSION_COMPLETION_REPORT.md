@@ -1,6 +1,6 @@
 # Local SEO, conversion and performance upgrade — completion report
 
-6 December 2026. Branch `feat/local-seo-conversion-alignment`. Base `0acbdea` (production `main`), final candidate `7e136a9`. See the release section for the merge and deploy status.
+6 December 2026. Branch `feat/local-seo-conversion-alignment`. Base `0acbdea` (production `main`), final candidate `7e136a9`. See the release section; the merge and deploy status is in the pull request.
 
 ## Audit findings, checked
 
@@ -87,10 +87,10 @@ Tests, performance before and after, Studio notes and screenshots: `LOCAL_SEO_RE
 ## Release, rollback and readiness
 
 - Preview: Vercel builds one for the pull request. Enquiry submission is intentionally disabled on previews.
-- Pre-merge checks: see `LOCAL_SEO_REGRESSION_TEST_REPORT.md`. The Vercel preview is behind Vercel login, so it was verified through the local HTTPS build and, after merging, on production.
+- Pre-merge checks: see `LOCAL_SEO_REGRESSION_TEST_REPORT.md`. The Vercel preview is behind Vercel login, so it was verified through the local HTTPS build; production is checked after the merge.
 - After merging: send one genuine test enquiry from a tagged link to your own address and confirm the email.
 - Rollback: promote the previous production deployment (built from `0acbdea`) in Vercel, or revert the merge commit. No data or schema changes. A tab opened on the new form could then send a new budget value the old code rejects; refreshing fixes it.
-- **Readiness:** merged and deployed on your instruction ("merge push deploy"). Not verified: real Safari and real devices, real email delivery, INP.
+- **Readiness:** merge and deploy were authorised by the owner. Production verification follows the merge and is reported in the pull request. Not verified: real Safari and real devices, real email delivery, INP.
 
 Pull request: https://github.com/abubakerasif202/ab-digital-solutions/pull/89
 
