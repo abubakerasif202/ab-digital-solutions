@@ -51,7 +51,7 @@ test.describe("conversion analytics events", () => {
       await form.getByRole("textbox", { name: "Email", exact: true }).fill("qa@example.invalid");
       await form.getByLabel("Project details").fill("Local analytics lifecycle test. Nothing is sent.");
       await form.getByRole("checkbox", { name: /^Website/ }).first().check();
-      await form.getByRole("radio", { name: "$500–$2,000" }).check();
+      await form.getByRole("radio", { name: "Under $1,000" }).check();
       await form.getByRole("button", { name: "Send project enquiry" }).click();
       await expect(form.getByRole("status")).toContainText("Enquiry received");
     };

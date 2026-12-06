@@ -9,7 +9,7 @@ import AgencyHome from "./agency-home";
 import "./styles/cinematic-home.css";
 import { siteConfig } from "./site-config";
 
-const homeTitle = "Website Design & Development Sydney | AB Web Studio";
+const homeTitle = "Web Design & Development Sydney | AB Web Studio";
 const homeDescription =
   "AB Web Studio creates premium, fast and search-ready websites for Australian businesses. Custom web design, development and technical SEO in Sydney.";
 

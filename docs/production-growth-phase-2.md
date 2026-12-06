@@ -260,7 +260,7 @@ Every `/api/analytics` and `/api/contact` request in the browser tests was inter
 **Privacy model:**
 
 - **Closed vocabularies:** source, medium and campaign values are mapped to fixed lists; anything outside them is stored as `other` or `unlisted`.
-- **Campaign names:** stored only when listed in `APPROVED_CAMPAIGNS` (`app/lib/analytics-labels.ts`). The list is empty by default.
+- **Campaign names:** stored only when listed in `APPROVED_CAMPAIGNS` (`app/lib/analytics-labels.ts`). Approved since 6 December 2026: `gbp` and `gbp-booking`.
 - **Personal-looking values:** recorded as `redacted`. This covers five or more digits, `@`, spaces, tokens and over-long values.
 - **Referrers:** reduced to the registrable domain. IP and internal hosts become `private`.
 - **Server-side check:** the endpoint re-screens every label against its event's vocabulary.

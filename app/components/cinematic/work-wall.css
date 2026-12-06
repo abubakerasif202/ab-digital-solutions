@@ -91,7 +91,7 @@
   display: block;
   margin-top: 8px;
   overflow: hidden;
-  color: rgba(244, 241, 234, 0.62);
+  color: rgb(244, 241, 234); /* the wall's own opacity dims this; keep 4.5:1 after it */
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 12px;
   letter-spacing: .08em;

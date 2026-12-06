@@ -4,7 +4,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { ArrowIcon } from "../icons";
 import { siteConfig } from "../site-config";
-import { AUTOMATION_SERVICE, BUDGET_OPTIONS, budgetHelp, contactScopedServices, contactScopeNote, contactServiceKeys, contactServices, legacyServiceLabels, UNSURE_SERVICE } from "../contact-options";
+import { readAttribution } from "../lib/enquiry-attribution";
+import { AUTOMATION_SERVICE, BUDGET_OPTIONS, budgetHelp, budgetNote, contactScopedServices, contactScopeNote, contactServiceKeys, contactServices, legacyServiceLabels, UNSURE_SERVICE } from "../contact-options";
 import { trackEnquiryStart, trackEnquirySuccess } from "../lib/contact-analytics";
 
 type FormState = "idle" | "sending" | "success" | "error";
@@ -114,7 +115,13 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
     // Both form variants submit the same services array.
     const fields = Object.fromEntries([...formData.entries()].filter(([key]) => key !== "service"));
     submissionIdRef.current ??= crypto.randomUUID();
-    const payload = { ...fields, services, submissionId: submissionIdRef.current };
+    let attribution = {};
+    try {
+      attribution = readAttribution(window.sessionStorage, navigator as Navigator & { globalPrivacyControl?: boolean });
+    } catch {
+      // Blocked storage must never block an enquiry.
+    }
+    const payload = { ...fields, services, submissionId: submissionIdRef.current, attribution };
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15_000);
 
@@ -244,12 +251,12 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
             <option value="">No budget selected</option>
             {BUDGET_OPTIONS.map((budget) => <option key={budget} value={budget}>{budget}</option>)}
           </select>
-          <p className="form-help" id={BUDGET_HELP_ID}>{budgetHelp}</p>
+          <p className="form-help" id={BUDGET_HELP_ID}>{budgetHelp} {budgetNote}</p>
         </div>
       ) : (
         <fieldset className="form-chips form-budget" aria-describedby={BUDGET_HELP_ID}>
           <legend>Budget <span className="form-optional">(optional)</span></legend>
-          <p className="form-help" id={BUDGET_HELP_ID}>{budgetHelp}</p>
+          <p className="form-help" id={BUDGET_HELP_ID}>{budgetHelp} {budgetNote}</p>
           <div className="form-chip-row">
             {BUDGET_OPTIONS.map((budget) => (
               <label className="form-chip form-chip--mono" key={budget}>

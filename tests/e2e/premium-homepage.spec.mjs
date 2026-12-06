@@ -6,15 +6,19 @@ test("homepage presents the studio offer, founder and selected client work", asy
   await page.goto("/");
   const hero = page.locator(".home-hero");
   await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Website design & development in Sydney.");
-  await expect(hero.getByText("Professional websites from $500 AUD.", { exact: true })).toBeVisible();
+  await expect(hero.getByText("Professional websites from $500 AUD", { exact: true })).toBeVisible();
+  await expect(hero.getByText("Starter websites for small businesses, with tailored solutions for custom websites, e-commerce and advanced business systems.", { exact: true })).toBeVisible();
   await expect(hero.getByRole("link", { name: "Start Your Project" })).toHaveAttribute("href", "#contact");
   await expect(hero.getByRole("link", { name: "Explore Our Work" })).toHaveAttribute("href", "#work");
   const founder = page.getByRole("region", { name: "Founder-led. Real expertise. Real projects." });
   await expect(founder.getByText("Abubakar Asif", { exact: true })).toBeVisible();
   await expect(founder.getByRole("link", { name: "Email the studio" })).toBeVisible();
   const portrait = founder.getByRole("img", { name: "Abubakar Asif in a black suit" });
-  await portrait.scrollIntoViewIfNeeded();
-  await expect.poll(() => portrait.evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+  // An instant scroll: WebKit left the page where it was for scrollIntoViewIfNeeded under smooth scrolling.
+  await expect.poll(() => portrait.evaluate((image) => {
+    image.scrollIntoView({ block: "center", behavior: "instant" });
+    return image.naturalWidth;
+  })).toBeGreaterThan(0);
   expect((await portrait.boundingBox()).height).toBeGreaterThan(100);
   const work = page.getByRole("region", { name: "Selected work" });
   for (const slug of selectedSlugs) {

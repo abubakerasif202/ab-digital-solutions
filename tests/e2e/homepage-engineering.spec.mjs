@@ -91,7 +91,7 @@ test("homepage links to the service detail and preserves enquiry preselection", 
 
 test("homepage metadata identifies the organisation and canonical public URL", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveTitle("Website Design & Development Sydney | AB Web Studio");
+  await expect(page).toHaveTitle("Web Design & Development Sydney | AB Web Studio");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /Sydney/);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://www.abwebstudio.com.au");
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/opengraph-image(?:\?|$)/);

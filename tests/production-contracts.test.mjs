@@ -103,12 +103,12 @@ test("all seven SEO-named services use one registry across the hub and footer", 
 
 test("both enquiry routes and API use exactly the same allowed budget values", async () => {
   assert.deepEqual([...BUDGET_OPTIONS], [
-    "$500\u2013$2,000",
+    "Under $1,000",
+    "$1,000\u2013$2,000",
     "$2,000\u2013$4,000",
     "$4,000\u2013$8,000",
-    "$8,000\u2013$15,000",
-    "$15,000+",
-    "Not sure yet",
+    "$8,000+",
+    "Not sure \u2014 discuss my project",
   ]);
   const [form, home, contact, route] = await Promise.all([
     read("../app/components/ContactForm.tsx"),

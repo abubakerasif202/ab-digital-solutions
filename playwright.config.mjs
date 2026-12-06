@@ -1,4 +1,4 @@
-import { defineConfig } from "@playwright/test";
+import { defineConfig, devices } from "@playwright/test";
 import { existsSync } from "node:fs";
 
 const baseURL = process.env.QA_BASE_URL || "http://127.0.0.1:3100";
@@ -13,6 +13,27 @@ if (/(^|\.)abwebstudio\.com\.au$/i.test(new URL(baseURL).hostname) && process.en
   );
 }
 
+// A device preset does not pick the engine on its own, so every project names it. Chromium's binary and
+// switches must not reach the other engines.
+const chromiumLaunch = {
+  executablePath: process.env.CHROMIUM_PATH || (existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined),
+  args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
+};
+const project = (name, engine, device = {}) => ({
+  name,
+  metadata: { engine },
+  use: { ...device, browserName: engine, launchOptions: engine === "chromium" ? chromiumLaunch : {} },
+});
+const allProjects = [
+  project("chromium", "chromium"),
+  project("firefox", "firefox", devices["Desktop Firefox"]),
+  project("webkit", "webkit", devices["Desktop Safari"]),
+  project("mobile-chromium", "chromium", devices["Pixel 7"]),
+  project("mobile-webkit", "webkit", devices["iPhone 13"]),
+];
+// A plain run stays on desktop Chromium. QA_BROWSERS="all" or a comma list of project names widens it.
+const wanted = (process.env.QA_BROWSERS || "chromium").split(",");
+
 export default defineConfig({
   testDir: "./tests/e2e",
   testMatch: "**/*.spec.mjs",
@@ -24,14 +45,12 @@ export default defineConfig({
   outputDir: process.env.QA_TEST_RESULTS || "test-results/virtual-studio",
   use: {
     baseURL,
-    browserName: "chromium",
+    // Only for a local TLS proxy with a throwaway certificate, so the production CSP can stay as it is.
+    ignoreHTTPSErrors: process.env.QA_IGNORE_HTTPS_ERRORS === "1" && ["localhost", "127.0.0.1"].includes(new URL(baseURL).hostname),
     actionTimeout: 10000,
     navigationTimeout: 30000,
-    launchOptions: {
-      executablePath: process.env.CHROMIUM_PATH || (existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined),
-      args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
-    },
     screenshot: "only-on-failure",
     trace: "retain-on-failure",
   },
+  projects: allProjects.filter(({ name }) => wanted.includes("all") || wanted.includes(name)),
 });
