@@ -52,9 +52,9 @@ const schema = {
 };
 
 const nextSteps = [
-  ["01", "Tell us what you are building", "Share the business, the goal and anything you already have — a site, a brief or just an idea."],
-  ["02", "We come back with a next step", "A practical recommendation for where to start, based on what you told us."],
-  ["03", "Discover, design, build, launch", "A clear path from ambition to launch, with visible progress and clear review points."],
+  ["01", "Your brief", "Share the goals and what you already have. An existing site, a brief or an idea is enough."],
+  ["02", "Our recommendation", "We’ll read your enquiry and suggest where to start."],
+  ["03", "Scope in writing", "If we’re a fit, we’ll set out the deliverables and costs before work begins."],
 ] as const;
 
 export default function ContactPage() {
@@ -78,13 +78,14 @@ export default function ContactPage() {
           <ContactForm titleAs="h2" />
         </EnquirySection>
 
-        <section className="gr-contact-next" aria-labelledby="next-steps-heading">
+        <section className="gr-contact-next paper folio-section" aria-labelledby="next-steps-heading">
           <div className="container">
-            <h2 id="next-steps-heading" className="eyebrow">What happens next</h2>
-            <ol className="gr-contact-steps">
+            <p className="eyebrow folio-chapter">After your enquiry</p>
+            <h2 id="next-steps-heading">What happens <em>next.</em></h2>
+            <ol className="folio-rows" role="list">
               {nextSteps.map(([number, title, copy]) => (
                 <li key={number}>
-                  <span className="gr-number" aria-hidden="true">{number}</span>
+                  <span className="folio-index" aria-hidden="true">{number}</span>
                   <h3>{title}</h3>
                   <p>{copy}</p>
                 </li>
@@ -96,7 +97,7 @@ export default function ContactPage() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
       </main>
       </PageTransition>
-      <SiteFooter currentYear={new Date().getUTCFullYear()} />
+      <SiteFooter currentYear={new Date().getUTCFullYear()} home />
     </>
   );
 }

@@ -4,6 +4,8 @@
 
 `AGENTS.md` (imported above) and `docs/project-requirements.md` are shared with Codex. Put permanent rules there, not here; this section is only for Claude-specific tooling.
 
+For design work, follow [The Sydney Folio](docs/project-requirements.md#2-design-system-the-sydney-folio) in the shared requirements. The Gilt & Ruby prototypes and reports are historical references, not the current site brief.
+
 Stack: Next.js 16 App Router, React 19, Tailwind 4, deployed on Vercel. Read `node_modules/next/dist/docs/` before using framework APIs.
 
 - `/verify` runs lint, typecheck, and tests. `npm run verify` is the full gate.

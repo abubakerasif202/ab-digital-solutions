@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { folio } from "./folio";
 import { siteConfig } from "./site-config";
 
 export default function manifest(): MetadataRoute.Manifest {
@@ -8,8 +9,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: siteConfig.description,
     start_url: "/",
     display: "standalone",
-    background_color: "#070708",
-    theme_color: "#070708",
+    background_color: folio.ink,
+    theme_color: folio.ink,
     icons: [
       {
         src: "/brand/ab-luxury-mark-192.png",

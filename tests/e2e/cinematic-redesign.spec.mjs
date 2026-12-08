@@ -4,7 +4,7 @@ import { mkdir } from "node:fs/promises";
 const evidence = process.env.QA_OUT || "outputs/cinematic-review";
 const routes = ["/", "/work", "/services", "/about", "/contact", "/work/jufaja-homes", "/services/web-design-sydney"];
 for (const width of [320, 375, 390, 768, 1440, 1920]) {
-  test(`cinematic routes preserve layout and SEO at ${width}px`, async ({ page }) => {
+  test(`Folio routes preserve layout and SEO at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: width < 768 ? 844 : 1000 });
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
@@ -21,8 +21,7 @@ for (const width of [320, 375, 390, 768, 1440, 1920]) {
       // A lazy image can expose its fallback src before the browser selects a
       // request. Decode selected sources; viewport-visible images must load too.
       await expect.poll(() => page.locator("img").evaluateAll(async (images) => {
-        // The transformed wall's tiles are clipped by their container. A viewport
-        // rectangle alone can mistake a clipped lazy tile for a visible image.
+        // A viewport rectangle alone can mistake a clipped lazy image for a visible one.
         const visibleImages = await new Promise(resolve => {
           if (images.length === 0) return resolve(new Set());
           const visible = new Set();
@@ -61,7 +60,7 @@ for (const width of [320, 375, 390, 768, 1440, 1920]) {
       }), { message: `${route}: selected images decode and visible images load` }).toEqual([]);
       if (route === "/") {
         await page.locator("#work-heading").scrollIntoViewIfNeeded();
-        await expect(page.locator("#hero-heading")).toHaveText("Website design & development in Sydney.");
+        await expect(page.locator("#hero-heading")).toHaveText("Designed to be remembered.");
         const contrast = await page.locator("#work-heading").evaluate((element) => {
           const rgb = value => value.match(/[\d.]+/g).slice(0, 3).map(Number);
           const luminance = channels => channels.map(channel => {
@@ -87,12 +86,12 @@ for (const width of [320, 375, 390, 768, 1440, 1920]) {
   });
 }
 
-test("the project wall moves, supports keyboard pause and respects live reduced motion", async ({ page }) => {
+test("the ticker supports keyboard pause and respects live reduced motion", async ({ page }) => {
   await page.goto("/");
-  const column = page.locator(".work-wall-column").first();
-  const pause = page.getByRole("button", { name: "Pause project wall" });
+  const column = page.locator(".folio-ticker-track");
+  const pause = page.getByRole("button", { name: "Pause ticker" });
   await expect(column).toHaveCSS("animation-play-state", "running");
-  await expect(column).toHaveCSS("animation-name", "work-wall-rise");
+  await expect(column).toHaveCSS("animation-name", "folio-marquee");
   await pause.focus();
   await pause.press("Space");
   await expect(pause).toBeFocused();
@@ -103,7 +102,7 @@ test("the project wall moves, supports keyboard pause and respects live reduced 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(column).toHaveCSS("animation-name", "none");
   await expect(pause).toBeHidden();
-  await page.getByRole("link", { name: "Explore Our Work", exact: true }).click();
+  await page.getByRole("link", { name: "Explore our work", exact: true }).click();
   await expect(page).toHaveURL(/#work$/);
 });
 
@@ -123,7 +122,7 @@ test("mobile menu preserves keyboard focus and homepage enquiries retain submiss
     expect(route.request().postDataJSON().services).toContain("Website design & development");
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
   });
-  await page.locator(".home-hero").getByRole("link", { name: "Start Your Project" }).click();
+  await page.locator(".folio-hero").getByRole("link", { name: "Start a project" }).click();
   await expect(page).toHaveURL(/#contact$/);
   await expect(page.locator('input[name="service"]:checked')).toHaveCount(0);
   await page.getByRole("checkbox", { name: "Website", exact: true }).check();

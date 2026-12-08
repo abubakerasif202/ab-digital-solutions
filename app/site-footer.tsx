@@ -1,101 +1,59 @@
-import { ABBrandImage } from "./components/brand/ABBrandImage";
 import Link from "next/link";
-import { siteConfig } from "./site-config";
-import { projects } from "./project-data";
-import { servicePages } from "./services/service-data";
+import { ABBrandImage } from "./components/brand/ABBrandImage";
+import { ArrowIcon } from "./icons";
 import { allLandingPages, landingPath } from "./services/landing-data";
-import { MessageCircle } from "lucide-react";
-import { ArrowIcon, Glyph } from "./icons";
+import { servicePages } from "./services/service-data";
+import { siteConfig } from "./site-config";
 
 const studioLinks = [
-  ["/work", "Work"],
-  ["/services", "Services"],
-  ["/studio", "Virtual Studio"],
-  ["/#process", "Process"],
-  ["/about", "About"],
-  ["/contact", "Contact"],
+  ["/work", "Work"], ["/services", "Services"], ["/studio", "Virtual Studio"],
+  ["/#process", "Process"], ["/about", "About"], ["/contact", "Contact"],
 ] as const;
-
-// Lucide 1.x ships no brand glyphs, so profiles are plain text links; WhatsApp uses a generic chat icon.
 const whatsappHref = `https://wa.me/${siteConfig.phoneInternational.replace("+", "")}`;
-const profileLinks = [
-  ["LinkedIn", siteConfig.social.linkedin],
-  ["GitHub", siteConfig.social.github],
-  ["Facebook", siteConfig.social.facebook],
-  ["Instagram", siteConfig.social.instagram],
-].filter((entry): entry is [string, string] => Boolean(entry[1]));
+const profiles = [
+  ["LinkedIn", siteConfig.social.linkedin], ["GitHub", siteConfig.social.github],
+  ["Facebook", siteConfig.social.facebook], ["Instagram", siteConfig.social.instagram],
+] as const;
 
 export function SiteFooter({ currentYear, home = false }: { currentYear: number; home?: boolean }) {
   return (
-    <footer className={`site-footer studio-footer${home ? " studio-footer--home" : ""}`}>
-      <div className="studio-shell studio-footer-main">
+    <footer className="site-footer folio-grain">
+      {!home && <div className="container footer-invitation">
+        <div><p className="eyebrow folio-chapter">A conversation</p><h2>Have something <em>in mind?</em></h2></div>
+        <Link className="button button-primary" href="/contact" prefetch={false} data-magnetic>Start a project <ArrowIcon /></Link>
+      </div>}
+      <div className="container studio-footer-main">
         <div className="studio-footer-brand">
-          <Link className="brand" href="/" aria-label="AB Web Studio home">
-            <ABBrandImage decorative />
-          </Link>
-          <p>{siteConfig.description}</p>
-          <Link className="footer-contact-cta button button-ghost" href="/contact">
-            Discuss your idea <ArrowIcon direction="right" />
-          </Link>
+          <Link className="brand" href="/" aria-label="AB Web Studio home" prefetch={false}><ABBrandImage decorative /></Link>
+          <p>Independent web design and development. Sydney, Australia.</p>
         </div>
-
         <nav className="studio-footer-col" aria-label="Footer studio navigation">
-          <h2>Studio</h2>
-          <ul>
-            {studioLinks.filter(([href]) => !home || !["/work", "/services", "/contact"].includes(href)).map(([href, label]) => (
-              <li key={href}><Link href={href} prefetch={home ? false : undefined}>{label}</Link></li>
-            ))}
+          <h2>Index</h2>
+          <ul role="list">{studioLinks.map(([href, label]) => <li key={href}><Link href={href} prefetch={false}>{label}</Link></li>)}</ul>
+        </nav>
+        <nav className="studio-footer-col" aria-label="Footer services">
+          <h2>Practice</h2>
+          <ul role="list">
+            {servicePages.map((service) => <li key={service.slug}><Link href={`/services/${service.slug}`} prefetch={false}>{service.title}</Link></li>)}
+            {allLandingPages.map((page) => <li key={page.slug}><Link href={landingPath(page)} prefetch={false}>{page.title}</Link></li>)}
           </ul>
         </nav>
-
-        <nav className="studio-footer-col studio-footer-col--services" aria-label="Footer services">
-          <h2>Services</h2>
-          <ul>
-            {servicePages.map((service) => (
-              <li key={service.slug}><Link href={`/services/${service.slug}`} prefetch={home ? false : undefined}>{service.title}</Link></li>
-            ))}
-            {allLandingPages.map((page) => (
-              <li key={page.slug}><Link href={landingPath(page)} prefetch={false}>{page.title}</Link></li>
-            ))}
-          </ul>
-        </nav>
-
-        {home && (
-          <nav className="studio-footer-col" aria-label="Footer work">
-            <h2>Work</h2>
-            <ul>
-              {projects.slice(0, 3).map(project => (
-                <li key={project.slug}><Link href={`/work/${project.slug}`} prefetch={false}>{"titleName" in project ? project.titleName : project.name}</Link></li>
-              ))}
-            </ul>
-          </nav>
-        )}
-
         <div className="studio-footer-col">
-          <h2>{home ? "Contact & socials" : "Contact"}</h2>
-          <ul>
-            <li><a className="studio-footer-strong" href={`tel:${siteConfig.phoneInternational}`}>{siteConfig.phoneDisplay}</a></li>
-            <li><a className="studio-footer-strong studio-footer-email" href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a></li>
-            <li><a className="studio-footer-social" href={whatsappHref} target="_blank" rel="noopener noreferrer" aria-label="Message AB Web Studio on WhatsApp (opens in a new tab)"><Glyph icon={MessageCircle} size={16} /> WhatsApp</a></li>
-            <li><span>{siteConfig.location}</span></li>
-            <li>
-              <ul className="studio-footer-profiles" aria-label="AB Web Studio profiles">
-                {profileLinks.map(([label, href]) => (
-                  <li key={label}><a href={href} target="_blank" rel="noopener noreferrer" aria-label={`${label} (opens in a new tab)`}>{label}</a></li>
-                ))}
-              </ul>
-            </li>
-            {!home && <li><a href={siteConfig.url}>abwebstudio.com.au</a></li>}
+          <h2>Correspondence</h2>
+          <ul role="list">
+            <li><a className="studio-footer-strong" href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a></li>
+            <li><a href={`tel:${siteConfig.phoneInternational}`}>{siteConfig.phoneDisplay}</a></li>
+            <li><a href={whatsappHref} target="_blank" rel="noopener noreferrer">WhatsApp <ArrowIcon /><span className="sr-only"> (opens in a new tab)</span></a></li>
+          </ul>
+          <ul className="studio-footer-profiles" aria-label="AB Web Studio profiles" role="list">
+            {profiles.map(([label, href]) => <li key={label}><a href={href} target="_blank" rel="noopener noreferrer">{label}<span className="sr-only"> (opens in a new tab)</span></a></li>)}
           </ul>
         </div>
       </div>
-
-      <div className="studio-shell studio-footer-legal">
-        <p>© {currentYear} AB Web Studio. All rights reserved.</p>
-        <p className="studio-footer-legal-links">
-          <Link href="/privacy">Privacy</Link>
-          <a className="footer-top-link" href="#top">Back to top <ArrowIcon direction="up" /></a>
-        </p>
+      <div className="container studio-footer-legal">
+        <p>© {currentYear} AB Web Studio</p>
+        <p>Designed and built by Abubakar Asif.</p>
+        <p className="studio-footer-legal-links"><Link href="/privacy" prefetch={false}>Privacy</Link><a href="#top">Back to top <ArrowIcon direction="up" /></a></p>
       </div>
     </footer>
   );

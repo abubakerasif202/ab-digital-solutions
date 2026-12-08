@@ -4,15 +4,15 @@ const selectedSlugs = ["hf-removals-adelaide", "zq-removals", "mrk-removals-adel
 
 test("homepage presents the studio offer, founder and selected client work", async ({ page }) => {
   await page.goto("/");
-  const hero = page.locator(".home-hero");
-  await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Website design & development in Sydney.");
+  const hero = page.locator(".folio-hero");
+  await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Designed to be remembered.");
   await expect(hero.getByText("Professional websites from $500 AUD", { exact: true })).toBeVisible();
-  await expect(hero.getByText("Starter websites for small businesses, with tailored solutions for custom websites, e-commerce and advanced business systems.", { exact: true })).toBeVisible();
-  await expect(hero.getByRole("link", { name: "Start Your Project" })).toHaveAttribute("href", "#contact");
-  await expect(hero.getByRole("link", { name: "Explore Our Work" })).toHaveAttribute("href", "#work");
-  const founder = page.getByRole("region", { name: "Founder-led. Real expertise. Real projects." });
+  await expect(page.locator("#services").getByText("Starter websites for small businesses, with tailored solutions for custom websites, e-commerce and advanced business systems.", { exact: true })).toBeVisible();
+  await expect(hero.getByRole("link", { name: "Start a project" })).toHaveAttribute("href", "#contact");
+  await expect(hero.getByRole("link", { name: "Explore our work" })).toHaveAttribute("href", "#work");
+  const founder = page.locator("#about");
   await expect(founder.getByText("Abubakar Asif", { exact: true })).toBeVisible();
-  await expect(founder.getByRole("link", { name: "Email the studio" })).toBeVisible();
+  await expect(founder.getByRole("link", { name: "Meet the studio" })).toHaveAttribute("href", "/about");
   const portrait = founder.getByRole("img", { name: "Abubakar Asif in a black suit" });
   // An instant scroll: WebKit left the page where it was for scrollIntoViewIfNeeded under smooth scrolling.
   await expect.poll(() => portrait.evaluate((image) => {
@@ -20,7 +20,7 @@ test("homepage presents the studio offer, founder and selected client work", asy
     return image.naturalWidth;
   })).toBeGreaterThan(0);
   expect((await portrait.boundingBox()).height).toBeGreaterThan(100);
-  const work = page.getByRole("region", { name: "Selected work" });
+  const work = page.locator("#work");
   for (const slug of selectedSlugs) {
     await expect(work.locator(`a[href="/work/${slug}"]`)).toHaveCount(1);
   }
@@ -31,7 +31,7 @@ for (const slug of selectedSlugs) {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(`/work/${slug}`);
-    await expect(page.getByRole("heading", { name: "Business challenge" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "The brief" })).toBeVisible();
     const mobile = page.locator('.gr-cs-gallery img[src*="-mobile.webp"]');
     await mobile.scrollIntoViewIfNeeded();
     await expect.poll(() => mobile.evaluate(image => image.naturalWidth)).toBeGreaterThan(0);

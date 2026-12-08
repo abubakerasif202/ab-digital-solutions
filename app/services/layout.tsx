@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
-import "../styles/cinematic-interiors.css";
-import "../interior-compositions.css";
-import "../styles/service-landing.css";
+import "../styles/folio-services.css";
 
 export default function ServicesLayout({ children }: { children: ReactNode }) {
   return children;

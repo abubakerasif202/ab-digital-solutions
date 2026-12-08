@@ -1,14 +1,11 @@
 import Link from "next/link";
 import { SectionEyebrow } from "./SectionEyebrow";
+import { Reveal } from "./motion/Reveal";
 import { ArrowIcon } from "../icons";
-import { projects, type Project } from "../project-data";
-import { ProjectArtwork } from "../project-artwork";
+import { findProject, projects } from "../project-data";
+import { ProjectArtwork, projectArtworkRatio } from "../project-artwork";
 
-type Outcome = { problem: string; built: string; result: string };
-type FeaturedWork = { slug: string; category: string; outcome?: Outcome };
-
-// The first three show three different outcomes: quote enquiries, booking journeys and internal software.
-const featured: readonly FeaturedWork[] = [
+const featured: readonly { slug: string; category: string; outcome?: { problem: string; built: string; result: string } }[] = [
   {
     slug: "mrk-removals-adelaide",
     category: "Quote enquiries",
@@ -44,40 +41,40 @@ const featured: readonly FeaturedWork[] = [
 
 export function PortfolioSection() {
   return (
-    <section className="home-work" id="work" aria-labelledby="work-heading" tabIndex={-1}>
-      <div className="cinema-shell">
-        <header className="home-work-head">
-          <div><SectionEyebrow section="work" /><h2 id="work-heading">Selected work</h2></div>
-          <Link className="cinema-link" href="/work" prefetch={false}>Explore all {projects.length} projects <ArrowIcon /></Link>
+    <section className="home-work paper folio-section" id="work" aria-labelledby="work-heading" tabIndex={-1}>
+      <div className="container">
+        <header className="folio-chapter-head">
+          <div className="folio-heading"><SectionEyebrow section="work" /><h2 id="work-heading">Selected <em>work.</em></h2></div>
+          <Link className="text-link" href="/work" prefetch={false}>Explore all {projects.length} projects <ArrowIcon /></Link>
         </header>
-        <div className="home-work-scroll" role="group" aria-labelledby="work-heading">
-          <ul className="home-work-grid" role="list">
-            {featured.map(({ slug, category, outcome }, index) => {
-              const project: Project | undefined = projects.find((item) => item.slug === slug);
-              if (!project) throw new Error(`Unknown featured project: ${slug}`);
-              const title = project.titleName ?? project.name;
-              return (
-                <li key={slug} className="home-work-card">
-                  <article>
-                    <Link className="home-work-card-link" href={`/work/${project.slug}`} prefetch={false} aria-labelledby={`featured-${slug}-title featured-${slug}-action`}>
-                      <div className="home-work-image">
-                        <ProjectArtwork project={project} sizes={index === 0
-                          ? "(max-width: 767px) 77vw, (max-width: 1660px) 55vw, 912px"
-                          : "(max-width: 767px) 77vw, (max-width: 1660px) 31vw, 495px"} />
+        <ul className="home-work-grid folio-grid" role="list">
+          {featured.map(({ slug, category, outcome }, index) => {
+            const project = findProject(slug);
+            if (!project) throw new Error(`Unknown featured project: ${slug}`);
+            return (
+              <li key={slug} className="home-work-card">
+                <Reveal>
+                  <Link className="home-work-card-link" href={`/work/${project.slug}`} prefetch={false} aria-labelledby={`selected-${slug} selected-action-${slug}`}>
+                    <div className="home-work-image" style={{ aspectRatio: projectArtworkRatio(project) }}>
+                      <ProjectArtwork project={project} sizes={`(max-width: 720px) 90vw, ${index === 0 || index === 3 ? "55vw" : "32vw"}`} />
+                      <span className="folio-work-open" aria-hidden="true"><ArrowIcon /></span>
+                    </div>
+                    <div className="home-work-caption">
+                      <span className="folio-index" aria-hidden="true">0{index + 1}</span>
+                      <div>
+                        <p className="eyebrow">{category}</p>
+                        <h3 id={`selected-${slug}`}>{project.titleName ?? project.name}</h3>
+                        {outcome && <p className="home-work-outcome">{outcome.problem} {outcome.built} {outcome.result}</p>}
+                        <span className="home-work-action" id={`selected-action-${slug}`}>View case study</span>
                       </div>
-                      <div className="home-work-copy">
-                        <p className="cinema-label">{category}</p>
-                        <h3 id={`featured-${slug}-title`}>{title}</h3>
-                        <p>{outcome ? `${outcome.problem} ${outcome.built} ${outcome.result}` : project.description}</p>
-                        <span className="cinema-link" id={`featured-${slug}-action`}>View case study <ArrowIcon /></span>
-                      </div>
-                    </Link>
-                  </article>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+                      <ArrowIcon />
+                    </div>
+                  </Link>
+                </Reveal>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );

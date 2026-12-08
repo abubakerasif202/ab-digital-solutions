@@ -4,8 +4,8 @@ test("hero work anchor focuses Selected work below the sticky header", async ({ 
   await page.setViewportSize({ width: 1150, height: 631 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const work = page.getByRole("region", { name: "Selected work" });
-  const action = page.getByRole("link", { name: "Explore Our Work" });
+  const work = page.locator("#work");
+  const action = page.getByRole("link", { name: "Explore our work" });
   await expect(action).toBeInViewport({ ratio: 1 });
   await action.focus();
   await action.press("Enter");
@@ -13,7 +13,7 @@ test("hero work anchor focuses Selected work below the sticky header", async ({ 
   await expect.poll(() => work.evaluate((section) => {
     const header = document.querySelector(".site-header").getBoundingClientRect();
     const top = section.querySelector("h2").getBoundingClientRect().top;
-    return top >= header.bottom && top - header.bottom <= 90;
+    return top >= header.bottom && top - header.bottom <= 160;
   })).toBe(true);
 });
 
@@ -29,7 +29,7 @@ test("all featured work and both studio entries reach their destinations", async
     [/ZQ Removals.*View case study/, "/work/zq-removals"],
     [/Explore all \d+ projects/, "/work"],
     ["Enter the Virtual Studio", "/studio"],
-    ["Explore the studio without 3D", "/studio#studio-content"],
+    ["Explore without 3D", "/studio#studio-content"],
   ];
   for (const [name, path] of links) {
     await page.goto("/");
@@ -40,31 +40,29 @@ test("all featured work and both studio entries reach their destinations", async
   }
 });
 
-test("hero keeps the project wall secondary, pausable and silent to assistive technology", async ({ page }) => {
+test("the harbour effect is decorative, with a separate accessible ticker control", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  const hero = page.locator(".home-hero");
-  const wall = page.locator(".work-wall");
-  const column = page.locator(".work-wall-column").first();
+  const hero = page.locator(".folio-hero");
+  const plate = hero.locator(".harbour-plate");
+  const track = page.locator(".folio-ticker-track");
 
   // The decorative wall and the duplicate ticker copy add no tab stops and no announcements.
-  await expect(page.locator("#work-wall-track")).toHaveAttribute("aria-hidden", "true");
-  expect(await wall.locator("a, button, input, [tabindex]").count()).toBe(0);
-  await expect(page.locator(".ruby-service-ticker-group").nth(1)).toHaveAttribute("aria-hidden", "true");
-  expect(Number(await wall.evaluate(node => getComputedStyle(node).opacity))).toBeLessThan(0.7);
+  await expect(plate.locator(".harbour-optics")).toHaveAttribute("aria-hidden", "true");
+  expect(await plate.locator("a, button, input, [tabindex]").count()).toBe(0);
+  await expect(page.locator(".folio-ticker-group").nth(1)).toHaveAttribute("aria-hidden", "true");
 
-  // No thumbnail previews compete with the copy; a founder line and one concrete example sit by the CTA.
-  await expect(page.locator(".hero-project-inspector, .ruby-proof ul")).toHaveCount(0);
-  await expect(hero.locator(".hero-founder-line")).toContainText("Abubakar Asif");
-  await expect(hero.getByRole("link", { name: "MRK Removals Adelaide", exact: true })).toHaveAttribute("href", "/work/mrk-removals-adelaide");
+  await expect(hero.locator("figure")).toHaveCount(1);
+  await expect(hero.getByRole("link", { name: "Explore our work" })).toHaveAttribute("href", "#work");
 
-  const pause = page.getByRole("button", { name: "Pause project wall" });
-  await expect(column).toHaveCSS("animation-play-state", "running");
+  const pause = page.getByRole("button", { name: "Pause ticker" });
+  await expect(track).toHaveCSS("animation-play-state", "running");
   await pause.click();
   await expect(pause).toHaveAttribute("aria-pressed", "true");
-  await expect(column).toHaveCSS("animation-play-state", "paused");
+  await expect(track).toHaveCSS("animation-play-state", "paused");
 
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(column).toHaveCSS("animation-name", "none");
+  await expect(track).toHaveCSS("animation-name", "none");
+  await expect(plate.locator("canvas")).toHaveCount(0);
   await expect(pause).toBeHidden();
 });

@@ -1,5 +1,7 @@
 # OpenDesign luxury homepage — review and staged integration plan
 
+> Historical plan for the isolated prototype. Current website design work follows [The Sydney Folio](project-requirements.md#2-design-system-the-sydney-folio).
+
 Branch: `feat/opendesign-homepage-integration` (worktree, based on `feat/sprint-ux-seo-content` @ `6b8e76d`).
 Status: **nothing is merged, committed or deployed.** The live homepage (`/`), the 3D studio, SEO, forms and deployment config are untouched.
 

@@ -400,6 +400,7 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
       </div>}
       {!showEntrance && <div className={styles.stageTop}><span className={styles.edition}>AB / THE VIRTUAL STUDIO</span><Link prefetch={false} href="/" className={styles.smallButton}>Back to website <StudioArrow /></Link></div>}
       {showEntrance ? <div className={styles.entry}>
+        <p className={`${styles.kicker} folio-chapter`}>An architectural tour / Sydney</p>
         <h1>The Virtual <em>Studio</em></h1>
         <p>{state.mode === "failed" ? "3D could not load on this device. The studio’s projects, services and enquiry links are still available." : (state.still ? "Pick a room below to see its details, or switch to the 3D view." : "Visit our reception and portfolio gallery, or browse the work and services directly.")}</p>
         {<button ref={enterButton} type="button" className={styles.primary} onClick={() => enter(state.still)}>{state.mode === "failed" ? "Try 3D again" : state.still ? "Switch to 3D view" : "Enter the Studio"} <StudioArrow /></button>}

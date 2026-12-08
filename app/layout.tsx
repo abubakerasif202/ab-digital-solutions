@@ -1,34 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, IBM_Plex_Mono, Instrument_Serif, Schibsted_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { AnchorSettle } from "./components/AnchorSettle";
 import { AttributionCapture } from "./components/AttributionCapture";
-
-
 import { PointerFX } from "./components/PointerFX";
+import { folio } from "./folio";
 import { siteConfig } from "./site-config";
 import { servicePages } from "./services/service-data";
 import { WebVitals } from "./web-vitals";
-import "./styles/ruby-palette.css";
 import "./globals.css";
-import "./studio.css";
 import "./motion.css";
-import "./intro.css";
-import "./editorial.css";
-import "./gilt-ruby.css";
-import "./compositions.css";
-import "./studio-premium.css";
-import "./studio-pages.css";
-import "./gilt-ruby-stage.css";
-import "./premium-dev.css";
-// The studio system states the final word on tokens, chrome and shared sections.
-import "./styles/studio-system.css";
-import "./styles/studio-sections.css";
-import "./styles/studio-harmony.css";
-import "./styles/brand-film.css";
-import "./styles/cinematic-shared.css";
-import "./styles/ruby-shared.css";
-import "./styles/studio-identity.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -90,7 +71,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#070708",
+  themeColor: folio.ink,
   colorScheme: "dark",
 };
 
@@ -157,50 +138,27 @@ const structuredData = {
   ],
 };
 
-// Gilt & Ruby type system: a didone for display (it echoes the hairline/thick
-// strokes of the AB monogram), a grotesk for interface and body copy, and a
-// mono for micro labels and indices.
-const sansFont = Schibsted_Grotesk({
-  subsets: ["latin"],
+const sansFont = localFont({
+  src: "./fonts/schibsted-grotesk.woff2",
+  weight: "400 700",
   display: "swap",
-  preload: false,
   variable: "--font-sans",
 });
 
-// Display grotesque for headlines. The optical-size axis keeps it tight in the
-// oversized hero and open in small card titles.
-const displayFont = Bricolage_Grotesque({
-  subsets: ["latin"],
-  axes: ["opsz"],
+const displayFont = localFont({
+  src: [
+    { path: "./fonts/instrument-serif.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/instrument-serif-italic.woff2", weight: "400", style: "italic" },
+  ],
+  adjustFontFallback: "Times New Roman",
   display: "swap",
   variable: "--font-display",
 });
 
-// Italic serif reserved for short accent phrases (<em>) inside headlines.
-const accentFont = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["italic"],
-  preload: false,
-  display: "swap",
-  variable: "--font-accent",
-});
-
-// Labels only: two weights, never on the critical path.
-const monoFont = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  preload: false,
-  display: "swap",
-  variable: "--font-mono",
-});
-
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-AU" data-scroll-behavior="smooth" className={`${sansFont.variable} ${displayFont.variable} ${accentFont.variable} ${monoFont.variable}`}>
-      <body className="after-hours ruby-cinematic">
-
-
+    <html lang="en-AU" data-scroll-behavior="smooth" className={`${sansFont.variable} ${displayFont.variable}`}>
+      <body id="top">
         <WebVitals />
         <AttributionCapture />
         <AnchorSettle />

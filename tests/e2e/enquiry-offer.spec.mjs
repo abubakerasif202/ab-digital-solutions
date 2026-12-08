@@ -70,7 +70,7 @@ test("legacy and new AI automation links preselect the AI automation option", as
 test("Services page leads to the AI automation workflow and its enquiry option", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/services");
-  await page.getByRole("link", { name: /AI Automation & Business Systems: see an example workflow/ }).click();
+  await page.getByRole("link", { name: "See an example automation workflow" }).click();
   const section = page.locator("#ai-automation");
   await expect(section.getByRole("heading", { name: "AI Automation & Business Systems" })).toBeInViewport();
   await expect(section.getByText("Example workflow", { exact: true })).toBeVisible();
@@ -99,7 +99,7 @@ for (const { slug, viewport, activate } of caseStudies) {
     const related = await page.getByRole("link", { name: /^Related service/ }).getAttribute("href");
     const serviceSlug = related.replace("/services/", "");
     const expectedHref = `/contact?service=${serviceSlug}`;
-    const quotes = page.getByRole("link", { name: /Get a Website Quote/ });
+    const quotes = page.locator("main").getByRole("link", { name: "Request a quote", exact: true });
     await expect(quotes).toHaveCount(2);
     for (const quote of await quotes.all()) await expect(quote).toHaveAttribute("href", expectedHref);
 

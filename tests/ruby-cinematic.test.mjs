@@ -4,27 +4,27 @@ import test from "node:test";
 import { wallColumns } from "../app/components/cinematic/work-wall-layout.ts";
 const source = path => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
-test("ruby homepage keeps the founder chapter separate from the Virtual Studio", async () => {
+test("Folio homepage keeps the founder chapter separate from the Virtual Studio", async () => {
   const home = await source("app/agency-home.tsx");
-  for (const chapter of ["home-hero", "ruby-services", "ruby-contact"]) assert.ok(home.includes(chapter));
+  for (const chapter of ["folio-hero", 'id="services"', 'id="contact"']) assert.ok(home.includes(chapter));
   assert.ok(home.includes("<PortfolioSection />"));
-  assert.ok(home.includes("<HeroWorkWall />"));
+  assert.ok(home.includes("<HarbourPlate />"));
   assert.ok(home.includes("<ProcessSection />"));
   assert.ok(!home.includes("<BrandFilmSection />"));
   assert.doesNotMatch(home, /<RubyMotion|<CinematicMedia/);
-  assert.ok(home.includes("<em>in Sydney.</em>"));
+  assert.ok(home.includes("Website design and development in Sydney."));
   assert.ok(home.indexOf("<StudioAbout ") > home.indexOf("<ProcessSection />"));
-  assert.ok(home.indexOf("<StudioAbout ") < home.indexOf("<HomeStudioFeature />"));
+  assert.ok(home.indexOf("<HomeStudioFeature />") < home.indexOf("<StudioAbout "));
   assert.ok(home.indexOf("<PortfolioSection />") < home.indexOf('id="services"'));
   assert.doesNotMatch(home, /cinema-film-drawer|Original AI-generated harbour study|<LogoReveal|VirtualStudioPreview|processSteps/);
 });
 
-test("studio identity layer loads last with AA-safe ruby actions and serif-only accents", async () => {
-  const [identity, layout] = await Promise.all([source("app/styles/studio-identity.css"), source("app/layout.tsx")]);
+test("the shared Folio base loads before motion and shares filled-action tokens", async () => {
+  const [identity, layout] = await Promise.all([source("app/globals.css"), source("app/layout.tsx")]);
   const imports = [...layout.matchAll(/^import "\.\/(?:styles\/)?[^"]+\.css";$/gm)].map((match) => match[0]);
-  assert.equal(imports.at(-1), 'import "./styles/studio-identity.css";');
-  assert.match(identity, /background: var\(--ruby\);\s*color: var\(--ruby-on\);/);
-  assert.match(identity, /\) em \{\s*font-family: var\(--accent-serif\) !important;\s*font-style: italic;/);
+  assert.deepEqual(imports, ['import "./globals.css";', 'import "./motion.css";']);
+  assert.match(identity, /background: var\(--solid\);\s*color: var\(--on-solid\);/);
+  assert.match(identity, /\) em,[^}]*var\(--font-display\)[^}]*font-style: italic;/);
 });
 
 test("shared About chapter uses the supplied founder portrait", async () => {
@@ -53,18 +53,14 @@ test("hero work wall shows every real case study, decoratively, with a working p
   assert.equal(columns.flat().length, 7, "every case study appears exactly once per copy");
 });
 
-test("ruby palette and progressive motion have an explicit reduced-motion fallback", async () => {
-  const [styles, motion, layout, kinetic, shared, home] = await Promise.all([source("app/styles/ruby-cinematic.css"), source("app/components/cinematic/RubyMotion.tsx"), source("app/layout.tsx"), source("app/styles/ruby-kinetic.css"), source("app/styles/ruby-shared.css"), source("app/page.tsx")]);
-  // Preserve the near-black and gilt surfaces while using the shared ruby tokens.
-  for (const color of ["#0a0908", "var(--ruby)", "var(--ruby-deep)", "var(--gold-text-dark)"]) assert.ok((styles + shared).toLowerCase().includes(color), color);
-  for (const retired of ["#e32655", "#9b1535", "#e5c59a"]) assert.ok(!styles.toLowerCase().includes(retired), retired);
-  assert.ok(styles.includes("prefers-reduced-motion: reduce"));
-  assert.ok(kinetic.includes("@supports (animation-timeline: view())"));
-  assert.ok(motion.includes("cancelAnimationFrame"));
-  assert.ok(motion.includes("removeEventListener"));
-  assert.ok(motion.includes("prefers-reduced-motion: reduce"));
-  assert.ok(layout.indexOf('"./styles/ruby-shared.css"') > layout.indexOf('"./styles/cinematic-shared.css"'));
-  assert.ok(home.indexOf('"./styles/ruby-cinematic.css"') > home.indexOf('"./styles/cinematic.css"'));
+test("Folio motion stops and releases the optional canvas when reduced motion is requested", async () => {
+  const [styles, plate, scene, motion] = await Promise.all([source("app/styles/folio-home.css"), source("app/components/folio/HarbourPlate.tsx"), source("app/components/folio/harbour-scene.ts"), source("app/motion.css")]);
+  assert.match(styles, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.brand-intro[^}]*display: none/);
+  assert.match(motion, /@media \(prefers-reduced-motion: no-preference\)[\s\S]*?\.folio-arrival/);
+  assert.match(plate, /motion\.addEventListener\("change", reconcile\)/);
+  assert.match(plate, /if \(!permitted\(\)\) \{\s*scene\?\.dispose\(\)/);
+  assert.match(scene, /cancelAnimationFrame/);
+  assert.match(scene, /removeEventListener/);
 });
 
 test("V3 mounts documented real-footage derivatives instead of the archived AI study", async () => {

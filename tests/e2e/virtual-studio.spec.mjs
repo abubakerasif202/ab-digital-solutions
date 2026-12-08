@@ -19,6 +19,9 @@ async function intercept(page) {
 }
 async function enter(page) {
   await page.getByRole("button", { name: "Enter the Studio", exact: true }).click();
+  await finishEntry(page);
+}
+async function finishEntry(page) {
   await expect(mode(page)).toHaveAttribute("data-mode", /arrival|intro|explore/, { timeout: 30000 });
   const skip = page.getByRole("button", { name: "Skip intro", exact: true });
   if (await skip.isVisible()) await page.keyboard.press("Escape");
@@ -163,7 +166,7 @@ test("server HTML works without JavaScript; homepage preview loads no model", as
   await staticPage.screenshot({ path: `${output}/390-no-javascript.png`, fullPage: true });
   expect(await staticPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true); await context.close();
   const models = []; page.on("request", (request) => { if (/\.glb/.test(request.url())) models.push(request.url()); });
-  await page.goto("/"); await expect(page.getByRole("heading", { name: "Website design & development in Sydney." })).toBeAttached();
+  await page.goto("/"); await expect(page.getByRole("heading", { name: "Designed to be remembered." })).toBeAttached();
   await expect(page.getByRole("link", { name: "Virtual Studio", exact: true }).first()).toHaveAttribute("href", "/studio"); expect(models).toEqual([]);
 });
 
@@ -261,7 +264,8 @@ test("quote journey preserves form validation, successful submission and recover
   await expect(page.locator("#full-name")).toHaveValue("Studio local QA");
   response = { status: 200, body: { ok: true } };
   await page.getByRole("button", { name: "Send project enquiry" }).click();
-  await expect(page.locator(".form-status")).toContainText("your enquiry has been sent");
+  await expect(page.getByRole("form", { name: "Project enquiry" }).getByRole("status")).toContainText("Enquiry received");
+  await expect(page.locator("#full-name")).toHaveValue("");
   expect(payloads).toHaveLength(2);
   expect(payloads[0].services).toEqual(["Website design & development"]);
   expect(payloads[1].submissionId).toBe(payloads[0].submissionId);
@@ -289,7 +293,8 @@ test("retry recovers a failed model request and repeated entry has clean teardow
   await expect(mode(page)).toHaveAttribute("data-mode", "failed", { timeout: 25000 });
   blocked = false; errors.length = 0;
   await page.getByRole("button", { name: "Try 3D again" }).click();
-  await expect(mode(page)).toHaveAttribute("data-mode", /intro|explore/, { timeout: 25000 });
+  await finishEntry(page);
+  await expect(page.locator("canvas")).toHaveCount(1);
   await openOptions(page); await page.getByRole("button", { name: "Still view", exact: true }).click();
   await expect(page.locator("canvas")).toHaveCount(0); await page.waitForTimeout(800);
   await openOptions(page); await page.getByRole("button", { name: "3D view", exact: true }).click();
@@ -591,16 +596,23 @@ test("production audit: desktop gallery hands wheel scrolling back to the page",
   await space(page, "Portfolio gallery");
   await mode(page).evaluate((el) => el.scrollIntoView({ block: "start", behavior: "instant" }));
   const panel = page.locator("aside[aria-labelledby='studio-panel-heading']");
-  const baseline = await panel.evaluate((el) => {
-    const maxScroll = el.scrollHeight - el.clientHeight;
-    el.scrollTop = maxScroll;
-    return { maxScroll, pageY: window.scrollY };
-  });
-  expect(baseline.maxScroll).toBeGreaterThan(0);
+  const baseline = await panel.evaluate((el) => ({
+    remaining: el.scrollHeight - el.clientHeight - el.scrollTop,
+    pageY: window.scrollY,
+  }));
+  expect(baseline.remaining).toBeGreaterThan(0);
   const box = await panel.boundingBox();
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.wheel(0, 380);
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(baseline.pageY);
+  await page.mouse.move(box.x + 12, box.y + box.height / 2);
+  // Reach the edge with native input so the panel's compositor scroll state is up to date.
+  await page.mouse.wheel(0, Math.ceil(baseline.remaining));
+  await expect.poll(() => panel.evaluate((el) => el.scrollHeight - el.clientHeight - el.scrollTop)).toBeLessThanOrEqual(1);
+  expect(await page.evaluate(() => window.scrollY)).toBe(baseline.pageY);
+  // Continued wheel gestures must reach the page without moving the pointer out of the panel.
+  await expect.poll(async () => {
+    const pageY = await page.evaluate(() => window.scrollY);
+    if (pageY <= baseline.pageY) await page.mouse.wheel(0, 380);
+    return pageY;
+  }, { intervals: [850], timeout: 5000 }).toBeGreaterThan(baseline.pageY);
 });
 
 test("production audit: wildlife speech replaces the on-canvas caption until dismissed", async ({ page }) => {

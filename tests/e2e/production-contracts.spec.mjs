@@ -72,7 +72,7 @@ test("desktop category rail is aligned with the content column instead of the vi
   }
 });
 
-test("phone category rail still scrolls sideways inside the viewport with its gold edge cue", async ({ page }) => {
+test("phone category rail still scrolls sideways inside the viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/work");
   const rail = page.locator(".work-index-filters");
@@ -83,7 +83,7 @@ test("phone category rail still scrolls sideways inside the viewport with its go
     const box = element.getBoundingClientRect();
     return {
       overflowX: style.overflowX, overflows: element.scrollWidth > element.clientWidth, scrolled: element.scrollLeft > before,
-      left: box.left, right: box.right, gradients: (style.backgroundImage.match(/linear-gradient/g) || []).length,
+      left: box.left, right: box.right, scrollbar: style.scrollbarColor,
     };
   });
   expect(state.overflowX).toBe("auto");
@@ -91,8 +91,7 @@ test("phone category rail still scrolls sideways inside the viewport with its go
   expect(state.scrolled).toBe(true);
   expect(state.left).toBeGreaterThanOrEqual(0);
   expect(state.right).toBeLessThanOrEqual(390);
-  // Two ink fades and two gold edge cues.
-  expect(state.gradients).toBe(4);
+  expect(state.scrollbar).not.toBe("auto");
 });
 
 test("case-study pagination includes project 17 to 20 before wrapping", async ({ page }) => {

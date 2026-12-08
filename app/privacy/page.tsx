@@ -57,21 +57,23 @@ export default function PrivacyPage() {
   return (
     <>
       <SiteHeader />
-      <main className="content-page legal-page" id="main-content">
+      <main className="paper legal-page" id="main-content">
         <div className="container content-shell">
           <nav className="content-breadcrumb" aria-label="Breadcrumb">
             <Link href="/">Home</Link>
             <span aria-hidden="true">/</span>
             <span aria-current="page">Privacy policy</span>
           </nav>
-          <p className="eyebrow">Privacy / Australia</p>
-          <h1>Privacy policy</h1>
-          <p className="content-lead">This policy explains how AB Web Studio handles enquiry details and technical information collected when you use this website.</p>
+          <header className="legal-hero folio-heading folio-arrival">
+            <p className="eyebrow folio-chapter">Studio policy / Australia</p>
+            <h1>Privacy policy</h1>
+            <p className="content-lead">This policy explains how AB Web Studio handles enquiry details and technical information collected when you use this website.</p>
+          </header>
           <div className="legal-layout">
           <nav className="legal-toc" aria-labelledby="legal-toc-heading">
-            <h2 id="legal-toc-heading">On this page</h2>
-            <ol>
-              {sections.map(([id, title]) => <li key={id}><a href={`#${id}`}>{title}</a></li>)}
+            <h2 id="legal-toc-heading" className="eyebrow">On this page</h2>
+            <ol role="list">
+              {sections.map(([id, title], index) => <li key={id}><a href={`#${id}`}><span className="folio-index" aria-hidden="true">0{index + 1}</span>{title}</a></li>)}
             </ol>
           </nav>
           <div className="legal-body">

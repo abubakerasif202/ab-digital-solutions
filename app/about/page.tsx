@@ -70,22 +70,20 @@ export default function AboutPage() {
     <>
       <SiteHeader />
       <PageTransition>
-      <main className="content-page studio-page gr-about cinema-interior cinema-about" id="main-content">
+      <main className="content-page studio-page gr-about" id="main-content">
         <nav className="studio-shell studio-crumbs" aria-label="Breadcrumb">
           <Link href="/">Home</Link>
           <span aria-hidden="true">/</span>
           <span aria-current="page">About</span>
         </nav>
 
-        <div className="cinema-studio-chapter">
-          <StudioAbout headingAs="h1" index="01" />
-        </div>
+        <StudioAbout headingAs="h1" />
 
-        <section className="gr-about-collage" aria-labelledby="collage-heading">
+        <section className="gr-about-collage paper folio-section" aria-labelledby="collage-heading">
           <div className="container">
             <div className="gr-about-collage-head" data-reveal>
-              <p className="eyebrow">Selected studio projects</p>
-              <h2 id="collage-heading">From a first impression to <span className="accent-serif">day-to-day operations.</span></h2>
+              <p className="eyebrow folio-chapter">Selected studio projects</p>
+              <h2 id="collage-heading">From front door <em>to back office.</em></h2>
               <Link className="text-link" href="/work">See all {projects.length} projects <ArrowIcon /></Link>
             </div>
             <div className="gr-about-collage-grid">
@@ -101,15 +99,15 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section className="container gr-about-approach" aria-labelledby="approach-heading">
+        <section className="container gr-about-approach folio-section" aria-labelledby="approach-heading">
           <div className="gr-section-head">
-            <p className="eyebrow section-index"><span className="section-index-num">02</span><span className="micro-rule" aria-hidden="true" />Approach</p>
-            <h2 id="approach-heading" className="gr-display-l">Design, development and <span className="accent-serif">systems</span> under one roof.</h2>
+            <p className="eyebrow folio-chapter">02 / Approach</p>
+            <h2 id="approach-heading">Under <em>one roof.</em></h2>
           </div>
-          <ol className="gr-about-approach-list">
+          <ol className="folio-rows" role="list">
             {approach.map(([title, copy], index) => (
               <li key={title} data-reveal>
-                <span className="gr-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                <span className="folio-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
                 <h3>{title}</h3>
                 <p>{copy}</p>
               </li>
@@ -117,16 +115,16 @@ export default function AboutPage() {
           </ol>
         </section>
 
-        <section className="gr-about-principles" aria-labelledby="principles-heading">
+        <section className="gr-about-principles paper folio-section" aria-labelledby="principles-heading">
           <div className="container">
             <div className="gr-section-head">
-              <p className="eyebrow section-index"><span className="section-index-num">03</span><span className="micro-rule" aria-hidden="true" />The AB standard</p>
-              <h2 id="principles-heading" className="gr-display-l">Feel the quality. <span className="accent-serif">Then see the thinking.</span></h2>
+              <p className="eyebrow folio-chapter">03 / Principles</p>
+              <h2 id="principles-heading">What we <em>pay attention to.</em></h2>
             </div>
-            <ol className="gr-about-principles-list">
+            <ol className="folio-rows" role="list">
               {principles.map(([number, title, copy]) => (
                 <li key={number} data-reveal>
-                  <span>{number}</span>
+                  <span className="folio-index" aria-hidden="true">{number}</span>
                   <h3>{title}</h3>
                   <p>{copy}</p>
                 </li>
@@ -135,16 +133,6 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <aside className="gr-final-cta" aria-labelledby="about-cta-heading">
-          <div className="container gr-final-cta-inner" data-reveal>
-            <p className="eyebrow">Start a conversation</p>
-            <h2 id="about-cta-heading">Tell us what you are building and where you want the business to <span className="accent-serif">go.</span></h2>
-            <div className="content-actions">
-              <Link className="button button-primary" href="/contact">Start a project <ArrowIcon /></Link>
-              <Link className="button button-ghost" href="/services">Explore services <ArrowIcon direction="right" /></Link>
-            </div>
-          </div>
-        </aside>
 
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
       </main>

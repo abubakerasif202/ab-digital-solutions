@@ -20,24 +20,29 @@ record the change here.
 - Enquiries: keep validation, success and error states working. Never trigger real customer notifications
   during testing (contact tests intercept `/api/contact`; see `docs/gilt-ruby-restoration-qa.md`).
 
-## 2. Design system: Gilt & Ruby
+## 2. Design system: The Sydney Folio
 
-- Gilt & Ruby is the current, approved direction. The November 2026 "Harbour After Dark" rebuild
-  (branch `redesign/studio-2026`, commit `9aa436e`) was rejected and never merged; do not revive it.
-- Palette: obsidian black, midnight charcoal, ruby (`--ruby #B3122E`), deep crimson (`--ruby-deep`),
-  champagne/metallic gold (`--gold #C9A45C`), warm ivory. Tokens: `app/styles/ruby-palette.css`. Reuse tokens;
-  do not hard-code new colours.
-- Type, as implemented in `app/layout.tsx`: Bricolage Grotesque (display), Instrument Serif italic (accent
-  phrases), Schibsted Grotesk (interface and body), IBM Plex Mono (labels).
-  **Open owner decision:** the project brief names Bodoni Moda for luxury headlines, but main uses Bricolage
-  Grotesque. Do not switch fonts until the owner decides.
-- Look: cinematic lighting, strong contrast, editorial typography, depth. Avoid generic purple gradients,
-  washed-out colour, heavy grey overlays, needless glassmorphism, clutter and blurry imagery.
+- The Sydney Folio is the approved direction for the public site and the Studio's interface. Gilt & Ruby
+  materials are historical references, not production guidance. The November 2026 "Harbour After Dark"
+  rebuild (branch `redesign/studio-2026`, commit `9aa436e`) was rejected and never merged; do not revive it.
+- Palette: tide ink (`--ink #141D1A`), soft ink (`--ink-soft #202D27`), warm paper (`--paper #F3EDE2`),
+  deep paper (`--paper-deep #E8DFD1`), copper on ink (`--copper #D8A27D`) and copper on paper
+  (`--copper-on-paper #805039`). Reuse the semantic surface, text, accent and rule tokens in
+  `app/globals.css`; do not hard-code new colours. Keep the non-CSS counterparts in `app/folio.ts`
+  aligned for metadata and Open Graph imagery.
+- Type: locally hosted Instrument Serif (roman and italic) for display and Schibsted Grotesk for body text
+  and UI. Use the system monospace token for indexes and technical captions where appropriate.
+  `app/layout.tsx` wires the licensed faces from `app/fonts/`.
+- Composition: use generous space, asymmetric editorial grids, fine rules and clear hierarchy. Preserve
+  the supplied AB mark and show authentic Sydney imagery, portraits and client captures in full colour.
+  Let the work lead; use copper selectively with strong contrast on both light and dark surfaces. Avoid
+  generic gradients, washed-out colour, heavy overlays, needless glassmorphism, clutter and blurry imagery.
 
 ## 3. Homepage
 
-- Cinematic, Sydney-led (Harbour Bridge hero, night lighting, ruby and gold reflections), fast, accessible and
-  conversion-focused. Prefer cinematic video and imagery over heavy real-time 3D on marketing pages.
+- Sydney-led, fast, accessible and conversion-focused. Lead with responsive Harbour Bridge imagery and
+  clear enquiry and portfolio links. Prefer cinematic imagery or video over heavy real-time 3D on marketing
+  pages; any homepage enhancement is optional and must retain a readable, responsive static first paint.
 - Preserve working animations, the services ticker, navigation and announcement elements. Do not remove a
   working component without a stated reason.
 

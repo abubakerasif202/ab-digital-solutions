@@ -5,7 +5,6 @@ import { WorkIndexBody } from "../components/WorkIndexBody";
 import { SiteHeader } from "../site-chrome";
 import { SiteFooter } from "../site-footer";
 import { siteConfig } from "../site-config";
-import { ArrowIcon } from "../icons";
 
 export const metadata: Metadata = {
   title: "Our Work & Case Studies",
@@ -66,32 +65,13 @@ export default function WorkPage() {
     <>
       <SiteHeader />
       <PageTransition>
-      <main className="work-index-page cinema-interior cinema-work" id="main-content">
+      <main className="work-index-page paper" id="main-content">
         <nav className="container content-breadcrumb work-breadcrumb" aria-label="Breadcrumb">
           <Link href="/">Home</Link>
           <span aria-hidden="true">/</span>
           <span aria-current="page">Work</span>
         </nav>
         <WorkIndexBody />
-
-        <aside className="gr-final-cta gr-final-cta--work" aria-labelledby="work-cta-heading">
-          <div className="container gr-final-cta-inner" data-reveal>
-            <p className="eyebrow">Next</p>
-            <h2 id="work-cta-heading">Your project could be the next one on <span className="accent-serif">this list.</span></h2>
-            <p className="content-lead">
-              Tell us what you are building and where you want the business to go. We will come
-              back with a practical next step.
-            </p>
-            <div className="content-actions">
-              <Link className="button button-primary" href="/contact" data-magnetic>
-                Get a Website Quote <ArrowIcon />
-              </Link>
-              <a className="button button-ghost" href={`tel:${siteConfig.phoneInternational}`}>
-                Call {siteConfig.phoneDisplay}
-              </a>
-            </div>
-          </div>
-        </aside>
 
         <script
           type="application/ld+json"

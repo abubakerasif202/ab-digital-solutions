@@ -24,7 +24,7 @@ export function ServiceIndex({ items }: { items: readonly ServiceIndexItem[] }) 
 
   return (
     <div className="gr-svc-index cinema-service-index">
-      <ol className="gr-svc-list">
+      <ol className="gr-svc-list" role="list">
         {items.map((item, index) => (
           <li key={item.slug}>
             <Link
@@ -43,12 +43,8 @@ export function ServiceIndex({ items }: { items: readonly ServiceIndexItem[] }) 
       </ol>
 
       <div className="gr-svc-panel">
-        <div className="gr-svc-panel-media gr-cut-lg" aria-hidden="true">
-          {items.map((item, index) => (
-            <div className={`gr-svc-panel-image${index === active ? " is-active" : ""}`} key={item.slug}>
-              <ProjectArtwork project={item.project} sizes="(max-width: 960px) 0px, 40vw" />
-            </div>
-          ))}
+        <div className="gr-svc-panel-media" aria-hidden="true">
+          <ProjectArtwork project={current.project} sizes="(max-width: 860px) 1px, 36vw" decorative />
         </div>
         <div className="gr-svc-panel-copy" key={current.slug}>
           <p className="gr-kicker"><span className="gr-kicker-num">{String(active + 1).padStart(2, "0")}</span> / As seen in {current.project.name}</p>

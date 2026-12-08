@@ -90,7 +90,7 @@ export default function ServicesPage() {
     <>
       <SiteHeader />
       <PageTransition>
-      <main className="content-page service-page gr-svc-page cinema-interior cinema-services" id="main-content">
+      <main className="content-page service-page gr-svc-page paper" id="main-content">
         <div className="container">
           <nav className="content-breadcrumb" aria-label="Breadcrumb">
             <Link href="/">Home</Link>
@@ -99,23 +99,22 @@ export default function ServicesPage() {
           </nav>
 
           <header className="service-hero gr-svc-hero">
-            <div className="service-hero-copy">
-              <p className="eyebrow cinema-chapter-label">01 / Capabilities <span>Sydney · Australia-wide</span></p>
-              <h1>Websites to business systems. <span className="accent-serif">Built with purpose.</span></h1>
+            <div className="service-hero-copy folio-arrival">
+              <p className="eyebrow folio-chapter">The practice</p>
+              <h1>Design, with<br /><em>purpose.</em></h1>
               <p className="content-lead">
-                Websites, online stores and custom software for Australian businesses. Bring us a new
-                project, an existing site to improve or a workflow that needs a better system.
+                Websites, online stores and custom software. Built around how your business works and what your customers need.
               </p>
               <div className="content-actions">
                 <Link className="button button-primary" href="/contact" data-magnetic>Start a Project <ArrowIcon /></Link>
-                <Link className="button button-ghost" href="/work" data-magnetic>View Our Work</Link>
+                <Link className="text-link" href="/guides/website-cost-australia">Explore pricing <ArrowIcon /></Link>
               </div>
-              <a className="text-link services-automation-jump" href="#ai-automation">AI Automation &amp; Business Systems: see an example workflow <ArrowIcon direction="right" /></a>
+              <a className="text-link services-automation-jump" href="#ai-automation">See an example automation workflow <ArrowIcon direction="right" /></a>
             </div>
             {/* Decorative detail crop of the lead portfolio project. */}
             <figure className="service-hero-visual cinema-service-cover">
               <div className="service-hero-visual-frame">
-                <ProjectArtwork project={projects[0]} priority sizes="(max-width: 720px) 92vw, 1280px" />
+                <ProjectArtwork project={projects[0]} priority sizes="(max-width: 860px) 90vw, 52vw" />
               </div>
               <figcaption>
                 <span>Design in practice / 01</span>
@@ -128,10 +127,10 @@ export default function ServicesPage() {
         <section className="gr-svc-section" aria-labelledby="services-index-heading">
           <div className="container">
             <div className="gr-section-head">
-              <p className="eyebrow section-index"><span className="section-index-num">01</span><span className="micro-rule" aria-hidden="true" />Capabilities</p>
-              <h2 id="services-index-heading" className="gr-display-l">Explore each <span className="accent-serif">service.</span></h2>
+              <p className="eyebrow folio-chapter">01 / Capabilities</p>
+              <h2 id="services-index-heading" className="gr-display-l">The service <em>index.</em></h2>
               <div className="gr-section-head-aside">
-                <p>Explore the approach, scope and relevant project experience behind each service. We agree deliverables and costs in a written proposal.</p>
+                <p>Explore the scope and project experience behind each service. Deliverables and costs are agreed in writing.</p>
               </div>
             </div>
             <ServiceIndex items={serviceItems} />
@@ -153,16 +152,16 @@ export default function ServicesPage() {
           <div className="services-automation-workflow"><AutomationWorkflow headingId="automation-workflow-heading" headingAs="h3" showServiceLink /></div>
         </section>
 
-        <section className="gr-svc-process cinema-paper" aria-labelledby="services-process-heading">
+        <section className="gr-svc-process" aria-labelledby="services-process-heading">
           <div className="container">
             <div className="gr-section-head">
-              <p className="eyebrow section-index"><span className="section-index-num">02</span><span className="micro-rule" aria-hidden="true" />How every engagement runs</p>
-              <h2 id="services-process-heading" className="gr-display-l">A clear path from ambition to <span className="accent-serif">launch.</span></h2>
+              <p className="eyebrow folio-chapter">02 / Process</p>
+              <h2 id="services-process-heading" className="gr-display-l">From brief <em>to build.</em></h2>
               <div className="gr-section-head-aside">
-                <p>No black box. No unnecessary technical fog. Just collaborative decisions, visible progress and a dependable finish.</p>
+                <p>A collaborative process, with decisions and progress visible along the way.</p>
               </div>
             </div>
-            <ol className="gr-steps">
+            <ol className="gr-steps folio-rows" role="list">
               {processSteps.map(([number, title, description]) => (
                 <li key={number} data-reveal>
                   <span className="gr-steps-num" aria-hidden="true">{number}</span>
@@ -174,17 +173,6 @@ export default function ServicesPage() {
           </div>
         </section>
 
-        <aside className="gr-final-cta" aria-labelledby="services-cta-heading">
-          <div className="container gr-final-cta-inner" data-reveal>
-            <p className="eyebrow">Ready when you are</p>
-            <h2 id="services-cta-heading">Not sure which service fits? <span className="accent-serif">Start with a conversation.</span></h2>
-            <p className="content-lead">Tell us what you are working toward. We will respond with a practical recommendation and a clear next step.</p>
-            <div className="content-actions">
-              <Link className="button button-primary" href="/contact" data-magnetic>Start a Project <ArrowIcon /></Link>
-              <a className="button button-ghost" href={`tel:${siteConfig.phoneInternational}`}>Call {siteConfig.phoneDisplay}</a>
-            </div>
-          </div>
-        </aside>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
       </main>
       </PageTransition>

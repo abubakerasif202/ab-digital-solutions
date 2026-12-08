@@ -1,5 +1,7 @@
 # Homepage visual and motion audit
 
+> Historical audit of the previous homepage. Use [The Sydney Folio](project-requirements.md#2-design-system-the-sydney-folio) for current design work.
+
 ## Verified source findings
 
 - The live homepage source uses Bodoni Moda, Schibsted Grotesk and IBM Plex Mono and the Gilt & Ruby stage layer. These are preserved.

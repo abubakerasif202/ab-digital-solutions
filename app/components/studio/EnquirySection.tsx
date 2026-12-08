@@ -1,93 +1,39 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowIcon } from "../../icons";
 import { siteConfig } from "../../site-config";
-import { Reveal } from "../motion/Reveal";
+import "../../styles/folio-enquiry.css";
 
 interface EnquirySectionProps {
-  /** Anchor used by the header CTA and the mobile conversion bar. */
   id?: string;
   index?: string;
   showIndex?: boolean;
   showNextSteps?: boolean;
   headingAs?: "h1" | "h2";
-  headingId?: string;
-  /** Optional breadcrumb or context line rendered above the eyebrow. */
   before?: ReactNode;
-  /** The enquiry form. */
   children: ReactNode;
 }
 
 const whatsappHref = `https://wa.me/${siteConfig.phoneInternational.replace("+", "")}`;
 
-/**
- * The enquiry composition from the approved design: an editorial invitation
- * and direct contact rows beside the project enquiry form, under a single
- * controlled ruby light. Shared by the homepage and /contact.
- */
-export function EnquirySection({
-  id,
-  index = "07",
-  showIndex = true,
-  showNextSteps = false,
-  headingAs: Heading = "h2",
-  headingId = "contact-heading",
-  before,
-  children,
-}: EnquirySectionProps) {
+export function EnquirySection({ id, index, showIndex = true, showNextSteps = false, headingAs: Heading = "h2", before, children }: EnquirySectionProps) {
   return (
-    <section className="studio-enquiry" id={id} aria-labelledby={headingId}>
-      <div className="studio-shell studio-split studio-split--enquiry">
-        <div className="studio-enquiry-copy">
+    <section className="studio-enquiry folio-grain" id={id} aria-labelledby="contact-heading" data-conversion-area>
+      <div className="container studio-split--enquiry folio-grid">
+        <div className="studio-enquiry-copy folio-heading">
           {before}
-          {showIndex && <Reveal as="p" className="eyebrow section-index" variant="fade-up">
-            <span className="section-index-num">{index}</span><span className="micro-rule" aria-hidden="true" />Start a conversation
-          </Reveal>}
-          <Heading id={headingId} className="studio-display">
-            Tell us about <em>your project</em>
-          </Heading>
-          <Reveal as="p" className="studio-body studio-body--lead" variant="blur" delay={80}>
-            You don’t need a finished brief. We’ll review your enquiry and suggest a practical next step.
-          </Reveal>
-          <Reveal as="ul" className="studio-contact-rows" variant="fade-up" delay={140} aria-label="Contact directly">
-            <li>
-              <a href={`tel:${siteConfig.phoneInternational}`}>
-                <span className="studio-contact-label">Call</span>
-                <strong>{siteConfig.phoneDisplay}</strong>
-                <ArrowIcon direction="right" />
-              </a>
-            </li>
-            <li>
-              <a href={`mailto:${siteConfig.email}`}>
-                <span className="studio-contact-label">Email</span>
-                <strong className="studio-contact-email">{siteConfig.email}</strong>
-                <ArrowIcon direction="right" />
-              </a>
-            </li>
-            <li>
-              <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
-                <span className="studio-contact-label">WhatsApp</span>
-                <strong>Message directly</strong>
-                <ArrowIcon />
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            </li>
-          </Reveal>
-          <p className="studio-enquiry-location">{siteConfig.location} <i aria-hidden="true">/</i> Working Australia-wide</p>
+          {showIndex && <p className="eyebrow folio-chapter">{index ? `${index} / ` : ""}Correspondence</p>}
+          <Heading id="contact-heading">Tell us about <em>your project.</em></Heading>
+          <p className="content-lead">A few lines will do. Share what you’re building, and we’ll suggest where to start.</p>
+          <ul className="studio-contact-rows" aria-label="Contact directly" role="list">
+            <li><a href={`tel:${siteConfig.phoneInternational}`}><span>Call</span><strong>{siteConfig.phoneDisplay}</strong><ArrowIcon direction="right" /></a></li>
+            <li><a href={`mailto:${siteConfig.email}`}><span>Email</span><strong className="studio-contact-email">{siteConfig.email}</strong><ArrowIcon direction="right" /></a></li>
+            <li><a href={whatsappHref} target="_blank" rel="noopener noreferrer"><span>WhatsApp</span><strong>Message directly</strong><ArrowIcon /><span className="sr-only"> (opens in a new tab)</span></a></li>
+          </ul>
+          <p className="studio-enquiry-location">Sydney, NSW <span aria-hidden="true">/</span> Working Australia-wide</p>
+          {showNextSteps && <Link className="text-link" href="/guides/website-cost-australia" prefetch={false}>Read the pricing guide <ArrowIcon /></Link>}
         </div>
-
-        <Reveal as="div" className="studio-enquiry-form" variant="fade-up" delay={120}>
-          {children}
-        </Reveal>
-        {showNextSteps && (
-          <div className="ruby-next-steps">
-            <h3>What happens next</h3>
-            <ol role="list">
-              <li><span className="cinema-label" aria-hidden="true">01</span><span>We read your brief and ask any questions that help clarify the goal.</span></li>
-              <li><span className="cinema-label" aria-hidden="true">02</span><span>We discuss scope and priorities in a first conversation.</span></li>
-              <li><span className="cinema-label" aria-hidden="true">03</span><span>We recommend a practical next step.</span></li>
-            </ol>
-          </div>
-        )}
+        <div className="studio-enquiry-form paper">{children}</div>
       </div>
     </section>
   );

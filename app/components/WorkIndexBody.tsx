@@ -71,32 +71,23 @@ export function WorkIndexBody() {
 
   return (
     <>
-      <section className="work-index-hero gr-wi-hero">
+      <section className="work-index-hero gr-wi-hero folio-arrival">
         <div className="container gr-wi-hero-inner">
-          <p className="eyebrow cinema-chapter-label" data-reveal>
-            <span>01 / Selected work</span><span>Sydney · Australia-wide</span>
-          </p>
+          <p className="eyebrow folio-chapter">The portfolio</p>
           <div className="gr-wi-hero-row">
-            <h1 data-reveal>The work, at the size it <span className="accent-serif">deserves.</span></h1>
-            <div className="gr-wi-hero-count" data-reveal aria-hidden="true">
+            <h1>Selected <em>work.</em></h1>
+            <div className="gr-wi-hero-count" aria-hidden="true">
               <span className="gr-number">{String(projects.length).padStart(2, "0")}</span>
             </div>
           </div>
-          <div className="gr-wi-hero-copy" data-reveal>
+          <div className="gr-wi-hero-copy">
             <p className="content-lead">
-              A portfolio of websites and custom software created for
-              Australian grocery, fresh produce, transport, logistics, mobility, removals, construction and property
-              businesses.
+              Websites and business systems for Australian businesses. See what was built, why it took that shape and where it lives now.
             </p>
-            <p className="work-index-count">{projects.length} projects · Sydney studio</p>
+            <p className="eyebrow work-index-count">{projects.length} projects · The complete collection</p>
           </div>
         </div>
       </section>
-
-      <div className="cinema-work-chapter container">
-        <p>Different businesses.<br /><em>Distinctive digital experiences.</em></p>
-        <span className="eyebrow">Explore the complete collection below</span>
-      </div>
 
       <div className="gr-wi-filter-bar">
         <div className="container work-index-filters" role="group" aria-label="Filter by sector">
@@ -149,9 +140,9 @@ function WorkIndexCard({ project, type }: { project: Project; type: BlockType })
 
   return (
     <article className="gr-wi-card" data-reveal style={cardStyle}>
-      <Link className="gr-wi-link" href={`/work/${project.slug}`}>
+      <Link className="gr-wi-link" href={`/work/${project.slug}`} prefetch={false}>
         <div className="gr-wi-media gr-wi-media--framed">
-          <div className="gr-browser-bar" aria-hidden="true"><i /><i /><i /><span>{projectDisplayDomain(project)}</span></div>
+          <div className="gr-browser-bar" aria-hidden="true"><span>{projectDisplayDomain(project)}</span></div>
           <div
             className="gr-wi-image"
             style={{ aspectRatio: projectArtworkRatio(project), viewTransitionName: `project-${project.slug}` } as CardMotionStyle}

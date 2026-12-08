@@ -4,11 +4,11 @@ import { readFile } from "node:fs/promises";
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 test("cinematic opening keeps business context and direct enquiry without a 3D loading gate", async () => {
  const home = await read("app/agency-home.tsx");
- assert.match(home, /<HeroWorkWall \/>/);
+ assert.match(home, /<HarbourPlate \/>/);
  assert.match(home, /id="hero-heading"/);
  assert.match(home, /Website design/);
  assert.match(home, /in Sydney\./);
- assert.match(home, /AI automation and digital solutions for businesses across Australia/);
+ assert.match(home, /websites, online stores and business systems for Australian businesses/);
  assert.match(home, /href="#contact"/);
  assert.match(home, /href="#work"/);
  assert.match(home, /<ContactForm/);
@@ -26,10 +26,10 @@ test("editorial portfolio preserves the full canonical index and real case-study
  assert.doesNotMatch(portfolio, /<ProjectShowcase/);
 });
 test("cinematic styles supply narrow-screen composition and reduced-motion fallbacks", async () => {
- const styles = await read("app/styles/cinematic.css");
+ const styles = await read("app/styles/folio-home.css");
  assert.match(styles, /prefers-reduced-motion: reduce/);
- assert.match(styles, /max-width: 600px/);
- assert.match(styles, /cinema-hero/);
+ assert.match(styles, /max-width: 720px/);
+ assert.match(styles, /folio-hero/);
  assert.doesNotMatch(styles, /scroll-snap-type:\s*y mandatory/);
 });
 test("versioned cinematic media has immutable caching separate from stable brand files", async () => {

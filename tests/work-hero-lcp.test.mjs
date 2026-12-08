@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 // Production Lighthouse (4 Dec 2026, mobile /work, 3 of 4 runs): LCP 3.31 s on the hero lead
 // paragraph, because the hero copy faded in from opacity 0 and Chrome does not report LCP for
 // transparent text. Above-the-fold hero copy may move, but must never start invisible.
-const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+const css = await readFile(new URL("../app/motion.css", import.meta.url), "utf8");
 
 function keyframes(name) {
   const start = css.indexOf(`@keyframes ${name} {`);
@@ -18,16 +18,14 @@ function keyframes(name) {
   throw new Error(`unterminated @keyframes ${name}`);
 }
 
-test("the /work hero copy keeps its arrival motion without starting transparent", () => {
-  const rule = css.match(/\.work-index-hero \[data-reveal\] \{\s*animation:\s*([\w-]+)/);
-  assert.ok(rule, "the /work hero keeps an arrival animation");
+test("both hero copies have arrival motion without starting transparent", async () => {
+  for (const [path, className] of [["components/WorkIndexBody.tsx", "work-index-hero"], ["agency-home.tsx", "folio-hero-copy"]]) {
+    const source = await readFile(new URL(`../app/${path}`, import.meta.url), "utf8");
+    assert.match(source, new RegExp(`className="[^"]*${className}[^"]*folio-arrival`, "m"));
+  }
+  const rule = css.match(/\.folio-arrival\s*\{\s*animation:\s*([\w-]+)/);
+  assert.ok(rule, "both heroes keep an arrival animation");
   const frames = keyframes(rule[1]);
-  assert.match(frames, /transform:\s*translateY/);
-  assert.doesNotMatch(frames, /opacity:\s*0(\.\d+)?\s*;/);
-});
-
-test("the homepage hero copy follows the same rule", () => {
-  const rule = css.match(/\.hero \[data-reveal\] \{\s*animation:\s*([\w-]+)/);
-  assert.ok(rule);
-  assert.doesNotMatch(keyframes(rule[1]), /opacity/);
+  assert.match(frames, /translate:/);
+  assert.doesNotMatch(frames, /opacity/);
 });

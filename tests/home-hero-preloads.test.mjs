@@ -5,16 +5,13 @@ import test from "node:test";
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 const size = async (path) => (await stat(new URL(`../public/${path}`, import.meta.url))).size;
 
-test("the home hero preloads the same responsive plate used by its CSS", async () => {
-  const [route, hints, css] = await Promise.all([read("app/page.tsx"), read("app/components/HomeHeroPreloads.tsx"), read("app/components/cinematic/work-wall.css")]);
-  assert.match(route, /<HomeHeroPreloads \/>/);
-  const mobile = "/cinematic/sydney-plate-harbour-mobile.webp";
-  const desktop = "/cinematic/sydney-plate-harbour-desktop.webp";
-  assert.ok(css.indexOf(desktop) < css.indexOf(mobile) && css.includes(desktop) && css.includes(mobile));
-  for (const [asset, media] of [[mobile, "(max-width: 900px)"], [desktop, "(width > 900px)"]]) {
-    assert.ok(hints.includes(`<link rel="preload" as="image" fetchPriority="high" media="${media}" href="${asset}" />`));
-  }
-  assert.ok(await size(mobile.slice(1)) <= 45_000);
-  assert.ok(await size(desktop.slice(1)) <= 110_000);
-  assert.ok(await size("cinematic/sydney-plate-harbour.webp"));
+test("the SSR hero delivers one responsive, high-priority harbour plate", async () => {
+  const [route, home, plate] = await Promise.all([read("app/page.tsx"), read("app/agency-home.tsx"), read("app/components/folio/HarbourPlate.tsx")]);
+  assert.match(home, /<HarbourPlate \/>/);
+  assert.doesNotMatch(route, /HomeHeroPreloads/);
+  assert.match(plate, /<picture>[\s\S]*?<source media="\(max-width: 720px\)" srcSet="\/cinematic\/sydney-plate-harbour-mobile\.webp"/);
+  assert.match(plate, /<img ref=\{poster\} src=\{`\$\{base\}-poster\.webp`\} width=\{1600\} height=\{900\} fetchPriority="high"/);
+  assert.match(plate, /const base = "\/cinematic\/sydney-ruby-v3"/);
+  assert.ok(await size("cinematic/sydney-plate-harbour-mobile.webp") <= 45_000);
+  assert.ok(await size("cinematic/sydney-ruby-v3-poster.webp") <= 115_000);
 });

@@ -429,6 +429,17 @@ export const landingPages = [
   },
 ] as const satisfies readonly LandingDefinition[];
 
+/** Published guide ranges; confirm with the owner before changing the figures. */
+export const pricingGuideRanges = [
+  ["Basic small business websites", `From ${STARTER_PRICE}`, "Scope agreed before work begins."],
+  ["Focused custom service websites and landing platforms", "$2,000 to $4,000", ""],
+  ["Larger multi-page websites", "$4,000 to $8,000+", "With custom interactions, content management or booking flows."],
+  ["Product catalogues and quote-driven storefronts", "$3,500 to $6,000", ""],
+  ["Full e-commerce platforms", "$6,000 to $12,000+", "With payments, inventory syncing and custom filtering."],
+  ["Technical SEO audits and on-page implementation", "$1,500 to $3,500", ""],
+  ["Focused internal tools and custom business systems", "$4,000 to $8,000", "Larger platforms: $8,000 to $18,000+."],
+] as const;
+
 export const guidePages = [
   {
     slug: "website-cost-australia",
@@ -438,24 +449,14 @@ export const guidePages = [
     seoTitle: "How Much Does a Website Cost in Australia? | AB Web Studio",
     seoDescription: "What drives website pricing in Australia: page count, custom design, ecommerce, SEO and maintenance, explained by a Sydney web studio.",
     eyebrow: "Guide · Website pricing",
-    intro: "How much does a website cost in Australia? The honest answer is that it depends less on the number of pages than on what the site has to do for your business. This guide explains the factors that move the price, shows the typical ranges for our own projects, and covers the costs that continue after launch.",
+    intro: "How much does a website cost in Australia? It depends less on the number of pages than on what the site needs to do. Here are our typical project ranges, what shapes a quote and what to budget for after launch.",
     sections: [
       {
         id: "typical-ranges",
         eyebrow: "The short answer",
         heading: "What website costs in Australia look like: typical ranges",
         paragraphs: [
-          // TODO(owner): these ranges mirror the published service FAQs; confirm they are current before each pricing change.
           "These are the typical ranges for AB Web Studio projects. They are the same ranges published on our service pages, and every project is confirmed in a fixed-price written proposal before work begins.",
-        ],
-        points: [
-          `Basic small business websites: from ${STARTER_PRICE}, with the scope agreed before work begins`,
-          "Focused custom service websites and landing platforms: $2,000 to $4,000",
-          "Larger multi-page websites with custom interactions, content management or booking flows: $4,000 to $8,000+",
-          "Product catalogue websites and quote-driven storefronts: $3,500 to $6,000",
-          "Full ecommerce platforms with payments, inventory syncing and custom filtering: $6,000 to $12,000+",
-          "Technical SEO audits and on-page implementation: $1,500 to $3,500",
-          "Focused internal tools and custom business systems: from $4,000 to $8,000, with larger platforms scoped between $8,000 and $18,000+",
         ],
       },
       {
