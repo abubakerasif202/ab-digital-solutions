@@ -47,21 +47,21 @@ export default function AgencyHome({ currentYear }: { currentYear: number }) {
               <span className="ruby-title-row ruby-title-row--signature"><em>in Sydney.</em></span>
             </h1>
             <div className="ruby-hero-actionline">
-              <p>From Sydney, we build websites, online stores, AI automation and digital solutions for businesses across Australia.</p>
+              <p>We build websites, online stores, AI automation and digital solutions for businesses across Australia.</p>
               <p className="hero-starting-price">Professional websites from {STARTER_PRICE}</p>
               <p className="hero-price-scope">Starter websites for small businesses, with tailored solutions for custom websites, e-commerce and advanced business systems.</p>
               <div className="ruby-hero-actions">
                 <a className="ruby-project-cta" href="#contact"><span>Start Your Project</span><ArrowIcon /></a>
                 <a className="ruby-ghost-cta" href="#work"><span>Explore Our Work</span><ArrowIcon direction="right" /></a>
               </div>
-              <p className="hero-founder-line">Led by founder and lead developer <a href="#about">Abubakar Asif</a>, based in Sydney.</p>
+              <p className="hero-founder-line">Led by founder and lead developer <a href="#about">Abubakar Asif</a>.</p>
             </div>
           </div>
           <div className="cinema-shell ruby-hero-bottomline">
             <div className="ruby-proof">
               <Link href="/work" prefetch={false} className="ruby-proof-index"><strong>{projects.length}</strong><span>Case studies</span></Link>
               <p className="ruby-proof-example">
-                For example: <Link href={`/work/${leadProject.slug}`} prefetch={false}>{leadProject.titleName ?? leadProject.name}</Link>, quote requests and one-tap calls from the first screen.
+                <Link href={`/work/${leadProject.slug}`} prefetch={false}>{leadProject.titleName ?? leadProject.name}</Link> puts quote requests and one-tap calls on the first screen.
               </p>
             </div>
           </div>

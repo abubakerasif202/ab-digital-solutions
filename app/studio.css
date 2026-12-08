@@ -19,7 +19,6 @@
 .cinematic-home h1, .cinematic-home h2 { font-family: var(--display); font-weight: 400; }
 .cinematic-home h3 { font-family: var(--display); font-weight: 500; }
 .cinematic-home .hero { min-height: auto; padding-top: calc(var(--header-height) + 40px); background: var(--ink); }
-.cinematic-home .hero::before { position: absolute; inset: 0; content: ""; pointer-events: none; background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px); background-size: 88px 88px; mask-image: linear-gradient(black, transparent 90%); }
 .cinematic-home .hero-layout { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 56px; padding-bottom: 60px; }
 .cinematic-home .hero-title { font-size: clamp(3rem, 5.2vw, 5.5rem); line-height: 1.04; letter-spacing: -.025em; max-width: none; }
 .cinematic-home .hero-title .mask-line { overflow: visible; }

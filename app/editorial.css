@@ -529,17 +529,6 @@ h1, h2, h3 { font-kerning: normal; text-rendering: optimizeLegibility; }
 .footer-bottom .ab-signature { margin-right: auto; }
 .footer-top-link { gap: 10px; }
 
-/* Cursor ----------------------------------------------------------------- */
-.cursor-ring { border-color: color-mix(in srgb, var(--gold) 45%, transparent); }
-
-.cursor-ring.is-active {
-  border-color: var(--red);
-  background: color-mix(in srgb, var(--ruby) 10%, transparent);
-}
-
-.cursor-ring.has-label { border-color: var(--red); background: rgba(7, 7, 8, 0.86); }
-.cursor-label { color: var(--paper); font-size: var(--fs-label); font-weight: 500; letter-spacing: var(--track-micro); }
-
 /* Hero entry choreography (desktop, motion allowed) ------------------------
    label → line 1 → line 2 → accent line → intro → CTAs → showcase → proof.
    The h1 never starts transparent: it rises through its mask and sharpens,

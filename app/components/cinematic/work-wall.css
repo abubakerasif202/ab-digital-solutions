@@ -2,8 +2,11 @@
    Transform-only motion; static under reduced motion and until the pause control is ready. */
 .ruby-page .ruby-hero.work-first-hero {
   --hero-ink: var(--obsidian-void, #070708);
-  min-height: max(660px, min(960px, calc(100svh - var(--header-height))));
-  background: var(--hero-ink);
+  min-height: clamp(660px, 88svh, 900px);
+  background: linear-gradient(90deg, #090809 4%, transparent 74%),
+    linear-gradient(0deg, #16080d 0%, transparent 55%),
+    url("/cinematic/sydney-plate-harbour-desktop.webp") right 24% / 68% auto no-repeat,
+    var(--hero-ink);
 }
 
 .work-first-hero .ruby-hero-shade {
@@ -25,10 +28,12 @@
 }
 
 .ruby-page .work-first-hero .ruby-title {
-  max-width: 13ch;
-  font-size: clamp(46px, 5.6vw, 98px);
+  max-width: 23ch;
+  font-size: clamp(44px, min(5.2vw, 8svh), 78px);
   letter-spacing: -.06em;
 }
+
+.work-first-hero .ruby-hero-actionline { gap: 12px; }
 
 .work-first-hero .ruby-hero-actionline > p {
   max-width: 44ch;
@@ -38,11 +43,21 @@
   text-shadow: 0 1px 18px rgba(7, 7, 8, 0.85);
 }
 
+.work-first-hero .ruby-hero-actionline > .hero-starting-price {
+  padding: 0;
+  border: 0;
+  color: var(--hero-accent);
+  font-weight: 600;
+}
+
 .work-wall {
   position: absolute;
-  inset: 0 0 0 auto;
+  inset: auto 0 14% auto;
   z-index: -2;
-  width: min(62%, 980px);
+  width: min(42%, 720px);
+  height: 23%;
+  mask-image: linear-gradient(90deg, transparent, black 15%), linear-gradient(0deg, transparent, black 18%, black 86%, transparent);
+  mask-composite: intersect;
   overflow: clip;
   pointer-events: none;
 }
@@ -143,12 +158,19 @@
 }
 
 @media (max-width: 900px) {
-  .ruby-page .ruby-hero.work-first-hero { min-height: auto; }
+  .ruby-page .ruby-hero.work-first-hero {
+    --harbour-height: clamp(205px, 38vw, 330px);
+    min-height: auto;
+    background:
+      linear-gradient(180deg, transparent calc(var(--header-height) + 38px), var(--hero-ink) calc(var(--header-height) + var(--harbour-height))),
+      url("/cinematic/sydney-plate-harbour-mobile.webp") center var(--header-height) / max(100%, calc(var(--harbour-height) * 2.22)) auto no-repeat,
+      var(--hero-ink);
+  }
 
   .work-wall {
-    inset: 0 0 auto;
-    width: 100%;
-    height: clamp(300px, 78vw, 520px);
+    inset: calc(var(--header-height) + 78px) 0 auto auto;
+    height: 98px;
+    width: min(40%, 330px);
   }
 
   .work-wall-track {
@@ -156,17 +178,32 @@
     transform: perspective(1200px) rotateX(18deg) rotateZ(-8deg);
   }
 
-  .work-first-hero .ruby-hero-topline { margin-block-end: clamp(230px, 60vw, 360px); }
+  .work-first-hero .ruby-hero-topline { margin-block-end: clamp(84px, 21vw, 170px); }
 
-  .work-first-hero .ruby-hero-shade {
-    background: linear-gradient(0deg, #0c0b0b 0%, #0c0b0bf5 calc(100% - clamp(300px, 78vw, 520px) + 30px), #0c0b0b1f calc(100% - clamp(300px, 78vw, 520px) + 150px), #0c0b0b33 calc(100% - 120px), #0c0b0b8c 100%);
+  .work-first-hero .ruby-hero-shade { background: none; }
+  .work-first-hero .ruby-hero-light { opacity: .34; }
+
+  .work-first-hero .ruby-hero-composition { padding-block: 0 26px; }
+
+  .ruby-page .work-first-hero .ruby-title { font-size: clamp(27px, 8.4vw, 51px); }
+
+  .work-wall-control { top: calc(var(--header-height) + 62px); }
+}
+
+@media (min-width: 641px) and (max-width: 900px) {
+  .work-first-hero .ruby-proof {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
   }
+}
 
-  .work-first-hero .ruby-hero-composition { padding-block: 0 31px; }
+@media (max-width: 640px) {
+  .work-first-hero .ruby-hero-bottomline { padding-block: 12px 18px; }
+  .work-first-hero .ruby-proof { gap: 4px 16px; }
+}
 
-  .ruby-page .work-first-hero .ruby-title { font-size: clamp(34px, 9.4vw, 72px); }
-
-  .work-wall-control { top: calc(var(--header-height) + 74px); }
+@media (max-width: 350px) {
+  .work-first-hero .ruby-hero-actionline > .hero-starting-price { font-size: .875rem; }
 }
 
 /* Keep the topline labels legible where they cross the screenshots. */
@@ -184,33 +221,4 @@
 
 @media (prefers-reduced-motion: reduce) {
   .work-first-hero .ruby-signal { animation: none; }
-}
-
-/* A single, untransformed harbour plate anchors the moving project previews. */
-.ruby-page .ruby-hero.work-first-hero {
-  background: linear-gradient(90deg, #090809 4%, transparent 74%),
-    linear-gradient(0deg, #16080d 0%, transparent 55%),
-    url("/cinematic/sydney-plate-harbour-desktop.webp") right 24% / 68% auto no-repeat,
-    #090809;
-}
-.work-first-hero .work-wall {
-  top: auto;
-  bottom: 14%;
-  width: min(37%, 640px);
-  height: 19%;
-  mask-image: linear-gradient(90deg, transparent, black 15%), linear-gradient(0deg, transparent, black 18%, black 86%, transparent);
-  mask-composite: intersect;
-}
-.work-first-hero .ruby-hero-light {
-  background: radial-gradient(ellipse at 78% 48%, #e100432c, transparent 57%);
-}
-@media (max-width: 900px) {
-  .ruby-page .ruby-hero.work-first-hero {
-    background: linear-gradient(180deg, transparent 175px, #0c0b0b clamp(320px, 63vw, 475px)),
-      url("/cinematic/sydney-plate-harbour-mobile.webp") center 65px / auto clamp(235px, 48vw, 390px) no-repeat, #0c0b0b;
-  }
-  .work-first-hero .work-wall { inset: 170px 0 auto auto; height: 76px; width: 32%; }
-}
-@media (max-width: 640px) {
-  .home-hero.work-first-hero .ruby-proof ul { display: flex; }
 }
