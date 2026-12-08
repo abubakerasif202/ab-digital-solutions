@@ -39,6 +39,14 @@ test.describe("static homepage header", () => {
         });
     })).toBe(true);
   });
+
+  test("keeps all service links available without JavaScript", async ({ page }) => {
+    await page.goto("/#services");
+    const services = page.getByRole("region", { name: "Services", exact: true });
+    await expect(services.getByRole("button")).toHaveCount(0);
+    await expect(services.getByRole("link", { name: /SEO & Local Visibility/ })).toBeVisible();
+    await expect(services.getByRole("link", { name: /Website Maintenance & Support/ })).toBeVisible();
+  });
 });
 
 for (const width of [390, 720]) {

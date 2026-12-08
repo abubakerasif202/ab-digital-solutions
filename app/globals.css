@@ -3043,69 +3043,6 @@ h1 em {
   .not-found-actions .button { width: 100%; }
 }
 
-/* Pointer layer (desktop fine pointers only; rendered by PointerFX) ---------- */
-
-.cursor-dot,
-.cursor-ring {
-  position: fixed;
-  z-index: 400;
-  top: 0;
-  left: 0;
-  pointer-events: none;
-}
-
-.cursor-dot {
-  width: 5px;
-  height: 5px;
-  margin: -2.5px 0 0 -2.5px;
-  border-radius: 50%;
-  background: var(--gold-bright);
-}
-
-.cursor-ring {
-  display: grid;
-  width: 34px;
-  height: 34px;
-  margin: -17px 0 0 -17px;
-  place-items: center;
-  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
-  border-radius: 50%;
-  transition: width 220ms var(--ease-out), height 220ms var(--ease-out),
-    margin 220ms var(--ease-out), background 220ms ease, border-color 220ms ease;
-}
-
-.cursor-ring.is-active {
-  width: 52px;
-  height: 52px;
-  margin: -26px 0 0 -26px;
-  background: color-mix(in srgb, var(--gold) 10%, transparent);
-  border-color: var(--gold-bright);
-}
-
-.cursor-ring.has-label {
-  width: 66px;
-  height: 66px;
-  margin: -33px 0 0 -33px;
-  background: rgba(5, 5, 5, 0.82);
-  border-color: var(--gold);
-  backdrop-filter: blur(2px);
-}
-
-.cursor-label {
-  color: var(--gold-bright);
-  font-family: var(--mono);
-  font-size: var(--fs-label);
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  opacity: 0;
-  text-transform: uppercase;
-  transition: opacity 160ms ease;
-}
-
-.cursor-ring.has-label .cursor-label {
-  opacity: 1;
-}
-
 /* Comfortable touch targets for compact metadata and utility links. */
 .case-study-meta a,
 .not-found-nav a {
