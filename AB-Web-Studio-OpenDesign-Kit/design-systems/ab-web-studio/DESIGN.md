@@ -2,6 +2,8 @@
 
 > Category: Creative Agency & Luxury Digital Experiences
 
+> Archived prototype rules only. [The Sydney Folio](../../../docs/project-requirements.md#2-design-system-the-sydney-folio) is the current website design system.
+
 AB Web Studio is a Sydney digital experience studio creating premium websites, visual identities and motion-rich digital experiences. The brand is confident, cinematic, distinctly Australian, accessible and conversion-aware. This design system belongs to the agency brand; client brands must retain their own identity.
 
 ## 1. Art Direction

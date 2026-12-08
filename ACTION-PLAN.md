@@ -1,8 +1,10 @@
-# AB Web Studio local improvement plan
+# AB Web Studio local improvement plan (historical)
 
 This replaces a historical release checklist. Old deployment ticks were not evidence for the current checkout.
 
-- Preserve the existing Gilt & Ruby identity, authentic assets and canonical Next.js source in `app/`.
+For current design and release requirements, use [The Sydney Folio and the permanent project rules](docs/project-requirements.md). The counts and local-task boundaries below describe the October 2026 work.
+
+- Preserve authentic assets and the canonical Next.js source in `app/`.
 - Maintain the 16-project registry in `app/project-data.ts` and six established service routes. Counts are derived; projects include public sites, demonstrations and a protected business application.
 - Verify destinations, distinguish status and remove unsupported claims. Fresh Stop is approved as project #16 and uses its published custom domain, https://www.freshstop.com.au/. The earlier preview exclusion is superseded.
 - Keep public contact details consistent with the supplied business brief; keep delivery configuration server-only.

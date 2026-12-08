@@ -1,5 +1,7 @@
 # AB Web Studio — OpenDesign Setup Kit
 
+> Historical kit for reproducing the isolated Gilt & Ruby prototype. For website work, follow [The Sydney Folio](../docs/project-requirements.md#2-design-system-the-sydney-folio).
+
 For the cloned Windows OpenDesign repository at `C:\Users\abuba\open-design`.
 
 ## 1. Install the custom brand

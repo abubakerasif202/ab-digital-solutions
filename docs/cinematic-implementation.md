@@ -1,5 +1,7 @@
 # AB Web Studio cinematic portfolio implementation
 
+> Historical implementation record. For the current visual rules, see [The Sydney Folio](project-requirements.md#2-design-system-the-sydney-folio).
+
 ## Audit and source of truth
 
 The baseline Next.js 16.3.5 / React 19 / Node 22 checkout passed lint, strict typecheck, 38 tests and the production build before modification. The canonical registry in `app/project-data.ts` contains 13 projects; it remains unchanged. Samra Transport is not present and was not invented. See `cinematic-audit.md` for the repository audit.

@@ -1,5 +1,7 @@
 # OpenDesign preview route — report
 
+> Historical preview report. The isolated Gilt & Ruby prototype does not define the public site's [Sydney Folio design system](project-requirements.md#2-design-system-the-sydney-folio).
+
 Branch `feat/opendesign-homepage-integration` (worktree `ab-digital-solutions-worktrees/opendesign-homepage`). **Uncommitted. Nothing pushed, merged or deployed.** Builds on `docs/opendesign-homepage-integration.md`.
 
 ## 1. What was built
