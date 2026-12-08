@@ -7,7 +7,7 @@ test("homepage chapter numbers are sequential with no duplicates", () => {
   const numbers = homeSections.map((section) => sectionNumber(section.id));
   assert.deepEqual(numbers, numbers.map((_, index) => String(index + 1).padStart(2, "0")));
   assert.equal(new Set(numbers).size, numbers.length);
-  assert.deepEqual(homeSections.map(({ id }) => sectionEyebrow(id)), ["01 / Work", "02 / Services", "03 / The process", "04 / About AB", "05 / The Virtual Studio", "06 / Contact"]);
+  assert.deepEqual(homeSections.map(({ id }) => sectionEyebrow(id)), ["01 / Work", "02 / The Virtual Studio", "03 / Services", "04 / The process", "05 / About AB", "06 / Contact"]);
   assert.ok(!homeSections.some((section) => section.id === "film"), "the stock Sydney film chapter is retired");
 });
 
@@ -18,7 +18,7 @@ test("the process section owns the #process anchor and reuses the service steps"
   assert.match(section, /How a project runs\./);
   assert.match(section, /serviceDelivery\["web-design-sydney"\]\.steps/);
   // Each step names a real deliverable instead of empty placeholder cards.
-  assert.match(section, /className="ruby-process-deliverable"/);
+  assert.match(section, /className="folio-deliverable"/);
   assert.doesNotMatch(section, /ruby-process-sketch/);
   assert.match(home, /<ProcessSection \/>/);
   // Eyebrows come from the shared list, never hardcoded numbers.

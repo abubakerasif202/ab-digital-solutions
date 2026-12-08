@@ -12,7 +12,6 @@ export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileCtaVisible, setMobileCtaVisible] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
-  const [scrolled, setScrolled] = useState(false);
   // Keep speculative route assets off the homepage's initial rendering path.
   const prefetchNavigation = (pathname !== "/" && pathname !== "/studio") || menuOpen;
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -20,23 +19,6 @@ export function SiteHeader() {
   const mobileCtaRef = useRef<HTMLAnchorElement>(null);
   const topSentinelRef = useRef<HTMLDivElement>(null);
   const ctaShown = pathname !== "/" && mobileCtaVisible && !menuOpen;
-
-  useEffect(() => {
-    let frameId = 0;
-    const onScroll = () => {
-      if (frameId) return;
-      frameId = window.requestAnimationFrame(() => {
-        frameId = 0;
-        setScrolled(window.scrollY > 24);
-      });
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (frameId) window.cancelAnimationFrame(frameId);
-    };
-  }, []);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -112,7 +94,7 @@ export function SiteHeader() {
   useEffect(() => {
     const mobileViewport = window.matchMedia("(max-width: 720px)");
     const eligibleRoute = pathname !== "/" && pathname !== "/privacy";
-    const heroTarget = document.querySelector(".ruby-hero, .cinema-hero") ?? topSentinelRef.current;
+    const heroTarget = document.querySelector(".gr-wi-hero, .gr-cs-hero, .service-hero, .studio-about") ?? topSentinelRef.current;
     // De-duplicated: #contact may also carry data-conversion-area, and readiness compares counts.
     const conversionAreas = Array.from(new Set([
       document.getElementById("contact"),
@@ -294,25 +276,34 @@ export function SiteHeader() {
 
   useEffect(() => {
     if (pathname !== "/") return;
-    const sections = ["work", "services", "process", "virtual-studio", "contact"]
+    const sections = ["work", "services", "process", "virtual-studio", "about", "contact"]
       .map((id) => document.getElementById(id))
       .filter((element): element is HTMLElement => element !== null);
     if (sections.length === 0) return;
 
-    const visibleSections = new Set<string>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) visibleSections.add(entry.target.id);
-          else visibleSections.delete(entry.target.id);
-        });
-        setActiveSection(sections.find((section) => visibleSections.has(section.id))?.id ?? null);
-      },
-      { rootMargin: "-45% 0px -50% 0px", threshold: 0 },
-    );
-    sections.forEach((section) => observer.observe(section));
+    let observer: IntersectionObserver | undefined;
+    const trackReadingLine = () => {
+      observer?.disconnect();
+      const visibleSections = new Set<string>();
+      const line = Math.floor(window.innerHeight / 2);
+      // Percentage root margins resolve against width, not height.
+      observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) visibleSections.add(entry.target.id);
+            else visibleSections.delete(entry.target.id);
+          });
+          setActiveSection(sections.find((section) => visibleSections.has(section.id))?.id ?? null);
+        },
+        { rootMargin: `${-line}px 0px ${line - window.innerHeight + 2}px 0px`, threshold: 0 },
+      );
+      sections.forEach((section) => observer?.observe(section));
+    };
+    trackReadingLine();
+    window.addEventListener("resize", trackReadingLine, { passive: true });
     return () => {
-      observer.disconnect();
+      observer?.disconnect();
+      window.removeEventListener("resize", trackReadingLine);
       setActiveSection(null);
     };
   }, [pathname]);
@@ -332,7 +323,7 @@ export function SiteHeader() {
   const handleMenuToggle = () => {
     if (!menuOpen && pathname === "/") {
       const readingLine = window.innerHeight * 0.5;
-      const current = document.querySelectorAll<HTMLElement>("#work, #services, #process, #virtual-studio, #contact");
+      const current = document.querySelectorAll<HTMLElement>("#work, #services, #process, #virtual-studio, #about, #contact");
       setActiveSection(Array.from(current).find((section) => {
         const { top, bottom } = section.getBoundingClientRect();
         return top <= readingLine && bottom > readingLine;
@@ -358,16 +349,25 @@ export function SiteHeader() {
     : pathname.startsWith("/about") ? "about"
     : pathname.startsWith("/contact") ? "contact"
     : null;
-  const navLinkClass = (id: string) => ((pathname === "/" && activeSection === (id === "studio" ? "virtual-studio" : id)) || routeSection === id ? "is-active" : undefined);
-  const navLinkCurrent = (id: string) => (routeSection === id ? "page" : pathname === "/" && activeSection === id ? "location" : undefined);
+  const navLinkCurrent = (id: string) => (routeSection === id ? "page" : pathname === "/" && activeSection === (id === "studio" ? "virtual-studio" : id) ? "location" : undefined);
+  const navLinkClass = (id: string) => (navLinkCurrent(id) ? "is-active" : undefined);
 
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <header className={`site-header${scrolled ? " is-scrolled" : ""}`} id="top">
+      <header className="site-header">
+        <noscript><style>{`
+          @media (max-width: 960px) {
+            .site-header { position: relative; }
+            .nav-wrap { flex-wrap: wrap; padding-block: 8px; }
+            .menu-toggle, .site-nav .nav-phone { display: none; }
+            .site-nav { display: flex; flex-wrap: wrap; visibility: visible; opacity: 1; position: static; order: 1; width: 100%; height: auto; padding: 0; }
+            .site-nav > a, .site-nav .nav-contact { width: auto; min-height: 44px; padding: 0; font: 500 .875rem var(--font-sans); }
+          }
+        `}</style></noscript>
         <div className={`container nav-wrap${pathname === "/" ? " nav-wrap--home" : ""}`}>
           <Link prefetch={prefetchNavigation} className="brand" href="/" aria-label="AB Web Studio home">
-            <ABBrandImage decorative eager navigation={pathname !== "/"} />
+            <ABBrandImage decorative eager />
           </Link>
 
           <button
@@ -379,9 +379,8 @@ export function SiteHeader() {
             aria-label={menuOpen ? "Close navigation" : "Open navigation"}
             onClick={handleMenuToggle}
           >
-            <span />
-            <span />
-            <span />
+            <span className="menu-label" aria-hidden="true">{menuOpen ? "Close" : "Menu"}</span>
+            <span className="menu-bars" aria-hidden="true"><i /><i /></span>
           </button>
 
           <nav
@@ -396,10 +395,10 @@ export function SiteHeader() {
             <Link href="/services" prefetch={prefetchNavigation} onClick={handleNavLinkClick} className={navLinkClass("services")} aria-current={navLinkCurrent("services")}>Services</Link>
             <Link href="/#process" prefetch={prefetchNavigation} onClick={handleNavLinkClick} className={navLinkClass("process")} aria-current={navLinkCurrent("process")}>Process</Link>
             <Link href="/about" prefetch={prefetchNavigation} onClick={handleNavLinkClick} className={navLinkClass("about")} aria-current={navLinkCurrent("about")}>About</Link>
-            <Link href="/contact" prefetch={prefetchNavigation} onClick={handleNavLinkClick} className={navLinkClass("contact")} aria-current={navLinkCurrent("contact")}>Contact</Link>
+            <Link href="/contact" prefetch={prefetchNavigation} onClick={handleNavLinkClick} className={`nav-contact ${navLinkClass("contact") ?? ""}`} aria-current={navLinkCurrent("contact")}>Contact</Link>
             <a className="nav-phone" href={`tel:${siteConfig.phoneInternational}`} onClick={handleNavLinkClick}>{siteConfig.phoneDisplay}</a>
           </nav>
-          {pathname === "/" && <a className="header-project-cta" href="#contact">Start a project</a>}
+          <Link className="header-project-cta" href={pathname === "/" ? "#contact" : "/contact"} prefetch={false} aria-current={routeSection === "contact" ? "page" : undefined}>Start a project <ArrowIcon /></Link>
         </div>
       </header>
       {/* Marks the top of the page on routes without a hero, so the bar still waits for the first screen to pass. */}

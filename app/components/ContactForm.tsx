@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import Link from "next/link";
 import { ArrowIcon } from "../icons";
 import { siteConfig } from "../site-config";
 import { readAttribution } from "../lib/enquiry-attribution";
@@ -146,7 +147,7 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
       setFieldErrors({});
       if (!fields.company) trackEnquirySuccess();
       setFormState("success");
-      setFormStatus("Thanks — your enquiry has been sent. We’ll come back with a practical next step shortly.");
+      setFormStatus("Thank you. We’ll read your enquiry and be in touch with a next step.");
     } catch (error) {
       setFormState("error");
       setFormStatus(controller.signal.aborted
@@ -203,7 +204,7 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
       </div>
 
       <div className="enquiry-form-head">
-        <Title id={titleId} className="enquiry-form-title">Project enquiry</Title>
+        <div><p className="eyebrow folio-chapter">The brief</p><Title id={titleId} className="enquiry-form-title">Project enquiry</Title></div>
         <p className="enquiry-form-required"><span aria-hidden="true">*</span> Required</p>
       </div>
 
@@ -284,7 +285,7 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
         </button>
         <a className="form-call" href={`tel:${siteConfig.phoneInternational}`}>Or call {siteConfig.phoneDisplay}</a>
       </div>
-      <p className="form-note">Your details are used only to respond to this enquiry. No mailing lists. No spam.</p>
+      <p className="form-note">We use your details to respond to this enquiry. <Link href="/privacy" prefetch={false}>Privacy policy</Link></p>
       <p className={`form-status ${formState}`} role="status" aria-live="polite">
         {(formState === "success" || formState === "error") && (
           <strong className="form-status-label">

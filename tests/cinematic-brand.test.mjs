@@ -49,17 +49,12 @@ test("brand text files remain valid UTF-8 without mojibake", async () => {
 
 
 test("mobile header keeps fixed navigation independent of backdrop containment", async () => {
-  const [styles, harmony, layout] = await Promise.all([
-    read("../app/studio.css"),
-    read("../app/styles/studio-harmony.css"),
-    read("../app/layout.tsx"),
-  ]);
+  const styles = await read("../app/globals.css");
   const mobile = styles.slice(styles.indexOf("@media (max-width: 960px)"));
-  assert.match(mobile, /\.site-header \{ backdrop-filter: none;/);
+  assert.match(styles, /\.site-header \{[^}]*position: sticky;/);
+  assert.doesNotMatch(styles, /\.site-header\s*\{[^}]*(?:backdrop-filter|transform|contain):/);
+  assert.match(mobile, /\.site-nav \{[^}]*position: fixed;/);
   assert.match(mobile, /height: calc\(100dvh - var\(--header-height\)\)/);
-  // The final system layer must preserve this, after desktop glass is applied.
-  assert.ok(layout.indexOf('"./styles/studio-harmony.css"') > layout.indexOf('"./styles/studio-system.css"'));
-  assert.match(harmony, /@media \(max-width: 960px\)\s*\{\s*\.site-header,\s*\.site-header\.is-scrolled\s*\{ backdrop-filter: none;/);
 });
 
 
@@ -77,9 +72,9 @@ test("static hero and WebGL preserve the supplied authentic artwork", async () =
 
 test("brand intro is brief, non-blocking and once per session", async () => {
   const [gate, intro, styles, config] = await Promise.all([
-    read("../app/components/intro/intro-gate.ts"),
     read("../app/components/intro/BrandIntro.tsx"),
-    read("../app/intro.css"),
+    read("../app/components/intro/BrandIntro.tsx"),
+    read("../app/styles/folio-home.css"),
     read("../app/components/intro/intro-config.ts"),
   ]);
   assert.match(config, /ab-brand-intro-seen/);
@@ -90,8 +85,7 @@ test("brand intro is brief, non-blocking and once per session", async () => {
   assert.doesNotMatch(gate, /rel="preload"/);
   assert.match(intro, /ab-luxury-monogram\.webp/);
   assert.doesNotMatch(intro, /<video/);
-  assert.match(styles, /pointer-events: none/);
-  assert.doesNotMatch(styles, /overflow: hidden|hero-actions|site-header/);
+  assert.match(styles, /\.brand-intro \{[^}]*pointer-events: none/);
   assert.ok(Number(/maxMs:\s*(\d+)/.exec(config)?.[1]) <= 1500);
 });
 test("the retired intro video is not shipped", async () => {

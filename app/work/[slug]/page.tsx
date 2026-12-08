@@ -115,7 +115,7 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
     <>
       <SiteHeader />
       <PageTransition>
-      <main className={`content-page case-study-page gr-cs cinema-interior cinema-case-study gr-cs--${variant}${project.slug === "wild-pest-solutions" ? " gr-cs--wild-pest" : ""}`} id="main-content">
+      <main className={`content-page case-study-page paper gr-cs gr-cs--${variant}`} id="main-content">
         <header className="container gr-cs-hero">
           <nav className="content-breadcrumb" aria-label="Breadcrumb">
             <Link href="/">Home</Link>
@@ -125,9 +125,9 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
             <span aria-current="page">{project.name}</span>
           </nav>
 
-          <div className="gr-cs-hero-grid">
+          <div className="gr-cs-hero-grid folio-arrival">
             <div className="gr-cs-hero-copy">
-              <p className="eyebrow cinema-chapter-label">Case study <span className="gr-kicker-num">{number} / {total}</span></p>
+              <p className="eyebrow folio-chapter">Case study <span className="gr-kicker-num">{number} / {total}</span></p>
               <h1>{project.name}</h1>
               <p className="content-lead">{project.description}</p>
               <div className="content-actions">
@@ -142,8 +142,8 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
                 >
                   {projectVisitLabel(project)} <ArrowIcon />
                 </a>
-                <Link className="button button-ghost" href={quoteHref} data-magnetic>
-                  Get a Website Quote <ArrowIcon />
+                <Link className="text-link" href={quoteHref} data-magnetic>
+                  Request a quote <ArrowIcon />
                 </Link>
               </div>
             </div>
@@ -167,7 +167,7 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
           <div className="container">
             <div className="browser-frame">
               <div className="browser-bar" aria-hidden="true">
-                <i /><i /><i />
+                <span>Project capture</span>
                 <span>{project.displayUrl}</span>
               </div>
               {/* Same name as the work-index card image, so it morphs between them. */}
@@ -187,7 +187,7 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
             <p className="gr-cs-statement">{project.overview}</p>
             {project.challenge && (
               <>
-                <h3 className="eyebrow">Business challenge</h3>
+                <h3 className="eyebrow">The brief</h3>
                 <p className="case-study-body-text">{project.challenge}</p>
               </>
             )}
@@ -199,11 +199,11 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
           </Reveal>
         </section>
 
-        <section className="gr-cs-features cinema-paper" aria-labelledby="features-heading">
+        <section className="gr-cs-features" aria-labelledby="features-heading">
           <div className="container gr-cs-features-grid">
             <Reveal className="gr-cs-features-head">
               <p className="eyebrow">03 / Technical implementation</p>
-              <h2 id="features-heading">{project.name}: <span className="accent-serif">in detail.</span></h2>
+              <h2 id="features-heading">The work <em>in detail.</em></h2>
               <div className="gr-cs-capabilities">
                 {project.searchImplementation && (
                   <div>
@@ -240,23 +240,18 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
           </div>
         </section>
 
-        <section className="container gr-cs-detail" aria-labelledby="visual-showcase-heading">
+        {project.gallery && <section className="container gr-cs-detail" aria-labelledby="visual-showcase-heading">
           <Reveal className="gr-cs-detail-head">
             <p className="eyebrow">04 / A closer look</p>
             <h2 id="visual-showcase-heading">{softwareProject ? "The public staff-access experience." : `${project.name}, on screen.`}</h2>
           </Reveal>
-          <Reveal variant="mask" className="gr-cs-pan gr-cut-lg" style={{ aspectRatio: projectArtworkRatio(project) }}>
-            <ProjectArtwork project={project} sizes="(max-width: 860px) 100vw, 1440px" />
-          </Reveal>
-          <p className="gr-cs-pan-caption">{softwareProject ? "Public sign-in capture only. Internal records remain private." : `Desktop homepage capture · ${project.displayUrl}`}</p>
-          {project.gallery ? (
-            <ul className="gr-cs-gallery" aria-label={`${project.name} website screens`}>
+            <ul className="gr-cs-gallery" role="list" aria-label={`${project.name} website screens`}>
               {project.gallery.map((shot, idx) => (
                 <li key={shot.src}>
                   <Reveal as="div" delay={idx * 110}>
                     <figure>
                     <div className="gr-cs-gallery-frame" style={{ aspectRatio: shot.aspectRatio ?? projectArtworkRatio(project) }}>
-                      <Image src={shot.src} alt={shot.alt} {...artworkDimensions(shot.aspectRatio ?? projectArtworkRatio(project))} style={fillFrame} loading="lazy" sizes="(max-width: 860px) 100vw, 33vw" />
+                      <Image src={shot.src} alt={shot.alt} {...artworkDimensions(shot.aspectRatio ?? projectArtworkRatio(project))} style={fillFrame} loading="lazy" sizes="(max-width: 720px) 90vw, 44vw" />
                     </div>
                     <figcaption>{shot.caption}</figcaption>
                     </figure>
@@ -264,14 +259,13 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
                 </li>
               ))}
             </ul>
-          ) : null}
-        </section>
+        </section>}
 
         <section className="gr-cs-live" aria-labelledby="live-proof-heading">
           <Reveal className="container gr-cs-live-inner">
             <div>
               <p className="eyebrow">{destinationLabel}</p>
-              <h2 id="live-proof-heading">See {project.name} <span className="accent-serif">in action.</span></h2>
+              <h2 id="live-proof-heading">{project.destination === "unavailable" ? "Project destination" : "Beyond the folio."}</h2>
               <p>
                 {project.destination === "unavailable"
                   ? "The external project website was unavailable during our latest check. The case study above documents the delivered work."
@@ -308,7 +302,7 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
         </nav>
 
         <nav className="next-project-nav gr-cs-next" aria-label="Next Project">
-          <Link className="gr-cs-next-link" href={`/work/${nextProject.slug}`} data-cursor="VIEW">
+          <Link className="gr-cs-next-link" href={`/work/${nextProject.slug}`} prefetch={false} data-cursor="VIEW">
             <div className="container gr-cs-next-inner">
               <div>
                 <span className="gr-kicker">Next case study / {String(projects.indexOf(nextProject) + 1).padStart(2, "0")}</span>
@@ -322,19 +316,19 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
           </Link>
         </nav>
 
-        <aside className="gr-final-cta" aria-label="Start your project">
+        <aside className="gr-final-cta folio-section" aria-label="Start your project">
           <Reveal className="container gr-final-cta-inner">
             <p className="eyebrow">Have a project in mind?</p>
             <h2>
               {project.ctaHeadline ? (
                 <>{project.ctaHeadline.lead.trimEnd()} <span className="accent-serif">{project.ctaHeadline.accent.trimStart()}</span></>
               ) : (
-                <>Let&apos;s create a digital experience with a clear <span className="accent-serif">commercial purpose.</span></>
+                <>A project of <em>your own?</em></>
               )}
             </h2>
             <div className="content-actions">
               <Link className="button button-primary" href={quoteHref} data-magnetic>
-                Get a Website Quote <ArrowIcon />
+                Request a quote <ArrowIcon />
               </Link>
               <a className="button button-ghost" href={`tel:${siteConfig.phoneInternational}`}>
                 Call {siteConfig.phoneDisplay}
@@ -348,7 +342,7 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
         />
       </main>
       </PageTransition>
-      <SiteFooter currentYear={currentYear} />
+      <SiteFooter currentYear={currentYear} home />
     </>
   );
 }

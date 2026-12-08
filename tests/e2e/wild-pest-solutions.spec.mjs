@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 for (const width of [320, 375, 768, 1024, 1440]) {
-  test(`Wild Pest case study at ${width}px`, async ({ page }) => {
+  test(`Wild Pest case study at ${width}px`, async ({ page }, testInfo) => {
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     await page.setViewportSize({ width, height: 1000 });
@@ -18,16 +18,16 @@ for (const width of [320, 375, 768, 1024, 1440]) {
     await page.waitForTimeout(700);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(await page.locator("main img").evaluateAll(imgs => imgs.every(img => img.complete && img.naturalWidth > 0))).toBe(true);
-    await page.screenshot({ path: `qa/wild-pest-solutions/case-study-${width}.png`, fullPage: true });
+    await page.screenshot({ path: testInfo.outputPath(`case-study-${width}.png`), fullPage: true });
     await page.emulateMedia({ reducedMotion: "reduce" });
-    expect(await page.locator(".gr-cs-pan img").evaluate(el => getComputedStyle(el).animationName)).toBe("none");
+    await expect(page.locator(".case-study-hero-image img")).toHaveCSS("animation-name", "none");
     await page.keyboard.press("Tab");
     expect(await page.evaluate(() => document.activeElement !== document.body)).toBe(true);
     expect(errors).toEqual([]);
   });
 }
 
-test("portfolio filtering retains accessible project and live links", async ({ page }) => {
+test("portfolio filtering retains accessible project and live links", async ({ page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/work", { waitUntil: "networkidle" });
   await page.getByRole("button", { name: /Environmental & Wildlife Management/ }).click();
@@ -35,12 +35,12 @@ test("portfolio filtering retains accessible project and live links", async ({ p
   await expect(card.getByRole("link", { name: /View case study/ })).toHaveAttribute("href", "/work/wild-pest-solutions");
   await card.scrollIntoViewIfNeeded();
   await page.waitForTimeout(1200);
-  await card.screenshot({ path: "qa/wild-pest-solutions/portfolio-card.png" });
+  await card.screenshot({ path: testInfo.outputPath("portfolio-card.png") });
   await page.getByRole("button", { name: /All work/ }).click();
   expect(await page.locator("article").count()).toBeGreaterThanOrEqual(18);
 });
 
-test("Pept Up Labs metadata, gallery and responsive layouts", async ({ page }) => {
+test("Pept Up Labs metadata, gallery and responsive layouts", async ({ page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
@@ -54,7 +54,7 @@ test("Pept Up Labs metadata, gallery and responsive layouts", async ({ page }) =
     await page.waitForTimeout(1000);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(await page.locator(".gr-cs-gallery img").evaluateAll(imgs => imgs.every(img => img.complete && img.naturalWidth > 0))).toBe(true);
-    await page.screenshot({ path: `qa/wild-pest-solutions/peptup-case-study-${width}.png`, fullPage: true });
+    await page.screenshot({ path: testInfo.outputPath(`peptup-case-study-${width}.png`), fullPage: true });
   }
   expect(errors).toEqual([]);
 });

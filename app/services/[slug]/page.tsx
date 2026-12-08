@@ -120,7 +120,7 @@ export default async function ServicePage({ params }: Props) {
     <>
       <SiteHeader />
       <PageTransition>
-      <main className="content-page service-page cinema-interior cinema-service-detail" id="main-content">
+      <main className="content-page service-page paper" id="main-content">
         <div className="container content-shell">
           <nav className="content-breadcrumb" aria-label="Breadcrumb">
             <Link href="/">Home</Link>
@@ -131,8 +131,8 @@ export default async function ServicePage({ params }: Props) {
           </nav>
 
           <header className="service-hero">
-            <div className="service-hero-copy">
-              <p className="eyebrow cinema-chapter-label">The capabilities <span>Sydney · Australia-wide</span></p>
+            <div className="service-hero-copy folio-arrival">
+              <p className="eyebrow folio-chapter">The practice / Sydney</p>
               <h1>{service.h1}</h1>
               <p className="content-lead">{service.intro}</p>
               <div className="content-actions">
@@ -143,7 +143,7 @@ export default async function ServicePage({ params }: Props) {
             {/* Decorative detail crop; the same project is linked in full below. */}
             <figure className="service-hero-visual cinema-service-cover">
               <div className="service-hero-visual-frame">
-                <ProjectArtwork project={featuredProject} priority sizes="(max-width: 720px) 92vw, 1280px" />
+                  <ProjectArtwork project={featuredProject} priority sizes="(max-width: 860px) 90vw, 48vw" />
               </div>
               <figcaption>
                 <span>Design in practice</span>
@@ -152,8 +152,8 @@ export default async function ServicePage({ params }: Props) {
             </figure>
           </header>
 
-          <section className="studio-concept cinema-paper" aria-labelledby="concept-heading">
-            <div><p className="eyebrow">Planning the work</p><h2 id="concept-heading">{service.title}, in layers.</h2><p>These are the areas we review together. Your proposal sets out the deliverables, responsibilities and costs.</p></div>
+          <section className="studio-concept" aria-labelledby="concept-heading">
+            <div><p className="eyebrow">Planning the work</p><h2 id="concept-heading">Scope, in <em>layers.</em></h2><p>Your proposal sets out the deliverables, responsibilities and costs.</p></div>
             <ol className="studio-interface-layers">{delivery.layers.map((layer, index) => <li key={layer}><span aria-hidden="true">0{index + 1}</span>{layer}</li>)}</ol>
           </section>
 
@@ -189,7 +189,7 @@ export default async function ServicePage({ params }: Props) {
           <section className="service-process" aria-labelledby="service-process-heading">
             <div className="service-section-heading">
               <p className="eyebrow">A visible process</p>
-              <h2 id="service-process-heading">From first conversation to a dependable result.</h2>
+              <h2 id="service-process-heading">How we work.</h2>
             </div>
             <ol>
               {process.map(([number, title, description]) => (
@@ -222,9 +222,9 @@ export default async function ServicePage({ params }: Props) {
           </section>
 
           <section className="service-cta" aria-labelledby="service-cta-heading">
-            <p className="eyebrow">Ready when you are</p>
-            <h2 id="service-cta-heading">Let&apos;s turn the next digital decision into useful progress.</h2>
-            <p>Tell us what you are working toward. We will respond with a practical recommendation and a clear next step.</p>
+              <p className="eyebrow">A conversation</p>
+              <h2 id="service-cta-heading">Bring us <em>your brief.</em></h2>
+              <p>Tell us what you need the project to do. We’ll suggest where to start.</p>
             <div className="content-actions">
               <Link className="button button-primary" href={contactHref}>{service.ctaLabel} <ArrowIcon /></Link>
               <Link className="button button-ghost" href="/work">View Our Work</Link>
@@ -234,7 +234,7 @@ export default async function ServicePage({ params }: Props) {
         <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(schema)} />
       </main>
       </PageTransition>
-      <SiteFooter currentYear={new Date().getUTCFullYear()} />
+      <SiteFooter currentYear={new Date().getUTCFullYear()} home />
     </>
   );
 }

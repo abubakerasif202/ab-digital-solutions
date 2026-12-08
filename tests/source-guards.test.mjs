@@ -7,32 +7,25 @@ import test from "node:test";
 
 const read = async (path) => {
   const source = await readFile(new URL(path, import.meta.url), "utf8");
-  if (path === "../app/compositions.css") {
-    return source
-      + await readFile(new URL("../app/work/compositions.css", import.meta.url), "utf8")
-      + await readFile(new URL("../app/interior-compositions.css", import.meta.url), "utf8");
-  }
   return path === "../app/agency-home.tsx"
     ? source + await readFile(new URL("../app/components/PortfolioSection.tsx", import.meta.url), "utf8")
     : source;
 };
 
 test("homepage exposes content directly instead of using an iframe", async () => {
-  const [page, homepage, showcase, heroExperience] = await Promise.all([
+  const [page, homepage, plate] = await Promise.all([
     read("../app/page.tsx"),
     read("../app/agency-home.tsx"),
-    read("../app/components/ProjectShowcase.tsx"),
-    read("../app/components/Hero3DExperience.tsx"),
+    read("../app/components/folio/HarbourPlate.tsx"),
   ]);
 
   assert.doesNotMatch(page, /<iframe\b/i);
   assert.match(homepage, /id="hero-heading"/);
-  assert.match(homepage, /ruby-title-row">Website design<\/span>/);
-  assert.match(homepage, /<em>in Sydney\.<\/em>/);
-  assert.match(homepage, /AI automation and digital solutions/);
+  assert.match(homepage, /Website design and development in Sydney\./);
+  assert.match(homepage, /websites, online stores and business systems/);
   assert.match(homepage, /id="contact"/);
-  assert.match(showcase, /aria-roledescription="carousel"/);
-  assert.match(heroExperience, /prefers-reduced-motion/);
+  assert.match(plate, /prefers-reduced-motion/);
+  assert.match(plate, /<picture>/);
   assert.doesNotMatch(homepage, /^"use client"/);
 });
 
@@ -124,23 +117,23 @@ test("Three.js is delayed, constrained on smaller devices and paused off screen"
 test("premium motion remains present while mobile rendering is constrained", async () => {
   const [homepage, experience, canvas, styles] = await Promise.all([
     read("../app/agency-home.tsx"),
-    read("../app/components/Hero3DExperience.tsx"),
-    read("../app/components/Hero3DCanvas.tsx"),
-    read("../app/globals.css"),
+    read("../app/components/folio/HarbourPlate.tsx"),
+    read("../app/components/folio/harbour-scene.ts"),
+    read("../app/styles/folio-home.css"),
   ]);
 
-  assert.match(homepage, /<HeroWorkWall \/>/);
+  assert.match(homepage, /<HarbourPlate \/>/);
   assert.doesNotMatch(homepage, /hero-marquee-track|<Hero3DExperience/);
-  assert.match(styles, /\.hero-marquee-track\s*\{[\s\S]*?width: max-content;[\s\S]*?animation: hero-marquee-scroll 24s linear infinite;/);
-  assert.match(styles, /@keyframes hero-marquee-scroll[\s\S]*?translate3d\(-50%, 0, 0\)/);
-  assert.match(experience, /if \(constrainedDevice\) \{\s*setMode\("fallback"\)/);
-  assert.match(experience, /else if \(tabletQuery\.matches\)/);
-  assert.match(canvas, /Math\.min\(window\.devicePixelRatio, 1\.25\)/);
+  assert.match(styles, /\.folio-ticker-control\[data-ready="true"\][^{}]*\{\s*animation: folio-marquee/);
+  assert.match(styles, /@keyframes folio-marquee[\s\S]*?translateX\(-50%\)/);
+  assert.match(experience, /!compact\.matches && !connection\?\.saveData/);
+  assert.match(experience, /await import\("\.\/harbour-scene"\)/);
+  assert.match(canvas, /Math\.min\(devicePixelRatio \|\| 1,/);
+  assert.match(canvas, /failIfMajorPerformanceCaveat: true/);
   assert.doesNotMatch(canvas, /TorusKnotGeometry|Math\.random/);
-  assert.match(canvas, /ab-hero-monogram\.webp/);
-  assert.match(canvas, /new THREE\.PlaneGeometry\(/);
-  assert.match(styles, /\.service-card\s*\{\s*min-height: 0;/);
-  assert.match(styles, /@media \(max-width: 960px\) and \(orientation: landscape\)/);
+  assert.match(canvas, /new Texture\(image\)/);
+  assert.match(canvas, /new PlaneGeometry\(/);
+  assert.match(canvas, /renderer\.forceContextLoss\(\)/);
 });
 
 test("homepage interactive work is isolated and pauses when hidden", async () => {
@@ -196,17 +189,18 @@ test("project count copy is derived from the canonical registry", async () => {
 });
 
 test("reviewed design issues remain remediated", async () => {
-  const [homepage, showcase, chrome, servicePage, styles] = await Promise.all([
+  const [homepage, showcase, chrome, servicePage, styles, homeStyles] = await Promise.all([
     read("../app/agency-home.tsx"),
     read("../app/components/ProjectShowcase.tsx"),
     read("../app/site-chrome.tsx"),
     // The detail template renders its FAQ and evidence sections through service-sections.tsx.
     Promise.all([read("../app/services/[slug]/page.tsx"), read("../app/services/service-sections.tsx")]).then((parts) => parts.join("\n")),
     read("../app/globals.css"),
+    read("../app/styles/folio-home.css"),
   ]);
 
   assert.doesNotMatch(homepage, /hero-brand-art/);
-  assert.match(homepage, /<HeroWorkWall \/>/);
+  assert.match(homepage, /<HarbourPlate \/>/);
   assert.doesNotMatch(homepage, /<LiveTicker/);
   assert.match(showcase, /sliderPreferencePaused \|\| hovered \|\| focused \|\| !isVisible \|\| !isPageVisible/);
   assert.match(showcase, /onMouseEnter=\{\(\) => setHovered\(true\)\}/);
@@ -214,9 +208,8 @@ test("reviewed design issues remain remediated", async () => {
   assert.match(showcase, /onFocusCapture=\{\(\) => setFocused\(true\)\}/);
   assert.match(showcase, /!event\.currentTarget\.contains\(event\.relatedTarget\)[\s\S]*?setFocused\(false\)/);
   assert.match(showcase, /setSliderPauseOverride\(true\)/);
-  assert.match(homepage, /href=\{`\/services\/\$\{service\.slug\}`\}/);
-  assert.match(homepage, /className="ruby-service-row" href=\{\x60\/services\/\$\{service\.slug\}\x60\}/);
-  assert.match(chrome, /<ABBrandImage decorative eager navigation/);
+  assert.match(homepage, /href=\{`\/services\/\$\{slug\}`\}/);
+  assert.match(chrome, /<ABBrandImage decorative eager/);
   assert.match(chrome, /AB Web Studio/);
   assert.match(servicePage, /<SiteHeader/);
   assert.match(servicePage, /<SiteFooter/);
@@ -227,13 +220,10 @@ test("reviewed design issues remain remediated", async () => {
   assert.match(servicePage, /className="service-context"/);
   assert.match(servicePage, /Related services/);
 
-  assert.match(styles, /\.button-primary\s*\{\s*background: var\(--red\);\s*color: var\(--white\);/);
-  assert.match(styles, /\.slider-controls button\s*\{[\s\S]*?min-width: 44px;[\s\S]*?height: 44px;/);
-  assert.match(styles, /\.slider-tabs button\s*\{[\s\S]*?min-height: 44px;/);
-  assert.match(styles, /\.hero-marquee\s*\{[\s\S]*?background: var\(--red\);\s*color: var\(--white\);/);
-  assert.doesNotMatch(styles, /\.slider-controls \.pause-control\s*\{\s*display: none;/);
-  assert.match(styles, /--type-action: 0\.875rem/);
-  assert.match(styles, /\.site-nav a\s*\{[\s\S]*?font-size: var\(--type-action\)/);
+  assert.match(styles, /\.button-primary,[^{]+\{[^}]*background: var\(--solid\);\s*color: var\(--on-solid\);/);
+  assert.match(homeStyles, /\.folio-ticker-control \{[^}]*min-width: 44px;[^}]*min-height: 44px;/);
+  assert.match(homeStyles, /\[aria-pressed="true"\][^{}]*\{\s*animation-play-state: paused;/);
+  assert.match(styles, /\.site-nav > a \{[^}]*min-height: 44px;/);
   assert.doesNotMatch(styles, /font-size:\s*0\.[56]\d*rem/);
 });
 
@@ -292,14 +282,14 @@ test("SEO routes and metadata are configured", async () => {
   assert.doesNotMatch(servicePage, /availability:|priceCurrency:/);
   assert.doesNotMatch(services, /WCAG accessibility compliance|profitable, predictable|maintain search engine rankings|rapid technical issue resolution/);
   assert.match(footer, /servicePages\.map/);
-  assert.match(footer, /footer-contact-cta/);
+  assert.match(footer, /footer-invitation/);
 });
 
 test("premium interaction layer is wired without heavy dependencies", async () => {
   const [homepage, styles, intro, pointerFx, chrome, caseStudy, rawPackage] = await Promise.all([
     read("../app/agency-home.tsx"),
     read("../app/globals.css"),
-    read("../app/components/intro/intro-gate.ts"),
+    read("../app/components/intro/BrandIntro.tsx"),
     read("../app/components/pointer-fx.ts"),
     read("../app/site-chrome.tsx"),
     read("../app/work/[slug]/page.tsx"),
@@ -307,8 +297,8 @@ test("premium interaction layer is wired without heavy dependencies", async () =
   ]);
 
   assert.match(homepage, /id="hero-heading"/);
-  assert.match(homepage, /className="ruby-ghost-cta" href="#work"/);
-  assert.match(homepage, /<HeroWorkWall \/>/);
+  assert.match(homepage, /className="text-link" href="#work"/);
+  assert.match(homepage, /<HarbourPlate \/>/);
   assert.doesNotMatch(homepage, /<RubyMotion|data-ruby-depth/);
   assert.doesNotMatch(homepage, /className="ruby-project-cta"[^>]*data-ruby-magnet/);
   assert.doesNotMatch(homepage, /project-ghost-index/);
@@ -325,15 +315,15 @@ test("premium interaction layer is wired without heavy dependencies", async () =
   assert.match(pointerFx, /visibilitychange/);
   assert.doesNotMatch(styles, /cursor:\s*none/);
 
-  assert.match(chrome, /is-scrolled/);
-  assert.match(styles, /\.site-header\.is-scrolled/);
+  assert.match(chrome, /aria-controls="primary-navigation"/);
+  assert.match(styles, /\.site-header \{[^}]*position: sticky/);
 
   assert.match(caseStudy, /case-study-meta/);
   assert.match(caseStudy, /01 \/ Client overview/);
   assert.match(caseStudy, /data-cursor="VISIT"/);
   const [serviceIndex, compositions] = await Promise.all([
     read("../app/components/ServiceIndex.tsx"),
-    read("../app/compositions.css"),
+    read("../app/styles/folio-services.css"),
   ]);
   assert.match(serviceIndex, /services-index-row gr-svc-row/);
   assert.match(compositions, /\.gr-svc-row/);
@@ -344,28 +334,20 @@ test("premium interaction layer is wired without heavy dependencies", async () =
   }
 });
 
-test("brand theme uses the ruby studio accent with AA-safe filled controls", async () => {
-  const [styles, designTokens, palette] = await Promise.all([
-    read("../app/globals.css"),
-    read("../opendesign/design-systems/ab-digital/colors_and_type.css"),
-    read("../app/styles/ruby-palette.css"),
-  ]);
-
-  // Legacy aliases and filled controls must point to the central AA-tested ruby.
-  assert.match(styles, /--red: var\(--ruby\)/);
-  assert.match(styles, /--brand-red: var\(--ruby\)/);
-  assert.match(palette, /--gold: #c9a45c;/i);
-  assert.doesNotMatch(styles, /--gold:/);
-  assert.doesNotMatch(styles, /#d21736|#d1a64c/);
-  assert.match(styles, /box-shadow: inset 0 2px 0 var\(--brand-red\)/);
-  assert.match(styles, /\.button-primary[\s\S]*background: var\(--red\)[\s\S]*color: var\(--white\)/);
-  assert.match(styles, /\.hero-marquee[\s\S]*background: var\(--red\)[\s\S]*color: var\(--white\)/);
-  assert.match(styles, /\.site-nav \.nav-cta[\s\S]*background: var\(--red\)[\s\S]*color: var\(--white\)/);
-  assert.equal([...styles.matchAll(/\.service-page \.content-shell\s*\{/g)].length, 1);
+test("Folio foregrounds and filled controls use contrast-safe token pairs", async () => {
+  const [styles, { folio }] = await Promise.all([read("../app/globals.css"), import("../app/folio.ts")]);
+  const luminance = (hex) => hex.slice(1).match(/../g).map((part) => {
+    const v = parseInt(part, 16) / 255;
+    return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+  }).reduce((sum, value, i) => sum + value * [.2126, .7152, .0722][i], 0);
+  for (const [foreground, background] of [[folio.paper, folio.ink], [folio.inkMuted, folio.inkSoft], [folio.copper, folio.ink], [folio.copperOnPaper, folio.paper]]) {
+    const [light, dark] = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+    assert.ok((light + .05) / (dark + .05) >= 4.5, `${foreground} on ${background}`);
+  }
+  assert.match(styles, /--solid: var\(--copper\);\s*--on-solid: var\(--ink\);/);
+  assert.match(styles, /--solid: var\(--ink\);\s*--on-solid: var\(--paper\);/);
+  assert.match(styles, /\.button-primary,[^{]+\{[^}]*background: var\(--solid\);\s*color: var\(--on-solid\);/);
   assert.match(styles, /\.mobile-project-cta\s*\{\s*display: none/);
-  assert.match(designTokens, /--ab-ink: #050505/);
-  assert.match(designTokens, /--ab-gold: #c99732/);
-  assert.match(designTokens, /--ab-display:/);
 });
 
 test("llms.txt stays in sync with the canonical project registry", async () => {
@@ -486,27 +468,26 @@ test("typography is self-hosted so every platform gets the intended pairing", as
     read("../app/globals.css"),
     read("../next.config.ts"),
   ]);
-  assert.match(layout, /from "next\/font\/google"/);
+  assert.match(layout, /from "next\/font\/local"/);
   assert.match(layout, /variable: "--font-sans"/);
   assert.match(layout, /variable: "--font-display"/);
-  assert.match(layout, /variable: "--font-mono"/);
-  // Every font variable must sit on <html>: the role tokens are declared on
-  // :root, so a variable set lower in the tree would leave them invalid.
-  assert.match(layout, /variable: "--font-accent"/);
-  assert.match(layout, /<html[^>]*className=\{`\$\{sansFont\.variable\} \$\{displayFont\.variable\} \$\{accentFont\.variable\} \$\{monoFont\.variable\}`\}/);
-  assert.match(styles, /--sans: var\(--font-sans\),/);
-  assert.match(styles, /--display: var\(--font-display\),/);
-  assert.match(styles, /--mono: var\(--font-mono\),/);
+  assert.match(layout, /<html[^>]*className=\{`\$\{sansFont\.variable\} \$\{displayFont\.variable\}`\}/);
+  assert.match(styles, /body \{ font: [^;]*var\(--font-sans\)/);
+  assert.match(styles, /h1, h2, h3, [^}]*var\(--font-display\)/);
+  assert.match(styles, /--font-mono: ui-monospace/);
   // next/font serves files same-origin, which the CSP must continue to allow.
   assert.match(nextConfig, /"font-src 'self'/);
 });
 
-test("portfolio screenshots keep their left-aligned headlines in frame", async () => {
-  const styles = await read("../app/globals.css");
-  assert.doesNotMatch(styles, /object-position: top center/);
-  assert.match(styles, /scale: 1\.1;\s*transform-origin: left center;/);
-  assert.match(styles, /\.showcase-slides \{\s*position: relative;\s*aspect-ratio: 1\.456 \/ 1;/);
-  assert.match(styles, /\.case-study-hero-image \{\s*position: relative;\s*aspect-ratio: 1\.456 \/ 1;/);
+test("portfolio frames reserve the intrinsic proportions of the authentic screenshots", async () => {
+  for (const file of ["PortfolioSection.tsx", "WorkIndexBody.tsx", "../work/[slug]/page.tsx"]) {
+    const source = await read(`../app/components/${file}`);
+    assert.match(source, /aspectRatio: projectArtworkRatio\(project\)/);
+    assert.match(source, /<ProjectArtwork project=\{project\}/);
+  }
+  const artwork = await read("../app/project-artwork.tsx");
+  assert.match(artwork, /artworkDimensions\(projectArtworkRatio\(project\)\)/);
+  assert.match(artwork, /width=\{width\}\s+height=\{height\}/);
 });
 
 test("service heroes carry decorative real project evidence", async () => {
@@ -515,7 +496,7 @@ test("service heroes carry decorative real project evidence", async () => {
     read("../app/services/page.tsx"),
   ]);
   for (const source of [servicePage, servicesIndex]) {
-    assert.match(source, /className="service-hero-copy"/);
+    assert.match(source, /className="service-hero-copy\b/);
     assert.match(source, /<figure className="service-hero-visual cinema-service-cover">/);
   }
   assert.match(servicePage, /project=\{featuredProject\}/);
@@ -530,11 +511,13 @@ test("hero content paints immediately without an intro overlay or hydration supp
 
 test("reduced motion removes the headline rise and intro entirely", async () => {
   const [intro, styles] = await Promise.all([
-    read("../app/components/intro/intro-gate.ts"),
-    read("../app/globals.css"),
+    read("../app/components/intro/BrandIntro.tsx"),
+    read("../app/motion.css"),
   ]);
-  assert.match(intro, /prefers-reduced-motion: reduce\)"\)\.matches\)return/);
-  assert.match(styles, /\[data-reveal\], \.hero \[data-reveal\],\s*\.hero-title \.mask-line > span \{\s*opacity: 1 !important;\s*transform: none !important;\s*animation: none !important;/);
+  assert.match(intro, /prefers-reduced-motion: reduce/);
+  assert.match(intro, /if \(motion\.matches/);
+  assert.match(styles, /@media \(prefers-reduced-motion: no-preference\)[\s\S]*?\.folio-arrival \{ animation:/);
+  assert.equal(styles.match(/\.folio-arrival/g)?.length, 1);
 });
 
 test("phones never initialise WebGL and 3D waits for idle", async () => {
@@ -552,20 +535,15 @@ test("production builds do not reuse a Turbopack filesystem cache", async () => 
   assert.match(nextConfig, /turbopackFileSystemCacheForBuild: false/);
 });
 
-test("below-fold homepage sections skip offscreen layout with sized placeholders", async () => {
-  const styles = await read("../app/globals.css");
-  const start = styles.indexOf("Offscreen rendering");
-  const block = start < 0 ? null
-    : [styles.slice(start, styles.indexOf("}", styles.indexOf("content-visibility: auto;", start)) + 1)];
-  assert.ok(block, "content-visibility rule for below-fold sections");
-  assert.match(block[0], /contain-intrinsic-block-size: auto var\(--cv-size/);
-  // The hero is the first viewport and must always render immediately.
-  assert.doesNotMatch(block[0], /\.hero\b/);
-  for (const section of ["services-section", "work-section", "contact-section"]) {
-    assert.match(styles, new RegExp(String.raw`\.${section} \{ --cv-size: \d+px; \}`));
-  }
-  // Every breakpoint tier provides its own measured sizes.
-  assert.equal((styles.match(/\.work-section \{ --cv-size: \d+px; \}/g) ?? []).length, 4);
+test("below-fold artwork defers image loading and reserves space without deferring the enquiry form", async () => {
+  const [artwork, feature, formStyles] = await Promise.all([
+    read("../app/project-artwork.tsx"),
+    read("../app/components/HomeStudioFeature.tsx"),
+    read("../app/styles/folio-enquiry.css"),
+  ]);
+  assert.match(artwork, /loading=\{priority \? undefined : "lazy"\}/);
+  assert.match(feature, /width=\{1440\} height=\{900\}[^>]*loading="lazy"/);
+  assert.doesNotMatch(formStyles, /content-visibility:\s*auto/);
 });
 
 test("anchor jumps re-align once offscreen sections have rendered", async () => {
@@ -581,26 +559,12 @@ test("anchor jumps re-align once offscreen sections have rendered", async () => 
   assert.match(settle, /passes >= 2/);
 });
 
-test("display and mono fonts load only the weights and styles they render", async () => {
+test("the main typography only loads a variable sans and two regular-weight serif faces", async () => {
   const layout = await read("../app/layout.tsx");
-  const display = layout.match(/Bricolage_Grotesque\(\{[\s\S]*?\}\)/)?.[0];
-  assert.ok(display, "Bricolage Grotesque display font");
-  // Headlines use several weights, so one variable file (with its optical-size axis)
-  // replaces static weights; the hero h1 (LCP) uses it, so it stays preloaded.
-  assert.doesNotMatch(display, /weight:/);
-  assert.match(display, /axes: \["opsz"\]/);
-  assert.doesNotMatch(display, /preload: false/);
-  // The accent serif renders only italic <em> phrases: one weight, one style.
-  const accent = layout.match(/Instrument_Serif\(\{[\s\S]*?\}\)/)?.[0];
-  assert.ok(accent, "Instrument Serif accent font");
-  assert.match(accent, /weight: "400"/);
-  assert.match(accent, /style: \["italic"\]/);
-  assert.doesNotMatch(layout, /Bodoni_Moda/);
-
-  const mono = layout.match(/IBM_Plex_Mono\(\{[\s\S]*?\}\)/)?.[0];
-  assert.ok(mono, "IBM Plex Mono label font");
-  assert.match(mono, /weight: \["400", "500"\]/);
-  assert.match(mono, /preload: false/);
+  assert.match(layout, /schibsted-grotesk\.woff2",\s*weight: "400 700"/);
+  assert.match(layout, /instrument-serif\.woff2", weight: "400", style: "normal"/);
+  assert.match(layout, /instrument-serif-italic\.woff2", weight: "400", style: "italic"/);
+  assert.equal(layout.match(/localFont\(/g)?.length, 2);
 });
 
 test("icons come from one tree-shaken library through named imports", async () => {
@@ -625,25 +589,18 @@ test("Tailwind only scans app source, keeping unused utilities out of critical C
   assert.match(styles, /@import "tailwindcss" source\(none\);\s*\n@source "\.\/";/);
 });
 
-test("studio design system: grotesque headlines, italic serif accents, grotesk body and The Cut", async () => {
+test("the studio interface inherits the shared Folio type, palette and focus styles", async () => {
   const [layout, studio, layer] = await Promise.all([
     read("../app/layout.tsx"),
-    read("../app/studio.css"),
-    read("../app/gilt-ruby.css"),
+    read("../app/studio/studio.module.css"),
+    read("../app/globals.css"),
   ]);
 
-  assert.match(layout, /Bricolage_Grotesque\(/);
-  assert.match(layout, /Instrument_Serif\(/);
-  assert.match(layout, /Schibsted_Grotesk\(/);
   assert.match(layout, /variable: "--font-display"/);
-  assert.match(layout, /import "\.\/gilt-ruby\.css";/);
-  assert.ok(layout.indexOf('import "./gilt-ruby.css"') > layout.indexOf('import "./editorial.css"'), "gilt-ruby.css must load last");
-  assert.doesNotMatch(studio, /\.cinematic-home h1, \.cinematic-home h2[^{]*\{[^}]*var\(--sans\)/);
-
-  assert.match(layer, /--clip-cut-sm: polygon\(/);
-  assert.match(layer, /\.button-primary,[\s\S]*?clip-path: var\(--clip-cut-sm\)/);
-  // Clipped controls must not hide their keyboard focus ring.
-  assert.match(layer, /\.button-primary:focus-visible,[\s\S]*?\.mobile-project-cta:focus-visible\s*\{\s*clip-path: none;/);
+  assert.match(studio, /\.entry h1 \{[^}]*var\(--font-display\)/);
+  assert.match(studio, /\.control[s] \{[^}]*var\(--ink-soft\)/);
+  assert.match(studio, /\.stage :focus-visible,[\s\S]*?outline: 2px solid var\(--paper\)/);
+  assert.match(layer, /:focus-visible \{ outline: 2px solid var\(--accent\)/);
 });
 
 test("second-pass compositions: real pages, varied portfolio and case-study systems", async () => {
@@ -654,7 +611,7 @@ test("second-pass compositions: real pages, varied portfolio and case-study syst
     read("../app/contact/page.tsx"),
     read("../app/components/WorkIndexBody.tsx"),
     read("../app/work/[slug]/page.tsx"),
-    read("../app/compositions.css"),
+    read("../app/styles/folio-work.css"),
     read("../app/agency-home.tsx"),
   ]);
 
@@ -685,11 +642,10 @@ test("second-pass compositions: real pages, varied portfolio and case-study syst
   // Coverage of every service is asserted by "homepage service pillars cover every service page exactly once".
   assert.match(home, /serviceDisciplines\.map\(/);
   assert.match(home, /findService\(slug\)/);
-  assert.match(home, /className="ruby-service-row" href=\{\x60\/services\/\$\{service\.slug\}\x60\}/);
+  assert.match(home, /href=\{`\/services\/\$\{slug\}`\}/);
 
-  // Scroll-linked motion is opt-in and switched off for reduced motion.
-  assert.match(compositions, /@media \(prefers-reduced-motion: no-preference\)[\s\S]*?animation-timeline: view\(\)/);
-  assert.match(compositions, /@media \(prefers-reduced-motion: reduce\)/);
+  // Decorative motion is opt-in; layout and links never depend on it.
+  assert.match(compositions, /prefers-reduced-motion: no-preference/);
 });
 
 test("hero headline stays on the display scale, showcase images fit their slot and the ticker has no pause toggle", async () => {

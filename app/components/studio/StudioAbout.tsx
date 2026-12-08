@@ -6,108 +6,43 @@ import { projects } from "../../project-data";
 import { siteConfig } from "../../site-config";
 import { Reveal } from "../motion/Reveal";
 import founderPortrait from "./founder-portrait.png";
-
-const values = [
-  ["Clear communication", "Simple advice and transparent decisions."],
-  ["Reliable delivery", "A professional process from brief to launch."],
-  ["Results-focused work", "Design choices connected to business goals."],
-] as const;
+import "../../styles/folio-about.css";
 
 interface StudioAboutProps {
-  /** Section anchor, e.g. "about" on the homepage. */
   id?: string;
-  /** Optional editorial number for a standalone page. */
-  index?: string;
-  /** Homepage chapter eyebrow, rendered instead of the standalone label. */
   eyebrow?: ReactNode;
   headingAs?: "h1" | "h2";
-  headingId?: string;
-  /** Adds a route link to the full About page (used on the homepage). */
   showStudioLink?: boolean;
 }
 
-/**
- * The founder introduction, shared by the homepage and /about.
- */
-export function StudioAbout({
-  id,
-  index,
-  eyebrow,
-  headingAs: Heading = "h2",
-  headingId = "about-heading",
-  showStudioLink = false,
-}: StudioAboutProps) {
+export function StudioAbout({ id, eyebrow, headingAs: Heading = "h2", showStudioLink = false }: StudioAboutProps) {
+  const standalone = Heading === "h1";
   return (
-    <section className="studio-about" id={id} aria-labelledby={headingId}>
-      <div className="studio-shell studio-split">
-        <Reveal as="div" className="studio-about-plate-wrap" variant="mask">
-          <figure className="studio-about-plate">
-            <div className="studio-plate studio-founder-portrait">
-              <Image
-                src={founderPortrait}
-                alt="Abubakar Asif in a black suit"
-                sizes="(max-width: 860px) calc(100vw - 32px), (max-width: 1300px) 40vw, 500px"
-              />
+    <section className={`studio-about folio-section ${standalone ? "studio-about--intro folio-grain" : "paper"}`} id={id} aria-labelledby="about-heading">
+      <div className="container studio-split folio-grid">
+        <div className={standalone ? "studio-about-copy folio-heading folio-arrival" : "studio-about-copy folio-heading"}>
+          {eyebrow ?? <p className="eyebrow folio-chapter">The studio / Sydney</p>}
+          <Heading id="about-heading">{standalone ? <>An independent <em>practice.</em></> : <>Behind <em>the work.</em></>}</Heading>
+          <div className="studio-founder-name"><p>Abubakar Asif</p><span className="eyebrow">Founder &amp; Lead Developer</span></div>
+          <p className="content-lead">From Sydney, Abubakar designs and builds websites, online stores and business systems for Australian businesses.</p>
+          <p className="studio-about-detail">The work starts with the business behind the brief: who needs to find it, what they need to do, and where a better tool would make the day easier.</p>
+          <dl className="folio-founder-facts">
+            <div><dt>Based in</dt><dd>{siteConfig.location}</dd></div>
+            <div><dt>Project case studies</dt><dd>{projects.length}</dd></div>
+          </dl>
+          {showStudioLink ? <Link className="text-link" href="/about" prefetch={false}>Meet the studio <ArrowIcon /></Link> : (
+            <div className="content-actions">
+              <a className="button button-primary" href={`mailto:${siteConfig.email}`}>Email the studio <ArrowIcon /></a>
+              <a className="text-link" href={`tel:${siteConfig.phoneInternational}`}>Call {siteConfig.phoneDisplay}</a>
             </div>
-            <figcaption className="studio-plate-caption">
-              <span>Founder &amp; Lead Developer</span>
-              <span>Sydney, Australia</span>
-            </figcaption>
-          </figure>
-        </Reveal>
-
-        <div className="studio-about-copy">
-          {eyebrow ?? (
-            <Reveal as="p" className={index ? "eyebrow section-index" : "eyebrow"} variant="fade-up">
-              {index && <><span className="section-index-num">{index}</span><span className="micro-rule" aria-hidden="true" /></>}About AB
-            </Reveal>
-          )}
-          <Heading id={headingId} className="studio-display">
-            Founder-led. Real expertise. <em>Real projects.</em>
-          </Heading>
-          <Reveal as="p" className="studio-lead" variant="blur" delay={80}>
-            Abubakar Asif is the founder and lead developer at AB Web Studio. Based in Sydney, he designs and builds websites, online stores and business systems for clients across Australia.
-          </Reveal>
-          <Reveal as="p" className="studio-body" variant="blur" delay={140}>
-            His approach starts with the business behind the brief: who you need to reach, what customers need to know and which tasks technology can make easier. The goal is a site that makes it easier to enquire, book or buy, and is straightforward to run.
-          </Reveal>
-
-          <Reveal as="dl" className="studio-facts studio-plate" variant="fade-up" delay={120}>
-            <div>
-              <dt>Founder &amp; Lead Developer</dt>
-              <dd>Abubakar Asif</dd>
-            </div>
-            <div>
-              <dt>Working Australia-wide</dt>
-              <dd>{siteConfig.location}</dd>
-            </div>
-            <div>
-              <dt>Project case studies</dt>
-              <dd className="studio-facts-count">{projects.length}</dd>
-            </div>
-          </Reveal>
-
-          <Reveal as="dl" className="studio-values" variant="fade-up" delay={180}>
-            {values.map(([term, detail]) => (
-              <div key={term}>
-                <dt>{term}</dt>
-                <dd>{detail}</dd>
-              </div>
-            ))}
-          </Reveal>
-
-          <div className="content-actions">
-            <a className="studio-text-link" href={`mailto:${siteConfig.email}`}>Email the studio <ArrowIcon /></a>
-            <a className="studio-text-link" href={`tel:${siteConfig.phoneInternational}`}>Call {siteConfig.phoneDisplay}</a>
-            <a className="studio-text-link" href={`https://wa.me/${siteConfig.phoneInternational.slice(1)}`}>WhatsApp the studio</a>
-          </div>
-
-          {showStudioLink && (
-            <Link className="studio-text-link" href="/about">
-              More about AB Web Studio <ArrowIcon />
-            </Link>
           )}
         </div>
+        <Reveal className="studio-about-plate-wrap">
+          <figure className="studio-about-plate">
+            <div className="studio-founder-portrait"><Image src={founderPortrait} alt="Abubakar Asif in a black suit" sizes="(max-width: 720px) 88vw, 36vw" preload={standalone} /></div>
+            <figcaption><span>AB Web Studio</span><span>Sydney, NSW</span></figcaption>
+          </figure>
+        </Reveal>
       </div>
     </section>
   );

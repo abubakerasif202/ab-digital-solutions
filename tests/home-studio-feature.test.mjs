@@ -9,13 +9,13 @@ import { areaLabels, areaOrder } from "../app/studio/studio-state.ts";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (path) => readFile(join(root, path), "utf8");
 
-test("homepage shows the studio feature between Process and Enquiry", async () => {
+test("homepage follows the selected work with the studio feature", async () => {
   const home = await read("app/agency-home.tsx");
   const work = home.indexOf("<PortfolioSection />");
   const studio = home.indexOf("<HomeStudioFeature />");
   assert.ok(work !== -1 && studio !== -1, "both sections render");
   assert.ok(work < studio, "studio feature follows the work section");
-  assert.ok(home.indexOf("<ProcessSection />") < studio);
+  assert.ok(studio < home.indexOf("<ProcessSection />"));
   assert.ok(studio < home.indexOf("<EnquirySection"));
   assert.doesNotMatch(home, /VirtualStudioPreview/, "the pre-redesign preview stays banned from the homepage");
 });
@@ -34,7 +34,7 @@ test("studio feature is a server-rendered still that links to /studio with prefe
   assert.match(source, /sizes="/);
   // The image link duplicates the CTA, so it is hidden from assistive tech and the tab order.
   assert.match(source, /tabIndex=\{-1\}\s+aria-hidden="true"/);
-  assert.match(source, /data-tilt/);
+  assert.match(source, /\/studio\/studio-home-still\.jpg/);
 });
 
 test("homepage studio feature lists every live room, in studio order, without inventing destinations", async () => {
@@ -55,7 +55,7 @@ test("header and mobile menu share one primary navigation with Studio between Wo
   assert.match(chrome, /pathname\.startsWith\("\/studio"\) \? "studio"/);
 });
 
-test("the homepage module graph pulls in no studio route or three.js code", async () => {
+test("the homepage's static module graph pulls in no studio route or three.js code", async () => {
   const seen = new Set();
   const offenders = [];
   const resolveRelative = (from, specifier) => {

@@ -9,15 +9,15 @@ for (const width of [390, 1150]) {
     test("preserves placement and wording and loops seamlessly without overflow", async ({ page }) => {
       await page.goto("/");
       // The capabilities band sits directly beneath the hero, ahead of the selected work.
-      const ticker = page.locator(".home-hero + .ruby-service-ticker:has(+ #work)");
+      const ticker = page.locator(".folio-hero + .folio-ticker:has(+ #work)");
       await expect(ticker).toBeVisible();
       // Motion begins only once the pause control has hydrated.
-      await expect(ticker.locator(".ruby-service-ticker-control[data-ready]")).toBeEnabled();
+      await expect(ticker.locator(".folio-ticker-control[data-ready]")).toBeEnabled();
       await expect(ticker.getByRole("listitem")).toHaveText(words);
 
       const seam = await ticker.evaluate(async (band) => {
         await document.fonts.ready;
-        const viewport = band.querySelector(".ruby-service-ticker-viewport");
+        const viewport = band.querySelector(".folio-ticker-window");
         const track = viewport.firstElementChild;
         const [first, copy] = track.children;
         const [animation] = track.getAnimations();
@@ -43,7 +43,7 @@ for (const width of [390, 1150]) {
           overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         };
       });
-      expect(seam.duration).toBe(42000);
+      expect(seam.duration).toBe(43000);
       expect(seam.runningInfinitely).toBe(true);
       expect(seam.covered).toBe(true);
       expect(seam.labelsFit).toBe(true);
@@ -55,7 +55,7 @@ for (const width of [390, 1150]) {
     test("can be paused and resumed with the keyboard", async ({ page }) => {
       await page.goto("/", { waitUntil: "networkidle" });
       const control = page.getByRole("button", { name: "Pause ticker" });
-      const track = page.locator(".ruby-service-ticker-track");
+      const track = page.locator(".folio-ticker-track");
       await expect(track).toHaveCSS("animation-play-state", "running");
       await control.focus();
       await page.keyboard.press("Space");
@@ -73,7 +73,7 @@ for (const width of [390, 1150]) {
         await page.goto("/");
         const ticker = page.getByRole("region", { name: "Studio capabilities" });
         await expect(ticker.getByRole("listitem")).toHaveText(words);
-        await expect(ticker.locator(".ruby-service-ticker-track")).toHaveCSS("animation-name", "none");
+        await expect(ticker.locator(".folio-ticker-track")).toHaveCSS("animation-name", "none");
         expect(await ticker.evaluate(async band => {
           await document.fonts.ready;
           const strip = band.getBoundingClientRect();
@@ -86,7 +86,7 @@ for (const width of [390, 1150]) {
           });
         })).toBe(true);
         await expect(ticker.getByRole("button", { name: "Pause ticker" })).toHaveCount(0);
-        await expect(ticker.locator("[aria-hidden=true].ruby-service-ticker-group")).toBeHidden();
+        await expect(ticker.locator("[aria-hidden=true].folio-ticker-group")).toBeHidden();
       });
     });
 
@@ -95,8 +95,8 @@ for (const width of [390, 1150]) {
       await page.goto("/");
       const ticker = page.getByRole("region", { name: "Studio capabilities" });
       await expect(ticker.getByRole("listitem")).toHaveText(words);
-      await expect(ticker.locator(".ruby-service-ticker-track")).toHaveCSS("animation-name", "none");
-      await expect(ticker.locator("[aria-hidden=true].ruby-service-ticker-group")).toBeHidden();
+      await expect(ticker.locator(".folio-ticker-track")).toHaveCSS("animation-name", "none");
+      await expect(ticker.locator("[aria-hidden=true].folio-ticker-group")).toBeHidden();
       await expect(ticker.getByRole("button", { name: "Pause ticker" })).toHaveCount(0);
       expect(await ticker.evaluate((band) => [...band.querySelectorAll("li")].filter((item) => item.getClientRects().length).every((item) => {
         const rect = item.getBoundingClientRect();

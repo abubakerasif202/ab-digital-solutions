@@ -19,7 +19,7 @@ test("featured links expose their visible label and project name", async ({ page
   const controls = page.locator(".home-work-card").getByRole("link");
   await expect(controls).toHaveCount(7);
   for (const control of await controls.all()) {
-    const title = await control.locator("xpath=ancestor::article").locator("h3").innerText();
+    const title = await control.locator("h3").innerText();
     await expect(control).toHaveAccessibleName(new RegExp(title));
     await expect(control).toHaveAccessibleName(/View case study/);
   }
@@ -31,8 +31,7 @@ test("direct contact values remain readable inside their rows at every layout wi
     await page.setViewportSize({ width, height: 900 });
     for (const route of ["/", "/contact"]) {
       await page.goto(route, { waitUntil: "networkidle" });
-      const compact = route === "/" && width < 768;
-      const contacts = page.locator(compact ? ".studio-contact-rows .studio-contact-label" : ".studio-contact-rows strong");
+      const contacts = page.locator(".studio-contact-rows strong");
       await expect(contacts).toHaveCount(3);
       for (const contact of await contacts.all()) {
         await contact.scrollIntoViewIfNeeded();
@@ -41,7 +40,7 @@ test("direct contact values remain readable inside their rows at every layout wi
           const row = element.closest("a").getBoundingClientRect();
           return { width: value.width, left: value.left, right: value.right, rowLeft: row.left, rowRight: row.right, rowHeight: row.height, scroll: element.scrollWidth, client: element.clientWidth };
         });
-        expect(geometry.width, `${route} contact width at ${width}px`).toBeGreaterThan(compact ? 0 : 100);
+        expect(geometry.width, `${route} contact width at ${width}px`).toBeGreaterThan(100);
         expect(geometry.rowHeight).toBeGreaterThanOrEqual(44);
         expect(geometry.left).toBeGreaterThanOrEqual(geometry.rowLeft);
         expect(geometry.right).toBeLessThanOrEqual(geometry.rowRight);
@@ -51,17 +50,19 @@ test("direct contact values remain readable inside their rows at every layout wi
   }
 });
 
-test("editorial accents use warm gilt and primary actions use ruby", async ({ page }) => {
+test("editorial accents and primary actions follow the light and dark Folio palettes", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const route of ["/work", "/services", "/about", "/contact"]) {
     await page.goto(route, { waitUntil: "networkidle" });
     const accent = page.locator("h1 em, h1 .accent-serif").first();
-    await expect(accent).toHaveCSS("color", "rgb(201, 164, 92)");
-    await expect(page.locator(".button-primary").first()).toHaveCSS("background-color", "rgb(179, 18, 46)");
+    const onPaper = route === "/work" || route === "/services";
+    await expect(accent).toHaveCSS("color", onPaper ? "rgb(128, 80, 57)" : "rgb(216, 162, 125)");
+    const button = route === "/work" ? page.locator("footer .button-primary") : page.locator("main .button-primary").first();
+    await expect(button).toHaveCSS("background-color", route === "/work" || route === "/about" ? "rgb(216, 162, 125)" : "rgb(20, 29, 26)");
   }
   await page.goto("/", { waitUntil: "networkidle" });
   const signature = page.locator("#hero-heading em");
-  await expect(signature).toHaveCSS("color", "rgb(201, 164, 92)");
+  await expect(signature).toHaveCSS("color", "rgb(216, 162, 125)");
   await expect(signature).toHaveCSS("filter", "none");
 });
 
@@ -70,15 +71,16 @@ test("mobile service pillars expose keyboard focus and disclosure state", async 
   for (const reducedMotion of ["no-preference", "reduce"]) {
     await page.emulateMedia({ reducedMotion });
     await page.goto("/", { waitUntil: "networkidle" });
-    const toggle = page.locator("#services").getByRole("button", { name: "Business systems" });
+    const toggle = page.locator("#services summary").filter({ hasText: "Business systems" });
+    const disclosure = toggle.locator("..");
     const detail = page.locator("#services").getByRole("link", { name: /AI Automation & Business Systems/ });
-    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(disclosure).not.toHaveAttribute("open", "");
     await expect(detail).toBeHidden();
     await toggle.focus();
     await expect(toggle).toBeFocused();
     await expect(toggle).toHaveCSS("outline-style", "solid");
     await page.keyboard.press("Space");
-    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect(disclosure).toHaveAttribute("open", "");
     await expect(detail).toBeVisible();
   }
 });
@@ -111,9 +113,9 @@ for (const width of [390, 1135]) {
       await route.fulfill({ json: { ok: true } });
     });
     await page.goto("/", { waitUntil: "networkidle" });
-    await page.locator(".ruby-hero-actions").getByRole("link", { name: "Start Your Project" }).click();
+    await page.locator(".folio-hero-actions").getByRole("link", { name: "Start a project" }).click();
     const form = page.locator("#contact form");
-    await expect(page.getByRole("heading", { name: "Tell us about your project" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Tell us about your project." })).toBeVisible();
     for (const label of ["Website", "Online store", "AI automation & business systems", "SEO & local visibility", "Digital marketing", "Branding & content", "Website care & support", "Not sure yet"]) {
       await expect(form.getByRole("checkbox", { name: label, exact: true }).locator("..")).toBeVisible();
     }

@@ -11,16 +11,16 @@ for (const [width, height] of [[320, 844], [360, 844], [390, 844], [768, 960], [
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
-    const hero = page.locator(".home-hero");
+    const hero = page.locator(".folio-hero");
     const work = page.locator("#work");
-    await expect(hero.getByRole("heading")).toHaveText("Website design & development in Sydney.");
-    await expect(work.getByRole("article")).toHaveCount(7);
-    await expect(page.locator(".ruby-process-step")).toHaveCount(4);
+    await expect(hero.getByRole("heading")).toHaveText("Designed to be remembered.");
+    await expect(work.locator(".home-work-card")).toHaveCount(7);
+    await expect(page.locator("#process ol > li")).toHaveCount(4);
     const initial = await hero.evaluate(element => {
       const rect = selector => element.querySelector(selector).getBoundingClientRect();
-      const copy = rect(".ruby-hero-composition");
-      const visual = rect(".work-wall");
-      const actions = [...element.querySelectorAll(".ruby-hero-actions a")].map(a => a.getBoundingClientRect());
+      const copy = rect(".folio-hero-copy");
+      const visual = rect(".folio-hero-art");
+      const actions = [...element.querySelectorAll(".folio-hero-actions a")].map(a => a.getBoundingClientRect());
       return {
         width: document.documentElement.scrollWidth,
         copyVisible: copy.top >= document.querySelector(".site-header").getBoundingClientRect().bottom && visual.width > 0,
@@ -29,11 +29,11 @@ for (const [width, height] of [[320, 844], [360, 844], [390, 844], [768, 960], [
     });
     expect(initial).toEqual({ width, copyVisible: true, actionsFit: true });
     const shots = process.env.AB_HOME_SCREENSHOTS;
-    await expect.poll(() => hero.locator(".work-wall img").first().evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+    await expect.poll(() => hero.locator(".harbour-plate img").evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
     if (shots) await page.screenshot({ path: join(shots, `after-hero-${width}.png`), animations: "disabled" });
 
     const before = await work.locator(".home-work-image").evaluateAll(images => images.map(img => img.clientHeight));
-    for (const card of await work.getByRole("article").all()) {
+    for (const card of await work.locator(".home-work-card").all()) {
       await card.scrollIntoViewIfNeeded();
       await expect.poll(() => card.locator("img").evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
       expect(await card.locator("h3").evaluate(title => title.scrollWidth <= title.clientWidth)).toBe(true);
@@ -50,7 +50,7 @@ for (const [width, height] of [[320, 844], [360, 844], [390, 844], [768, 960], [
 
 test("homepage enquiry keeps inputs after failure and accepts an undecided project without a budget", async ({ page }) => {
   await page.goto("/");
-  await page.locator(".home-hero").getByRole("link", { name: "Start Your Project" }).click();
+  await page.locator(".folio-hero").getByRole("link", { name: "Start a project" }).click();
   await expect(page).toHaveURL(/#contact$/);
   const form = page.getByRole("form", { name: "Project enquiry" });
   await expect(form.getByRole("checkbox", { checked: true })).toHaveCount(0);
@@ -82,6 +82,7 @@ test("homepage enquiry keeps inputs after failure and accepts an undecided proje
 test("homepage links to the service detail and preserves enquiry preselection", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
+  await page.locator("#services summary").filter({ hasText: "Business systems" }).click();
   await page.locator("#services").getByRole("link", { name: /AI Automation & Business Systems/ }).click();
   await expect(page).toHaveURL(/\/services\/custom-software-business-systems$/);
 
@@ -93,7 +94,7 @@ test("homepage metadata identifies the organisation and canonical public URL", a
   await page.goto("/");
   await expect(page).toHaveTitle("Web Design & Development Sydney | AB Web Studio");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /Sydney/);
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://www.abwebstudio.com.au");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /^https:\/\/www\.abwebstudio\.com\.au\/?$/);
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/opengraph-image(?:\?|$)/);
   const graph = await page.locator('script[type="application/ld+json"]').evaluateAll(nodes =>
     nodes.map(node => JSON.parse(node.textContent)).flatMap(value => value["@graph"] ?? []));

@@ -32,8 +32,8 @@ test.describe("static homepage header", () => {
       const nav = element.querySelector(".site-nav").getBoundingClientRect();
       const cta = element.querySelector(".header-project-cta").getBoundingClientRect();
       const brand = element.querySelector(".brand").getBoundingClientRect();
-      return nav.top >= brand.bottom && cta.top >= nav.bottom && nav.left >= 0 && nav.right <= innerWidth
-        && [...element.querySelectorAll(".site-nav a")].every(link => {
+      return nav.top >= Math.max(brand.bottom, cta.bottom) && nav.left >= 0 && nav.right <= innerWidth
+        && [...element.querySelectorAll(".site-nav a")].filter(link => link.getClientRects().length).every(link => {
           const bounds = link.getBoundingClientRect();
           return bounds.left >= nav.left && bounds.right <= nav.right && bounds.height >= 44;
         });
@@ -42,8 +42,10 @@ test.describe("static homepage header", () => {
 
   test("keeps all service links available without JavaScript", async ({ page }) => {
     await page.goto("/#services");
-    const services = page.getByRole("region", { name: "Services", exact: true });
+    const services = page.locator("#services");
     await expect(services.getByRole("button")).toHaveCount(0);
+    await services.locator("summary").filter({ hasText: "Marketing & visibility" }).click();
+    await services.locator("summary").filter({ hasText: "Ongoing support" }).click();
     await expect(services.getByRole("link", { name: /SEO & Local Visibility/ })).toBeVisible();
     await expect(services.getByRole("link", { name: /Website Maintenance & Support/ })).toBeVisible();
   });
@@ -54,13 +56,14 @@ for (const width of [390, 720]) {
     await page.setViewportSize({ width, height: 850 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
-    const cards = page.getByRole("region", { name: "Selected work" }).getByRole("article");
+    const cards = page.locator("#work .home-work-card");
     await expect(cards).toHaveCount(7);
     for (const card of await cards.all()) {
       await card.scrollIntoViewIfNeeded();
       const image = card.getByRole("img");
       await expect.poll(() => image.evaluate((element) => element.naturalWidth >= element.clientWidth)).toBe(true);
-      await expect(image).toHaveCSS("object-fit", "contain");
+      const aspectError = await image.evaluate((element) => Math.abs(element.naturalWidth / element.naturalHeight - element.clientWidth / element.clientHeight));
+      expect(aspectError).toBeLessThan(0.02);
       await expect(image).toHaveCSS("filter", "none");
     }
   });

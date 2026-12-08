@@ -15,7 +15,7 @@ if (!sitemapResponse.ok) throw new Error(`Sitemap request failed: ${sitemapRespo
 const sitemap = await sitemapResponse.text();
 const routes = [...new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]).pathname))];
 if (!routes.includes("/") || !routes.includes("/services") || !routes.includes("/contact")) throw new Error("Sitemap is missing required QA routes.");
-const report = { base, capturedAt: new Date().toISOString(), routes, checks: [], exceptions: [], consoleErrors: [], failedImageResponses: [] };
+const report = { base, capturedAt: new Date().toISOString(), routes, checks: [], exceptions: [], consoleErrors: [], failedImageResponses: [], unexpectedResponses: [] };
 const axe = await readFile("node_modules/axe-core/axe.min.js", "utf8");
 let contactMock = null;
 let contactRequests = 0;
@@ -23,6 +23,7 @@ let contactResponseGate = Promise.resolve();
 const check = (name, passed, detail) => report.checks.push({ name, passed, detail });
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const browser = await puppeteer.launch({ headless: true, args: [
+  "--no-sandbox",
   "--enable-unsafe-swiftshader",
   // Headless Linux can report pointer:none; explicitly model desktop input.
   // Mobile layout and reduced-motion behavior are checked separately below.
@@ -33,6 +34,12 @@ const page = await browser.newPage();
 page.on("pageerror", (error) => report.exceptions.push({ route: page.url(), message: error.message }));
 page.on("response", (response) => {
   if (response.request().resourceType() === "image" && response.status() >= 400) report.failedImageResponses.push({ url: response.url(), status: response.status() });
+  const url = new URL(response.url());
+  if (url.origin === new URL(base).origin && response.status() >= 400
+    && url.pathname !== "/qa-route-does-not-exist"
+    && !(url.pathname === "/api/contact" && response.status() === contactMock?.status)) {
+    report.unexpectedResponses.push({ path: url.pathname, status: response.status() });
+  }
 });
 page.on("console", (message) => {
   if (message.type() !== "error") return;
@@ -86,7 +93,8 @@ try {
         }).map((link) => link.getAttribute("href")),
       }));
       check(`${route} @${width}`, [200, 304].includes(response.status()) && state.overflow <= 1 && state.h1 === 1 && Boolean(state.description) && state.canonical === `https://www.abwebstudio.com.au${route === "/" ? "/" : route}` && !state.brokenImages.length && !state.brokenAnchors.length && (width <= 960 || state.navOverflow <= 1), { status: response.status(), ...state });
-      if ([390, 1440].includes(width) && ["/", "/work", "/services", "/about", "/contact", "/privacy", "/work/jufaja-homes", "/services/web-design-sydney"].includes(route)) {
+      const representative = ["/", "/work", "/services", "/about", "/contact", "/privacy", "/studio", "/work/jufaja-homes", "/services/web-design-sydney", "/guides/website-cost-australia"].includes(route);
+      if ([390, 1440].includes(width) && representative) {
         await wait(800);
         await page.addScriptTag({ content: axe });
         const accessibility = await page.evaluate(async () => {
@@ -95,15 +103,15 @@ try {
         });
         check(`Automated accessibility ${route} @${width}`, accessibility.violations.length === 0, accessibility);
       }
-      if (route === "/" || ([390, 1440].includes(width) && ["/work", "/services", "/about", "/contact", "/privacy", "/work/jufaja-homes", "/services/web-design-sydney"].includes(route))) {
+      if (route === "/" || ([390, 1440].includes(width) && representative)) {
         await wait(800);
         const filename = `${width}-${route === "/" ? "home" : route.slice(1).replaceAll("/", "-")}`;
         await page.screenshot({ path: path.join(output, `${filename}-fold.png`) });
         if ([390, 1440].includes(width)) {
-          // Full-page captures expose deferred sections and settle reveals;
-          // route assertions, axe checks and fold captures use natural styles.
-          await page.addStyleTag({ content: "*{content-visibility:visible!important}[data-reveal],.reveal{animation:none!important;opacity:1!important;transform:none!important;translate:none!important;filter:none!important;clip-path:none!important}" });
+          // Route assertions, axe checks and fold captures use natural styles.
+          await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
           await page.screenshot({ path: path.join(output, `${filename}-full.png`), fullPage: true });
+          await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "no-preference" }]);
         }
       }
     }
@@ -114,20 +122,20 @@ try {
   await page.goto(base, { waitUntil: "networkidle0" });
   const hero = await page.evaluate(() => ({
     heading: document.querySelector("#hero-heading")?.textContent,
-    contact: document.querySelector('.ruby-hero-actions a[href="#contact"]')?.textContent,
-    work: document.querySelector('.ruby-hero-actions a[href="#work"]')?.textContent,
+    contact: document.querySelector('.folio-hero-actions a[href="#contact"]')?.textContent,
+    work: document.querySelector('.folio-hero-actions a[href="#work"]')?.textContent,
     studio: Boolean(document.querySelector('a[href="/studio"]')),
-    heroCanvases: document.querySelectorAll(".ruby-hero canvas").length,
+    poster: Boolean(document.querySelector(".harbour-plate img")?.naturalWidth),
   }));
-  check("Approved semantic hero preserves enquiry, portfolio and studio journeys", Boolean(hero.heading && hero.contact && hero.work && hero.studio) && hero.heroCanvases === 0, hero);
-  await page.waitForFunction(() => document.querySelector(".cinema-media-video")?.currentTime > 0);
-  check("Cinematic background motion starts when permitted", await page.$eval(".cinema-media", (media) => media.dataset.playing === "true"));
+  check("Semantic hero preserves enquiry, portfolio and studio journeys", Boolean(hero.heading && hero.contact && hero.work && hero.studio && hero.poster), hero);
+  await page.waitForSelector(".folio-ticker-control[data-ready]");
+  check("Ticker animates only after its control hydrates", await page.$eval(".folio-ticker-track", (track) => getComputedStyle(track).animationName === "folio-marquee"));
   await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
-  await page.waitForFunction(() => !document.querySelector(".cinema-media-video")?.hasAttribute("src"));
-  check("Live reduced motion detaches the decorative video and preserves its poster", await page.evaluate(() => {
-    const video = document.querySelector(".cinema-media-video");
-    const poster = document.querySelector(".cinema-media-poster img");
-    return video.paused && !video.hasAttribute("src") && poster.complete && poster.naturalWidth > 0;
+  await page.waitForFunction(() => !document.querySelector(".harbour-optics canvas"));
+  check("Live reduced motion stops the ticker and preserves the static harbour plate", await page.evaluate(() => {
+    const poster = document.querySelector(".harbour-plate img");
+    return getComputedStyle(document.querySelector(".folio-ticker-track")).animationName === "none"
+      && poster.complete && poster.naturalWidth > 0;
   }));
   await page.screenshot({ path: path.join(output, "1440-hero-reduced-motion.png") });
   await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "no-preference" }]);
@@ -163,12 +171,12 @@ try {
   const motion = await page.evaluate(() => ({
     armed: document.querySelectorAll('[data-reveal-state="armed"]').length,
     heading: Boolean(document.querySelector("#hero-heading")?.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })),
-    artwork: Boolean(document.querySelector(".cinema-media-poster img")?.naturalWidth),
-    videoStatic: !document.querySelector(".cinema-media-video")?.hasAttribute("src"),
-    headingAnimation: getComputedStyle(document.querySelector("#hero-heading")).animationName,
+    artwork: Boolean(document.querySelector(".harbour-plate img")?.naturalWidth),
+    staticPlate: !document.querySelector(".harbour-optics canvas"),
+    headingAnimation: getComputedStyle(document.querySelector(".folio-hero-copy")).animationName,
     intro: Boolean(document.querySelector(".brand-intro")),
   }));
-  check("Reduced-motion semantic hero, decorative video and content stay static", !motion.armed && motion.heading && motion.artwork && motion.videoStatic && motion.headingAnimation === "none" && !motion.intro, motion);
+  check("Reduced-motion semantic hero, artwork and content stay static", !motion.armed && motion.heading && motion.artwork && motion.staticPlate && motion.headingAnimation === "none" && !motion.intro, motion);
   await page.screenshot({ path: path.join(output, "390-home-reduced-motion.png") });
   for (const route of ["/", "/contact"]) {
     for (const mock of [{ status: 200, body: { ok: true }, outcome: "success" }, { status: 200, body: {}, outcome: "error" }, { status: 503, body: { error: "Local QA simulated delivery failure" }, outcome: "error" }]) {
@@ -181,6 +189,7 @@ try {
       await page.type("#full-name", "Browser QA");
       await page.type("#email", "qa@example.invalid");
       await page.type("#message", "Local intercepted browser test. No real enquiry is sent.");
+      await page.click('input[name="service"]');
       let releaseResponse;
       contactResponseGate = new Promise((resolve) => { releaseResponse = resolve; });
       await page.$eval(".contact-form", (form) => form.requestSubmit());
@@ -198,6 +207,7 @@ try {
   check("Not found responds 404 with useful content", missing.status() === 404 && Boolean(await page.$("h1")));
   check("No browser runtime exceptions", !report.exceptions.length, report.exceptions);
   check("No failed image responses", !report.failedImageResponses.length, report.failedImageResponses);
+  check("No unexpected HTTP error responses", !report.unexpectedResponses.length, report.unexpectedResponses);
   check("No unexpected console errors", !report.consoleErrors.some((error) => !error.expected), report.consoleErrors);
 } finally {
   await writeFile(path.join(output, "report.json"), JSON.stringify(report, null, 2));

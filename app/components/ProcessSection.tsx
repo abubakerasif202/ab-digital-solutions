@@ -3,40 +3,29 @@ import { serviceDelivery } from "../services/service-data";
 import { Reveal } from "./motion/Reveal";
 
 const steps = serviceDelivery["web-design-sydney"].steps;
-/** What the client receives at the end of each step, in plain words. */
 const deliverables = [
-  "A one-page brief covering your goals, audience and what the site must do.",
+  "A brief covering your audience and what the site needs to do.",
   "A sitemap, page plan and visual direction for the key pages.",
-  "A responsive build, reviewed on phones, tablets and desktops.",
-  "Launch with an accessibility and performance check, then a handover.",
+  "A responsive build, reviewed across phones, tablets and desktops.",
+  "Launch checks and a handover.",
 ] as const;
 
 export function ProcessSection() {
   return (
-    <section className="ruby-process" id="process" aria-labelledby="process-heading">
-      <div className="cinema-shell">
-        <header className="ruby-section-header">
+    <section className="folio-process folio-section folio-grain" id="process" aria-labelledby="process-heading">
+      <div className="container folio-grid">
+        <header className="folio-heading">
           <SectionEyebrow section="process" />
-          <Reveal as="h2" id="process-heading">How a project runs.</Reveal>
+          <Reveal as="h2" id="process-heading">From brief <em>to build.</em></Reveal>
+          <p className="content-lead">How a project runs. From the first conversation to launch, here’s what you receive at each stage.</p>
         </header>
-        <ol className="ruby-process-steps">
-          {steps.map(([name, description], index) => {
-            const deliverable = deliverables[index];
-            return (
-              <li key={name} className="ruby-process-step">
-                <div className="ruby-process-marker">
-                  <span className="ruby-process-number cinema-label">{String(index + 1).padStart(2, "0")} / {String(steps.length).padStart(2, "0")}</span>
-                  <h3>{name}</h3>
-                </div>
-                <div className="ruby-process-detail">
-                  <p>{description}</p>
-                  {deliverable && (
-                    <p className="ruby-process-deliverable"><span className="cinema-label">You receive</span>{deliverable}</p>
-                  )}
-                </div>
-              </li>
-            );
-          })}
+        <ol className="folio-rows" role="list">
+          {steps.map(([name, description], index) => (
+            <li key={name}>
+              <span className="folio-index" aria-hidden="true">0{index + 1}</span><h3>{name}</h3>
+              <div><p>{description}</p><p className="folio-deliverable"><span className="eyebrow">You receive</span>{deliverables[index]}</p></div>
+            </li>
+          ))}
         </ol>
       </div>
     </section>

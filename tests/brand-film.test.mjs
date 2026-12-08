@@ -19,7 +19,7 @@ test("logo reveal respects reduced motion, plays once per session and cleans up"
   assert.match(reveal, /await import\("\.\/logo-particles"\)/);
 });
 
-test("homepage restores the project wall without a redundant film section", async () => {
+test("homepage uses the harbour plate and selected work without a redundant film section", async () => {
   const [home, layout, header, footer] = await Promise.all([
     read("../app/agency-home.tsx"),
     read("../app/layout.tsx"),
@@ -27,8 +27,9 @@ test("homepage restores the project wall without a redundant film section", asyn
     read("../app/site-footer.tsx"),
   ]);
   assert.doesNotMatch(home, /BrandFilmSection|CinematicMedia/);
-  assert.match(home, /<HeroWorkWall \/>/);
+  assert.match(home, /<HarbourPlate \/>/);
+  assert.match(home, /<PortfolioSection \/>/);
   assert.doesNotMatch(header, /href="#film"/);
   assert.doesNotMatch(footer, /href="#film"/);
-  assert.match(layout, /styles\/brand-film\.css/);
+  assert.doesNotMatch(layout, /styles\/brand-film\.css/);
 });

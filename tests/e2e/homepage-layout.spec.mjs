@@ -1,28 +1,29 @@
 import { expect, test } from "@playwright/test";
 
-test("mobile homepage protects hero legibility, menu focus, work scrolling and contact order", async ({ page }) => {
+test("mobile homepage protects hero legibility, menu focus, work and contact order", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  const hero = page.locator(".home-hero");
-  const pause = hero.getByRole("button", { name: "Pause project wall" });
-  const eyebrow = hero.getByText("Independent web studio");
-  await expect(pause).toBeVisible();
-  await expect(eyebrow).toHaveCSS("white-space", "nowrap");
-  await expect(hero.locator(".ruby-hero-topline > :nth-child(2)")).toBeHidden();
-  await expect(hero.getByRole("link", { name: "20 Case studies" })).toBeVisible();
-  const [chip, control] = await Promise.all([eyebrow.boundingBox(), pause.boundingBox()]);
-  expect(control.width).toBeGreaterThanOrEqual(44);
-  expect(control.height).toBeGreaterThanOrEqual(44);
-  expect(chip.x + chip.width <= control.x || chip.y + chip.height <= control.y || control.y + control.height <= chip.y).toBe(true);
-  await pause.click();
-  await expect(pause).toHaveAttribute("aria-pressed", "true");
+  const hero = page.locator(".folio-hero");
+  const heading = await hero.getByRole("heading").boundingBox();
+  const art = await hero.locator("figure").boundingBox();
+  expect(heading.y + heading.height).toBeLessThan(art.y);
+  for (const link of await hero.locator(".folio-hero-actions a").all()) {
+    await expect(link).toBeInViewport({ ratio: 1 });
+    expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  }
 
   const toggle = page.locator(".menu-toggle");
   const nav = page.getByRole("navigation", { name: "Primary navigation" });
-  await page.locator("#work").scrollIntoViewIfNeeded();
-  await toggle.click();
+  await hero.getByRole("link", { name: "Explore our work" }).click();
+  await expect(page.locator("#work")).toBeFocused();
+  await expect(toggle).toBeInViewport({ ratio: 1 });
+  const scrollBeforeMenu = await page.evaluate(() => window.scrollY);
+  const menuTarget = await toggle.boundingBox();
+  // A tap on the sticky header does not scroll the document to expose the toggle.
+  await page.mouse.click(menuTarget.x + menuTarget.width / 2, menuTarget.y + menuTarget.height / 2);
   await expect(nav.getByRole("link", { name: "Work", exact: true })).toHaveAttribute("aria-current", "location");
   await expect(nav.getByRole("link", { name: "Work", exact: true })).toBeFocused();
+  expect(await page.evaluate(() => window.scrollY)).toBe(scrollBeforeMenu);
   await expect(page.locator("body")).toHaveCSS("overflow-y", "hidden");
   await page.keyboard.press("Shift+Tab");
   await expect(toggle).toBeFocused();
@@ -31,15 +32,15 @@ test("mobile homepage protects hero legibility, menu focus, work scrolling and c
   await page.keyboard.press("Escape");
   await expect(toggle).toBeFocused();
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
-  await toggle.click();
+  await toggle.press("Enter");
   await nav.getByRole("link", { name: "Process" }).click();
   await expect(page).toHaveURL(/#process$/);
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
 
-  const work = page.getByRole("group", { name: "Selected work" });
-  await expect(work).toHaveCSS("scroll-snap-type", "x mandatory");
-  expect(await work.evaluate(region => region.scrollWidth > region.clientWidth)).toBe(true);
-  for (const card of await work.getByRole("article").all()) {
+  const work = page.locator("#work .home-work-grid");
+  expect(await work.evaluate(region => region.scrollWidth <= region.clientWidth + 1)).toBe(true);
+  await expect(work.locator(".home-work-card")).toHaveCount(7);
+  for (const card of await work.locator(".home-work-card").all()) {
     await expect(card.getByRole("link")).toHaveCount(1);
     await expect(card.getByText("View case study")).toBeVisible();
   }
@@ -48,17 +49,18 @@ test("mobile homepage protects hero legibility, menu focus, work scrolling and c
     expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
   }
   expect(await contact.locator("form").evaluate(form => Boolean(form.compareDocumentPosition(
-    form.closest("section").querySelector(".ruby-next-steps"),
-  ) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+    form.closest("section").querySelector(".studio-contact-rows"),
+  ) & Node.DOCUMENT_POSITION_PRECEDING))).toBe(true);
 });
 
 test("desktop exposes all service categories and keeps Process within its height budget", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
-  await expect(page.locator("#services button:visible")).toHaveCount(0);
-  await expect(page.locator("#services .ruby-service-options:visible")).toHaveCount(5);
-  const marketing = page.locator("#services li").filter({ has: page.getByRole("heading", { name: "Marketing & visibility" }) });
-  const support = page.locator("#services li").filter({ has: page.getByRole("heading", { name: "Ongoing support" }) });
+  await expect(page.locator("#services summary:visible")).toHaveCount(5);
+  const marketing = page.locator("#services details").filter({ has: page.locator("summary").filter({ hasText: "Marketing & visibility" }) });
+  const support = page.locator("#services details").filter({ has: page.locator("summary").filter({ hasText: "Ongoing support" }) });
+  await marketing.locator("summary").click();
+  await support.locator("summary").click();
   await expect(marketing.getByRole("link", { name: /SEO & Local Visibility/i })).toHaveAttribute("href", "/services/seo-local-visibility");
   await expect(support.getByRole("link", { name: /Website Maintenance & Support/i })).toHaveAttribute("href", "/services/website-maintenance");
   expect((await page.locator("#process").boundingBox()).height).toBeLessThanOrEqual(850);

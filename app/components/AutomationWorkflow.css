@@ -1,81 +1,11 @@
-/* Example automation workflow: four stages on a gold rule, the human review stage marked in ruby. */
-.automation-workflow {
-  display: grid;
-  gap: clamp(20px, 2.4vw, 32px);
-}
-
-.automation-workflow-head h2,
-.automation-workflow-head h3 {
-  max-width: 24ch;
-  margin: 0;
-  font-size: clamp(26px, 3vw, 42px);
-  line-height: 1.08;
-  letter-spacing: -.03em;
-}
-
-.automation-workflow-label {
-  display: inline-block;
-  margin: 0 0 12px;
-  padding: 4px 10px;
-  border: 1px solid rgba(201, 164, 92, 0.5);
-  color: var(--gold-bright, #e2c58a);
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 12px;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-}
-
-.automation-workflow-steps {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 2px solid var(--gold, #c9a45c);
-}
-
-.automation-workflow-steps li {
-  display: grid;
-  align-content: start;
-  gap: 8px;
-  padding: 18px clamp(12px, 1.6vw, 22px) 18px 0;
-}
-
-.automation-workflow-steps li + li { padding-inline-start: clamp(12px, 1.6vw, 22px); border-inline-start: 1px solid rgba(244, 241, 234, 0.14); }
-
-.automation-workflow-stage {
-  color: var(--gold, #c9a45c);
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 12px;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-}
-
-.automation-workflow-steps [data-stage="reviewed"] .automation-workflow-stage { color: #ff8fa3; }
-.automation-workflow-steps [data-stage="reviewed"] { box-shadow: inset 0 3px 0 var(--ruby, #b3122e); }
-
-.automation-workflow-steps strong { font-size: 17px; line-height: 1.3; color: var(--ivory, #f4f1ea); }
-.automation-workflow-steps p { margin: 0; color: rgba(244, 241, 234, 0.78); font-size: 15px; line-height: 1.55; }
-
-.automation-workflow-note { max-width: 70ch; margin: 0; color: rgba(244, 241, 234, 0.7); font-size: 14px; }
-
-.automation-workflow-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
-
-/* Services hub: the workflow spans the two-column proof section, which grows to hold it. */
-.studio-systems-proof.services-automation { --cv-size: 1180px; }
-/* `.service-page section { margin: 0 }` would otherwise cancel the container's centring. */
-.service-page section.services-automation.container { margin-inline: auto; }
-.services-automation-workflow { grid-column: 1 / -1; padding-top: clamp(24px, 3vw, 40px); border-top: 1px solid rgba(244, 241, 234, 0.14); }
-.studio-systems-proof .automation-workflow p.automation-workflow-label { color: var(--gold-bright, #e2c58a); line-height: 1.4; }
-.studio-systems-proof .automation-workflow-steps p { line-height: 1.55; color: rgba(244, 241, 234, 0.78); }
-.services-automation-jump { display: inline-flex; margin-top: 22px; }
-.service-automation-workflow { padding-block: clamp(48px, 7vw, 96px); border-top: 1px solid rgba(244, 241, 234, 0.14); }
-
-@media (max-width: 900px) {
-  .automation-workflow-steps { grid-template-columns: minmax(0, 1fr); border-top: 0; border-inline-start: 2px solid var(--gold, #c9a45c); }
-  .automation-workflow-steps li,
-  .automation-workflow-steps li + li { padding: 14px 0 14px 18px; border-inline-start: 0; }
-  .automation-workflow-steps li + li { border-top: 1px solid rgba(244, 241, 234, 0.14); }
-  .automation-workflow-steps [data-stage="reviewed"] { box-shadow: inset 3px 0 0 var(--ruby, #b3122e); }
-}
+.automation-workflow { background: var(--surface); padding: clamp(20px, 5vw, 60px); }
+.automation-workflow-head { display: grid; gap: 8px; margin-bottom: 25px; }
+.automation-workflow-label, .automation-workflow-stage { font-size: var(--fs-label); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.automation-workflow-head :is(h2,h3) { font-size: clamp(2.4rem, 4.5vw, 4.7rem); }
+.automation-workflow-steps { border-top: 1px solid var(--rule); }
+.automation-workflow-steps li { display: grid; grid-template-columns: minmax(76px,.25fr) minmax(0,.8fr) minmax(0,1fr); border-bottom: 1px solid var(--rule); gap: 5px 22px; padding-block: 16px; }
+.automation-workflow-steps strong { font-weight: 600; }
+.automation-workflow-steps p, .automation-workflow-note { color: var(--muted); font-size: .94rem; }
+.automation-workflow-note { margin-top: 17px; }
+.automation-workflow-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; margin-top: 20px; }
+@media (max-width: 720px) { .automation-workflow-steps li { grid-template-columns: minmax(0,1fr); } }

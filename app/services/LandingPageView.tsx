@@ -7,7 +7,7 @@ import { ProjectArtwork } from "../project-artwork";
 import { SiteHeader } from "../site-chrome";
 import { siteConfig } from "../site-config";
 import { SiteFooter } from "../site-footer";
-import { landingContactHref, landingPath, type LandingPage } from "./landing-data";
+import { landingContactHref, landingPath, pricingGuideRanges, type LandingPage } from "./landing-data";
 import { FaqList, faqSchema, jsonLd, LinkList, ProofShowcase, resolveProof, type ResolvedProof } from "./service-sections";
 
 export function landingMetadata(page: LandingPage): Metadata {
@@ -103,7 +103,7 @@ export function LandingPageView({ page }: { page: LandingPage }) {
     <>
       <SiteHeader />
       <PageTransition>
-        <main className={`content-page service-page service-landing cinema-interior cinema-service-detail${isGuide ? " service-landing--guide" : ""}`} id="main-content">
+        <main className={`content-page service-page service-landing paper${isGuide ? " service-landing--guide" : ""}`} id="main-content">
           <div className="container content-shell">
             <nav className="content-breadcrumb" aria-label="Breadcrumb">
               {trail.map(({ name, path }, index) => index < trail.length - 1 ? (
@@ -117,8 +117,8 @@ export function LandingPageView({ page }: { page: LandingPage }) {
             </nav>
 
             <header className="service-hero">
-              <div className="service-hero-copy">
-                <p className="eyebrow cinema-chapter-label">{page.eyebrow} <span>Sydney · Australia-wide</span></p>
+              <div className="service-hero-copy folio-arrival">
+                <p className="eyebrow folio-chapter">{page.eyebrow}</p>
                 <h1>{page.h1}</h1>
                 <p className="content-lead">{page.intro}</p>
                 <div className="content-actions">
@@ -130,13 +130,23 @@ export function LandingPageView({ page }: { page: LandingPage }) {
                 // Decorative detail crop; the same project is linked in full below.
                 <figure className="service-hero-visual cinema-service-cover">
                   <div className="service-hero-visual-frame">
-                    <ProjectArtwork project={heroProject} priority sizes="(max-width: 720px) 92vw, 1280px" />
+                    <ProjectArtwork project={heroProject} priority sizes="(max-width: 860px) 90vw, 48vw" />
                   </div>
                   <figcaption>
                     <span>Design in practice</span>
                     {heroProject.name}
                   </figcaption>
                 </figure>
+              )}
+              {isGuide && (
+                <nav className="folio-guide-index" aria-label="In this guide">
+                  <p className="eyebrow">In this guide</p>
+                  <ol role="list">
+                    {page.sections.map((section, index) => (
+                      <li key={section.id}><a href={`#${section.id}`}><span className="folio-index" aria-hidden="true">0{index + 1}</span>{section.eyebrow}<ArrowIcon direction="down-right" /></a></li>
+                    ))}
+                  </ol>
+                </nav>
               )}
             </header>
 
@@ -146,6 +156,13 @@ export function LandingPageView({ page }: { page: LandingPage }) {
                 <div>
                   <h2 id={section.id}>{section.heading}</h2>
                   {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                  {isGuide && section.id === "typical-ranges" && (
+                    <dl className="folio-price-ledger">
+                      {pricingGuideRanges.map(([name, price, scope]) => (
+                        <div key={name}><dt>{name}</dt><dd>{price}{scope && <small>{scope}</small>}</dd></div>
+                      ))}
+                    </dl>
+                  )}
                   {"points" in section && section.points && (
                     <ul className="service-landing-points">
                       {section.points.map((point) => <li key={point}>{point}</li>)}
@@ -164,9 +181,9 @@ export function LandingPageView({ page }: { page: LandingPage }) {
             <LinkList id="related-pages-heading" eyebrow="Keep exploring" heading={isGuide ? "Related services" : "Related pages"} links={page.related} />
 
             <section className="service-cta" aria-labelledby="service-cta-heading">
-              <p className="eyebrow">Ready when you are</p>
-              <h2 id="service-cta-heading">{isGuide ? "Want a price for your website?" : "Let’s talk about your website."}</h2>
-              <p>Tell us what you are working toward. We will respond with a practical recommendation and a clear next step.</p>
+              <p className="eyebrow">A conversation</p>
+              <h2 id="service-cta-heading">{isGuide ? "A price for your project." : "Let’s talk about your website."}</h2>
+              <p>Share your goals and the essentials. We’ll suggest a starting scope.</p>
               <div className="content-actions">
                 <Link className="button button-primary" href={contactHref}>{page.ctaLabel} <ArrowIcon /></Link>
                 <Link className="button button-ghost" href="/work">View Our Work</Link>
@@ -176,7 +193,7 @@ export function LandingPageView({ page }: { page: LandingPage }) {
           <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(pageSchema(page))} />
         </main>
       </PageTransition>
-      <SiteFooter currentYear={new Date().getUTCFullYear()} />
+      <SiteFooter currentYear={new Date().getUTCFullYear()} home />
     </>
   );
 }

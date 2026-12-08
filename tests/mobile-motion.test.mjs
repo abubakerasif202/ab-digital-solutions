@@ -5,11 +5,14 @@ import test from "node:test";
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const css = read("app/styles/ruby-mobile-motion.css");
 
-test("mobile motion layer is loaded after the kinetic layer it overrides", () => {
+test("homepage motion rules stay local and optional WebGL stays off on compact displays", () => {
   const layout = read("app/layout.tsx");
   const home = read("app/page.tsx");
-  assert.doesNotMatch(layout, /ruby-(?:kinetic|mobile-motion)\.css/);
-  assert.match(home, /ruby-kinetic\.css";\s*import "[^"]*ruby-mobile-motion\.css"/);
+  const plate = read("app/components/folio/HarbourPlate.tsx");
+  assert.doesNotMatch(layout, /folio-home\.css/);
+  assert.match(home, /folio-home\.css/);
+  assert.match(plate, /matchMedia\("\(max-width: 720px\), \(pointer: coarse\)"\)/);
+  assert.match(plate, /!compact\.matches/);
 });
 
 test("hero links to Selected work and contains no film chapter labels", () => {
