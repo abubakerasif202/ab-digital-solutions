@@ -7,13 +7,12 @@ import { ProcessSection } from "./components/ProcessSection";
 import { SectionEyebrow } from "./components/SectionEyebrow";
 import { TickerToggle } from "./components/cinematic/TickerToggle";
 import { HarbourPlate } from "./components/folio/HarbourPlate";
-import { BrandIntro } from "./components/intro/BrandIntro";
 import { PageTransition } from "./components/motion/PageTransition";
 import { EnquirySection } from "./components/studio/EnquirySection";
 import { StudioAbout } from "./components/studio/StudioAbout";
-import { ArrowIcon, Glyph } from "./icons";
-import { ArrowDown } from "lucide-react";
+import { ArrowIcon } from "./icons";
 import { STARTER_PRICE } from "./pricing";
+import { buyerGoals, projectsForGoal } from "./project-data";
 import { findService, serviceDisciplines } from "./services/service-data";
 import { SiteHeader } from "./site-chrome";
 import { SiteFooter } from "./site-footer";
@@ -27,28 +26,40 @@ export default function AgencyHome({ currentYear }: { currentYear: number }) {
       <PageTransition>
         <main id="main-content" className="folio-home">
           <section className="folio-hero folio-grain" aria-labelledby="hero-heading">
-            <div className="container">
-              <div className="folio-hero-stage folio-grid">
-                <figure className="folio-hero-art">
-                  <HarbourPlate />
-                  <BrandIntro />
-                  <figcaption><span aria-hidden="true">FIG. 01</span> Sydney Harbour, NSW</figcaption>
-                </figure>
-                <div className="folio-hero-copy folio-arrival">
-                  <p className="eyebrow folio-chapter">Independent web studio <span className="hero-location">/ Sydney</span></p>
-                  <h1 id="hero-heading">Designed to <em>be remembered.</em></h1>
-                  <p className="content-lead">Website design and development in Sydney. We build websites, online stores and business systems for Australian businesses.</p>
-                  <p className="folio-hero-offer">Professional websites from {STARTER_PRICE}</p>
-                  <div className="content-actions folio-hero-actions">
-                    <a className="button button-primary" href="#contact" data-magnetic>Start a project <ArrowIcon /></a>
-                    <a className="text-link" href="#work">Explore our work <ArrowIcon direction="down-right" /></a>
-                  </div>
+            <div className="container folio-hero-copy folio-grid folio-arrival">
+              <div className="folio-hero-title">
+                <p className="eyebrow folio-chapter">Independent web studio <span className="hero-location">/ Sydney</span></p>
+                <h1 id="hero-heading">Designed to <em>be remembered.</em></h1>
+              </div>
+              <div className="folio-hero-pitch">
+                <p className="content-lead">We build websites that help customers request a quote, book a service or buy online. Based in Sydney, working Australia-wide.</p>
+                <Link className="folio-hero-offer" href="/guides/website-cost-australia#starter-websites" prefetch={false}>Professional websites from {STARTER_PRICE}<ArrowIcon /></Link>
+                <div className="content-actions folio-hero-actions">
+                  <a className="button button-primary" href="#contact" data-magnetic>Start a project <ArrowIcon /></a>
+                  <a className="button button-ghost" href="#work">Explore our work <ArrowIcon direction="down-right" /></a>
                 </div>
               </div>
-              <div className="folio-hero-foot">
-                <a className="folio-label" href="#work"><Glyph icon={ArrowDown} /> Scroll to explore</a>
-                <span className="folio-label">Design &amp; development <span aria-hidden="true">&nbsp;/&nbsp;</span> Australia-wide</span>
-              </div>
+            </div>
+            <figure className="folio-hero-art">
+              <HarbourPlate />
+              <figcaption><span aria-hidden="true">FIG. 01</span> Sydney Harbour, NSW</figcaption>
+            </figure>
+            <div className="container folio-goals">
+              <h2 id="goals-heading" className="sr-only">Find examples by what your website needs to do</h2>
+              <ul role="list" aria-labelledby="goals-heading">
+                {buyerGoals.map((goal) => {
+                  const count = projectsForGoal(goal.id).length;
+                  return (
+                    <li key={goal.id}>
+                      <Link href={`/work?goal=${goal.id}`} prefetch={false}>
+                        <strong>{goal.label}</strong>
+                        <span>{goal.description}</span>
+                        <span className="folio-goal-count"><b>{count}</b> {count === 1 ? "example" : "examples"} <span className="folio-goal-arrow"><ArrowIcon /></span></span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
           </section>
 
@@ -76,7 +87,6 @@ export default function AgencyHome({ currentYear }: { currentYear: number }) {
           </section>
 
           <PortfolioSection />
-          <HomeStudioFeature />
 
           <section id="services" className="paper folio-section folio-services-home" aria-labelledby="services-heading">
             <div className="container folio-grid">
@@ -109,6 +119,7 @@ export default function AgencyHome({ currentYear }: { currentYear: number }) {
           </section>
 
           <ProcessSection />
+          <HomeStudioFeature />
           <StudioAbout id="about" showStudioLink eyebrow={<SectionEyebrow section="about" />} />
           <EnquirySection id="contact" showIndex={false} showNextSteps before={<SectionEyebrow section="contact" />}><ContactForm simplified /></EnquirySection>
         </main>

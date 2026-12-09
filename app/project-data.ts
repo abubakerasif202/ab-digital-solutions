@@ -1,7 +1,19 @@
 import { assetBase } from "./site-config";
 
+export const buyerGoals = [
+  { id: "enquiries", label: "Get quote requests", description: "Websites that bring in calls, quote requests and enquiries." },
+  { id: "bookings", label: "Take bookings", description: "Booking links and reservation requests." },
+  { id: "products", label: "Sell products", description: "Catalogues and carts. Some send an order enquiry rather than taking payment." },
+  { id: "operations", label: "Run operations", description: "Staff-only software for stock, sales and records." },
+] as const;
+
+export type BuyerGoalId = (typeof buyerGoals)[number]["id"];
+
 export type Project = {
   slug: string;
+  /** What a visitor can do with it, from the project's documented functionality. */
+  goals: readonly BuyerGoalId[];
+  buyerOutcome?: { problem: string; built: string; result: string };
   challenge?: string;
   searchImplementation?: string;
   enquiryWorkflow?: string;
@@ -40,6 +52,7 @@ export type ProjectShot = {
 export const projects = [
   {
     slug: "jufaja-homes",
+    goals: ["enquiries"],
     challenge: "Bring home designs, house and land, display homes, custom homes and knockdown rebuilds into one site, and send each kind of buyer to the right enquiry.",
     searchImplementation: "Each offering has its own section of the site, listed in an XML sitemap and described by structured data for the business. Architectural concept imagery is labelled as illustrative rather than completed work.",
     titleName: "Jufaja Homes",
@@ -67,6 +80,7 @@ export const projects = [
   },
   {
     slug: "milestone-renovate",
+    goals: ["enquiries"],
     searchImplementation: "FAQPage and HomeAndConstructionBusiness structured data and an XML sitemap describe the renovation services and planning tools for search engines.",
     name: "Milestone Renovate",
     category: "Renovation / Planning Platform",
@@ -111,6 +125,7 @@ export const projects = [
   },
   {
     slug: "aftab-sons-transport",
+    goals: ["enquiries"],
     challenge: "Present truck transport, B-double linehaul, local delivery and interstate freight as distinct services, and make it quick for a freight customer to ask for a quote.",
     searchImplementation: "Service and ContactPoint structured data describe the transport services and how to reach the business.",
     enquiryWorkflow: "A Request a Quote action and a WhatsApp link give freight customers two direct ways to start a job.",
@@ -139,6 +154,12 @@ export const projects = [
   },
   {
     slug: "247-inventory-system",
+    goals: ["operations"],
+    buyerOutcome: {
+      problem: "The team needed one place for stock and sales.",
+      built: "We built a system with role-based access.",
+      result: "Staff can manage inventory, quotes, invoices and receivables together.",
+    },
     name: "247 Inventory System",
     category: "Custom Business Software / Inventory Management",
     sector: "Custom software",
@@ -165,6 +186,7 @@ export const projects = [
   },
   {
     slug: "adelaide-wholesale-tyres",
+    goals: ["products", "enquiries"],
     challenge: "Let workshops, fleets and trade buyers check stock, delivery terms and pickup details before they order or ask for a quote.",
     searchImplementation: "An XML sitemap and structured data for the Regency Park business address support local search for the catalogue.",
     enquiryWorkflow: "A header stock search and cart handle direct orders with no minimum order, while a separate quote request covers fleet and recurring supply.",
@@ -192,6 +214,7 @@ export const projects = [
   },
   {
     slug: "247-truck-tyre-services",
+    goals: ["enquiries"],
     name: "24/7 Truck Tyre Services",
     category: "Automotive / Roadside Assistance / Truck Tyre Services",
     sector: "Automotive",
@@ -216,6 +239,7 @@ export const projects = [
   },
   {
     slug: "maple-rentals",
+    goals: ["enquiries"],
     seoDescription: "Maple Rentals case study: a driver rental website with a fleet and rental tier showcase and a streamlined online application path.",
     name: "Maple Rentals",
     category: "Mobility / Car rentals",
@@ -240,6 +264,7 @@ export const projects = [
   },
   {
     slug: "gala-rentals",
+    goals: ["bookings", "enquiries"],
     seoDescription: "Gala Rentals case study: a weekly car rental website for Sydney drivers with clear terms, a vehicle catalogue and a quick booking enquiry flow.",
     name: "Gala Rentals",
     category: "Mobility / Car rentals",
@@ -264,6 +289,7 @@ export const projects = [
   },
   {
     slug: "zq-removals",
+    goals: ["enquiries"],
     gallery: [
       { src: `${assetBase}/ab-portfolio-zq-removals-mobile.webp`, alt: "ZQ Removals mobile homepage with Adelaide moving services and a quote action", caption: "Live homepage at a 390 px mobile viewport.", aspectRatio: "390 / 844" },
     ],
@@ -295,6 +321,7 @@ export const projects = [
   },
   {
     slug: "decent-development",
+    goals: ["enquiries"],
     seoDescription: "DECENT Development case study: a dark, refined website for a Sydney construction business with a full-width architectural project gallery.",
     name: "DECENT Development",
     category: "Property / Development",
@@ -319,6 +346,7 @@ export const projects = [
   },
   {
     slug: "milestone-development",
+    goals: ["enquiries"],
     seoDescription: "Milestone Development case study: a clean corporate showcase of residential and commercial construction with a filterable project portfolio.",
     name: "Milestone Development",
     category: "Property / Construction",
@@ -343,6 +371,7 @@ export const projects = [
   },
   {
     slug: "4-point-concrete",
+    goals: ["enquiries"],
     seoDescription: "4 Point Concrete case study: a website presenting concrete placement and structural civil services for commercial and industrial projects.",
     destination: "hosted-showcase",
     name: "4 Point Concrete",
@@ -368,6 +397,7 @@ export const projects = [
   },
   {
     slug: "1st-class-express",
+    goals: ["enquiries"],
     challenge: "Show an Australian-owned freight operator's fleet, service areas and careers clearly enough to win quote requests and recruit drivers.",
     searchImplementation: "Service-area pages, an XML sitemap and structured data for the business, its contact points and the areas it serves describe where it operates.",
     enquiryWorkflow: "A quote form on the homepage starts each freight enquiry, with phone and email contacts alongside.",
@@ -395,6 +425,7 @@ export const projects = [
   },
   {
     slug: "hf-removals-adelaide",
+    goals: ["enquiries", "bookings"],
     gallery: [
       { src: `${assetBase}/ab-portfolio-hf-removals-mobile.webp`, alt: "HF Removals Adelaide mobile homepage with truck selection and quote actions", caption: "Live homepage at a 390 px mobile viewport.", aspectRatio: "390 / 844" },
     ],
@@ -426,6 +457,7 @@ export const projects = [
   },
   {
     slug: "cheap-adelaide-removalist",
+    goals: ["enquiries"],
     seoDescription: "Cheap Adelaide Removalist case study: a removals website with published hourly rates, service pages and a fast quote path across Greater Adelaide.",
     name: "Cheap Adelaide Removalist",
     category: "Services / Removals",
@@ -451,6 +483,7 @@ export const projects = [
   },
   {
     slug: "fresh-stop",
+    goals: ["products", "enquiries"],
     name: "Fresh Stop",
     category: "Grocery / Fresh Produce / Online Catalogue",
     sector: "Grocery & fresh produce",
@@ -479,6 +512,7 @@ export const projects = [
   },
   {
     slug: "wild-pest-solutions",
+    goals: ["enquiries"],
     challenge: "Help NSW landowners find the relevant service by species, confirm regional coverage and understand how to request property assistance.",
     searchImplementation: "Species-led service information and NSW coverage give each service a clearer topic and regional context.",
     enquiryWorkflow: "A Request Free Assistance action leads landowners to a property assistance enquiry, and the site states that no payment is required.",
@@ -513,6 +547,7 @@ export const projects = [
   },
   {
     slug: "pept-up-labs",
+    goals: ["products"],
     challenge: "Help customers navigate a detailed catalogue and compare available variants without losing sight of product and order support.",
     name: "Pept Up Labs",
     category: "E-Commerce / Product Catalogue",
@@ -536,6 +571,12 @@ export const projects = [
   },
   {
     slug: "on-call-trailers",
+    goals: ["bookings"],
+    buyerOutcome: {
+      problem: "Hirers needed to choose the right trailer.",
+      built: "We built a fleet comparison and towing guide.",
+      result: "Customers can compare trailers and follow a direct booking link.",
+    },
     gallery: [
       { src: `${assetBase}/ab-portfolio-on-call-trailers-mobile.webp`, alt: "On Call Trailers mobile homepage with fleet and booking links above the Sydney Harbour Bridge", caption: "Live homepage at a 390 px mobile viewport.", aspectRatio: "390 / 844" },
     ],
@@ -570,8 +611,14 @@ export const projects = [
   },
   {
     slug: "mrk-removals-adelaide",
+    goals: ["enquiries"],
+    buyerOutcome: {
+      problem: "Customers needed a faster way to reach MRK.",
+      built: "We built a mobile-friendly removals website.",
+      result: "Customers can request a quote or call from the first screen.",
+    },
     gallery: [
-      { src: `${assetBase}/ab-portfolio-mrk-removals-adelaide-mobile.webp`, alt: "MRK Removals Adelaide mobile homepage with a branded removals truck and quote action", caption: "Live homepage at a 390 px mobile viewport.", aspectRatio: "390 / 844" },
+      { src: `${assetBase}/ab-portfolio-mrk-removals-adelaide-mobile.webp`, alt: "MRK Removals Adelaide mobile homepage with a branded removals truck and quote action", caption: "At 390 px: “Get a Free Quote” and the call button sit side by side above the truck.", aspectRatio: "390 / 844" },
     ],
     challenge: "Explain which Adelaide moves the business handles and give customers clear ways to request a quote or call from a phone.",
     searchImplementation: "Service sections distinguish house, apartment and office moves, with Adelaide context and JSON-LD structured data.",
@@ -581,18 +628,18 @@ export const projects = [
     name: "MRK Removals Adelaide",
     category: "Services / Removals",
     sector: "Removals",
-    description: "A cinematic Adelaide removalist website with a clear path to quotes.",
+    description: "An Adelaide removalist website whose first screen offers a quote request or a phone call.",
     overview:
       "MRK Removals Adelaide offers house, apartment and office moves across Adelaide, coordinated directly with the owner.",
     solution:
-      "We built a website that leads with the MRK truck and a direct promise, then sets out house, office and furniture moves, how quotes are explained, a four-step move process and a quote request form.",
+      "The first screen on a phone serves two kinds of customer. Someone ready to call gets a button with the number written on it, and a phone icon in the header. Someone who would rather have the quote in writing gets the solid “Get a Free Quote” button beside it, repeated as “Quote” in the header. The rest of the page then sets out house, office and furniture moves, how quotes are explained and a four-step move process.",
     url: "https://mrkremovalsadelaide.com.au/",
     displayUrl: "mrkremovalsadelaide.com.au",
     image: `${assetBase}/ab-portfolio-mrk-removals-adelaide.jpg`,
     alt: "MRK Removals Adelaide website homepage with a branded MRK removals truck, the headline Adelaide removalists, planned with precision, and quote and call buttons",
     tags: ["Lead Conversion", "Local Service SEO", "Brand Presentation"],
     keyFeatures: [
-      "Quote request and one-tap call actions from the first screen",
+      "Quote and call buttons side by side on the first mobile screen",
       "House, apartment and office move services",
       "Furniture, packing and heavy-item service sections",
       "Four-step explanation of how a move works",
@@ -605,6 +652,14 @@ export const sectors: readonly string[] = Array.from(new Set(projects.map((proje
 
 export function findProject(slug: string): Project | undefined {
   return projects.find((project) => project.slug === slug);
+}
+
+export function projectsForGoal(goal: BuyerGoalId): readonly Project[] {
+  return projects.filter((project: Project) => project.goals.includes(goal));
+}
+
+export function projectEnquiryLabel(project: Project): string {
+  return isSoftwareProject(project) ? "Discuss a system like this" : "Discuss a website like this";
 }
 
 export function isSoftwareProject(project: Project): boolean {

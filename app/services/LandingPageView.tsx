@@ -159,7 +159,7 @@ export function LandingPageView({ page }: { page: LandingPage }) {
                   {isGuide && section.id === "typical-ranges" && (
                     <dl className="folio-price-ledger">
                       {pricingGuideRanges.map(([name, price, scope]) => (
-                        <div key={name}><dt>{name}</dt><dd>{price}{scope && <small>{scope}</small>}</dd></div>
+                        <div key={name} id={name === pricingGuideRanges[0][0] ? "starter-websites" : undefined}><dt>{name}</dt><dd>{price}{scope && <small>{scope}</small>}</dd></div>
                       ))}
                     </dl>
                   )}

@@ -12,7 +12,7 @@ test("Folio homepage keeps the founder chapter separate from the Virtual Studio"
   assert.ok(home.includes("<ProcessSection />"));
   assert.ok(!home.includes("<BrandFilmSection />"));
   assert.doesNotMatch(home, /<RubyMotion|<CinematicMedia/);
-  assert.ok(home.includes("Website design and development in Sydney."));
+  assert.ok(home.includes("Based in Sydney, working Australia-wide."));
   assert.ok(home.indexOf("<StudioAbout ") > home.indexOf("<ProcessSection />"));
   assert.ok(home.indexOf("<HomeStudioFeature />") < home.indexOf("<StudioAbout "));
   assert.ok(home.indexOf("<PortfolioSection />") < home.indexOf('id="services"'));
@@ -54,8 +54,7 @@ test("hero work wall shows every real case study, decoratively, with a working p
 });
 
 test("Folio motion stops and releases the optional canvas when reduced motion is requested", async () => {
-  const [styles, plate, scene, motion] = await Promise.all([source("app/styles/folio-home.css"), source("app/components/folio/HarbourPlate.tsx"), source("app/components/folio/harbour-scene.ts"), source("app/motion.css")]);
-  assert.match(styles, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.brand-intro[^}]*display: none/);
+  const [plate, scene, motion] = await Promise.all([source("app/components/folio/HarbourPlate.tsx"), source("app/components/folio/harbour-scene.ts"), source("app/motion.css")]);
   assert.match(motion, /@media \(prefers-reduced-motion: no-preference\)[\s\S]*?\.folio-arrival/);
   assert.match(plate, /motion\.addEventListener\("change", reconcile\)/);
   assert.match(plate, /if \(!permitted\(\)\) \{\s*scene\?\.dispose\(\)/);

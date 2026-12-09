@@ -56,13 +56,13 @@ test("editorial accents and primary actions follow the light and dark Folio pale
     await page.goto(route, { waitUntil: "networkidle" });
     const accent = page.locator("h1 em, h1 .accent-serif").first();
     const onPaper = route === "/work" || route === "/services";
-    await expect(accent).toHaveCSS("color", onPaper ? "rgb(128, 80, 57)" : "rgb(216, 162, 125)");
+    await expect(accent).toHaveCSS("color", onPaper ? "rgb(169, 30, 70)" : "rgb(216, 183, 125)");
     const button = route === "/work" ? page.locator("footer .button-primary") : page.locator("main .button-primary").first();
-    await expect(button).toHaveCSS("background-color", route === "/work" || route === "/about" ? "rgb(216, 162, 125)" : "rgb(20, 29, 26)");
+    await expect(button).toHaveCSS("background-color", "rgb(169, 30, 70)");
   }
   await page.goto("/", { waitUntil: "networkidle" });
   const signature = page.locator("#hero-heading em");
-  await expect(signature).toHaveCSS("color", "rgb(216, 162, 125)");
+  await expect(signature).toHaveCSS("color", "rgb(216, 183, 125)");
   await expect(signature).toHaveCSS("filter", "none");
 });
 

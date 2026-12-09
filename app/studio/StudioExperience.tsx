@@ -402,7 +402,7 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
       {showEntrance ? <div className={styles.entry}>
         <p className={`${styles.kicker} folio-chapter`}>An architectural tour / Sydney</p>
         <h1>The Virtual <em>Studio</em></h1>
-        <p>{state.mode === "failed" ? "3D could not load on this device. The studio’s projects, services and enquiry links are still available." : (state.still ? "Pick a room below to see its details, or switch to the 3D view." : "Visit our reception and portfolio gallery, or browse the work and services directly.")}</p>
+        <p>{state.mode === "failed" ? "3D could not load on this device. The studio’s projects, services and enquiry links are still available." : (state.still ? "Pick a room below to see its details, or switch to the 3D view." : "Walk through nine spaces, explore client projects in the gallery, or head to the consultation lounge to plan your own.")}</p>
         {<button ref={enterButton} type="button" className={styles.primary} onClick={() => enter(state.still)}>{state.mode === "failed" ? "Try 3D again" : state.still ? "Switch to 3D view" : "Enter the Studio"} <StudioArrow /></button>}
         <a href="#studio-content" className={styles.textLink}>Explore without 3D <span aria-hidden="true">↓</span></a>
         {/* First-visit sound choice: sound starts off unless the visitor saved "on" earlier; the toggle below the stage stays in sync.

@@ -1,13 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
 import { ProjectArtwork, projectArtworkRatio } from "../project-artwork";
-import { formatCategory, isSoftwareProject, projectDestinationLabel, projectDisplayDomain, projects, sectors, type Project } from "../project-data";
+import { buyerGoals, formatCategory, isSoftwareProject, projectDestinationLabel, projectDisplayDomain, projects, projectsForGoal, sectors, type BuyerGoalId, type Project } from "../project-data";
 import { ArrowIcon } from "../icons";
 
 const ALL_SECTORS = "All work";
+
+/* One filter is active at a time (a goal or an industry), so no choice can ever empty the index. */
+type Filter = { sector: string } | { goal: BuyerGoalId };
 
 type ViewTransitionDocument = Document & {
   startViewTransition?: (callback: () => void) => void;
@@ -51,15 +54,31 @@ function composeBlocks(list: readonly Project[]): Block[] {
 }
 
 export function WorkIndexBody() {
-  const [filter, setFilter] = useState<string>(ALL_SECTORS);
+  const [filter, setFilter] = useState<Filter>({ sector: ALL_SECTORS });
+  const filterBar = useRef<HTMLDivElement>(null);
   const filters = [ALL_SECTORS, ...sectors];
-  const visibleProjects = filter === ALL_SECTORS
-    ? projects
-    : projects.filter((project) => project.sector === filter);
+  const activeSector = "sector" in filter ? filter.sector : null;
+  const activeGoal = "goal" in filter ? filter.goal : null;
+  const visibleProjects: readonly Project[] = "goal" in filter
+    ? projectsForGoal(filter.goal)
+    : filter.sector === ALL_SECTORS
+      ? projects
+      : projects.filter((project) => project.sector === filter.sector);
   const blocks = composeBlocks(visibleProjects);
 
-  const handleFilterChange = (nextFilter: string) => {
-    if (nextFilter === filter) return;
+  // /work?goal=bookings, as linked from the homepage, opens on that goal. Unknown values are ignored.
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("goal");
+    const goal = buyerGoals.find(({ id }) => id === requested);
+    if (!goal) return;
+    const frame = window.requestAnimationFrame(() => {
+      setFilter({ goal: goal.id });
+      filterBar.current?.scrollIntoView({ block: "start" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+
+  const handleFilterChange = (nextFilter: Filter) => {
     const doc = document as ViewTransitionDocument;
     if (typeof doc.startViewTransition === "function"
       && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -89,10 +108,28 @@ export function WorkIndexBody() {
         </div>
       </section>
 
-      <div className="gr-wi-filter-bar">
+      <div className="gr-wi-filter-bar" ref={filterBar}>
+        <div className="container work-index-filters work-index-filters--goals" role="group" aria-label="Filter by goal">
+          <span className="work-index-filter-name" aria-hidden="true">By goal</span>
+          {buyerGoals.map((goal) => {
+            const isActive = goal.id === activeGoal;
+            return (
+              <button
+                key={goal.id}
+                type="button"
+                className={`work-index-filter${isActive ? " is-active" : ""}`}
+                aria-pressed={isActive}
+                onClick={() => handleFilterChange({ goal: goal.id })}
+              >
+                {goal.label} <small aria-hidden="true">{projectsForGoal(goal.id).length}</small>
+              </button>
+            );
+          })}
+        </div>
         <div className="container work-index-filters" role="group" aria-label="Filter by sector">
+          <span className="work-index-filter-name" aria-hidden="true">By industry</span>
           {filters.map((sector) => {
-            const isActive = sector === filter;
+            const isActive = sector === activeSector;
             const count = sector === ALL_SECTORS
               ? projects.length
               : projects.filter((project) => project.sector === sector).length;
@@ -102,13 +139,14 @@ export function WorkIndexBody() {
                 type="button"
                 className={`work-index-filter${isActive ? " is-active" : ""}`}
                 aria-pressed={isActive}
-                onClick={() => handleFilterChange(sector)}
+                onClick={() => handleFilterChange({ sector })}
               >
                 {sector} <small aria-hidden="true">{count}</small>
               </button>
             );
           })}
         </div>
+        {activeGoal && <p className="container work-index-goal-note">{buyerGoals.find(({ id }) => id === activeGoal)?.description}</p>}
       </div>
 
       <section className="gr-wi-list" aria-label="Project index">
@@ -160,7 +198,10 @@ function WorkIndexCard({ project, type }: { project: Project; type: BlockType })
             <h2 className="gr-wi-title">{project.name}</h2>
           </div>
           <div className="gr-wi-detail">
-            <p className="gr-wi-description">{project.description}</p>
+            <p className="gr-wi-description">
+              {project.buyerOutcome ? `${project.buyerOutcome.problem} ${project.buyerOutcome.built} ${project.buyerOutcome.result}` : project.description}
+            </p>
+            <p className="gr-wi-goals">{buyerGoals.filter(({ id }) => project.goals.includes(id)).map(({ label }) => label).join(" · ")}</p>
             <ul className="gr-wi-stack" aria-label="Project technology">
               {project.techStack.map((technology) => <li className="gr-wi-stack-badge" key={technology}>{technology}</li>)}
             </ul>

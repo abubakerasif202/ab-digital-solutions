@@ -652,3 +652,17 @@ test("both approved profile campaigns reach the notification, and extra keys are
     assert.doesNotMatch(text, /leak@/);
   }
 });
+
+test("a project reference reaches the enquiry email and is bounded", async () => {
+  const response = await POST(contactRequest(validPayload({ projectReference: "MRK Removals\nAdelaide" }), { "x-forwarded-for": nextIp() }));
+  assert.equal(response.status, 200);
+  assert.match(JSON.parse(fetchCalls[0].init.body).text, /^Project reference: MRK Removals Adelaide$/m);
+
+  const plain = await POST(contactRequest(validPayload(), { "x-forwarded-for": nextIp() }));
+  assert.equal(plain.status, 200);
+  assert.doesNotMatch(JSON.parse(fetchCalls[1].init.body).text, /Project reference/);
+
+  const long = await POST(contactRequest(validPayload({ projectReference: "x".repeat(161) }), { "x-forwarded-for": nextIp() }));
+  assert.equal(long.status, 400);
+  assert.equal(fetchCalls.length, 2);
+});

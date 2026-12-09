@@ -5,9 +5,9 @@
  */
 export const homeSections = [
   { id: "work", label: "Work" },
-  { id: "virtual-studio", label: "The Virtual Studio" },
   { id: "services", label: "Services" },
   { id: "process", label: "The process" },
+  { id: "virtual-studio", label: "The Virtual Studio" },
   { id: "about", label: "About AB" },
   { id: "contact", label: "Contact" },
 ] as const;

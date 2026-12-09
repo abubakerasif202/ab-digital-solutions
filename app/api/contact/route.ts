@@ -137,7 +137,7 @@ export async function POST(request: NextRequest) {
   if (tooLong(payload, "fullName", 160) || tooLong(payload, "firstName", 80)
     || tooLong(payload, "lastName", 80) || tooLong(payload, "email", 254)
     || tooLong(payload, "phone", 50) || tooLong(payload, "service", 100)
-    || tooLong(payload, "business", 160)
+    || tooLong(payload, "business", 160) || tooLong(payload, "projectReference", 160)
     || tooLong(payload, "budget", 100) || tooLong(payload, "timeline", 100)
     || tooLong(payload, "message", 4000)) {
     return NextResponse.json({ error: "Please shorten your enquiry and try again." }, { status: 400 });
@@ -148,6 +148,7 @@ export async function POST(request: NextRequest) {
   const email = singleLine(payload, "email", 254);
   const phone = singleLine(payload, "phone", 50);
   const business = singleLine(payload, "business", 160);
+  const projectReference = singleLine(payload, "projectReference", 160);
   const services = selectedServices(payload);
   const budget = singleLine(payload, "budget", 100);
   const timeline = singleLine(payload, "timeline", 100);
@@ -175,6 +176,7 @@ export async function POST(request: NextRequest) {
   const lines = [
     `Name: ${fullName}`, `Email: ${email}`, `Phone: ${phone || "Not supplied"}`,
     `Business: ${business || "Not supplied"}`,
+    ...(projectReference ? [`Project reference: ${projectReference}`] : []),
     `Services: ${services.join(", ")}`, `Approx. budget: ${budget || "Not selected"}`,
     `Ideal timeline: ${timeline || "Not selected"}`, "", "Project details:", message,
   ];
@@ -182,7 +184,7 @@ export async function POST(request: NextRequest) {
   const campaign = attributionLines(sanitizeAttribution(payload.attribution));
   if (campaign.length) lines.push("", "How they found the site:", ...campaign);
   // The key covers everything in the email, because Resend rejects a reused key with a changed body.
-  const idempotencyKey = deliveryKey(submissionId, [fullName, email, phone, business, services, budget, timeline, message, ...campaign]);
+  const idempotencyKey = deliveryKey(submissionId, [fullName, email, phone, business, services, budget, timeline, message, ...(projectReference ? [projectReference] : []), ...campaign]);
   let response: Response;
   try {
     response = await fetch("https://api.resend.com/emails", {

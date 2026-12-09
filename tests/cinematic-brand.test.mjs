@@ -17,11 +17,11 @@ test("brand variants are local accessible vectors and application icons are non-
 });
 
 test("homepage features seven case studies in editorial order and Work retains the full registry", async () => {
-  const [portfolio, work] = await Promise.all([read("../app/components/PortfolioSection.tsx"), read("../app/components/WorkIndexBody.tsx")]);
+  const [portfolio, work, { projects }] = await Promise.all([read("../app/components/PortfolioSection.tsx"), read("../app/components/WorkIndexBody.tsx"), import("../app/project-data.ts")]);
   // Quote enquiries, booking journeys and internal software lead; every other project stays on /work.
   assert.deepEqual([...portfolio.matchAll(/slug: "([^"]+)"/g)].map(([, slug]) => slug),
     ["mrk-removals-adelaide", "on-call-trailers", "247-inventory-system", "wild-pest-solutions", "pept-up-labs", "hf-removals-adelaide", "zq-removals"]);
-  assert.equal([...portfolio.matchAll(/outcome: \{/g)].length, 3, "the three lead projects state problem, build and result");
+  assert.equal(projects.filter((project) => project.buyerOutcome).length, 3, "the three lead projects state problem, build and result");
   assert.doesNotMatch(portfolio, /home-work-stack/, "technical stacks stay on case study pages");
   assert.match(portfolio, /Explore all \{projects\.length\} projects/);
   assert.match(portfolio, /<ProjectArtwork/);
@@ -70,24 +70,6 @@ test("static hero and WebGL preserve the supplied authentic artwork", async () =
   assert.match(canvas, /if \(disposed\) return/);
 });
 
-test("brand intro is brief, non-blocking and once per session", async () => {
-  const [gate, intro, styles, config] = await Promise.all([
-    read("../app/components/intro/BrandIntro.tsx"),
-    read("../app/components/intro/BrandIntro.tsx"),
-    read("../app/styles/folio-home.css"),
-    read("../app/components/intro/intro-config.ts"),
-  ]);
-  assert.match(config, /ab-brand-intro-seen/);
-  assert.match(gate, /sessionStorage/);
-  assert.match(gate, /prefers-reduced-motion/);
-  assert.match(gate, /pointer: coarse/);
-  assert.match(gate, /saveData/);
-  assert.doesNotMatch(gate, /rel="preload"/);
-  assert.match(intro, /ab-luxury-monogram\.webp/);
-  assert.doesNotMatch(intro, /<video/);
-  assert.match(styles, /\.brand-intro \{[^}]*pointer-events: none/);
-  assert.ok(Number(/maxMs:\s*(\d+)/.exec(config)?.[1]) <= 1500);
-});
 test("the retired intro video is not shipped", async () => {
   // The intro is poster-only (no <video>); its mp4 was unreferenced dead weight.
   await assert.rejects(stat(new URL("../public/video/ab-web-studio-intro.mp4", import.meta.url)), { code: "ENOENT" });

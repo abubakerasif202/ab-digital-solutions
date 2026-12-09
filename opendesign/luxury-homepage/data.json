@@ -663,10 +663,10 @@
       "name": "MRK Removals Adelaide",
       "sector": "Removals",
       "category": "Services · Removals",
-      "description": "A cinematic Adelaide removalist website with a clear path to quotes.",
-      "solution": "We built a website that leads with the MRK truck and a direct promise, then sets out house, office and furniture moves, how quotes are explained, a four-step move process and a quote request form.",
+      "description": "An Adelaide removalist website whose first screen offers a quote request or a phone call.",
+      "solution": "The first screen on a phone serves two kinds of customer. Someone ready to call gets a button with the number written on it, and a phone icon in the header. Someone who would rather have the quote in writing gets the solid “Get a Free Quote” button beside it, repeated as “Quote” in the header. The rest of the page then sets out house, office and furniture moves, how quotes are explained and a four-step move process.",
       "keyFeatures": [
-        "Quote request and one-tap call actions from the first screen",
+        "Quote and call buttons side by side on the first mobile screen",
         "House, apartment and office move services",
         "Furniture, packing and heavy-item service sections",
         "Four-step explanation of how a move works"

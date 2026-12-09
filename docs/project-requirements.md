@@ -25,17 +25,19 @@ record the change here.
 - The Sydney Folio is the approved direction for the public site and the Studio's interface. Gilt & Ruby
   materials are historical references, not production guidance. The November 2026 "Harbour After Dark"
   rebuild (branch `redesign/studio-2026`, commit `9aa436e`) was rejected and never merged; do not revive it.
-- Palette: tide ink (`--ink #141D1A`), soft ink (`--ink-soft #202D27`), warm paper (`--paper #F3EDE2`),
-  deep paper (`--paper-deep #E8DFD1`), copper on ink (`--copper #D8A27D`) and copper on paper
-  (`--copper-on-paper #805039`). Reuse the semantic surface, text, accent and rule tokens in
-  `app/globals.css`; do not hard-code new colours. Keep the non-CSS counterparts in `app/folio.ts`
-  aligned for metadata and Open Graph imagery.
+- Palette (owner choice, 9 December 2026: "Black Cherry & Champagne"): near-black (`--ink #120C10`),
+  deep wine (`--ink-soft #35121F`), ivory (`--paper #FFF6E9`), deep ivory (`--paper-deep #F5E9D8`),
+  champagne for accents on dark surfaces (`--champagne #D8B77D`), and ruby for primary actions, the
+  homepage ticker and accents on light surfaces (`--ruby #A91E46`). Ruby is too dark for text or focus
+  rings on near-black. This is a palette change within The Sydney Folio, not a revival of Gilt & Ruby.
+  Reuse the semantic surface, text, accent and rule tokens in `app/globals.css`; do not hard-code new
+  colours. Keep the non-CSS counterparts in `app/folio.ts` aligned for metadata and Open Graph imagery.
 - Type: locally hosted Instrument Serif (roman and italic) for display and Schibsted Grotesk for body text
   and UI. Use the system monospace token for indexes and technical captions where appropriate.
   `app/layout.tsx` wires the licensed faces from `app/fonts/`.
 - Composition: use generous space, asymmetric editorial grids, fine rules and clear hierarchy. Preserve
   the supplied AB mark and show authentic Sydney imagery, portraits and client captures in full colour.
-  Let the work lead; use copper selectively with strong contrast on both light and dark surfaces. Avoid
+  Let the work lead; use champagne and ruby with intent, with strong contrast on both light and dark surfaces. Avoid
   generic gradients, washed-out colour, heavy overlays, needless glassmorphism, clutter and blurry imagery.
 
 ## 3. Homepage

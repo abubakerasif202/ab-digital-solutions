@@ -1,0 +1,81 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import { buyerGoals, findProject, projectEnquiryLabel, projects, projectsForGoal } from "../app/project-data.ts";
+import { pricingGuideRanges } from "../app/services/landing-data.ts";
+
+const source = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
+
+test("every project can be found by a documented buyer goal", () => {
+  assert.deepEqual(buyerGoals.map(({ id }) => id), ["enquiries", "bookings", "products", "operations"]);
+  assert.equal(projects.length, 20);
+  for (const project of projects) assert.ok(project.goals.length > 0, `${project.slug} has no goal`);
+  const slugs = (goal) => projectsForGoal(goal).map(({ slug }) => slug).sort();
+  assert.deepEqual(slugs("bookings"), ["gala-rentals", "hf-removals-adelaide", "on-call-trailers"]);
+  assert.deepEqual(slugs("products"), ["adelaide-wholesale-tyres", "fresh-stop", "pept-up-labs"]);
+  assert.deepEqual(slugs("operations"), ["247-inventory-system"]);
+  assert.ok(slugs("enquiries").includes("mrk-removals-adelaide"));
+  // Order enquiries and applications are never presented as payment or booking engines.
+  assert.match(buyerGoals.find(({ id }) => id === "products").description, /order enquiry rather than taking payment/);
+  assert.ok(!findProject("maple-rentals").goals.includes("bookings"));
+});
+
+test("case study enquiries are worded for the kind of project", () => {
+  assert.equal(projectEnquiryLabel(findProject("mrk-removals-adelaide")), "Discuss a website like this");
+  assert.equal(projectEnquiryLabel(findProject("247-inventory-system")), "Discuss a system like this");
+});
+
+test("MRK explains how the first screen serves a caller and a written-quote request", () => {
+  const mrk = findProject("mrk-removals-adelaide");
+  assert.match(mrk.solution, /ready to call/);
+  assert.match(mrk.solution, /in writing/);
+});
+
+test("homepage hero carries the buyer copy, a linked starter price and no monogram overlay", async () => {
+  const home = await source("app/agency-home.tsx");
+  assert.ok(home.includes("We build websites that help customers request a quote, book a service or buy online. Based in Sydney, working Australia-wide."));
+  assert.match(home, /href="\/guides\/website-cost-australia#starter-websites"[^>]*>Professional websites from \{STARTER_PRICE\}</);
+  assert.doesNotMatch(home, /BrandIntro/);
+  assert.ok(home.indexOf("folio-hero-copy") < home.indexOf("<HarbourPlate />"), "copy and actions come before the harbour");
+  assert.match(home, /href=\{`\/work\?goal=\$\{goal\.id\}`\}/);
+});
+
+test("the starter price anchor exists and states how scope is confirmed", async () => {
+  const view = await source("app/services/LandingPageView.tsx");
+  assert.match(view, /"starter-websites"/);
+  const [, price, scope] = pricingGuideRanges[0];
+  assert.equal(price, "From $500 AUD");
+  assert.match(scope, /fixed-price written proposal/);
+});
+
+test("both enquiry forms explain the next step and carry an editable project reference", async () => {
+  const form = await source("app/components/ContactForm.tsx");
+  assert.ok(form.includes("We’ll review your brief and suggest a next step. You’ll receive the scope and price in writing before work begins."));
+  assert.match(form, /name="projectReference"/);
+});
+
+test("the studio entry and mobile menu use the new wording", async () => {
+  const [studio, chrome] = await Promise.all([source("app/studio/StudioExperience.tsx"), source("app/site-chrome.tsx")]);
+  assert.ok(studio.includes("Walk through nine spaces, explore client projects in the gallery, or head to the consultation lounge to plan your own."));
+  assert.match(chrome, /aria-label=\{menuOpen \? "Close menu" : "Open menu"\}/);
+});
+
+test("Black Cherry and Champagne: readable pairs, a ruby ticker and a visible featured-card focus ring", async () => {
+  const { folio } = await import("../app/folio.ts");
+  const [globals, home, work, enquiry] = await Promise.all(["app/globals.css", "app/styles/folio-home.css", "app/styles/folio-work.css", "app/styles/folio-enquiry.css"].map(source));
+  assert.deepEqual([folio.ink, folio.inkSoft, folio.paper, folio.champagne, folio.ruby], ["#120C10", "#35121F", "#FFF6E9", "#D8B77D", "#A91E46"]);
+  for (const [name, hex] of [["ink", folio.ink], ["ink-soft", folio.inkSoft], ["paper", folio.paper], ["champagne", folio.champagne], ["ruby", folio.ruby]]) {
+    assert.ok(globals.includes(`--${name}: ${hex};`), `--${name} matches folio.ts`);
+  }
+  const luminance = (hex) => hex.slice(1).match(/../g).map((part) => {
+    const v = parseInt(part, 16) / 255;
+    return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+  }).reduce((sum, value, i) => sum + value * [.2126, .7152, .0722][i], 0);
+  const ratio = (a, b) => { const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (light + .05) / (dark + .05); };
+  assert.ok(ratio(folio.paper, folio.inkSoft) >= 4.5, "goal card text");
+  assert.ok(ratio(folio.champagne, folio.inkSoft) >= 4.5, "goal card count");
+  assert.ok(ratio(folio.paper, folio.ruby) >= 4.5, "ticker and primary button text");
+  assert.match(home, /\.folio-ticker \{[^}]*color: var\(--paper\);[^}]*background: var\(--ruby\);/);
+  assert.match(home, /\.home-work-card:nth-child\(1\) \.home-work-card-link:focus-visible \{ outline-color: var\(--ruby\); \}/);
+  assert.doesNotMatch([globals, home, work, enquiry].join("\n"), /--(saffron|violet|coral|aqua)\b/);
+});
