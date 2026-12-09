@@ -4,7 +4,7 @@ This file is the single source of truth for Claude Code and Codex (`CLAUDE.md` i
 
 ## Permanent requirements (summary)
 
-- **Design:** The Sydney Folio — editorial layouts, tide ink, warm paper, copper and authentic imagery. Use Instrument Serif (roman and italic) for display and Schibsted Grotesk for body text and UI. Reuse the tokens in `app/globals.css` and keep `app/folio.ts` in step for non-CSS surfaces. Gilt & Ruby is historical; do not revive the rejected "Harbour After Dark" rebuild on `redesign/studio-2026`.
+- **Design:** The Sydney Folio — editorial layouts, black cherry, wine, ivory, champagne and ruby, and authentic imagery. Use Instrument Serif (roman and italic) for display and Schibsted Grotesk for body text and UI. Reuse the tokens in `app/globals.css` and keep `app/folio.ts` in step for non-CSS surfaces. Gilt & Ruby is historical; do not revive the rejected "Harbour After Dark" rebuild on `redesign/studio-2026`.
 - **Homepage:** cinematic Sydney, conversion-focused; prefer video and imagery over heavy 3D; preserve working animations, ticker and navigation.
 - **Studio (`/studio`):** must stay 100% immersive real-time 3D, with adaptive quality, accessible controls, context-loss recovery and fallbacks that never replace the primary experience.
 - **Content:** never invent business facts, reviews, statistics or prices; never change the confirmed phone, WhatsApp or email in `app/site-config.ts`; Australian English.

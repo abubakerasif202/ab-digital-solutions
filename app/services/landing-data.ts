@@ -431,7 +431,7 @@ export const landingPages = [
 
 /** Published guide ranges; confirm with the owner before changing the figures. */
 export const pricingGuideRanges = [
-  ["Basic small business websites", `From ${STARTER_PRICE}`, "Scope agreed before work begins."],
+  ["Basic small business websites", `From ${STARTER_PRICE}`, "Tell us what you need. A fixed-price written proposal confirms the scope and cost before work begins."],
   ["Focused custom service websites and landing platforms", "$2,000 to $4,000", ""],
   ["Larger multi-page websites", "$4,000 to $8,000+", "With custom interactions, content management or booking flows."],
   ["Product catalogues and quote-driven storefronts", "$3,500 to $6,000", ""],
@@ -546,7 +546,7 @@ export const guidePages = [
       { href: "/services/ecommerce-website-development", label: "Ecommerce website design" },
       { href: "/services/website-maintenance", label: "Website maintenance services" },
     ],
-    lastModified: CONTENT_DATE,
+    lastModified: "2026-12-09",
   },
 ] as const satisfies readonly LandingDefinition[];
 

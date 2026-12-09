@@ -21,8 +21,7 @@ test("homepage exposes content directly instead of using an iframe", async () =>
 
   assert.doesNotMatch(page, /<iframe\b/i);
   assert.match(homepage, /id="hero-heading"/);
-  assert.match(homepage, /Website design and development in Sydney\./);
-  assert.match(homepage, /websites, online stores and business systems/);
+  assert.match(homepage, /request a quote, book a service or buy online/);
   assert.match(homepage, /id="contact"/);
   assert.match(plate, /prefers-reduced-motion/);
   assert.match(plate, /<picture>/);
@@ -286,10 +285,9 @@ test("SEO routes and metadata are configured", async () => {
 });
 
 test("premium interaction layer is wired without heavy dependencies", async () => {
-  const [homepage, styles, intro, pointerFx, chrome, caseStudy, rawPackage] = await Promise.all([
+  const [homepage, styles, pointerFx, chrome, caseStudy, rawPackage] = await Promise.all([
     read("../app/agency-home.tsx"),
     read("../app/globals.css"),
-    read("../app/components/intro/BrandIntro.tsx"),
     read("../app/components/pointer-fx.ts"),
     read("../app/site-chrome.tsx"),
     read("../app/work/[slug]/page.tsx"),
@@ -297,15 +295,12 @@ test("premium interaction layer is wired without heavy dependencies", async () =
   ]);
 
   assert.match(homepage, /id="hero-heading"/);
-  assert.match(homepage, /className="text-link" href="#work"/);
+  assert.match(homepage, /className="button button-ghost" href="#work"/);
   assert.match(homepage, /<HarbourPlate \/>/);
   assert.doesNotMatch(homepage, /<RubyMotion|data-ruby-depth/);
   assert.doesNotMatch(homepage, /className="ruby-project-cta"[^>]*data-ruby-magnet/);
   assert.doesNotMatch(homepage, /project-ghost-index/);
 
-
-  assert.match(intro, /sessionStorage/);
-  assert.match(intro, /prefers-reduced-motion/);
 
   assert.match(pointerFx, /pointer: fine/);
   assert.match(pointerFx, /closest\("\[data-tilt\], \[data-magnetic\]"\)/);
@@ -340,12 +335,12 @@ test("Folio foregrounds and filled controls use contrast-safe token pairs", asyn
     const v = parseInt(part, 16) / 255;
     return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
   }).reduce((sum, value, i) => sum + value * [.2126, .7152, .0722][i], 0);
-  for (const [foreground, background] of [[folio.paper, folio.ink], [folio.inkMuted, folio.inkSoft], [folio.copper, folio.ink], [folio.copperOnPaper, folio.paper]]) {
+  for (const [foreground, background] of [[folio.paper, folio.ink], [folio.inkMuted, folio.inkSoft], [folio.champagne, folio.ink], [folio.ruby, folio.paper], [folio.paper, folio.ruby]]) {
     const [light, dark] = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
     assert.ok((light + .05) / (dark + .05) >= 4.5, `${foreground} on ${background}`);
   }
-  assert.match(styles, /--solid: var\(--copper\);\s*--on-solid: var\(--ink\);/);
-  assert.match(styles, /--solid: var\(--ink\);\s*--on-solid: var\(--paper\);/);
+  // Ruby fills carry ivory text on both dark and light surfaces.
+  assert.equal(styles.match(/--solid: var\(--ruby\);\s*--on-solid: var\(--paper\);/g)?.length, 2);
   assert.match(styles, /\.button-primary,[^{]+\{[^}]*background: var\(--solid\);\s*color: var\(--on-solid\);/);
   assert.match(styles, /\.mobile-project-cta\s*\{\s*display: none/);
 });
@@ -509,13 +504,8 @@ test("hero content paints immediately without an intro overlay or hydration supp
   assert.match(page, /AgencyHome/);
 });
 
-test("reduced motion removes the headline rise and intro entirely", async () => {
-  const [intro, styles] = await Promise.all([
-    read("../app/components/intro/BrandIntro.tsx"),
-    read("../app/motion.css"),
-  ]);
-  assert.match(intro, /prefers-reduced-motion: reduce/);
-  assert.match(intro, /if \(motion\.matches/);
+test("reduced motion removes the headline rise entirely", async () => {
+  const styles = await read("../app/motion.css");
   assert.match(styles, /@media \(prefers-reduced-motion: no-preference\)[\s\S]*?\.folio-arrival \{ animation:/);
   assert.equal(styles.match(/\.folio-arrival/g)?.length, 1);
 });

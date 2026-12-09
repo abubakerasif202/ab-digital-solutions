@@ -48,17 +48,19 @@ test("work index displays all 20 case-study cards, current Jufaja domain and tec
 test("mobile category pills stay on one horizontally scrollable row", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/work");
-  const filters = page.locator(".work-index-filters");
-  await expect(filters).toBeVisible();
-  const result = await filters.evaluate((element) => ({
-    wrap: getComputedStyle(element).flexWrap,
-    client: element.clientWidth,
-    scroll: element.scrollWidth,
-    buttonWraps: [...element.querySelectorAll("button")].some((button) => getComputedStyle(button).whiteSpace !== "nowrap"),
-  }));
-  expect(result.wrap).toBe("nowrap");
-  expect(result.scroll).toBeGreaterThan(result.client);
-  expect(result.buttonWraps).toBeFalsy();
+  const rails = page.locator(".work-index-filters");
+  await expect(rails).toHaveCount(2);
+  for (const filters of await rails.all()) {
+    const result = await filters.evaluate((element) => ({
+      wrap: getComputedStyle(element).flexWrap,
+      client: element.clientWidth,
+      scroll: element.scrollWidth,
+      buttonWraps: [...element.querySelectorAll("button")].some((button) => getComputedStyle(button).whiteSpace !== "nowrap"),
+    }));
+    expect(result.wrap).toBe("nowrap");
+    expect(result.scroll).toBeGreaterThan(result.client);
+    expect(result.buttonWraps).toBeFalsy();
+  }
 });
 
 test("desktop category rail is aligned with the content column instead of the viewport edge", async ({ page }) => {
@@ -66,16 +68,18 @@ test("desktop category rail is aligned with the content column instead of the vi
     await page.setViewportSize({ width, height: 1000 });
     await page.goto("/work");
     const column = await page.locator(".work-index-hero h1").boundingBox();
-    const rail = await page.locator(".work-index-filters").boundingBox();
-    expect(Math.abs(rail.x - column.x), `rail left at ${width}px`).toBeLessThanOrEqual(2);
-    expect(rail.x + rail.width, `rail right at ${width}px`).toBeLessThanOrEqual(width - column.x + 2);
+    for (const filters of await page.locator(".work-index-filters").all()) {
+      const rail = await filters.boundingBox();
+      expect(Math.abs(rail.x - column.x), `rail left at ${width}px`).toBeLessThanOrEqual(2);
+      expect(rail.x + rail.width, `rail right at ${width}px`).toBeLessThanOrEqual(width - column.x + 2);
+    }
   }
 });
 
 test("phone category rail still scrolls sideways inside the viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/work");
-  const rail = page.locator(".work-index-filters");
+  const rail = page.getByRole("group", { name: "Filter by sector" });
   const state = await rail.evaluate((element) => {
     const style = getComputedStyle(element);
     const before = element.scrollLeft;

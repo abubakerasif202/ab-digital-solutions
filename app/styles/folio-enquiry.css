@@ -1,4 +1,4 @@
-.studio-enquiry { padding-block: var(--chapter); background: radial-gradient(ellipse at 8% 40%, #26352c, transparent 72%), var(--ink); }
+.studio-enquiry { padding-block: var(--chapter); background: radial-gradient(ellipse at 8% 40%, var(--ink-soft), transparent 72%), var(--ink); }
 .studio-page--contact .studio-enquiry { padding-top: clamp(34px, 6vw, 86px); }
 .studio-split--enquiry { align-items: start; row-gap: 30px; }
 .studio-enquiry-copy { grid-column: 1 / 6; }
@@ -42,6 +42,7 @@
 .field-error { display: block; color: #913B2D; font-size: .85rem; font-weight: 600; }
 .form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 15px; }
 .form-actions .form-call { display: inline-flex; min-height: 44px; align-items: center; font-size: .87rem; text-decoration: underline; text-underline-offset: 4px; }
+.form-next { flex: 1 1 16rem; margin: 0; font-size: .87rem; color: var(--text); }
 .form-note a { text-decoration: underline; text-underline-offset: 4px; }
 .form-status { font-size: .92rem; }
 .form-status:empty { margin-top: -19px; }

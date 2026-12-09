@@ -80,7 +80,7 @@ test("Services page leads to the AI automation workflow and its enquiry option",
   await expect(page.locator('form.enquiry-form input[name="service"]:checked')).toHaveValue("AI automation & business systems");
 });
 
-// A case study's quote buttons carry the service that case study evidences, so the enquiry form
+// A case study's enquiry buttons carry the service that case study evidences, so the enquiry form
 // opens with that service already chosen instead of a blank form. 247-inventory-system is cited
 // as proof by a service; mrk-removals-adelaide is not and uses the fallback service. The second
 // case runs at phone width with the keyboard.
@@ -98,15 +98,16 @@ for (const { slug, viewport, activate } of caseStudies) {
     await page.goto(`/work/${slug}`);
     const related = await page.getByRole("link", { name: /^Related service/ }).getAttribute("href");
     const serviceSlug = related.replace("/services/", "");
-    const expectedHref = `/contact?service=${serviceSlug}`;
-    const quotes = page.locator("main").getByRole("link", { name: "Request a quote", exact: true });
+    const expectedHref = `/contact?service=${serviceSlug}&project=${slug}`;
+    const label = slug === "247-inventory-system" ? "Discuss a system like this" : "Discuss a website like this";
+    const quotes = page.locator("main").getByRole("link", { name: label, exact: true });
     await expect(quotes).toHaveCount(2);
     for (const quote of await quotes.all()) await expect(quote).toHaveAttribute("href", expectedHref);
 
     // The landing page view is sent by the same commit that starts click tracking, so activate only after it.
     await expect.poll(() => events.filter((e) => e.event_name === "page_view" && e.path === `/work/${slug}`).length).toBe(1);
     await activate(quotes.first());
-    await expect(page).toHaveURL(new RegExp(`/contact\\?service=${serviceSlug}$`));
+    await expect(page).toHaveURL(new RegExp(`/contact\\?service=${serviceSlug}&project=${slug}$`));
     const form = page.getByRole("form", { name: "Project enquiry" });
     const checked = form.locator('input[name="service"]:checked');
     await expect(checked).toHaveCount(1);
@@ -117,6 +118,8 @@ for (const { slug, viewport, activate } of caseStudies) {
     await expect.poll(() => events.filter((e) => e.event_name === "cta_click")).toEqual([expect.objectContaining({ label: "project_cta", path: `/work/${slug}` })]);
     expect(events.filter((e) => e.event_name === "form_start")).toHaveLength(0);
     expect(JSON.stringify(events)).not.toContain("service=");
+    expect(JSON.stringify(events)).not.toContain("project=");
+    await expect(form.getByLabel(/Project you’re referencing/)).toHaveValue(/\S/);
 
     // The preselection is only a starting point: other services can be added, and "Not sure yet" still clears it.
     const preselected = form.locator(`input[name="service"][value="${contactServiceKeys[serviceSlug]}"]`);

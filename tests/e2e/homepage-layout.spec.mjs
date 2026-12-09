@@ -4,7 +4,7 @@ test("mobile homepage protects hero legibility, menu focus, work and contact ord
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   const hero = page.locator(".folio-hero");
-  const heading = await hero.getByRole("heading").boundingBox();
+  const heading = await hero.getByRole("heading", { level: 1 }).boundingBox();
   const art = await hero.locator("figure").boundingBox();
   expect(heading.y + heading.height).toBeLessThan(art.y);
   for (const link of await hero.locator(".folio-hero-actions a").all()) {

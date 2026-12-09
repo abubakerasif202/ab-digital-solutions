@@ -52,7 +52,8 @@ test("portfolio index, studio and about derive projects from the registry", asyn
     read("../app/about/page.tsx"),
     read("../app/components/PortfolioSection.tsx"),
   ]);
-  assert.match(work, /const visibleProjects = filter === ALL_SECTORS\s*\? projects/);
+  assert.match(work, /filter\.sector === ALL_SECTORS\s*\? projects/);
+  assert.match(work, /projectsForGoal\(filter\.goal\)/);
   assert.match(work, /projects\.length/);
   assert.match(work, /project\.sector/);
   assert.match(work, /project\.techStack\.map/);

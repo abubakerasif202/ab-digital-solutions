@@ -15,7 +15,7 @@ test("homepage follows the selected work with the studio feature", async () => {
   const studio = home.indexOf("<HomeStudioFeature />");
   assert.ok(work !== -1 && studio !== -1, "both sections render");
   assert.ok(work < studio, "studio feature follows the work section");
-  assert.ok(studio < home.indexOf("<ProcessSection />"));
+  assert.ok(studio > home.indexOf("<ProcessSection />"), "the buying path (work, services, process) comes first");
   assert.ok(studio < home.indexOf("<EnquirySection"));
   assert.doesNotMatch(home, /VirtualStudioPreview/, "the pre-redesign preview stays banned from the homepage");
 });

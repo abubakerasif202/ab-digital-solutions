@@ -110,7 +110,7 @@ test("mobile menu preserves keyboard focus and homepage enquiries retain submiss
   await page.setViewportSize({ width: 375, height: 812 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/", { waitUntil: "networkidle" });
-  const menu = page.getByRole("button", { name: "Open navigation" });
+  const menu = page.getByRole("button", { name: "Open menu" });
   await menu.click();
   await expect(page.getByRole("navigation", { name: "Primary navigation" })).toBeVisible();
   await page.keyboard.press("Escape");

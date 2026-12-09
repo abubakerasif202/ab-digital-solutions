@@ -7,7 +7,7 @@ import Image from "next/image";
 import { Reveal } from "../../components/motion/Reveal";
 import { artworkDimensions } from "../../artwork-dimensions";
 import { ProjectArtwork, fillFrame, projectArtworkRatio } from "../../project-artwork";
-import { findProject, formatCategory, isSoftwareProject, projectDestinationLabel, projectVisitLabel, projects } from "../../project-data";
+import { findProject, formatCategory, isSoftwareProject, projectDestinationLabel, projectEnquiryLabel, projectVisitLabel, projects } from "../../project-data";
 import { findService, serviceContactHref, servicePages } from "../../services/service-data";
 import { landingPages, landingPath } from "../../services/landing-data";
 import { SiteHeader } from "../../site-chrome";
@@ -70,8 +70,9 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
     servicePages.find((service) => service.proof.some((entry) => entry.slug === project.slug))
     ?? findService(softwareProject ? "custom-software-business-systems" : "web-design-sydney");
   // An audience page (tradies, small business) that cites this project as proof, when there is one.
-  // Quote buttons open the enquiry form with that service already selected.
-  const quoteHref = relatedService ? serviceContactHref(relatedService) : "/contact";
+  // Enquiry links open the form with that service selected and this project as an editable reference.
+  const enquiryHref = `${relatedService ? `${serviceContactHref(relatedService)}&` : "/contact?"}project=${project.slug}`;
+  const enquiryLabel = projectEnquiryLabel(project);
   const relatedLanding = landingPages.find((page) => page.kind === "audience" && page.proof.some((entry) => entry.slug === project.slug));
   const currentYear = new Date().getUTCFullYear();
 
@@ -142,8 +143,8 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
                 >
                   {projectVisitLabel(project)} <ArrowIcon />
                 </a>
-                <Link className="text-link" href={quoteHref} data-magnetic>
-                  Request a quote <ArrowIcon />
+                <Link className="text-link" href={enquiryHref} data-magnetic>
+                  {enquiryLabel} <ArrowIcon />
                 </Link>
               </div>
             </div>
@@ -327,8 +328,8 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
               )}
             </h2>
             <div className="content-actions">
-              <Link className="button button-primary" href={quoteHref} data-magnetic>
-                Request a quote <ArrowIcon />
+              <Link className="button button-primary" href={enquiryHref} data-magnetic>
+                {enquiryLabel} <ArrowIcon />
               </Link>
               <a className="button button-ghost" href={`tel:${siteConfig.phoneInternational}`}>
                 Call {siteConfig.phoneDisplay}

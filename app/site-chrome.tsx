@@ -376,7 +376,7 @@ export function SiteHeader() {
             type="button"
             aria-expanded={menuOpen}
             aria-controls="primary-navigation"
-            aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
             onClick={handleMenuToggle}
           >
             <span className="menu-label" aria-hidden="true">{menuOpen ? "Close" : "Menu"}</span>

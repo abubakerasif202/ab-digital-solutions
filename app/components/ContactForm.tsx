@@ -57,6 +57,21 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
 
   const formRef = useRef<HTMLFormElement>(null);
   const [showScopeNote, setShowScopeNote] = useState(false);
+  // The case study that sent the visitor here, shown as an ordinary field they can change or clear.
+  const [projectReference, setProjectReference] = useState("");
+
+  // Only a published project slug is accepted, so the field can never be filled with link text.
+  useEffect(() => {
+    const slug = new URLSearchParams(window.location.search).get("project");
+    if (!slug) return;
+    let active = true;
+    // Loaded on demand, so a clean visit never downloads the portfolio with the form.
+    void import("../project-data").then(({ findProject }) => {
+      const project = findProject(slug);
+      if (active && project) setProjectReference(project.name);
+    });
+    return () => { active = false; };
+  }, []);
 
   // Mirrors the checked service boxes into state so the budget helper note can react to them.
   const syncScopeNote = () => {
@@ -142,6 +157,7 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
       form.reset();
       syncScopeNote();
       submissionIdRef.current = null;
+      setProjectReference("");
       // A delivered enquiry ends this lifecycle: typing a new one counts as a new form start.
       startedRef.current = false;
       setFieldErrors({});
@@ -231,6 +247,13 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
         </div>
       </div>
 
+      {projectReference && (
+        <div className="form-field">
+          <label htmlFor="project-reference">Project you’re referencing <span className="form-optional">(optional)</span></label>
+          <input id="project-reference" name="projectReference" type="text" maxLength={160} defaultValue={projectReference} />
+        </div>
+      )}
+
       <fieldset className="form-chips form-services" aria-describedby={fieldErrors.services ? `${SERVICES_HELP_ID} ${SERVICES_ERROR_ID}` : SERVICES_HELP_ID}>
         <legend>What do you need? <span className="form-req" aria-hidden="true">*</span><span className="sr-only"> (required)</span></legend>
         <p className="form-help" id={SERVICES_HELP_ID}>Choose at least one service. You can select several; “Not sure yet” clears the others.</p>
@@ -284,6 +307,7 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
           {formState === "sending" ? <>Sending… <span className="form-spinner" aria-hidden="true" /></> : <>Send project enquiry <ArrowIcon direction="right" /></>}
         </button>
         <a className="form-call" href={`tel:${siteConfig.phoneInternational}`}>Or call {siteConfig.phoneDisplay}</a>
+        <p className="form-next">We’ll review your brief and suggest a next step. You’ll receive the scope and price in writing before work begins.</p>
       </div>
       <p className="form-note">We use your details to respond to this enquiry. <Link href="/privacy" prefetch={false}>Privacy policy</Link></p>
       <p className={`form-status ${formState}`} role="status" aria-live="polite">

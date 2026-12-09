@@ -4,7 +4,7 @@ test("home header keeps the wordmark, menu and project link inside a 320px viewp
   await page.setViewportSize({ width: 320, height: 820 });
   await page.goto("/");
   const header = page.getByRole("banner");
-  const menu = header.getByRole("button", { name: "Open navigation" });
+  const menu = header.getByRole("button", { name: "Open menu" });
   const projectLink = header.getByRole("link", { name: "Start a project" });
   await expect(menu).toBeVisible();
   await expect(projectLink).toHaveAttribute("href", "#contact");
@@ -27,7 +27,7 @@ test.describe("static homepage header", () => {
     const header = page.getByRole("banner");
     const nav = header.getByRole("navigation", { name: "Primary navigation" });
     await expect(nav.getByRole("link", { name: "Work" })).toBeVisible();
-    await expect(header.getByRole("button", { name: "Open navigation" })).toHaveCount(0);
+    await expect(header.getByRole("button", { name: "Open menu" })).toHaveCount(0);
     expect(await header.evaluate(element => {
       const nav = element.querySelector(".site-nav").getBoundingClientRect();
       const cta = element.querySelector(".header-project-cta").getBoundingClientRect();
