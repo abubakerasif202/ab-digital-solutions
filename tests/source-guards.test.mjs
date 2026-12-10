@@ -101,8 +101,16 @@ test("Three.js is delayed, constrained on smaller devices and paused off screen"
   assert.match(experience, /requestIdleCallback/);
   assert.match(experience, /max-width: 720px/);
   assert.match(experience, /mobileQuery\.matches/);
-  assert.match(experience, /setMode\("fallback"\)/);
-  assert.match(experience, /connection\?\.saveData/);
+  // Mode selection lives in hero-3d-config.ts; every constraint resolves to the static fallback.
+  assert.match(experience, /selectHero3DMode\(/);
+  const { selectHero3DMode } = await import("../app/components/hero-3d-config.ts");
+  const desktop = { ready: true, stageVisible: true, documentHidden: false, activated: false, prefersReducedMotion: false, isMobileViewport: false, isTabletViewport: false, isCoarsePointer: false, saveData: false };
+  assert.equal(selectHero3DMode(desktop), "desktop");
+  for (const constraint of ["prefersReducedMotion", "isMobileViewport", "isCoarsePointer", "saveData", "documentHidden"]) {
+    assert.equal(selectHero3DMode({ ...desktop, [constraint]: true }), "fallback", constraint);
+  }
+  assert.equal(selectHero3DMode({ ...desktop, stageVisible: false }), "fallback", "off-screen stage");
+  assert.equal(selectHero3DMode({ ...desktop, hardwareConcurrency: 2 }), "fallback", "two-core devices");
   assert.match(canvas, /IntersectionObserver/);
   assert.match(canvas, /visibilitychange/);
   assert.match(canvas, /cancelAnimationFrame/);
@@ -519,7 +527,9 @@ test("reduced motion removes the headline rise entirely", async () => {
 test("phones never initialise WebGL and 3D waits for idle", async () => {
   const experience = await read("../app/components/Hero3DExperience.tsx");
   assert.match(experience, /matchMedia\("\(max-width: 720px\)"\)/);
-  assert.match(experience, /mobileQuery\.matches \|\| coarseQuery\.matches \|\| connection\?\.saveData/);
+  assert.match(experience, /isMobileViewport: mobileQuery\.matches/);
+  assert.match(experience, /isCoarsePointer: coarseQuery\.matches/);
+  assert.match(experience, /saveData: [^,\n]*saveData/);
   assert.match(experience, /matchMedia\("\(pointer: coarse\)"\)/);
   assert.match(experience, /requestIdleCallback/);
   assert.match(experience, /dynamic\(/);
@@ -555,12 +565,14 @@ test("anchor jumps re-align once offscreen sections have rendered", async () => 
   assert.match(settle, /passes >= 2/);
 });
 
-test("the main typography loads only one variable sans for body and display", async () => {
+test("the shared layout loads one variable sans; only the homepage adds its Bodoni display face", async () => {
   const [layout, home] = await Promise.all([read("../app/layout.tsx"), read("../app/page.tsx")]);
   assert.match(layout, /schibsted-grotesk\.woff2",\s*weight: "400 700"/);
   assert.equal(layout.match(/localFont\(/g)?.length, 1);
-  // The homepage adds only its deferred monospace face for code details; no serif display face.
-  assert.doesNotMatch(home, /bodoni/i);
+  // Homepage-only faces: Bodoni Moda (variable, display swap) for the hero, and the deferred mono.
+  assert.equal(home.match(/localFont\(/g)?.length, 2);
+  assert.match(home, /bodonimoda-normal-400-700\.woff2/);
+  assert.match(home, /display: "swap"/);
 });
 
 test("icons come from one tree-shaken library through named imports", async () => {

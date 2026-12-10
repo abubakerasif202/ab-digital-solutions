@@ -1,23 +1,24 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { HeroFallback } from "./HeroFallback";
+import { selectHero3DMode, type Hero3DMode } from "./hero-3d-config";
 
 const Hero3DCanvas = dynamic(
   () => import("./Hero3DCanvas").then((mod) => mod.Hero3DCanvas),
-  {
-    ssr: false,
-    loading: () => <HeroFallback />,
-  },
+  { ssr: false },
 );
 
-type Hero3DMode = "fallback" | "mobile" | "tablet" | "desktop";
+class Hero3DBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+}
 
 /**
  * `fallback` replaces the static artwork shown on phones, with reduced motion,
- * on constrained devices and before the 3D scene is ready. The mode selection
- * is unchanged; omit it to keep the approved image.
+ * on constrained devices and before the 3D scene is ready. Omit it to keep the approved image.
  */
 export function Hero3DExperience({ fallback }: { fallback?: ReactNode } = {}) {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -27,8 +28,8 @@ export function Hero3DExperience({ fallback }: { fallback?: ReactNode } = {}) {
     const stage = stageRef.current?.parentElement;
     if (!stage) return;
     if (!("IntersectionObserver" in window) || !("ResizeObserver" in window)) return;
+
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    // Phones use the approved artwork without allocating a GPU context.
     const mobileQuery = window.matchMedia("(max-width: 720px)");
     const coarseQuery = window.matchMedia("(pointer: coarse)");
     const tabletQuery = window.matchMedia("(max-width: 1024px)");
@@ -40,47 +41,49 @@ export function Hero3DExperience({ fallback }: { fallback?: ReactNode } = {}) {
       requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
       cancelIdleCallback?: (id: number) => void;
     };
+
+    const rect = stage.getBoundingClientRect();
     let ready = false;
-    let hasIntent = false;
-    let stageVisible = false;
+    let stageVisible = rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight;
     let activated = false;
 
     const updateMode = () => {
-      if (!ready || !hasIntent || (!activated && (!stageVisible || document.hidden)) || motionQuery.matches || mobileQuery.matches || coarseQuery.matches || connection?.saveData) {
-        setMode("fallback");
-        return;
-      }
-
-      const constrainedDevice = (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4)
-        || (typeof deviceMemory === "number" && deviceMemory > 0 && deviceMemory <= 4);
-
-      if (constrainedDevice) {
-        setMode("fallback");
-      } else if (tabletQuery.matches) {
-        activated = true;
-        setMode("tablet");
-      } else {
-        activated = true;
-        setMode("desktop");
-      }
+      const next = selectHero3DMode({
+        ready,
+        stageVisible,
+        documentHidden: document.hidden,
+        activated,
+        prefersReducedMotion: motionQuery.matches,
+        isMobileViewport: mobileQuery.matches,
+        isTabletViewport: tabletQuery.matches,
+        isCoarsePointer: coarseQuery.matches,
+        saveData: Boolean(connection?.saveData),
+        hardwareConcurrency: navigator.hardwareConcurrency,
+        deviceMemory,
+      });
+      if (next !== "fallback") activated = true;
+      setMode(next);
     };
 
-    // Keep the first paint entirely static. Entering the installation expresses
-    // intent to explore it; the expensive GPU setup then runs after input yields.
     const handlePointerIntent = (event: PointerEvent) => {
-      if (hasIntent || motionQuery.matches || mobileQuery.matches || coarseQuery.matches) return;
-      // The stage sits behind the copy and ignores pointer events, so test the
-      // pointer against its bounds rather than the event target.
+      if (ready || motionQuery.matches || mobileQuery.matches || coarseQuery.matches) return;
       const bounds = stage.getBoundingClientRect();
-      if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) return;
-      hasIntent = true;
+      if (
+        event.clientX < bounds.left
+        || event.clientX > bounds.right
+        || event.clientY < bounds.top
+        || event.clientY > bounds.bottom
+      ) return;
+      ready = true;
       updateMode();
     };
+
     const stageObserver = new IntersectionObserver(([entry]) => {
       stageVisible = entry.isIntersecting;
       updateMode();
-    }, { threshold: 0.01 });
+    }, { threshold: 0 });
     stageObserver.observe(stage);
+
     window.addEventListener("pointermove", handlePointerIntent, { passive: true });
     document.addEventListener("visibilitychange", updateMode);
 
@@ -97,10 +100,10 @@ export function Hero3DExperience({ fallback }: { fallback?: ReactNode } = {}) {
 
     let cancelDelay = () => {};
     if (idleWindow.requestIdleCallback) {
-      const idleId = idleWindow.requestIdleCallback(enable3D, { timeout: 1500 });
+      const idleId = idleWindow.requestIdleCallback(enable3D, { timeout: 1200 });
       cancelDelay = () => idleWindow.cancelIdleCallback?.(idleId);
     } else {
-      const timer = window.setTimeout(enable3D, 500);
+      const timer = window.setTimeout(enable3D, 400);
       cancelDelay = () => window.clearTimeout(timer);
     }
 
@@ -117,9 +120,15 @@ export function Hero3DExperience({ fallback }: { fallback?: ReactNode } = {}) {
     };
   }, []);
 
+  const resolvedFallback = fallback ?? <HeroFallback />;
+
   return (
     <div ref={stageRef} className="hero-3d-bg-wrap" aria-hidden="true">
-      {mode === "fallback" ? (fallback ?? <HeroFallback />) : <Hero3DCanvas quality={mode} fallback={fallback} />}
+      {mode === "fallback" ? resolvedFallback : (
+        <Hero3DBoundary fallback={resolvedFallback}>
+          <Hero3DCanvas quality={mode} fallback={resolvedFallback} />
+        </Hero3DBoundary>
+      )}
     </div>
   );
 }

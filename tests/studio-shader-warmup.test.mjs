@@ -45,12 +45,14 @@ test("teardown cancels native status reads before disposed material polling", as
     await job.ready; assert.equal(h.reads(), before);
   }
 });
-test("active context loss and disposed programs reject through the caller", async () => {
-  for (const action of ["lose", "dispose"]) {
-    const h = harness(), job = h.start();
-    const rejection = assert.rejects(job.ready, /context lost|program disposed/);
-    h[action](); h.frame(); await rejection;
-  }
+test("active context loss rejects through the caller", async () => {
+  const h = harness(), job = h.start();
+  const rejection = assert.rejects(job.ready, /context lost/);
+  h.lose(); h.frame(); await rejection;
+});
+test("a program released mid-warmup (quality change, StrictMode replay) is skipped, not fatal", async () => {
+  const h = harness(), job = h.start();
+  h.dispose(); h.frame(); await job.ready;
 });
 test("absent parallel-shader support remains usable without blocking status queries", async () => {
   const h = harness({ extension: false }), job = h.start();

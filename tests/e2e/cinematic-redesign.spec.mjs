@@ -60,7 +60,7 @@ for (const width of [320, 375, 390, 768, 1440, 1920]) {
       }), { message: `${route}: selected images decode and visible images load` }).toEqual([]);
       if (route === "/") {
         await page.locator("#work-heading").scrollIntoViewIfNeeded();
-        await expect(page.locator("#hero-heading")).toHaveText("Fast, custom websites engineered for Australian leaders.");
+        await expect(page.locator("#hero-heading")).toHaveText("Custom websites, online stores and AI apps.");
         const contrast = await page.locator("#work-heading").evaluate((element) => {
           const rgb = value => value.match(/[\d.]+/g).slice(0, 3).map(Number);
           const luminance = channels => channels.map(channel => {

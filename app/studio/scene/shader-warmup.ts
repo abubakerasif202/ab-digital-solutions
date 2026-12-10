@@ -1,7 +1,15 @@
 import type { Camera, Object3D, Scene, WebGLRenderer } from "three";
 
 /** Cancellable counterpart to Three 185's non-cancellable compileAsync poll. */
-export function compileStageShaders(renderer: WebGLRenderer, root: Object3D, camera: Camera, scene: Scene, requestFrame = requestAnimationFrame, cancelFrame = cancelAnimationFrame) {
+export function compileStageShaders(
+  renderer: WebGLRenderer,
+  root: Object3D,
+  camera: Camera,
+  scene: Scene,
+  requestFrame = requestAnimationFrame,
+  cancelFrame = cancelAnimationFrame,
+  maxWaitMs = 2500,
+) {
   let cancelled = false;
   let frame = 0;
   let resolveReady!: () => void;
@@ -17,15 +25,21 @@ export function compileStageShaders(renderer: WebGLRenderer, root: Object3D, cam
     // main-thread blocking per first entry on Iris Xe/ANGLE D3D11). COMPLETION_STATUS_KHR itself does not block.
     const live = renderer.info.programs ?? [];
     const entries = [...live];
+    const deadline = performance.now() + maxWaitMs;
     const check = () => {
       if (cancelled) return;
       try {
         if (context.isContextLost()) throw new Error("Studio shader context lost");
-        if (!extension) { resolveReady(); return; } // Functional fallback; first use may still stall.
+        if (!extension || performance.now() >= deadline) { resolveReady(); return; }
         let complete = true;
         for (const entry of entries) {
-          if (!live.includes(entry)) throw new Error("Studio shader program disposed during preparation");
-          if (!context.getProgramParameter(entry.program as WebGLProgram, extension.COMPLETION_STATUS_KHR)) complete = false;
+          // StrictMode effect replay or dynamic quality changes can legitimately release an old program;
+          // skip removed/uninitialised entries rather than aborting the entire 3D Studio.
+          if (!live.includes(entry) || !entry.program) continue;
+          if (!context.getProgramParameter(entry.program as WebGLProgram, extension.COMPLETION_STATUS_KHR)) {
+            complete = false;
+            break;
+          }
         }
         if (complete) resolveReady();
         else frame = requestFrame(check);

@@ -69,32 +69,44 @@ html:has(.gilt-home) {
 }
 
 .gilt-home .site-header {
-  background: var(--ink);
-  border-bottom: 1px solid var(--rule-dark);
+  background: var(--gilt-ink, #090808);
+  border-bottom: 1px solid var(--gilt-rule, rgba(201, 164, 92, 0.24));
 }
 
 .gilt-home .nav-wrap--home .header-project-cta {
-  border-color: var(--teal);
-  background: var(--teal);
-  color: var(--on-teal);
+  border-color: var(--ruby, #B3122E);
+  background: var(--ruby, #B3122E);
+  color: var(--on-ruby, #FFF8F4);
 }
 
 .gilt-home .nav-wrap--home .header-project-cta:is(:hover, :focus-visible) {
-  border-color: var(--teal-hover);
-  background: var(--teal-hover);
-  color: var(--on-teal);
+  border-color: var(--ruby-hover, #CC1939);
+  background: var(--ruby-hover, #CC1939);
+  color: var(--on-ruby, #FFF8F4);
 }
 
 .gilt-home .site-nav a.is-active::after {
-  border-bottom-color: var(--gold);
+  border-bottom-color: var(--gilt-gold, #C9A45C);
 }
 
-/* First screen: ~40% studio intro / ~60% live client project stage ------------ */
+/* First screen: Gilt & Ruby hero — two columns whenever they fit, crisp single column below 760px. */
 .folio-hero.gilt-hero {
+  --ink: #090808;
+  --ink-soft: #141212;
+  --panel: #1C191A;
+  --paper: #F6F1E9;
+  --ink-muted: #B6ADA0;
+  --ivory-muted: #9F9587;
+  --gold: #C9A45C;
+  --gold-bright: #E6CB93;
+  --rule-dark: rgba(201, 164, 92, 0.22);
+  --control-dark: rgba(246, 241, 233, 0.3);
+  --font-display: var(--font-bodoni), Georgia, "Times New Roman", serif;
   position: relative;
-  padding-block: clamp(24px, 3.2vw, 52px) clamp(28px, 3.8vw, 56px);
+  padding-block: clamp(18px, 2.6vw, 44px) clamp(24px, 3vw, 48px);
   background:
-    radial-gradient(ellipse 68% 60% at 72% 46%, rgba(201, 164, 92, 0.07), transparent 68%),
+    radial-gradient(ellipse 56% 60% at 78% 36%, rgba(201, 164, 92, 0.08), transparent 68%),
+    radial-gradient(ellipse 46% 52% at 14% 84%, rgba(179, 18, 46, 0.1), transparent 72%),
     var(--ink);
   overflow-x: clip;
 }
@@ -102,14 +114,14 @@ html:has(.gilt-home) {
 .gilt-hero-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: clamp(24px, 3.2vw, 48px);
+  gap: clamp(18px, 2.6vw, 42px);
   align-items: center;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 760px) {
   .gilt-hero-grid {
-    grid-template-columns: minmax(0, 0.405fr) minmax(0, 0.595fr);
-    column-gap: clamp(28px, 3.2vw, 56px);
+    grid-template-columns: minmax(0, 0.43fr) minmax(0, 0.57fr);
+    column-gap: clamp(20px, 3vw, 52px);
   }
 }
 
@@ -117,14 +129,14 @@ html:has(.gilt-home) {
   display: flex;
   flex-direction: column;
   align-items: start;
-  gap: clamp(14px, 1.5vw, 20px);
+  gap: clamp(12px, 1.4vw, 18px);
 }
 
 .gilt-hero-intro .eyebrow {
   font-family: var(--font-mono);
   font-weight: 500;
-  color: var(--gold);
-  letter-spacing: 0.14em;
+  color: var(--gold-bright);
+  letter-spacing: 0.15em;
 }
 
 .gilt-hero-intro h1 {
@@ -132,59 +144,59 @@ html:has(.gilt-home) {
   font-family: var(--font-display);
   font-style: normal;
   font-weight: 500;
-  font-size: clamp(2.35rem, 3.8vw, 4.25rem);
+  font-size: clamp(2.15rem, 3.7vw, 4.15rem);
   line-height: 1.03;
-  letter-spacing: -0.024em;
+  letter-spacing: -0.022em;
   color: var(--paper);
-  max-width: 12.5ch;
+  max-width: 13ch;
   text-wrap: balance;
 }
 
 .gilt-hero-intro .content-lead {
   margin: 0;
-  max-width: 34ch;
+  max-width: 36ch;
   color: var(--ink-muted);
-  font-size: clamp(1rem, 1.15vw, 1.15rem);
-  line-height: 1.55;
+  font-size: clamp(0.96rem, 1.15vw, 1.12rem);
+  line-height: 1.52;
 }
 
 .folio-hero-actions {
-  margin-top: 4px;
-  gap: 10px 14px;
+  margin-top: 2px;
+  gap: 10px 12px;
 }
 
 .folio-hero-actions .button-primary {
-  min-height: 52px;
+  min-height: 50px;
   padding-inline: 22px;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 600;
-  border-color: var(--teal);
-  background: var(--teal);
-  color: var(--on-teal);
+  border-color: var(--ruby, #B3122E);
+  background: var(--ruby, #B3122E);
+  color: var(--on-ruby, #FFF8F4);
 }
 
 .folio-hero-actions .button-primary:is(:hover, :focus-visible) {
-  border-color: var(--teal-hover);
-  background: var(--teal-hover);
-  color: var(--on-teal);
+  border-color: var(--ruby-hover, #CC1939);
+  background: var(--ruby-hover, #CC1939);
+  color: var(--on-ruby, #FFF8F4);
 }
 
 .folio-hero-actions .button-primary:focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 2px solid var(--gold-bright);
   outline-offset: 4px;
 }
 
 .folio-hero-actions .button-ghost {
-  min-height: 52px;
-  padding-inline: 20px;
-  border-color: var(--control-dark);
+  min-height: 50px;
+  padding-inline: 18px;
+  border-color: rgba(201, 164, 92, 0.42);
   color: var(--paper);
-  background: transparent;
+  background: rgba(20, 18, 18, 0.55);
 }
 
 .folio-hero-actions .button-ghost:is(:hover, :focus-visible) {
-  border-color: var(--gold);
-  color: var(--gold);
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
   background: var(--ink-soft);
 }
 
@@ -204,11 +216,11 @@ html:has(.gilt-home) {
 }
 
 .folio-hero-offer > * {
-  color: var(--gold);
+  color: var(--gold-bright);
 }
 
 .folio-hero-offer:is(:hover, :focus-visible) {
-  color: var(--gold);
+  color: var(--gold-bright);
 }
 
 .hero-location {
@@ -545,10 +557,20 @@ html:has(.gilt-home) {
   .home-work-card:nth-child(n+4) { grid-column: span 6; }
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 759.98px) {
+  .folio-hero.gilt-hero {
+    padding-block: 16px 24px;
+  }
+  .gilt-hero-intro {
+    gap: 10px;
+  }
   .gilt-hero-intro h1 {
-    max-width: 16ch;
-    font-size: clamp(2.25rem, 5.8vw, 3.6rem);
+    max-width: none;
+    font-size: clamp(2rem, 8.2vw, 2.85rem);
+    line-height: 1.05;
+  }
+  .gilt-hero-intro .content-lead {
+    max-width: 44ch;
   }
 }
 
@@ -559,16 +581,6 @@ html:has(.gilt-home) {
 }
 
 @media (max-width: 720px) {
-  .folio-hero.gilt-hero {
-    padding-block: 22px 28px;
-  }
-  .gilt-hero-intro {
-    gap: 12px;
-  }
-  .gilt-hero-intro h1 {
-    font-size: clamp(2.1rem, 8.8vw, 3.1rem);
-    line-height: 1.04;
-  }
   .gilt-hero-intro .eyebrow {
     letter-spacing: 0.1em;
     gap: 8px;
@@ -578,9 +590,9 @@ html:has(.gilt-home) {
     gap: 8px 10px;
   }
   .folio-hero-actions .button {
-    min-height: 46px;
+    min-height: 44px;
     padding-inline: 14px;
-    font-size: 0.86rem;
+    font-size: 0.85rem;
   }
   .gilt-stage-controls {
     grid-template-columns: minmax(0, 1fr);
@@ -591,9 +603,9 @@ html:has(.gilt-home) {
     padding: 9px 13px;
   }
   .gilt-stage-tab.is-selected {
-    border-color: var(--teal);
-    background: var(--teal);
-    color: var(--on-teal);
+    border-color: var(--ruby, #B3122E);
+    background: var(--ruby, #B3122E);
+    color: var(--on-ruby, #FFF8F4);
   }
   .gilt-stage-tab-copy {
     display: flex;

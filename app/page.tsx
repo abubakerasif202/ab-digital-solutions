@@ -19,6 +19,16 @@ const monoFont = localFont({
   variable: "--font-ibm-mono",
 });
 
+const bodoniFont = localFont({
+  src: [
+    { path: "./fonts/bodonimoda-normal-400-700.woff2", weight: "400 700", style: "normal" },
+    { path: "./fonts/bodonimoda-italic-400-700.woff2", weight: "400 700", style: "italic" },
+  ],
+  preload: true,
+  display: "swap",
+  variable: "--font-bodoni",
+});
+
 // Canonical lives on each page, not the root layout, so error and 404 pages never inherit the home page's canonical.
 // Page-level openGraph and twitter replace the layout's objects, so they restate the shared image.
 export const metadata: Metadata = {
@@ -38,5 +48,5 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-  return <AgencyHome currentYear={new Date().getUTCFullYear()} fontClassName={monoFont.variable} />;
+  return <AgencyHome currentYear={new Date().getUTCFullYear()} fontClassName={`${monoFont.variable} ${bodoniFont.variable}`} />;
 }

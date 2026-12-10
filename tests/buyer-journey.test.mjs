@@ -31,12 +31,12 @@ test("MRK explains how the first screen serves a caller and a written-quote requ
   assert.match(mrk.solution, /in writing/);
 });
 
-test("homepage hero carries the engineering-console presentation, linked starter price and signature project stage", async () => {
+test("homepage hero carries the direct presentation, linked starter price and signature project stage", async () => {
   const [home, portfolio] = await Promise.all([source("app/agency-home.tsx"), source("app/components/PortfolioSection.tsx")]);
-  // Headline from the owner's reference video (10 December 2026).
-  assert.ok(home.includes("Fast, custom websites engineered for Australian leaders."));
+  // Owner-approved homepage (10 December 2026, AI Studio revision).
+  assert.ok(home.includes("Custom websites, online stores and AI apps."));
   assert.ok(home.includes("Designed and built in Sydney for Australian businesses."));
-  assert.match(home, /href="\/guides\/website-cost-australia#starter-websites"[^>]*>\s*Websites from \{STARTER_PRICE\}/);
+  assert.match(home, /href="\/guides\/website-cost-australia#starter-websites"[^>]*>\s*Starter websites from \{STARTER_PRICE\}/);
   assert.doesNotMatch(home, /BrandIntro|<HarbourPlate/);
   assert.ok(home.indexOf("gilt-hero-intro") < home.indexOf("<HeroProjectStage"), "intro and actions come before the project stage");
   assert.match(await source("app/components/home/project-scenes.ts"), /projects\.map\(/);
@@ -90,5 +90,12 @@ test("Teal & Champagne homepage scope and shared palette maintain WCAG contrast"
   assert.ok(ratio("#6B4B16", "#EAF2EF") >= 4.5, "gold text on paper");
   assert.match(home, /\.folio-ticker \{[^}]*color: var\(--paper\);[^}]*background: var\(--ink-soft\);/);
   assert.match(home, /\.home-work-card:nth-child\(1\) \.home-work-card-link:focus-visible \{ outline-color: var\(--teal\); \}/);
-  assert.doesNotMatch([globals, home, work, enquiry].join("\n"), /--(ruby|saffron|violet|coral)\b/, "retired accent tokens stay out of the live stylesheets");
+  assert.doesNotMatch([globals, home, work, enquiry].join("\n"), /--(saffron|violet|coral)\b/, "retired accent tokens stay out of the live stylesheets");
+  // Owner's revision (10 December 2026): ruby returns as the project CTA colour (header, hero, mobile).
+  assert.ok(ratio("#FFF8F4", "#B3122E") >= 4.5, "light text on the ruby header CTA");
+  assert.ok(ratio("#FFF8F4", "#CC1939") >= 4.5, "light text on the ruby hover state");
+  // Every ruby fill carries the verified light text.
+  for (const block of [globals, home].join("\n").match(/\{[^{}]*background: var\(--ruby[^{}]*\}/g) ?? []) {
+    if (/\bcolor:/.test(block)) assert.match(block, /color: var\(--on-ruby/, `ruby fill pairs with --on-ruby: ${block.slice(0, 80)}`);
+  }
 });

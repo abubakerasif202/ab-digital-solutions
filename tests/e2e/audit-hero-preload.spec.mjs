@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-const heroImage = "/site/ab-digital-premium/assets/ab-portfolio-jufaja-homes.webp";
+// The stage opens on the 5:3 project poster (owner revision, 10 December 2026).
+const heroImage = "/project-scenes/jufaja-homes.webp";
 
 // The stage serves its sources through the Next image optimiser, so a request
 // is identified by the source path it asks for, raw or via /_next/image?url=.

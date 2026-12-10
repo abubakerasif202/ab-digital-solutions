@@ -13,7 +13,7 @@ for (const [width, height] of [[320, 844], [360, 844], [390, 844], [768, 960], [
     await page.evaluate(() => document.fonts.ready);
     const hero = page.locator(".folio-hero");
     const work = page.locator("#work");
-    await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Fast, custom websites engineered for Australian leaders.");
+    await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Custom websites, online stores and AI apps.");
     await expect(work.locator(".home-work-card")).toHaveCount(7);
     await expect(page.locator("#process ol > li")).toHaveCount(4);
     const initial = await hero.evaluate(element => {

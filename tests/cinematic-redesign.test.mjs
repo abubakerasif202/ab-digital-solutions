@@ -6,7 +6,7 @@ test("cinematic opening keeps business context and direct enquiry without a 3D l
  const home = await read("app/agency-home.tsx");
  assert.match(home, /<HeroProjectStage\b/);
  assert.match(home, /id="hero-heading"/);
- assert.match(home, /Fast, custom websites engineered for Australian leaders\./);
+ assert.match(home, /Custom websites, online stores and AI apps\./);
  assert.match(home, /Designed and built in Sydney for Australian businesses\./);
  assert.match(home, /href="#contact"/);
  assert.match(home, /href="#work"/);

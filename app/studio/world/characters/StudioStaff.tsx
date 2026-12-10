@@ -134,13 +134,21 @@ function ReviewDisplay({ screen }: { screen: Screen }) {
 export function StudioStaff() {
   const { scheduler, quality } = useSceneClock();
   const id = useId();
-  const useAuthored = quality.tier !== "low";
-  const useAuthoredRef = useRef(useAuthored);
-  useEffect(() => { useAuthoredRef.current = useAuthored; }, [useAuthored]);
-
   const { scene: designerScene } = useStudioModel(studioModelUrls.charDesigner);
   const { scene: developerScene } = useStudioModel(studioModelUrls.charDeveloper);
   const { scene: walkerScene } = useStudioModel(studioModelUrls.charWalker);
+
+  const hasBones = useMemo(() => {
+    const check = (root: THREE.Object3D) => {
+      let found = false;
+      root.traverse((obj) => { if (obj.type === "Bone") found = true; });
+      return found;
+    };
+    return check(designerScene) && check(developerScene) && check(walkerScene);
+  }, [designerScene, developerScene, walkerScene]);
+  const useAuthored = quality.tier !== "low" && hasBones;
+  const useAuthoredRef = useRef(useAuthored);
+  useEffect(() => { useAuthoredRef.current = useAuthored; }, [useAuthored]);
 
   const sim = useMemo(() => createStaff(20260427), []);
   const kit = useMemo(() => createHumanoidKit(), []);

@@ -33,7 +33,7 @@ test("studio motion supports static content, touch and reduced motion", async ()
   const [styles, pointer, canvas, page] = await Promise.all([read("../app/studio.css"), read("../app/components/pointer-fx.ts"), read("../app/components/Hero3DCanvas.tsx"), read("../app/page.tsx")]);
   assert.match(styles, /prefers-reduced-motion: reduce/);
   assert.match(pointer, /finePointer\.matches && !reducedMotion\.matches/);
-  assert.match(canvas, /new THREE\.TextureLoader\(\)\.load\("\/brand\/ab-hero-monogram\.webp"/);
+  assert.match(canvas, /new THREE\.TextureLoader\(\)[\s\S]{0,120}\.load\(\s*"\/brand\/ab-hero-monogram\.webp"/);
   assert.match(canvas, /new THREE\.PlaneGeometry\(/);
   assert.doesNotMatch(canvas, /TorusKnotGeometry|Math\.random/);
   assert.doesNotMatch(page, /IntroReveal/);

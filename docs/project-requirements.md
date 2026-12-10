@@ -20,7 +20,15 @@ record the change here.
 - Enquiries: keep validation, success and error states working. Never trigger real customer notifications
   during testing (contact tests intercept `/api/contact`; see `docs/gilt-ruby-restoration-qa.md`).
 
-## 2. Design system: Teal & Champagne
+## 2. Design system: Teal & Champagne, Gilt & Ruby homepage
+
+- Owner revision, 10 December 2026 (supplied as an AI Studio export): the homepage hero drops the console
+  extras (waterways map, scope estimator, build log) for a direct headline, "Custom websites, online stores and
+  AI apps.", set in Bodoni Moda (loaded on the homepage only, `display: swap`). Ruby (`--ruby #B3122E`, hover
+  `--ruby-hover #CC1939`, text `--on-ruby #FFF8F4`, 6.6:1 and 5.3:1) is the project CTA colour in the header,
+  hero and mobile menu; the header sits on the Gilt ink (`--gilt-ink #090808`). Everything below the hero keeps
+  the Teal & Champagne system described next. The hero headline renders at full opacity on first paint (it is
+  the LCP element), so it carries no arrival animation.
 
 - Owner choice, 10 December 2026, from the owner's homepage reference video: a dark "engineering console"
   look across the whole public site. It replaces the 9 December "Black Cherry & Champagne" palette and the
@@ -36,11 +44,10 @@ record the change here.
   pinned in `tests/buyer-journey.test.mjs` and `tests/source-guards.test.mjs`. Reuse the semantic tokens in
   `app/globals.css`; keep `app/folio.ts` aligned for metadata and Open Graph imagery.
 - Type: locally hosted Schibsted Grotesk (variable 400–700) for display (bold, tight tracking) and body;
-  `--font-display` aliases `--font-sans`, so no serif face loads. IBM Plex Mono is loaded on the homepage
+  `--font-display` aliases `--font-sans` outside the homepage hero (see the owner revision above). IBM Plex Mono is loaded on the homepage
   only (not preloaded) for console details; elsewhere use the system monospace token.
-- Composition: rounded console panels (14px; 8px for controls), faint teal edges, a blueprint grid and the
-  real Sydney waterways map behind the homepage hero (`public/hero/sydney-waterways.svg`, OpenStreetMap data
-  credited on the page). Preserve the supplied gold AB mark and authentic client captures. Avoid washed-out
+- Composition: rounded console panels (14px; 8px for controls), faint teal edges and a blueprint grid.
+  Preserve the supplied gold AB mark and authentic client captures. Avoid washed-out
   colour, clutter and decorative claims: console panels show only true facts (build log lines describe the
   real stack; project cards show no invented metrics).
 

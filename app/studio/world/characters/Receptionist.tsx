@@ -27,11 +27,16 @@ export function Receptionist({ greeting = false, position = [-6.1, 0.12, 2.95], 
   const { scheduler, quality } = useSceneClock();
   const id = useId();
   const [px, py, pz] = position;
-  const useAuthored = quality.tier !== "low";
+  const { scene: authoredScene } = useStudioModel(studioModelUrls.charReceptionist);
+  const hasBones = useMemo(() => {
+    let found = false;
+    authoredScene.traverse((obj) => { if (obj.type === "Bone") found = true; });
+    return found;
+  }, [authoredScene]);
+  const useAuthored = quality.tier !== "low" && hasBones;
   const useAuthoredRef = useRef(useAuthored);
   useEffect(() => { useAuthoredRef.current = useAuthored; }, [useAuthored]);
 
-  const { scene: authoredScene } = useStudioModel(studioModelUrls.charReceptionist);
   const sim = useMemo(() => createReceptionist(20260503), []);
   const kit = useMemo(() => createHumanoidKit(), []);
   const fallbackRig = useMemo(() => { const r = createHumanoid(kit, CAST.receptionist, { shadowRadius: 0.55 }); r.apply(sim.pose); return r; }, [kit, sim]);

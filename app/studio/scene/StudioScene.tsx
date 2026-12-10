@@ -22,7 +22,7 @@ import { Facade, Ground } from "./Facade";
 import { useSceneClock } from "../world/SceneClock";
 import { layout } from "../world/world-layout";
 import { SceneClock } from "../world/SceneClock";
-import { nextWarmupPhase, warmupPhases, prepareWarmupStage, yieldToBrowser, type StudioPhase } from "./warmup";
+import { isStudioRevealPhase, nextWarmupPhase, warmupPhases, prepareWarmupStage, yieldToBrowser, type StudioPhase } from "./warmup";
 import { compileStageShaders } from "./shader-warmup";
 import { primeStageDraws } from "./draw-warmup";
 import { Landmarks, skyFog } from "../world/Landmarks";
@@ -72,10 +72,25 @@ const portraitMapShot = { position: [3, 34, 18] as [number,number,number], targe
 
 // Three's scene is an imperative GPU resource, not React state.
 function attachEnvironment(scene: THREE.Scene, texture: THREE.Texture) {
+  texture.needsUpdate = true;
   const previous = scene.environment;
   scene.environment = texture;
   scene.environmentIntensity = .74;
   return () => { scene.environment = previous; };
+}
+
+function BaseStudioLights() {
+  return <>
+    <ambientLight intensity={.42} color="#8f9dc0" />
+    <hemisphereLight args={["#ffe6bd", "#1d2230", 0.35]} />
+    <directionalLight position={[3,12,8]} intensity={1.7} color="#ffe0a6" />
+    <directionalLight position={[-8,8,-12]} intensity={.85} color="#7695c4" />
+    <pointLight position={[-5,4,3]} intensity={24} distance={10} color="#ffd08a" />
+    <pointLight position={[-4.4,3.6,-2]} intensity={16} distance={6} color="#ffe2b1" />
+    <pointLight position={[5,4,-4]} intensity={20} distance={10} color="#ffc67b" />
+    <pointLight position={[5.4,3.4,-6.8]} intensity={12} distance={9.5} color="#c8173a" />
+    <pointLight position={[5.6,3.5,4.3]} intensity={20} distance={9} color="#ffdca5" />
+  </>;
 }
 
 function Lighting({ onReady }: { onReady: () => void }) {
@@ -91,16 +106,7 @@ function Lighting({ onReady }: { onReady: () => void }) {
     invalidate();
     return () => { detach(); texture.dispose(); };
   }, [gl, scene, texture, invalidate, onReady]);
-  return <>
-    <ambientLight intensity={.34} color="#7e8cb0" />
-    <directionalLight position={[3,12,8]} intensity={1.7} color="#ffe0a6" />
-    <directionalLight position={[-8,8,-12]} intensity={.85} color="#7695c4" />
-    <pointLight position={[-5,4,3]} intensity={24} distance={10} color="#ffd08a" />
-    <pointLight position={[-4.4,3.6,-2]} intensity={16} distance={6} color="#ffe2b1" />
-    <pointLight position={[5,4,-4]} intensity={20} distance={10} color="#ffc67b" />
-    <pointLight position={[5.4,3.4,-6.8]} intensity={12} distance={9.5} color="#c8173a" />
-    <pointLight position={[5.6,3.5,4.3]} intensity={20} distance={9} color="#ffdca5" />
-  </>;
+  return null;
 }
 
 function setLens(camera: THREE.Camera, fov: number) {
@@ -333,12 +339,21 @@ function StudioWarmup({ phase, onPhase, onReady, environmentReady, onFailure, gr
       },
       cancelCompile: () => cancelCompilation(),
       reveal: () => { root.visible = true; primeStageDraws(gl, root, scene, camera); invalidate(); },
-      onFailure,
+      onFailure: () => {
+        // Once core architecture and interior spaces are already live, degrade ambient stages gracefully
+        // rather than tearing down the working 3D studio.
+        if (isStudioRevealPhase(phase)) {
+          root.visible = true;
+          onPhase(nextWarmupPhase(phase));
+        } else {
+          onFailure();
+        }
+      },
       advance: () => {
         invalidate();
         const next = nextWarmupPhase(phase);
         onPhase(next);
-        if (next === "done") onReady();
+        if (isStudioRevealPhase(next)) onReady();
       },
       yieldTask: () => {
         const scheduler = (globalThis as typeof globalThis & { scheduler?: { yield: () => Promise<void> } }).scheduler;
@@ -390,6 +405,12 @@ export default function StudioScene({ state, reduced, walking, thirdPerson, walk
   const [greetedShot, setGreetedShot] = useState(-1);
   const [phase, setPhase] = useState<StudioPhase>("core");
   const [environmentReady, setEnvironmentReady] = useState(false);
+  const reportedReady = useRef(false);
+  const handleStageReady = useCallback(() => {
+    if (reportedReady.current) return;
+    reportedReady.current = true;
+    onReady();
+  }, [onReady]);
   useEffect(() => {
     // The renderer mounts after entry. Fetch these independently while core shaders compile.
     // The staged Suspense boundaries still own when each system constructs and draws.
@@ -445,6 +466,7 @@ export default function StudioScene({ state, reduced, walking, thirdPerson, walk
       <RendererRelease />
       <Suspense fallback={null}>
       <ContextGuard onFailure={onFailure} />
+      <BaseStudioLights />
       <Suspense fallback={null}><Lighting onReady={onEnvironmentReady} /></Suspense>
       <DeckLights area={state.area} />
       {walking ? <WalkCamera area={state.area} outside={state.outside} thirdPerson={thirdPerson} reduced={reduced} walkTarget={walkTarget} onPosition={onWalkPosition} /> : <CameraRig state={state} reduced={reduced} mapOpen={mapOpen} visible={visible} onManual={onManual} onArrive={onArrive} onGreet={() => setGreetedShot(state.shot)} />}
@@ -452,17 +474,17 @@ export default function StudioScene({ state, reduced, walking, thirdPerson, walk
       <HotspotsHiddenContext.Provider value={!!state.animal || state.mode === "arrival" || state.mode === "loading"}>
       <HotspotFloorContext.Provider value={state.outside || state.overview ? null : isDepartment(state.area) ? departments[state.area].floor : 0}>
       {/* Render cadence is intentionally capped/idle; SceneClock samples display callbacks instead. */}
-      <SceneClock tier={tier} active={visible && phase === "done" && !reduced} paused={state.mode === "arrival" && state.arrivalPaused} onDowngrade={downgrade}>
+      <SceneClock tier={tier} active={visible && isStudioRevealPhase(phase) && !reduced} paused={state.mode === "arrival" && state.arrivalPaused} onDowngrade={downgrade}>
       <Suspense fallback={null}>
       <MaterialLibrary>
-        <WarmupStage name="core" phase={phase} onPhase={setPhase} onReady={onReady} {...preparation}>
+        <WarmupStage name="core" phase={phase} onPhase={setPhase} onReady={handleStageReady} {...preparation}>
           <Architecture />
           <Facade reduced={reduced} walking={walking} exterior={walking || state.mode === "arrival" || state.mode === "loading" || state.outside} />
           <Ground />
           <GoldDust animate={animate} />
           <Landmarks />
         </WarmupStage>
-        <WarmupStage name="interior" phase={phase} onPhase={setPhase} onReady={onReady} {...preparation}>
+        <WarmupStage name="interior" phase={phase} onPhase={setPhase} onReady={handleStageReady} {...preparation}>
           {phase === "interior" && <GalleryWarmup projects={projects} selected={selectedProject} />}
           <Reception animate={animate} onSelect={onSelect} />
           <Gallery projects={projects} selected={selectedProject} crisp={crispScreens} onSelect={onSelect} onProject={onProject} />
@@ -471,11 +493,11 @@ export default function StudioScene({ state, reduced, walking, thirdPerson, walk
           <Receptionist greeting={greeting} />
           <HeadquartersDecks area={state.area} onSelect={onSelect} />
         </WarmupStage>
-        <WarmupStage name="exterior" phase={phase} onPhase={setPhase} onReady={onReady} {...preparation}><Exterior /></WarmupStage>
-        <WarmupStage name="traffic" phase={phase} onPhase={setPhase} onReady={onReady} {...preparation}><Traffic /></WarmupStage>
-        <WarmupStage name="pedestrians" phase={phase} onPhase={setPhase} onReady={onReady} {...preparation}><Pedestrians /></WarmupStage>
-        <WarmupStage name="wildlife" phase={phase} onPhase={setPhase} onReady={onReady} {...preparation}><Wildlife /></WarmupStage>
-        <WarmupStage name="staff" phase={phase} onPhase={setPhase} onReady={onReady} {...preparation}><StudioStaff /></WarmupStage>
+        <WarmupStage name="exterior" phase={phase} onPhase={setPhase} onReady={handleStageReady} {...preparation}><Exterior /></WarmupStage>
+        <WarmupStage name="traffic" phase={phase} onPhase={setPhase} onReady={handleStageReady} {...preparation}><Traffic /></WarmupStage>
+        <WarmupStage name="pedestrians" phase={phase} onPhase={setPhase} onReady={handleStageReady} {...preparation}><Pedestrians /></WarmupStage>
+        <WarmupStage name="wildlife" phase={phase} onPhase={setPhase} onReady={handleStageReady} {...preparation}><Wildlife /></WarmupStage>
+        <WarmupStage name="staff" phase={phase} onPhase={setPhase} onReady={handleStageReady} {...preparation}><StudioStaff /></WarmupStage>
       </MaterialLibrary>
       </Suspense>
       </SceneClock>

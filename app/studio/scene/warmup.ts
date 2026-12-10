@@ -1,5 +1,9 @@
 export const warmupPhases = ["core", "interior", "exterior", "traffic", "pedestrians", "wildlife", "staff", "done"] as const;
 export type StudioPhase = (typeof warmupPhases)[number];
+/** The studio is ready to reveal once core architecture and interior spaces have warmed up. */
+export function isStudioRevealPhase(phase: StudioPhase): boolean {
+  return warmupPhases.indexOf(phase) >= warmupPhases.indexOf("exterior");
+}
 export function nextWarmupPhase(phase: StudioPhase): StudioPhase {
   return warmupPhases[Math.min(warmupPhases.indexOf(phase) + 1, warmupPhases.length - 1)];
 }

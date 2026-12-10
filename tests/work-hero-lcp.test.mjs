@@ -18,11 +18,12 @@ function keyframes(name) {
   throw new Error(`unterminated @keyframes ${name}`);
 }
 
-test("both hero copies have arrival motion without starting transparent", async () => {
-  for (const [path, className] of [["components/WorkIndexBody.tsx", "work-index-hero"], ["agency-home.tsx", "folio-hero-copy"]]) {
-    const source = await readFile(new URL(`../app/${path}`, import.meta.url), "utf8");
-    assert.match(source, new RegExp(`className="[^"]*${className}[^"]*folio-arrival`, "m"));
-  }
+test("hero copy never starts transparent: the work hero arrives by motion, the homepage hero is static", async () => {
+  const work = await readFile(new URL("../app/components/WorkIndexBody.tsx", import.meta.url), "utf8");
+  assert.match(work, /className="[^"]*work-index-hero[^"]*folio-arrival/m);
+  // The homepage headline is the LCP candidate and renders at full opacity on first paint.
+  const home = await readFile(new URL("../app/agency-home.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(home, /className="[^"]*folio-hero-copy[^"]*(?:folio-arrival|reveal|fade)/m);
   const rule = css.match(/\.folio-arrival\s*\{\s*animation:\s*([\w-]+)/);
   assert.ok(rule, "both heroes keep an arrival animation");
   const frames = keyframes(rule[1]);

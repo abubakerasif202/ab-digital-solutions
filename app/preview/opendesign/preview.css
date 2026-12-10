@@ -50,6 +50,10 @@
 .odp .odp-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 8px; }
 .odp .odp-hero-art { position: relative; height: min(70vh, 560px); min-height: 450px; overflow: hidden; }
 .odp .odp-hero-art .hero-3d-bg-wrap { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 1; }
+.odp .odp-hero-art .hero-3d-container > canvas { position: absolute; inset: 0; opacity: 0; transition: opacity 380ms ease; }
+.odp .odp-hero-art .hero-3d-container > .hero-3d-fallback { transition: opacity 380ms ease; }
+.odp .odp-hero-art .hero-3d-container[data-render-ready="true"] > canvas { opacity: 1; }
+.odp .odp-hero-art .hero-3d-container[data-render-ready="true"] > .hero-3d-fallback { opacity: 0; }
 .odp .odp-hero-art .hero-3d-fallback { min-height: 0; height: 100%; background: radial-gradient(closest-side at 50% 50%, rgba(116, 45, 67, .5), transparent 70%); }
 .odp .odp-hero-art .hero-3d-fallback::before,
 .odp .odp-hero-art .hero-3d-fallback::after { display: none; }

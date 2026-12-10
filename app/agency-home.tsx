@@ -6,10 +6,7 @@ import { PortfolioSection } from "./components/PortfolioSection";
 import { ProcessSection } from "./components/ProcessSection";
 import { SectionEyebrow } from "./components/SectionEyebrow";
 import { TickerToggle } from "./components/cinematic/TickerToggle";
-import { BuildLog } from "./components/home/BuildLog";
-import { HeroCurrents } from "./components/home/HeroCurrents";
 import { HeroProjectStage } from "./components/home/HeroProjectStage";
-import { ScopeEstimator } from "./components/home/ScopeEstimator";
 import { PageTransition } from "./components/motion/PageTransition";
 import { EnquirySection } from "./components/studio/EnquirySection";
 import { StudioAbout } from "./components/studio/StudioAbout";
@@ -31,32 +28,23 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
       <PageTransition>
         <main id="main-content" className="folio-home">
           <section className="folio-hero gilt-hero hero-console folio-grain" aria-labelledby="hero-heading">
-            <div className="hero-console-backdrop" aria-hidden="true">
-              <span className="hero-console-grid-lines" />
-              {/* eslint-disable-next-line @next/next/no-img-element -- a decorative static SVG; the optimiser cannot improve it. */}
-              <img className="hero-console-map" src="/hero/sydney-waterways.svg" alt="" width={700} height={799} decoding="async" />
-              <HeroCurrents />
-            </div>
             <div className="container gilt-hero-grid hero-console-layout">
-              <div className="folio-hero-copy gilt-hero-intro hero-console-copy folio-arrival">
-                <p className="hero-console-chip">Sydney digital studio <span aria-hidden="true">·</span> Next.js <span aria-hidden="true">·</span> WebGL <span aria-hidden="true">·</span> AI systems</p>
-                <h1 id="hero-heading">Fast, custom websites engineered for Australian leaders.</h1>
-                <p className="content-lead">Bespoke websites, online stores and AI-powered business systems. Designed and built in Sydney for Australian businesses.</p>
+              <div className="folio-hero-copy gilt-hero-intro hero-console-copy">
+                <p className="eyebrow">Sydney web studio</p>
+                <h1 id="hero-heading">Custom websites, online stores and AI apps.</h1>
+                <p className="content-lead">Designed and built in Sydney for Australian businesses.</p>
                 <div className="content-actions folio-hero-actions">
                   <a className="button button-primary" href="#contact" data-magnetic>Start your project <ArrowIcon /></a>
                   <a className="button button-ghost" href="#work">Explore case studies <ArrowIcon direction="down-right" /></a>
                 </div>
                 <Link className="folio-hero-offer" href="/guides/website-cost-australia#starter-websites" prefetch={false}>
-                  Websites from {STARTER_PRICE}<ArrowIcon />
+                  Starter websites from {STARTER_PRICE}<ArrowIcon />
                 </Link>
-                <BuildLog />
               </div>
               <div className="folio-hero-art gilt-hero-stage hero-console-stage">
                 <HeroProjectStage items={heroProjects} />
-                <ScopeEstimator />
               </div>
             </div>
-            <p className="hero-console-credit">Map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">OpenStreetMap contributors</a></p>
           </section>
 
           <section className="folio-ticker folio-ticker--clients" aria-label="Recent clients">

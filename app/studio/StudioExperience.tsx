@@ -136,16 +136,19 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
     if (!node) return;
     const rect = node.getBoundingClientRect();
     const margin = parseFloat(getComputedStyle(node).scrollMarginTop) || 0;
+    const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-height")) || 0;
+    const target = Math.max(margin, header);
     if (!align) {
-      if (rect.bottom > margin + MIN_STAGE_VISIBLE && rect.top < innerHeight - MIN_STAGE_VISIBLE) return;
-      let top = scrollY + rect.top - margin;
+      // Re-align if the stage left the screen OR if its top (and room panel header) is clipped behind the sticky nav.
+      const clippedTop = rect.top < target - 24;
+      const mostlyHidden = rect.bottom <= target + MIN_STAGE_VISIBLE || rect.top >= innerHeight - MIN_STAGE_VISIBLE;
+      if (!clippedTop && !mostlyHidden) return;
+      let top = scrollY + rect.top - target;
       const bar = roomNav.current?.getBoundingClientRect();
-      if (bar) top = Math.min(top, scrollY + bar.bottom - innerHeight);
+      if (bar && !clippedTop) top = Math.min(top, scrollY + bar.bottom - innerHeight);
       scrollTo({ top: Math.max(0, top), behavior: "instant" });
       return;
     }
-    const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-height")) || 0;
-    const target = Math.max(margin, header);
     if (Math.abs(rect.top - target) <= 8) return;
     let top = scrollY + rect.top - target;
     const bar = roomNav.current?.getBoundingClientRect();
@@ -268,12 +271,12 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
   }, []);
 
   useEffect(() => {
-    let intersects = false;
+    let intersects = true;
     const visibility = () => setVisible(intersects && !document.hidden);
     const observer = new IntersectionObserver(([entry]) => {
       intersects = entry.isIntersecting;
       visibility();
-    }, { threshold: 0.05 });
+    }, { threshold: 0 });
     if (stage.current) observer.observe(stage.current);
     document.addEventListener("visibilitychange", visibility);
     return () => { observer.disconnect(); document.removeEventListener("visibilitychange", visibility); };
@@ -412,18 +415,18 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
           <button type="button" onClick={toggleSound}>{sound.enabled ? "Turn sound off" : "Turn sound on"}</button>
         </div>}
       </div> : <h1 className="sr-only">The Virtual Studio</h1>}
-      {pendingIntro && <div className={styles.loading} data-stage={state.mode}>
-        <p role="status">{state.mode === "loading" ? (state.resume ? "Returning to the 3D view…" : "Preparing your studio…") : state.mode === "arrival" ? "Arriving in Sydney…" : "Welcome inside AB Web Studio"}</p>
-        {state.mode === "intro" && <p className={styles.welcome}>“Welcome to AB Web Studio. Feel free to explore.”</p>}
-        {!(state.mode === "loading" && state.resume) && <div className={styles.loadingActions}>
-          {state.mode === "intro" && <><button type="button" className={styles.primary} onClick={() => dispatch({ type: "skip" })}>Start exploring</button>{!reduced && <button type="button" className={`${styles.smallButton} ${styles.tourCue}`} onClick={() => dispatch({ type: "tour" })}>Take guided tour</button>}</>}
-          {state.mode === "arrival" && <button type="button" className={styles.smallButton} onClick={() => dispatch({ type: "arrivalPause" })}>{state.arrivalPaused ? "Resume arrival" : "Pause arrival"}</button>}
-          <button ref={skipButton} type="button" className={styles.smallButton} onClick={() => dispatch({ type: "skip" })}>Skip intro</button>
+      {(pendingIntro || (active && !sceneReady)) && <div className={styles.loading} data-stage={active && !sceneReady ? "loading" : state.mode}>
+        <p role="status">{!sceneReady ? (state.mode === "explore" ? `Opening ${areaLabels[state.area]}…` : state.resume ? "Returning to the 3D view…" : "Preparing your studio…") : state.mode === "arrival" ? "Arriving in Sydney…" : "Welcome inside AB Web Studio"}</p>
+        {sceneReady && state.mode === "intro" && <p className={styles.welcome}>“Welcome to AB Web Studio. Feel free to explore.”</p>}
+        {!(state.mode === "loading" && state.resume) && (sceneReady || state.mode === "loading") && <div className={styles.loadingActions}>
+          {sceneReady && state.mode === "intro" && <><button type="button" className={styles.primary} onClick={() => dispatch({ type: "skip" })}>Start exploring</button>{!reduced && <button type="button" className={`${styles.smallButton} ${styles.tourCue}`} onClick={() => dispatch({ type: "tour" })}>Take guided tour</button>}</>}
+          {sceneReady && state.mode === "arrival" && <button type="button" className={styles.smallButton} onClick={() => dispatch({ type: "arrivalPause" })}>{state.arrivalPaused ? "Resume arrival" : "Pause arrival"}</button>}
+          {(state.mode === "loading" || state.mode === "arrival" || state.mode === "intro") && <button ref={skipButton} type="button" className={styles.smallButton} onClick={() => dispatch({ type: "skip" })}>Skip intro</button>}
         </div>}
       </div>}
       {active && sceneReady && !showBubble && <div className={styles.sceneCaption}><span>{state.outside ? "Sydney / Studio entrance" : state.mode === "arrival" ? "Sydney / Arrival" : mapOpen && state.overview ? "Studio overview" : `${String(roomNumber).padStart(2, "0")} / ${areaLabels[state.area]}`}</span>{hintOn && state.mode === "explore" && <span className={styles.hint}>{hint}</span>}</div>}
       {showBubble && <LocalBubble caption={caption} onDismiss={dismissCaption} />}
-      {!active && !showEntrance && (state.panel || state.still) && <div className={styles.sceneCaption}><span>{String(roomNumber).padStart(2, "0")} / {areaLabels[state.area]}</span><span>Still view</span></div>}
+      {!active && !showEntrance && (state.panel || state.still) && <div className={styles.sceneCaption}><span>{String(roomNumber).padStart(2, "0")} / {areaLabels[state.area]}</span><button type="button" className={styles.stillSwitch} onClick={showThreeD}>Enter 3D Studio <StudioArrow /></button></div>}
     </div>
     <div className={styles.controls}>
       <nav ref={roomNav} className={styles.areaNav} aria-label="Studio rooms" onKeyDown={onRoomKey}>{areaOrder.map((area, index) => {

@@ -7,22 +7,6 @@ import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { ArrowIcon } from "../../icons";
 
-// Rendered stage width, measured on the live layout: ~90vw below the 1024px
-// breakpoint, ~52vw in the two-column hero, capped near 870px on wide screens.
-const STAGE_SIZES = "(max-width: 1023px) 90vw, (max-width: 1700px) 52vw, 880px";
-
-/**
- * Responsive candidates for a stage image. The sources are 2400px-wide
- * screenshots, so serving them raw made phones download several times the
- * pixels they display (the homepage LCP). Every copy of one image (base layer,
- * breakout, inset and the preloader) uses these same props, so the browser
- * picks one candidate and reuses it from cache.
- */
-function stageImageProps(src: string) {
-  const { props } = getImageProps({ src, alt: "", width: 1600, height: 960, sizes: STAGE_SIZES });
-  return { src: props.src, srcSet: props.srcSet, sizes: STAGE_SIZES };
-}
-
 export interface HeroStageProject {
   camera?: boolean;
   detail?: { src: string; alt: string };
@@ -58,38 +42,23 @@ interface HeroProjectStageProps {
 
 const REVEAL_MS = 860;
 
-// Seeded so the server and client draw the same bolts for a project.
-function seeded(seed: number) {
-  let value = seed;
-  return () => {
-    value = (value * 1664525 + 1013904223) % 4294967296;
-    return value / 4294967296;
-  };
-}
+// Rendered stage width, measured on the live layout: ~90vw below the 1024px
+// breakpoint, ~52vw in the two-column hero, capped near 870px on wide screens.
+const STAGE_SIZES = "(max-width: 1023px) 90vw, (max-width: 1700px) 52vw, 880px";
 
 /**
- * Jagged teal discharge that leaves the lifted subject and runs out across the backdrop map.
- * Coordinates share the 1600×960 stage canvas; bolts reach well past it, so the layer overflows.
+ * Responsive candidates for a stage image, so phones never download more pixels than they show
+ * (projects without a 5:3 poster fall back to 2400px captures). Every copy of one image (base
+ * layer, breakout, inset and the preloader) uses these same props, so the browser fetches one.
  */
-function boltPaths(slug: string, origin: string) {
-  const [ox, oy] = origin.split(" ").map((part) => Number.parseFloat(part) || 50);
-  const random = seeded([...slug].reduce((sum, char) => sum + char.charCodeAt(0), 0));
-  const startX = (ox / 100) * 1600;
-  const startY = (oy / 100) * 960;
-  return [-78, -46, -14, 18, 52].map((angle, index) => {
-    const radians = ((angle + (random() - 0.5) * 16) * Math.PI) / 180;
-    const length = 760 + random() * 520;
-    const steps = 9;
-    let d = `M ${startX.toFixed(0)} ${startY.toFixed(0)}`;
-    for (let step = 1; step <= steps; step += 1) {
-      const along = (length * step) / steps;
-      const jitter = (random() - 0.5) * 110 * (step < steps ? 1 : 0.2);
-      const x = startX + Math.cos(radians) * along - Math.sin(radians) * jitter;
-      const y = startY + Math.sin(radians) * along + Math.cos(radians) * jitter;
-      d += ` L ${x.toFixed(0)} ${y.toFixed(0)}`;
-    }
-    return { d, delay: index * 70 };
-  });
+function stageImageProps(src: string) {
+  const { props } = getImageProps({ src, alt: "", width: 1600, height: 960, sizes: STAGE_SIZES });
+  return { src: props.src, srcSet: props.srcSet, sizes: STAGE_SIZES };
+}
+
+/** Returns the real 5:3 stage poster when present, falling back to the primary project capture. */
+export function resolveStagePoster(item: Pick<HeroStageProject, "poster" | "image">): string {
+  return item.poster ?? item.image;
 }
 
 export function HeroProjectStage({ items, single = false }: HeroProjectStageProps & { single?: boolean }) {
@@ -99,12 +68,14 @@ export function HeroProjectStage({ items, single = false }: HeroProjectStageProp
   const [displayedSlug, setDisplayedSlug] = useState(items[0].slug);
   const [revealing, setRevealing] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [openingReady, setOpeningReady] = useState(false);
 
   const traceGradId = useId().replaceAll(":", "");
   const requestSeqRef = useRef(0);
   const revealTimerRef = useRef<number | null>(null);
-  const loadedImagesRef = useRef<Set<string>>(new Set([items[0].image]));
-
+  const openingEnhancedRef = useRef(false);
+  const baseImgRef = useRef<HTMLImageElement | null>(null);
+  const loadedAssetsRef = useRef<Set<string>>(new Set());
   const displayedRef = useRef(displayedSlug);
 
   useEffect(() => {
@@ -134,6 +105,35 @@ export function HeroProjectStage({ items, single = false }: HeroProjectStageProp
     };
   }, []);
 
+  // Confirm when the opening project's real poster has actually loaded in the browser.
+  useEffect(() => {
+    const img = baseImgRef.current;
+    const firstAsset = resolveStagePoster(items[0]);
+    if (img && img.complete && img.naturalWidth > 0) {
+      loadedAssetsRef.current.add(firstAsset);
+      setOpeningReady(true);
+    }
+  }, [items]);
+
+  // Enhance the opening project with motion ONLY once its poster is ready and motion is permitted.
+  useEffect(() => {
+    if (!openingReady || reducedMotion || openingEnhancedRef.current) return;
+    if (displayedRef.current !== items[0].slug) return;
+    const start = window.setTimeout(() => {
+      if (openingEnhancedRef.current) return;
+      openingEnhancedRef.current = true;
+      setRevealing(true);
+      if (revealTimerRef.current !== null) window.clearTimeout(revealTimerRef.current);
+      revealTimerRef.current = window.setTimeout(() => {
+        revealTimerRef.current = null;
+        setRevealing(false);
+      }, REVEAL_MS);
+    }, single ? 20 : 280);
+    return () => {
+      window.clearTimeout(start);
+    };
+  }, [openingReady, reducedMotion, single, items]);
+
   const commitSwitch = useCallback((nextItem: HeroStageProject) => {
     const currentSlug = displayedRef.current;
     if (nextItem.slug === currentSlug) return;
@@ -144,13 +144,12 @@ export function HeroProjectStage({ items, single = false }: HeroProjectStageProp
     }
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setDisplayedSlug(nextItem.slug);
     if (reduce) {
-      setDisplayedSlug(nextItem.slug);
       setRevealing(false);
       return;
     }
 
-    setDisplayedSlug(nextItem.slug);
     setRevealing(true);
     revealTimerRef.current = window.setTimeout(() => {
       revealTimerRef.current = null;
@@ -163,14 +162,13 @@ export function HeroProjectStage({ items, single = false }: HeroProjectStageProp
       const target = items.find((item) => item.slug === slug);
       if (!target) return;
 
-      // Keep selected control, caption and case-study destination synchronised immediately.
       setSelectedSlug(slug);
       const seq = ++requestSeqRef.current;
 
       if (slug === displayedRef.current) return;
 
-      // Keep the current image visible until the incoming image is decoded and ready.
-      if (loadedImagesRef.current.has(target.image)) {
+      const assetSrc = resolveStagePoster(target);
+      if (loadedAssetsRef.current.has(assetSrc)) {
         commitSwitch(target);
         return;
       }
@@ -178,12 +176,15 @@ export function HeroProjectStage({ items, single = false }: HeroProjectStageProp
       const loader = new window.Image();
       loader.decoding = "async";
       // sizes and srcset before src, so the preloader fetches the same candidate the stage will show.
-      const candidate = stageImageProps(target.image);
+      const candidate = stageImageProps(assetSrc);
       loader.sizes = candidate.sizes;
       if (candidate.srcSet) loader.srcset = candidate.srcSet;
       loader.src = candidate.src;
+      let settled = false;
       const finish = () => {
-        loadedImagesRef.current.add(target.image);
+        if (settled) return;
+        settled = true;
+        loadedAssetsRef.current.add(assetSrc);
         if (requestSeqRef.current !== seq) return;
         commitSwitch(target);
       };
@@ -202,29 +203,25 @@ export function HeroProjectStage({ items, single = false }: HeroProjectStageProp
   const displayedProject = items.find((item) => item.slug === displayedSlug) ?? items[0];
   const selectedProject = displayedProject;
   const selectedIndex = items.findIndex((item) => item.slug === selectedProject.slug);
-  const showBreakout = revealing && !reducedMotion;
-  const displayedImage = stageImageProps(displayedProject.image);
+  const showBreakout = revealing && !reducedMotion && openingReady;
+  const displayedSrc = resolveStagePoster(displayedProject);
+  const displayedImage = stageImageProps(displayedSrc);
+  const isPoster = Boolean(displayedProject.poster);
+  const objectPosition = isPoster ? "center top" : displayedProject.imagePosition;
 
   function step(offset: number) {
     setPlaying(false);
-    const index = items.findIndex(item => item.slug === selectedSlug);
+    const index = items.findIndex((item) => item.slug === selectedSlug);
     selectProject(items[(index + offset + items.length) % items.length].slug);
   }
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const start = window.setTimeout(() => setRevealing(true), single ? 20 : 650);
-    const stop = window.setTimeout(() => setRevealing(false), single ? 900 : 1550);
-    return () => { window.clearTimeout(start); window.clearTimeout(stop); };
-  }, [single]);
-
-  useEffect(() => {
-    if (!playing || focused || reducedMotion || single) return;
+    if (!playing || focused || reducedMotion || single || !openingReady) return;
     const timer = window.setTimeout(() => {
       if (!document.hidden) selectProject(items[(selectedIndex + 1) % items.length].slug);
     }, 6500);
     return () => window.clearTimeout(timer);
-  }, [playing, focused, reducedMotion, single, items, selectProject, selectedIndex]);
+  }, [playing, focused, reducedMotion, single, openingReady, items, selectProject, selectedIndex]);
 
   const stageStyle = {
     "--stage-backdrop": displayedProject.backdrop,
@@ -240,19 +237,22 @@ export function HeroProjectStage({ items, single = false }: HeroProjectStageProp
     <div
       className="gilt-stage"
       onFocusCapture={() => setFocused(true)}
-      onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}
-      data-camera={displayedProject.camera || undefined}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+      }}
+      data-camera={displayedProject.camera && openingReady && !reducedMotion ? "true" : undefined}
       data-project-stage
       data-active-slug={selectedProject.slug}
       data-displayed-slug={displayedProject.slug}
       data-revealing={showBreakout ? "true" : "false"}
+      data-opening-ready={openingReady ? "true" : "false"}
       style={stageStyle}
     >
       <figure className="gilt-stage-figure">
         <div className="gilt-stage-shell">
           <span className="gilt-stage-chrome" aria-hidden="true">
             <span className="gilt-stage-index">
-              Featured live build <span className="gilt-stage-count">{"// "}{String(selectedIndex + 1).padStart(2, "0")} of {String(items.length).padStart(2, "0")}</span>
+              Featured project <span className="gilt-stage-count">{"// "}{String(selectedIndex + 1).padStart(2, "0")} of {String(items.length).padStart(2, "0")}</span>
             </span>
             <span className="gilt-stage-status" data-live={selectedProject.live || undefined}>
               <span className="gilt-stage-status-dot" />{selectedProject.live ? "Live" : "Showcase"}
@@ -263,23 +263,37 @@ export function HeroProjectStage({ items, single = false }: HeroProjectStageProp
           <span className="gilt-stage-media">
             <span className="gilt-stage-canvas">
               <img
+                ref={baseImgRef}
                 key={`base-${displayedProject.slug}`}
                 className={`gilt-stage-img gilt-stage-img--current gilt-stage-img--${displayedProject.imageFit}${showBreakout ? " is-settling" : ""}`}
                 {...displayedImage}
                 alt={displayedProject.alt}
-                width={1600}
-                height={960}
+                width={960}
+                height={576}
                 fetchPriority={displayedProject.slug === items[0].slug ? "high" : "auto"}
                 loading="eager"
-                decoding="async"
-                style={{ backgroundColor: displayedProject.backdrop, objectPosition: displayedProject.imagePosition }}
+                decoding={displayedProject.slug === items[0].slug ? "sync" : "async"}
+                onLoad={() => {
+                  loadedAssetsRef.current.add(displayedSrc);
+                  if (!openingReady) setOpeningReady(true);
+                }}
+                style={{ backgroundColor: displayedProject.backdrop, objectPosition }}
               />
-              {showBreakout && displayedSlug === "jufaja-homes" && <span className="house-photo-window" aria-hidden="true">
-                <img className="gilt-stage-img gilt-stage-img--cover house-photo" {...displayedImage} alt="" style={{objectPosition:displayedProject.imagePosition}} />
-              </span>}
+              {showBreakout && displayedSlug === "jufaja-homes" && (
+                <span className="house-photo-window" aria-hidden="true">
+                  <img
+                    className="gilt-stage-img gilt-stage-img--cover house-photo"
+                    {...displayedImage}
+                    alt=""
+                    width={960}
+                    height={576}
+                    style={{ objectPosition }}
+                  />
+                </span>
+              )}
             </span>
 
-            {/* Pixel-aligned breakout layer: lifts the subject past the frame border with one original-gold edge trace, then settles cleanly into the live preview. */}
+            {/* Brushed-gold edge trace enhancement: only mounts once the real poster is loaded and motion is enabled. */}
             {showBreakout && displayedProject.edgeLength > 0 && (
               <span key={`breakout-${displayedProject.slug}`} className="gilt-stage-breakout" aria-hidden="true">
                 <span className="gilt-stage-breakout-body">
@@ -287,24 +301,24 @@ export function HeroProjectStage({ items, single = false }: HeroProjectStageProp
                     className={`gilt-stage-img gilt-stage-img--subject gilt-stage-img--${displayedProject.imageFit}`}
                     {...displayedImage}
                     alt=""
-                    width={1600}
-                    height={960}
-                    style={{ backgroundColor: displayedProject.backdrop, objectPosition: displayedProject.imagePosition }}
+                    width={960}
+                    height={576}
+                    style={{ backgroundColor: displayedProject.backdrop, objectPosition }}
                   />
                   <svg className="gilt-stage-trace" viewBox="0 0 1600 960" preserveAspectRatio="none">
                     <defs>
                       <linearGradient id={traceGradId} x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stopColor="#2BD3C6" stopOpacity="0.15" />
-                        <stop offset="30%" stopColor="#2BD3C6" stopOpacity="0.95" />
-                        <stop offset="65%" stopColor="#B9FFF8" stopOpacity="1" />
-                        <stop offset="100%" stopColor="#2BD3C6" stopOpacity="0.25" />
+                        <stop offset="0%" stopColor="#C9A45C" stopOpacity="0.2" />
+                        <stop offset="32%" stopColor="#C9A45C" stopOpacity="0.95" />
+                        <stop offset="66%" stopColor="#F3E2BA" stopOpacity="1" />
+                        <stop offset="100%" stopColor="#C9A45C" stopOpacity="0.25" />
                       </linearGradient>
                     </defs>
                     <path
                       className="gilt-stage-trace-glow"
                       d={displayedProject.edgePath}
-                      stroke="#2BD3C6"
-                      strokeWidth="6.5"
+                      stroke="#C9A45C"
+                      strokeWidth="6"
                       fill="none"
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -313,7 +327,7 @@ export function HeroProjectStage({ items, single = false }: HeroProjectStageProp
                       className="gilt-stage-trace-line"
                       d={displayedProject.edgePath}
                       stroke={`url(#${traceGradId})`}
-                      strokeWidth="2.8"
+                      strokeWidth="2.6"
                       fill="none"
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -322,21 +336,27 @@ export function HeroProjectStage({ items, single = false }: HeroProjectStageProp
                 </span>
               </span>
             )}
-            {showBreakout && displayedProject.edgeLength > 0 && (
-              <svg key={`bolts-${displayedProject.slug}`} className="gilt-stage-bolts" viewBox="0 0 1600 960" aria-hidden="true" focusable="false">
-                {boltPaths(displayedProject.slug, displayedProject.breakoutOrigin).map((bolt) => (
-                  <g key={bolt.d} style={{ "--bolt-delay": `${bolt.delay}ms` } as CSSProperties}>
-                    <path className="gilt-stage-bolt-glow" d={bolt.d} pathLength={100} />
-                    <path className="gilt-stage-bolt" d={bolt.d} pathLength={100} />
-                  </g>
-                ))}
-              </svg>
+
+            {openingReady && !displayedProject.camera && displayedSlug !== "jufaja-homes" && displayedSlug !== "mrk-removals-adelaide" && (
+              <span key={displayedSlug} className="scene-inset">
+                {displayedSlug === "247-inventory-system" ? (
+                  <span className="scene-stock">Demo transfer<br />Workshop A → Workshop B<br />4 tyres · received</span>
+                ) : (
+                  <picture>
+                    {displayedSlug === "on-call-trailers" && <source media="(max-width: 600px)" srcSet="/project-scenes/trailer-options.webp" />}
+                    <img
+                      {...(displayedProject.detail ? { src: displayedProject.detail.src } : displayedImage)}
+                      alt={displayedProject.detail?.alt ?? displayedProject.subjectLabel}
+                      style={{
+                        objectPosition: displayedProject.focalPosition,
+                        transform: displayedProject.detail ? undefined : "scale(1.75)",
+                        transformOrigin: displayedProject.focalPosition,
+                      }}
+                    />
+                  </picture>
+                )}
+              </span>
             )}
-            {!displayedProject.camera && displayedSlug !== "jufaja-homes" && displayedSlug !== "mrk-removals-adelaide" && <span key={displayedSlug} className="scene-inset">
-              {displayedSlug === "247-inventory-system" ? <span className="scene-stock">Demo transfer<br/>Workshop A → Workshop B<br/>4 tyres · received</span> :
-              <picture>{displayedSlug === "on-call-trailers" && <source media="(max-width: 600px)" srcSet="/project-scenes/trailer-options.webp" />}
-              <img {...(displayedProject.detail ? { src: displayedProject.detail.src } : displayedImage)} alt={displayedProject.detail?.alt ?? displayedProject.subjectLabel} style={{objectPosition: displayedProject.focalPosition, transform: displayedProject.detail ? undefined : "scale(1.75)", transformOrigin: displayedProject.focalPosition}}/></picture>}
-            </span>}
           </span>
         </div>
 
@@ -358,14 +378,31 @@ export function HeroProjectStage({ items, single = false }: HeroProjectStageProp
         </figcaption>
       </figure>
 
-      {!single && <div className="scene-controls">
-        <button type="button" aria-label="Previous project" onClick={() => step(-1)}>←</button>
-        <label>Choose project<select value={selectedSlug} onChange={event => { setPlaying(false); selectProject(event.target.value); }}>
-          {items.map(item => <option key={item.slug} value={item.slug}>{item.name}</option>)}
-        </select></label>
-        <button type="button" aria-label="Next project" onClick={() => step(1)}>→</button>
-        {!reducedMotion && <button className="scene-play" type="button" onClick={() => setPlaying(!playing)}>{playing ? "Pause slideshow" : "Play slideshow"}</button>}
-      </div>}
+      {!single && (
+        <div className="scene-controls">
+          <button type="button" aria-label="Previous project" onClick={() => step(-1)}>←</button>
+          <label>
+            Choose project
+            <select
+              value={selectedSlug}
+              onChange={(event) => {
+                setPlaying(false);
+                selectProject(event.target.value);
+              }}
+            >
+              {items.map((item) => (
+                <option key={item.slug} value={item.slug}>{item.name}</option>
+              ))}
+            </select>
+          </label>
+          <button type="button" aria-label="Next project" onClick={() => step(1)}>→</button>
+          {!reducedMotion && (
+            <button className="scene-play" type="button" onClick={() => setPlaying(!playing)}>
+              {playing ? "Pause slideshow" : "Play slideshow"}
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }
