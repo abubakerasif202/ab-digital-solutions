@@ -20,3 +20,14 @@ test("the SSR hero delivers the primary project preview eagerly and defers secon
   assert.ok(await size("site/ab-digital-premium/assets/ab-portfolio-maple-rentals.jpg") > 0);
   assert.ok(await size("site/ab-digital-premium/assets/ab-portfolio-mrk-removals-adelaide.jpg") > 0);
 });
+
+test("the hero stage serves responsive image candidates, never the raw 2400px sources", async () => {
+  const stage = await read("app/components/home/HeroProjectStage.tsx");
+  assert.match(stage, /import \{ getImageProps \} from "next\/image"/);
+  assert.match(stage, /const STAGE_SIZES = "[^"]+";/);
+  // Every stage <img> takes its src from the shared responsive props.
+  assert.doesNotMatch(stage, /src=\{displayedProject\.image\}/);
+  assert.doesNotMatch(stage, /\?\? displayedProject\.image\}/);
+  // The preloader must request the same candidate the stage will render.
+  assert.match(stage, /loader\.sizes = candidate\.sizes;[\s\S]*loader\.srcset = candidate\.srcSet;[\s\S]*loader\.src = candidate\.src;/);
+});

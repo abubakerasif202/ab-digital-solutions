@@ -2,9 +2,26 @@
 /* eslint-disable @next/next/no-img-element */
 
 import "./project-stage.css";
+import { getImageProps } from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { ArrowIcon } from "../../icons";
+
+// Rendered stage width, measured on the live layout: ~90vw below the 1024px
+// breakpoint, ~52vw in the two-column hero, capped near 870px on wide screens.
+const STAGE_SIZES = "(max-width: 1023px) 90vw, (max-width: 1700px) 52vw, 880px";
+
+/**
+ * Responsive candidates for a stage image. The sources are 2400px-wide
+ * screenshots, so serving them raw made phones download several times the
+ * pixels they display (the homepage LCP). Every copy of one image (base layer,
+ * breakout, inset and the preloader) uses these same props, so the browser
+ * picks one candidate and reuses it from cache.
+ */
+function stageImageProps(src: string) {
+  const { props } = getImageProps({ src, alt: "", width: 1600, height: 960, sizes: STAGE_SIZES });
+  return { src: props.src, srcSet: props.srcSet, sizes: STAGE_SIZES };
+}
 
 export interface HeroStageProject {
   camera?: boolean;
@@ -124,7 +141,11 @@ export function HeroProjectStage({ items, single = false }: HeroProjectStageProp
 
       const loader = new window.Image();
       loader.decoding = "async";
-      loader.src = target.image;
+      // sizes and srcset before src, so the preloader fetches the same candidate the stage will show.
+      const candidate = stageImageProps(target.image);
+      loader.sizes = candidate.sizes;
+      if (candidate.srcSet) loader.srcset = candidate.srcSet;
+      loader.src = candidate.src;
       const finish = () => {
         loadedImagesRef.current.add(target.image);
         if (requestSeqRef.current !== seq) return;
@@ -146,6 +167,7 @@ export function HeroProjectStage({ items, single = false }: HeroProjectStageProp
   const selectedProject = displayedProject;
   const selectedIndex = items.findIndex((item) => item.slug === selectedProject.slug);
   const showBreakout = revealing && !reducedMotion;
+  const displayedImage = stageImageProps(displayedProject.image);
 
   function step(offset: number) {
     setPlaying(false);
@@ -204,7 +226,7 @@ export function HeroProjectStage({ items, single = false }: HeroProjectStageProp
               <img
                 key={`base-${displayedProject.slug}`}
                 className={`gilt-stage-img gilt-stage-img--current gilt-stage-img--${displayedProject.imageFit}${showBreakout ? " is-settling" : ""}`}
-                src={displayedProject.image}
+                {...displayedImage}
                 alt={displayedProject.alt}
                 width={1600}
                 height={960}
@@ -214,7 +236,7 @@ export function HeroProjectStage({ items, single = false }: HeroProjectStageProp
                 style={{ backgroundColor: displayedProject.backdrop, objectPosition: displayedProject.imagePosition }}
               />
               {showBreakout && displayedSlug === "jufaja-homes" && <span className="house-photo-window" aria-hidden="true">
-                <img className="gilt-stage-img gilt-stage-img--cover house-photo" src={displayedProject.image} alt="" style={{objectPosition:displayedProject.imagePosition}} />
+                <img className="gilt-stage-img gilt-stage-img--cover house-photo" {...displayedImage} alt="" style={{objectPosition:displayedProject.imagePosition}} />
               </span>}
             </span>
 
@@ -224,7 +246,7 @@ export function HeroProjectStage({ items, single = false }: HeroProjectStageProp
                 <span className="gilt-stage-breakout-body">
                   <img
                     className={`gilt-stage-img gilt-stage-img--subject gilt-stage-img--${displayedProject.imageFit}`}
-                    src={displayedProject.image}
+                    {...displayedImage}
                     alt=""
                     width={1600}
                     height={960}
@@ -264,7 +286,7 @@ export function HeroProjectStage({ items, single = false }: HeroProjectStageProp
             {!displayedProject.camera && displayedSlug !== "jufaja-homes" && displayedSlug !== "mrk-removals-adelaide" && <span key={displayedSlug} className="scene-inset">
               {displayedSlug === "247-inventory-system" ? <span className="scene-stock">Demo transfer<br/>Workshop A → Workshop B<br/>4 tyres · received</span> :
               <picture>{displayedSlug === "on-call-trailers" && <source media="(max-width: 600px)" srcSet="/project-scenes/trailer-options.webp" />}
-              <img src={displayedProject.detail?.src ?? displayedProject.image} alt={displayedProject.detail?.alt ?? displayedProject.subjectLabel} style={{objectPosition: displayedProject.focalPosition, transform: displayedProject.detail ? undefined : "scale(1.75)", transformOrigin: displayedProject.focalPosition}}/></picture>}
+              <img {...(displayedProject.detail ? { src: displayedProject.detail.src } : displayedImage)} alt={displayedProject.detail?.alt ?? displayedProject.subjectLabel} style={{objectPosition: displayedProject.focalPosition, transform: displayedProject.detail ? undefined : "scale(1.75)", transformOrigin: displayedProject.focalPosition}}/></picture>}
             </span>}
           </span>
         </div>
