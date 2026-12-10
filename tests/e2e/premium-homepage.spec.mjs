@@ -5,8 +5,8 @@ const selectedSlugs = ["hf-removals-adelaide", "zq-removals", "mrk-removals-adel
 test("homepage presents the studio offer, founder and selected client work", async ({ page }) => {
   await page.goto("/");
   const hero = page.locator(".folio-hero");
-  await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Designed to be remembered.");
-  await expect(hero.getByText("Professional websites from $500 AUD", { exact: true })).toBeVisible();
+  await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Websites, online stores and AI apps.");
+  await expect(hero.getByText("Websites from $500 AUD", { exact: true })).toBeVisible();
   await expect(page.locator("#services").getByText("Starter websites for small businesses, with tailored solutions for custom websites, e-commerce and advanced business systems.", { exact: true })).toBeVisible();
   await expect(hero.getByRole("link", { name: "Start a project" })).toHaveAttribute("href", "#contact");
   await expect(hero.getByRole("link", { name: "Explore our work" })).toHaveAttribute("href", "#work");

@@ -4,14 +4,14 @@ import { readFile } from "node:fs/promises";
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 test("cinematic opening keeps business context and direct enquiry without a 3D loading gate", async () => {
  const home = await read("app/agency-home.tsx");
- assert.match(home, /<HarbourPlate \/>/);
+ assert.match(home, /<HeroProjectStage\b/);
  assert.match(home, /id="hero-heading"/);
- assert.match(home, /request a quote, book a service or buy online/);
- assert.match(home, /Based in Sydney, working Australia-wide\./);
+ assert.match(home, /Websites, online stores and AI apps\./);
+ assert.match(home, /Designed and built in Sydney for Australian businesses\./);
  assert.match(home, /href="#contact"/);
  assert.match(home, /href="#work"/);
  assert.match(home, /<ContactForm/);
- assert.doesNotMatch(home, /<Hero3DExperience|<StackLedger|<LiveTicker|stage-ring/);
+ assert.doesNotMatch(home, /<Hero3DExperience|<HarbourPlate|<StackLedger|<LiveTicker|stage-ring/);
 });
 test("editorial portfolio preserves the full canonical index and real case-study artwork", async () => {
  const portfolio = await read("app/components/PortfolioSection.tsx");

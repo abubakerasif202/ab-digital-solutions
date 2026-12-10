@@ -48,7 +48,7 @@ test("the starter price is $500 AUD and is written in one place", () => {
   }
   assert.ok(read("public/llms.txt").includes(`start from ${STARTER_PRICE}`));
   const hero = read("app/agency-home.tsx");
-  assert.match(hero, />Professional websites from \{STARTER_PRICE\}</);
+  assert.match(hero, />\s*Websites from \{STARTER_PRICE\}</);
   assert.ok(hero.includes("Starter websites for small businesses, with tailored solutions for custom websites, e-commerce and advanced business systems."));
 });
 

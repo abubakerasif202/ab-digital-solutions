@@ -8,11 +8,11 @@ test("Folio homepage keeps the founder chapter separate from the Virtual Studio"
   const home = await source("app/agency-home.tsx");
   for (const chapter of ["folio-hero", 'id="services"', 'id="contact"']) assert.ok(home.includes(chapter));
   assert.ok(home.includes("<PortfolioSection />"));
-  assert.ok(home.includes("<HarbourPlate />"));
+  assert.ok(home.includes("<HeroProjectStage "));
   assert.ok(home.includes("<ProcessSection />"));
   assert.ok(!home.includes("<BrandFilmSection />"));
-  assert.doesNotMatch(home, /<RubyMotion|<CinematicMedia/);
-  assert.ok(home.includes("Based in Sydney, working Australia-wide."));
+  assert.doesNotMatch(home, /<RubyMotion|<CinematicMedia|<HarbourPlate/);
+  assert.ok(home.includes("Designed and built in Sydney for Australian businesses."));
   assert.ok(home.indexOf("<StudioAbout ") > home.indexOf("<ProcessSection />"));
   assert.ok(home.indexOf("<HomeStudioFeature />") < home.indexOf("<StudioAbout "));
   assert.ok(home.indexOf("<PortfolioSection />") < home.indexOf('id="services"'));

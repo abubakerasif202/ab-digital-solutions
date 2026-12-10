@@ -40,20 +40,26 @@ test("all featured work and both studio entries reach their destinations", async
   }
 });
 
-test("the harbour effect is decorative, with a separate accessible ticker control", async ({ page }) => {
+test("the hero project stage supports switching, rapid clicks, reduced motion and a separate accessible ticker control", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const hero = page.locator(".folio-hero");
-  const plate = hero.locator(".harbour-plate");
+  const stage = hero.locator("[data-project-stage]");
   const track = page.locator(".folio-ticker-track");
 
-  // The decorative wall and the duplicate ticker copy add no tab stops and no announcements.
-  await expect(plate.locator(".harbour-optics")).toHaveAttribute("aria-hidden", "true");
-  expect(await plate.locator("a, button, input, [tabindex]").count()).toBe(0);
   await expect(page.locator(".folio-ticker-group").nth(1)).toHaveAttribute("aria-hidden", "true");
-
   await expect(hero.locator("figure")).toHaveCount(1);
   await expect(hero.getByRole("link", { name: "Explore our work" })).toHaveAttribute("href", "#work");
+
+  const chooser = stage.getByRole("combobox", { name: "Choose project" });
+  await expect(chooser).toHaveValue("jufaja-homes");
+  await chooser.focus();
+  await page.keyboard.press("End");
+  await expect(stage.locator("[data-stage-case-link]")).toHaveAttribute("href", "/work/mrk-removals-adelaide");
+  await chooser.selectOption("maple-rentals");
+  await chooser.selectOption("jufaja-homes");
+  await chooser.selectOption("mrk-removals-adelaide");
+  await expect(stage).toHaveAttribute("data-displayed-slug", "mrk-removals-adelaide");
 
   const pause = page.getByRole("button", { name: "Pause ticker" });
   await expect(track).toHaveCSS("animation-play-state", "running");
@@ -63,6 +69,9 @@ test("the harbour effect is decorative, with a separate accessible ticker contro
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(track).toHaveCSS("animation-name", "none");
-  await expect(plate.locator("canvas")).toHaveCount(0);
   await expect(pause).toBeHidden();
+  await chooser.selectOption("maple-rentals");
+  await expect(stage).toHaveAttribute("data-revealing", "false");
+  await expect(stage.locator("[data-stage-project-name]")).toHaveText("Maple Rentals");
+  await expect(stage.locator("[data-stage-case-link]")).toHaveAttribute("href", "/work/maple-rentals");
 });

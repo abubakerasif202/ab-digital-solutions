@@ -21,7 +21,7 @@ test("homepage exposes content directly instead of using an iframe", async () =>
 
   assert.doesNotMatch(page, /<iframe\b/i);
   assert.match(homepage, /id="hero-heading"/);
-  assert.match(homepage, /request a quote, book a service or buy online/);
+  assert.match(homepage, /Designed and built in Sydney for Australian businesses\./);
   assert.match(homepage, /id="contact"/);
   assert.match(plate, /prefers-reduced-motion/);
   assert.match(plate, /<picture>/);
@@ -121,8 +121,8 @@ test("premium motion remains present while mobile rendering is constrained", asy
     read("../app/styles/folio-home.css"),
   ]);
 
-  assert.match(homepage, /<HarbourPlate \/>/);
-  assert.doesNotMatch(homepage, /hero-marquee-track|<Hero3DExperience/);
+  assert.match(homepage, /<HeroProjectStage\b/);
+  assert.doesNotMatch(homepage, /hero-marquee-track|<Hero3DExperience|<HarbourPlate/);
   assert.match(styles, /\.folio-ticker-control\[data-ready="true"\][^{}]*\{\s*animation: folio-marquee/);
   assert.match(styles, /@keyframes folio-marquee[\s\S]*?translateX\(-50%\)/);
   assert.match(experience, /!compact\.matches && !connection\?\.saveData/);
@@ -199,7 +199,7 @@ test("reviewed design issues remain remediated", async () => {
   ]);
 
   assert.doesNotMatch(homepage, /hero-brand-art/);
-  assert.match(homepage, /<HarbourPlate \/>/);
+  assert.match(homepage, /<HeroProjectStage\b/);
   assert.doesNotMatch(homepage, /<LiveTicker/);
   assert.match(showcase, /sliderPreferencePaused \|\| hovered \|\| focused \|\| !isVisible \|\| !isPageVisible/);
   assert.match(showcase, /onMouseEnter=\{\(\) => setHovered\(true\)\}/);
@@ -296,7 +296,7 @@ test("premium interaction layer is wired without heavy dependencies", async () =
 
   assert.match(homepage, /id="hero-heading"/);
   assert.match(homepage, /className="button button-ghost" href="#work"/);
-  assert.match(homepage, /<HarbourPlate \/>/);
+  assert.match(homepage, /<HeroProjectStage\b/);
   assert.doesNotMatch(homepage, /<RubyMotion|data-ruby-depth/);
   assert.doesNotMatch(homepage, /className="ruby-project-cta"[^>]*data-ruby-magnet/);
   assert.doesNotMatch(homepage, /project-ghost-index/);
@@ -477,7 +477,12 @@ test("typography is self-hosted so every platform gets the intended pairing", as
 test("portfolio frames reserve the intrinsic proportions of the authentic screenshots", async () => {
   for (const file of ["PortfolioSection.tsx", "WorkIndexBody.tsx", "../work/[slug]/page.tsx"]) {
     const source = await read(`../app/components/${file}`);
-    assert.match(source, /aspectRatio: projectArtworkRatio\(project\)/);
+    if (file === "WorkIndexBody.tsx") {
+      assert.match(source, /scene\?\.poster \? "5 \/ 3" : projectArtworkRatio\(project\)/);
+      assert.match(source, /width=\{960\} height=\{576\}/);
+    } else {
+      assert.match(source, /aspectRatio: projectArtworkRatio\(project\)/);
+    }
     assert.match(source, /<ProjectArtwork project=\{project\}/);
   }
   const artwork = await read("../app/project-artwork.tsx");

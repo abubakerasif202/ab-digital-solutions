@@ -5,13 +5,18 @@ import test from "node:test";
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 const size = async (path) => (await stat(new URL(`../public/${path}`, import.meta.url))).size;
 
-test("the SSR hero delivers one responsive, high-priority harbour plate", async () => {
-  const [route, home, plate] = await Promise.all([read("app/page.tsx"), read("app/agency-home.tsx"), read("app/components/folio/HarbourPlate.tsx")]);
-  assert.match(home, /<HarbourPlate \/>/);
+test("the SSR hero delivers the primary project preview eagerly and defers secondary assets", async () => {
+  const [route, home, stage] = await Promise.all([
+    read("app/page.tsx"),
+    read("app/agency-home.tsx"),
+    read("app/components/home/HeroProjectStage.tsx"),
+  ]);
+  assert.match(home, /<HeroProjectStage\b/);
   assert.doesNotMatch(route, /HomeHeroPreloads/);
-  assert.match(plate, /<picture>[\s\S]*?<source media="\(max-width: 720px\)" srcSet="\/cinematic\/sydney-plate-harbour-mobile\.webp"/);
-  assert.match(plate, /<img ref=\{poster\} src=\{`\$\{base\}-poster\.webp`\} width=\{1600\} height=\{900\} fetchPriority="high"/);
-  assert.match(plate, /const base = "\/cinematic\/sydney-ruby-v3"/);
-  assert.ok(await size("cinematic/sydney-plate-harbour-mobile.webp") <= 45_000);
-  assert.ok(await size("cinematic/sydney-ruby-v3-poster.webp") <= 115_000);
+  assert.match(stage, /fetchPriority=\{displayedProject\.slug === items\[0\]\.slug \? "high" : "auto"\}/);
+  assert.doesNotMatch(stage, /requestIdleCallback/);
+  assert.match(stage, /prefers-reduced-motion: reduce/);
+  assert.ok(await size("site/ab-digital-premium/assets/ab-portfolio-jufaja-homes.webp") > 0);
+  assert.ok(await size("site/ab-digital-premium/assets/ab-portfolio-maple-rentals.jpg") > 0);
+  assert.ok(await size("site/ab-digital-premium/assets/ab-portfolio-mrk-removals-adelaide.jpg") > 0);
 });

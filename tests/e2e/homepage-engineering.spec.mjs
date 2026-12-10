@@ -13,7 +13,7 @@ for (const [width, height] of [[320, 844], [360, 844], [390, 844], [768, 960], [
     await page.evaluate(() => document.fonts.ready);
     const hero = page.locator(".folio-hero");
     const work = page.locator("#work");
-    await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Designed to be remembered.");
+    await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Websites, online stores and AI apps.");
     await expect(work.locator(".home-work-card")).toHaveCount(7);
     await expect(page.locator("#process ol > li")).toHaveCount(4);
     const initial = await hero.evaluate(element => {
@@ -29,7 +29,7 @@ for (const [width, height] of [[320, 844], [360, 844], [390, 844], [768, 960], [
     });
     expect(initial).toEqual({ width, copyVisible: true, actionsFit: true });
     const shots = process.env.AB_HOME_SCREENSHOTS;
-    await expect.poll(() => hero.locator(".harbour-plate img").evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+    await expect.poll(() => hero.locator(".gilt-stage-img--current").evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
     if (shots) await page.screenshot({ path: join(shots, `after-hero-${width}.png`), animations: "disabled" });
 
     const before = await work.locator(".home-work-image").evaluateAll(images => images.map(img => img.clientHeight));

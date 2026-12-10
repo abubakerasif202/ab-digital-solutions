@@ -1,11 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
-import { ProjectArtwork, projectArtworkRatio } from "../project-artwork";
+import { fillFrame, ProjectArtwork, projectArtworkRatio } from "../project-artwork";
 import { buyerGoals, formatCategory, isSoftwareProject, projectDestinationLabel, projectDisplayDomain, projects, projectsForGoal, sectors, type BuyerGoalId, type Project } from "../project-data";
 import { ArrowIcon } from "../icons";
+
+import { HeroProjectStage } from "./home/HeroProjectStage";
+import { heroProjects } from "./home/project-scenes";
 
 const ALL_SECTORS = "All work";
 
@@ -168,6 +172,8 @@ export function WorkIndexBody() {
 }
 
 function WorkIndexCard({ project, type }: { project: Project; type: BlockType }) {
+  const [open, setOpen] = useState(false);
+  const scene = heroProjects.find(item => item.slug === project.slug);
   const number = String(projects.findIndex((p) => p.slug === project.slug) + 1).padStart(2, "0");
   const cardStyle: CardMotionStyle = { viewTransitionName: `work-card-${project.slug}` };
   const sizes = type === "feature" || type === "system"
@@ -178,19 +184,23 @@ function WorkIndexCard({ project, type }: { project: Project; type: BlockType })
 
   return (
     <article className="gr-wi-card" data-reveal style={cardStyle}>
+      <button className="scene-launch" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Close presentation" : "Reveal project"} · {scene?.subjectLabel}</button>
+      {open && scene && <HeroProjectStage items={[scene]} single />}
       <Link className="gr-wi-link" href={`/work/${project.slug}`} prefetch={false}>
-        <div className="gr-wi-media gr-wi-media--framed">
+        {!open && <div className="gr-wi-media gr-wi-media--framed">
           <div className="gr-browser-bar" aria-hidden="true"><span>{projectDisplayDomain(project)}</span></div>
           <div
             className="gr-wi-image"
-            style={{ aspectRatio: projectArtworkRatio(project), viewTransitionName: `project-${project.slug}` } as CardMotionStyle}
+            style={{ aspectRatio: scene?.poster ? "5 / 3" : projectArtworkRatio(project), viewTransitionName: `project-${project.slug}` } as CardMotionStyle}
           >
-            <ProjectArtwork project={project} sizes={sizes} priority={type === "feature"} />
+            {scene?.poster
+              ? <Image src={scene.poster} alt={`${project.name} — ${scene.subjectLabel}`} width={960} height={576} style={fillFrame} sizes={sizes} preload={type === "feature"} />
+              : <ProjectArtwork project={project} sizes={sizes} priority={type === "feature"} />}
           </div>
           <span className="live-label">
             <i /> {projectDestinationLabel(project)}
           </span>
-        </div>
+        </div>}
         <div className="gr-wi-meta">
           <span className="gr-number gr-wi-number" aria-hidden="true">{number}</span>
           <div className="gr-wi-heading">

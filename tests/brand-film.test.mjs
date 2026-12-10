@@ -26,8 +26,8 @@ test("homepage uses the harbour plate and selected work without a redundant film
     read("../app/site-chrome.tsx"),
     read("../app/site-footer.tsx"),
   ]);
-  assert.doesNotMatch(home, /BrandFilmSection|CinematicMedia/);
-  assert.match(home, /<HarbourPlate \/>/);
+  assert.doesNotMatch(home, /BrandFilmSection|CinematicMedia|<HarbourPlate/);
+  assert.match(home, /<HeroProjectStage\b/);
   assert.match(home, /<PortfolioSection \/>/);
   assert.doesNotMatch(header, /href="#film"/);
   assert.doesNotMatch(footer, /href="#film"/);
