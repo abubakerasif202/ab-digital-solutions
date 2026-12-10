@@ -31,13 +31,15 @@ test("MRK explains how the first screen serves a caller and a written-quote requ
   assert.match(mrk.solution, /in writing/);
 });
 
-test("homepage hero carries the buyer copy, a linked starter price and no monogram overlay", async () => {
-  const home = await source("app/agency-home.tsx");
-  assert.ok(home.includes("We build websites that help customers request a quote, book a service or buy online. Based in Sydney, working Australia-wide."));
-  assert.match(home, /href="\/guides\/website-cost-australia#starter-websites"[^>]*>Professional websites from \{STARTER_PRICE\}</);
-  assert.doesNotMatch(home, /BrandIntro/);
-  assert.ok(home.indexOf("folio-hero-copy") < home.indexOf("<HarbourPlate />"), "copy and actions come before the harbour");
-  assert.match(home, /href=\{`\/work\?goal=\$\{goal\.id\}`\}/);
+test("homepage hero carries the direct Gilt & Ruby presentation, linked starter price and signature project stage", async () => {
+  const [home, portfolio] = await Promise.all([source("app/agency-home.tsx"), source("app/components/PortfolioSection.tsx")]);
+  assert.ok(home.includes("Websites, online stores and AI apps."));
+  assert.ok(home.includes("Designed and built in Sydney for Australian businesses."));
+  assert.match(home, /href="\/guides\/website-cost-australia#starter-websites"[^>]*>\s*Websites from \{STARTER_PRICE\}/);
+  assert.doesNotMatch(home, /BrandIntro|<HarbourPlate/);
+  assert.ok(home.indexOf("gilt-hero-intro") < home.indexOf("<HeroProjectStage"), "intro and actions come before the project stage");
+  assert.match(await source("app/components/home/project-scenes.ts"), /projects\.map\(/);
+  assert.match(portfolio, /href=\{`\/work\?goal=\$\{goal\.id\}`\}/);
 });
 
 test("the starter price anchor exists and states how scope is confirmed", async () => {
@@ -60,22 +62,28 @@ test("the studio entry and mobile menu use the new wording", async () => {
   assert.match(chrome, /aria-label=\{menuOpen \? "Close menu" : "Open menu"\}/);
 });
 
-test("Black Cherry and Champagne: readable pairs, a ruby ticker and a visible featured-card focus ring", async () => {
+test("Gilt & Ruby homepage scope and shared Folio palette maintain WCAG contrast without experimental colours", async () => {
   const { folio } = await import("../app/folio.ts");
   const [globals, home, work, enquiry] = await Promise.all(["app/globals.css", "app/styles/folio-home.css", "app/styles/folio-work.css", "app/styles/folio-enquiry.css"].map(source));
   assert.deepEqual([folio.ink, folio.inkSoft, folio.paper, folio.champagne, folio.ruby], ["#120C10", "#35121F", "#FFF6E9", "#D8B77D", "#A91E46"]);
   for (const [name, hex] of [["ink", folio.ink], ["ink-soft", folio.inkSoft], ["paper", folio.paper], ["champagne", folio.champagne], ["ruby", folio.ruby]]) {
     assert.ok(globals.includes(`--${name}: ${hex};`), `--${name} matches folio.ts`);
   }
+  // Recovered Gilt & Ruby tokens scoped to `.gilt-home`
+  for (const [name, hex] of [["ink", "#070708"], ["ink-soft", "#0F0F12"], ["paper", "#F4F1EA"], ["gold", "#C9A45C"], ["ruby", "#B3122E"], ["ruby-text-paper", "#9B111E"], ["gold-text-paper", "#73501C"]]) {
+    assert.ok(home.includes(`--${name}: ${hex};`), `.gilt-home defines --${name}: ${hex}`);
+  }
   const luminance = (hex) => hex.slice(1).match(/../g).map((part) => {
     const v = parseInt(part, 16) / 255;
     return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
   }).reduce((sum, value, i) => sum + value * [.2126, .7152, .0722][i], 0);
   const ratio = (a, b) => { const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (light + .05) / (dark + .05); };
-  assert.ok(ratio(folio.paper, folio.inkSoft) >= 4.5, "goal card text");
-  assert.ok(ratio(folio.champagne, folio.inkSoft) >= 4.5, "goal card count");
-  assert.ok(ratio(folio.paper, folio.ruby) >= 4.5, "ticker and primary button text");
-  assert.match(home, /\.folio-ticker \{[^}]*color: var\(--paper\);[^}]*background: var\(--ruby\);/);
+  assert.ok(ratio("#F4F1EA", "#070708") >= 4.5, "ivory on obsidian");
+  assert.ok(ratio("#C9A45C", "#070708") >= 4.5, "gold on obsidian");
+  assert.ok(ratio("#FFFFFF", "#B3122E") >= 4.5, "white on ruby primary CTA");
+  assert.ok(ratio("#9B111E", "#F4F1EA") >= 4.5, "ruby text on paper");
+  assert.ok(ratio("#73501C", "#F4F1EA") >= 4.5, "gold text on paper");
+  assert.match(home, /\.folio-ticker \{[^}]*color: var\(--paper\);[^}]*background: var\(--ink-soft\);/);
   assert.match(home, /\.home-work-card:nth-child\(1\) \.home-work-card-link:focus-visible \{ outline-color: var\(--ruby\); \}/);
-  assert.doesNotMatch([globals, home, work, enquiry].join("\n"), /--(saffron|violet|coral|aqua)\b/);
+  assert.doesNotMatch([globals, home, work, enquiry].join("\n"), /--(saffron|violet|coral|aqua|cyan|teal)\b/);
 });

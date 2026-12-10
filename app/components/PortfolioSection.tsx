@@ -2,7 +2,7 @@ import Link from "next/link";
 import { SectionEyebrow } from "./SectionEyebrow";
 import { Reveal } from "./motion/Reveal";
 import { ArrowIcon } from "../icons";
-import { findProject, projects } from "../project-data";
+import { buyerGoals, findProject, projects, projectsForGoal } from "../project-data";
 import { ProjectArtwork, projectArtworkRatio } from "../project-artwork";
 
 const featured: readonly { slug: string; category: string }[] = [
@@ -20,9 +20,31 @@ export function PortfolioSection() {
     <section className="home-work paper folio-section" id="work" aria-labelledby="work-heading" tabIndex={-1}>
       <div className="container">
         <header className="folio-chapter-head">
-          <div className="folio-heading"><SectionEyebrow section="work" /><h2 id="work-heading">Selected <em>work.</em></h2></div>
+          <div className="folio-heading">
+            <SectionEyebrow section="work" />
+            <h2 id="work-heading">Selected <em>work.</em></h2>
+            <p className="content-lead">Outcomes across quote-led websites, booking platforms, e-commerce catalogues and internal business systems.</p>
+          </div>
           <Link className="text-link" href="/work" prefetch={false}>Explore all {projects.length} projects <ArrowIcon /></Link>
         </header>
+
+        <nav className="home-work-goals" aria-label="Browse portfolio by goal">
+          <span className="home-work-goals-label">By goal</span>
+          <ul role="list">
+            {buyerGoals.map((goal) => {
+              const count = projectsForGoal(goal.id).length;
+              return (
+                <li key={goal.id}>
+                  <Link href={`/work?goal=${goal.id}`} prefetch={false}>
+                    <span>{goal.label}</span>
+                    <small>{count}</small>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+
         <ul className="home-work-grid folio-grid" role="list">
           {featured.map(({ slug, category }, index) => {
             const project = findProject(slug);

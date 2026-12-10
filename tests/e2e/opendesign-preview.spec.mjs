@@ -87,7 +87,7 @@ test("production gate: the route is a 404 when VERCEL_ENV=production", async ({ 
 
 test("the live homepage stays separate from the isolated preview", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("#hero-heading")).toHaveText("Designed to be remembered.");
+  await expect(page.locator("#hero-heading")).toHaveText("Websites, online stores and AI apps.");
   await expect(page.locator(".folio-hero")).toBeVisible();
   await expect(page.locator(".odp")).toHaveCount(0);
 });

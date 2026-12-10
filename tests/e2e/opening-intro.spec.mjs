@@ -5,7 +5,7 @@ for (const reducedMotion of ["no-preference", "reduce"]) {
     const context = await browser.newContext({ javaScriptEnabled: false, reducedMotion });
     const page = await context.newPage();
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Designed to be remembered.");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Websites, online stores and AI apps.");
     await expect(page.locator(".folio-hero").getByRole("link", { name: "Start a project" })).toBeVisible();
     await expect(page.locator(".folio-hero").getByRole("link", { name: "Explore our work" })).toBeVisible();
     await expect(page.locator(".nav-wrap--home .brand-monogram-image")).toBeVisible();

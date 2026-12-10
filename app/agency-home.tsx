@@ -6,60 +6,42 @@ import { PortfolioSection } from "./components/PortfolioSection";
 import { ProcessSection } from "./components/ProcessSection";
 import { SectionEyebrow } from "./components/SectionEyebrow";
 import { TickerToggle } from "./components/cinematic/TickerToggle";
-import { HarbourPlate } from "./components/folio/HarbourPlate";
+import { HeroProjectStage } from "./components/home/HeroProjectStage";
 import { PageTransition } from "./components/motion/PageTransition";
 import { EnquirySection } from "./components/studio/EnquirySection";
 import { StudioAbout } from "./components/studio/StudioAbout";
 import { ArrowIcon } from "./icons";
 import { STARTER_PRICE } from "./pricing";
-import { buyerGoals, projectsForGoal } from "./project-data";
+import { heroProjects } from "./components/home/project-scenes";
 import { findService, serviceDisciplines } from "./services/service-data";
 import { SiteHeader } from "./site-chrome";
 import { SiteFooter } from "./site-footer";
 
 const bandWords = ["Websites", "Online stores", "Business systems", "Made in Sydney"] as const;
 
-export default function AgencyHome({ currentYear }: { currentYear: number }) {
+export default function AgencyHome({ currentYear, fontClassName = "" }: { currentYear: number; fontClassName?: string }) {
   return (
-    <>
+    <div className={`gilt-home${fontClassName ? ` ${fontClassName}` : ""}`}>
       <SiteHeader />
       <PageTransition>
         <main id="main-content" className="folio-home">
-          <section className="folio-hero folio-grain" aria-labelledby="hero-heading">
-            <div className="container folio-hero-copy folio-grid folio-arrival">
-              <div className="folio-hero-title">
-                <p className="eyebrow folio-chapter">Independent web studio <span className="hero-location">/ Sydney</span></p>
-                <h1 id="hero-heading">Designed to <em>be remembered.</em></h1>
-              </div>
-              <div className="folio-hero-pitch">
-                <p className="content-lead">We build websites that help customers request a quote, book a service or buy online. Based in Sydney, working Australia-wide.</p>
-                <Link className="folio-hero-offer" href="/guides/website-cost-australia#starter-websites" prefetch={false}>Professional websites from {STARTER_PRICE}<ArrowIcon /></Link>
+          <section className="folio-hero gilt-hero folio-grain" aria-labelledby="hero-heading">
+            <div className="container gilt-hero-grid">
+              <div className="folio-hero-copy gilt-hero-intro folio-arrival">
+                <p className="eyebrow folio-chapter">AB Web Studio <span className="hero-location">/ Sydney</span></p>
+                <h1 id="hero-heading">Websites, online stores and AI apps.</h1>
+                <p className="content-lead">Designed and built in Sydney for Australian businesses.</p>
                 <div className="content-actions folio-hero-actions">
                   <a className="button button-primary" href="#contact" data-magnetic>Start a project <ArrowIcon /></a>
                   <a className="button button-ghost" href="#work">Explore our work <ArrowIcon direction="down-right" /></a>
                 </div>
+                <Link className="folio-hero-offer" href="/guides/website-cost-australia#starter-websites" prefetch={false}>
+                  Websites from {STARTER_PRICE}<ArrowIcon />
+                </Link>
               </div>
-            </div>
-            <figure className="folio-hero-art">
-              <HarbourPlate />
-              <figcaption><span aria-hidden="true">FIG. 01</span> Sydney Harbour, NSW</figcaption>
-            </figure>
-            <div className="container folio-goals">
-              <h2 id="goals-heading" className="sr-only">Find examples by what your website needs to do</h2>
-              <ul role="list" aria-labelledby="goals-heading">
-                {buyerGoals.map((goal) => {
-                  const count = projectsForGoal(goal.id).length;
-                  return (
-                    <li key={goal.id}>
-                      <Link href={`/work?goal=${goal.id}`} prefetch={false}>
-                        <strong>{goal.label}</strong>
-                        <span>{goal.description}</span>
-                        <span className="folio-goal-count"><b>{count}</b> {count === 1 ? "example" : "examples"} <span className="folio-goal-arrow"><ArrowIcon /></span></span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
+              <div className="folio-hero-art gilt-hero-stage">
+                <HeroProjectStage items={heroProjects} />
+              </div>
             </div>
           </section>
 
@@ -125,6 +107,6 @@ export default function AgencyHome({ currentYear }: { currentYear: number }) {
         </main>
       </PageTransition>
       <SiteFooter currentYear={currentYear} home />
-    </>
+    </div>
   );
 }

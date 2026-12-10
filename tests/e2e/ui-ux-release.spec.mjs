@@ -61,9 +61,10 @@ test("editorial accents and primary actions follow the light and dark Folio pale
     await expect(button).toHaveCSS("background-color", "rgb(169, 30, 70)");
   }
   await page.goto("/", { waitUntil: "networkidle" });
-  const signature = page.locator("#hero-heading em");
-  await expect(signature).toHaveCSS("color", "rgb(216, 183, 125)");
-  await expect(signature).toHaveCSS("filter", "none");
+  const heading = page.locator("#hero-heading");
+  await expect(heading).toHaveCSS("font-style", "normal");
+  await expect(heading).toHaveCSS("color", "rgb(244, 241, 234)");
+  await expect(page.locator(".folio-hero-actions .button-primary")).toHaveCSS("background-color", "rgb(179, 18, 46)");
 });
 
 test("mobile service pillars expose keyboard focus and disclosure state", async ({ page }) => {
