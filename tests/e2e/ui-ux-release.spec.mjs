@@ -50,21 +50,22 @@ test("direct contact values remain readable inside their rows at every layout wi
   }
 });
 
-test("editorial accents and primary actions follow the light and dark Folio palettes", async ({ page }) => {
+test("editorial accents and primary actions follow the Teal & Champagne palette", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
+  // Every surface is dark (10 December 2026): accents are champagne, primary actions electric teal.
   for (const route of ["/work", "/services", "/about", "/contact"]) {
     await page.goto(route, { waitUntil: "networkidle" });
     const accent = page.locator("h1 em, h1 .accent-serif").first();
-    const onPaper = route === "/work" || route === "/services";
-    await expect(accent).toHaveCSS("color", onPaper ? "rgb(169, 30, 70)" : "rgb(216, 183, 125)");
+    await expect(accent).toHaveCSS("color", "rgb(216, 183, 125)");
     const button = route === "/work" ? page.locator("footer .button-primary") : page.locator("main .button-primary").first();
-    await expect(button).toHaveCSS("background-color", "rgb(169, 30, 70)");
+    await expect(button).toHaveCSS("background-color", "rgb(43, 211, 198)");
+    await expect(button).toHaveCSS("color", "rgb(3, 32, 30)");
   }
   await page.goto("/", { waitUntil: "networkidle" });
   const heading = page.locator("#hero-heading");
   await expect(heading).toHaveCSS("font-style", "normal");
-  await expect(heading).toHaveCSS("color", "rgb(244, 241, 234)");
-  await expect(page.locator(".folio-hero-actions .button-primary")).toHaveCSS("background-color", "rgb(179, 18, 46)");
+  await expect(heading).toHaveCSS("color", "rgb(234, 242, 239)");
+  await expect(page.locator(".folio-hero-actions .button-primary")).toHaveCSS("background-color", "rgb(43, 211, 198)");
 });
 
 test("mobile service pillars expose keyboard focus and disclosure state", async ({ page }) => {
@@ -114,7 +115,7 @@ for (const width of [390, 1135]) {
       await route.fulfill({ json: { ok: true } });
     });
     await page.goto("/", { waitUntil: "networkidle" });
-    await page.locator(".folio-hero-actions").getByRole("link", { name: "Start a project" }).click();
+    await page.locator(".folio-hero-actions").getByRole("link", { name: "Start your project" }).click();
     const form = page.locator("#contact form");
     await expect(page.getByRole("heading", { name: "Tell us about your project." })).toBeVisible();
     for (const label of ["Website", "Online store", "AI automation & business systems", "SEO & local visibility", "Digital marketing", "Branding & content", "Website care & support", "Not sure yet"]) {

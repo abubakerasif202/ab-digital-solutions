@@ -105,6 +105,17 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
     return () => window.clearTimeout(timer);
   }, []);
 
+  // ?budget= (sent by the homepage scope estimator) preselects a budget only when it is an offered
+  // option, spelled exactly; anything else is ignored and the field stays optional and unselected.
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("budget");
+    if (!requested || !(BUDGET_OPTIONS as readonly string[]).includes(requested)) return;
+    formRef.current?.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[name="budget"]').forEach((field) => {
+      if (field instanceof HTMLSelectElement) field.value = requested;
+      else field.checked = field.value === requested;
+    });
+  }, []);
+
   const serviceError = SERVICES_ERROR;
   const serviceChoices = simplified ? homepageServices : detailedServices;
 

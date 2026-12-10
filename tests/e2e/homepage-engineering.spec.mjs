@@ -13,7 +13,7 @@ for (const [width, height] of [[320, 844], [360, 844], [390, 844], [768, 960], [
     await page.evaluate(() => document.fonts.ready);
     const hero = page.locator(".folio-hero");
     const work = page.locator("#work");
-    await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Websites, online stores and AI apps.");
+    await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Fast, custom websites engineered for Australian leaders.");
     await expect(work.locator(".home-work-card")).toHaveCount(7);
     await expect(page.locator("#process ol > li")).toHaveCount(4);
     const initial = await hero.evaluate(element => {
@@ -50,7 +50,7 @@ for (const [width, height] of [[320, 844], [360, 844], [390, 844], [768, 960], [
 
 test("homepage enquiry keeps inputs after failure and accepts an undecided project without a budget", async ({ page }) => {
   await page.goto("/");
-  await page.locator(".folio-hero").getByRole("link", { name: "Start a project" }).click();
+  await page.locator(".folio-hero").getByRole("link", { name: "Start your project" }).click();
   await expect(page).toHaveURL(/#contact$/);
   const form = page.getByRole("form", { name: "Project enquiry" });
   await expect(form.getByRole("checkbox", { checked: true })).toHaveCount(0);

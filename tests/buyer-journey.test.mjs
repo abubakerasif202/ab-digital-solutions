@@ -31,9 +31,10 @@ test("MRK explains how the first screen serves a caller and a written-quote requ
   assert.match(mrk.solution, /in writing/);
 });
 
-test("homepage hero carries the direct Gilt & Ruby presentation, linked starter price and signature project stage", async () => {
+test("homepage hero carries the engineering-console presentation, linked starter price and signature project stage", async () => {
   const [home, portfolio] = await Promise.all([source("app/agency-home.tsx"), source("app/components/PortfolioSection.tsx")]);
-  assert.ok(home.includes("Websites, online stores and AI apps."));
+  // Headline from the owner's reference video (10 December 2026).
+  assert.ok(home.includes("Fast, custom websites engineered for Australian leaders."));
   assert.ok(home.includes("Designed and built in Sydney for Australian businesses."));
   assert.match(home, /href="\/guides\/website-cost-australia#starter-websites"[^>]*>\s*Websites from \{STARTER_PRICE\}/);
   assert.doesNotMatch(home, /BrandIntro|<HarbourPlate/);
@@ -62,15 +63,16 @@ test("the studio entry and mobile menu use the new wording", async () => {
   assert.match(chrome, /aria-label=\{menuOpen \? "Close menu" : "Open menu"\}/);
 });
 
-test("Gilt & Ruby homepage scope and shared Folio palette maintain WCAG contrast without experimental colours", async () => {
+test("Teal & Champagne homepage scope and shared palette maintain WCAG contrast", async () => {
   const { folio } = await import("../app/folio.ts");
   const [globals, home, work, enquiry] = await Promise.all(["app/globals.css", "app/styles/folio-home.css", "app/styles/folio-work.css", "app/styles/folio-enquiry.css"].map(source));
-  assert.deepEqual([folio.ink, folio.inkSoft, folio.paper, folio.champagne, folio.ruby], ["#120C10", "#35121F", "#FFF6E9", "#D8B77D", "#A91E46"]);
-  for (const [name, hex] of [["ink", folio.ink], ["ink-soft", folio.inkSoft], ["paper", folio.paper], ["champagne", folio.champagne], ["ruby", folio.ruby]]) {
+  // Owner choice, 10 December 2026. app/folio.ts mirrors the CSS tokens for metadata and social images.
+  assert.deepEqual([folio.ink, folio.inkSoft, folio.paper, folio.champagne, folio.teal], ["#061416", "#0C2226", "#EAF2EF", "#D8B77D", "#2BD3C6"]);
+  for (const [name, hex] of [["ink", folio.ink], ["ink-soft", folio.inkSoft], ["paper", folio.paper], ["champagne", folio.champagne], ["teal", folio.teal], ["on-teal", folio.onTeal], ["teal-text-paper", folio.tealTextPaper]]) {
     assert.ok(globals.includes(`--${name}: ${hex};`), `--${name} matches folio.ts`);
   }
-  // Recovered Gilt & Ruby tokens scoped to `.gilt-home`
-  for (const [name, hex] of [["ink", "#070708"], ["ink-soft", "#0F0F12"], ["paper", "#F4F1EA"], ["gold", "#C9A45C"], ["ruby", "#B3122E"], ["ruby-text-paper", "#9B111E"], ["gold-text-paper", "#73501C"]]) {
+  // The homepage scope runs a deeper ground with the same accents.
+  for (const [name, hex] of [["ink", "#040E10"], ["ink-soft", "#0A1D21"], ["paper", "#EAF2EF"], ["gold", "#C9A45C"], ["teal", "#2BD3C6"], ["teal-text-paper", "#0A6963"], ["gold-text-paper", "#6B4B16"]]) {
     assert.ok(home.includes(`--${name}: ${hex};`), `.gilt-home defines --${name}: ${hex}`);
   }
   const luminance = (hex) => hex.slice(1).match(/../g).map((part) => {
@@ -78,12 +80,15 @@ test("Gilt & Ruby homepage scope and shared Folio palette maintain WCAG contrast
     return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
   }).reduce((sum, value, i) => sum + value * [.2126, .7152, .0722][i], 0);
   const ratio = (a, b) => { const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (light + .05) / (dark + .05); };
-  assert.ok(ratio("#F4F1EA", "#070708") >= 4.5, "ivory on obsidian");
-  assert.ok(ratio("#C9A45C", "#070708") >= 4.5, "gold on obsidian");
-  assert.ok(ratio("#FFFFFF", "#B3122E") >= 4.5, "white on ruby primary CTA");
-  assert.ok(ratio("#9B111E", "#F4F1EA") >= 4.5, "ruby text on paper");
-  assert.ok(ratio("#73501C", "#F4F1EA") >= 4.5, "gold text on paper");
+  assert.ok(ratio("#EAF2EF", "#040E10") >= 4.5, "paper on homepage ink");
+  assert.ok(ratio("#A8BEBA", "#0A1D21") >= 4.5, "muted text on homepage panels");
+  assert.ok(ratio("#C9A45C", "#040E10") >= 4.5, "gold on homepage ink");
+  assert.ok(ratio("#03201E", "#2BD3C6") >= 4.5, "dark text on the teal primary CTA");
+  assert.ok(ratio("#03201E", "#5FE2D7") >= 4.5, "dark text on the teal hover state");
+  assert.ok(ratio("#0A6963", "#EAF2EF") >= 4.5, "deep teal text on paper");
+  assert.ok(ratio("#EAF2EF", "#0A6963") >= 4.5, "paper text on the deep teal paper CTA");
+  assert.ok(ratio("#6B4B16", "#EAF2EF") >= 4.5, "gold text on paper");
   assert.match(home, /\.folio-ticker \{[^}]*color: var\(--paper\);[^}]*background: var\(--ink-soft\);/);
-  assert.match(home, /\.home-work-card:nth-child\(1\) \.home-work-card-link:focus-visible \{ outline-color: var\(--ruby\); \}/);
-  assert.doesNotMatch([globals, home, work, enquiry].join("\n"), /--(saffron|violet|coral|aqua|cyan|teal)\b/);
+  assert.match(home, /\.home-work-card:nth-child\(1\) \.home-work-card-link:focus-visible \{ outline-color: var\(--teal\); \}/);
+  assert.doesNotMatch([globals, home, work, enquiry].join("\n"), /--(ruby|saffron|violet|coral)\b/, "retired accent tokens stay out of the live stylesheets");
 });

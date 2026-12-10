@@ -34,6 +34,8 @@ export interface HeroStageProject {
   subjectLabel: string;
   sector: string;
   displayUrl: string;
+  /** True when the client's site is live; hosted showcases and offline projects say so instead. */
+  live: boolean;
   image: string;
   alt: string;
   imageFit: "contain" | "cover";
@@ -55,6 +57,40 @@ interface HeroProjectStageProps {
 }
 
 const REVEAL_MS = 860;
+
+// Seeded so the server and client draw the same bolts for a project.
+function seeded(seed: number) {
+  let value = seed;
+  return () => {
+    value = (value * 1664525 + 1013904223) % 4294967296;
+    return value / 4294967296;
+  };
+}
+
+/**
+ * Jagged teal discharge that leaves the lifted subject and runs out across the backdrop map.
+ * Coordinates share the 1600×960 stage canvas; bolts reach well past it, so the layer overflows.
+ */
+function boltPaths(slug: string, origin: string) {
+  const [ox, oy] = origin.split(" ").map((part) => Number.parseFloat(part) || 50);
+  const random = seeded([...slug].reduce((sum, char) => sum + char.charCodeAt(0), 0));
+  const startX = (ox / 100) * 1600;
+  const startY = (oy / 100) * 960;
+  return [-78, -46, -14, 18, 52].map((angle, index) => {
+    const radians = ((angle + (random() - 0.5) * 16) * Math.PI) / 180;
+    const length = 760 + random() * 520;
+    const steps = 9;
+    let d = `M ${startX.toFixed(0)} ${startY.toFixed(0)}`;
+    for (let step = 1; step <= steps; step += 1) {
+      const along = (length * step) / steps;
+      const jitter = (random() - 0.5) * 110 * (step < steps ? 1 : 0.2);
+      const x = startX + Math.cos(radians) * along - Math.sin(radians) * jitter;
+      const y = startY + Math.sin(radians) * along + Math.cos(radians) * jitter;
+      d += ` L ${x.toFixed(0)} ${y.toFixed(0)}`;
+    }
+    return { d, delay: index * 70 };
+  });
+}
 
 export function HeroProjectStage({ items, single = false }: HeroProjectStageProps & { single?: boolean }) {
   const [playing, setPlaying] = useState(!single);
@@ -216,9 +252,12 @@ export function HeroProjectStage({ items, single = false }: HeroProjectStageProp
         <div className="gilt-stage-shell">
           <span className="gilt-stage-chrome" aria-hidden="true">
             <span className="gilt-stage-index">
-              {String(selectedIndex + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
+              Featured live build <span className="gilt-stage-count">{"// "}{String(selectedIndex + 1).padStart(2, "0")} of {String(items.length).padStart(2, "0")}</span>
             </span>
-            <span className="gilt-stage-domain">{selectedProject.displayUrl}</span>
+            <span className="gilt-stage-status" data-live={selectedProject.live || undefined}>
+              <span className="gilt-stage-status-dot" />{selectedProject.live ? "Live" : "Showcase"}
+              <span className="gilt-stage-domain">{selectedProject.displayUrl}</span>
+            </span>
           </span>
 
           <span className="gilt-stage-media">
@@ -241,7 +280,7 @@ export function HeroProjectStage({ items, single = false }: HeroProjectStageProp
             </span>
 
             {/* Pixel-aligned breakout layer: lifts the subject past the frame border with one original-gold edge trace, then settles cleanly into the live preview. */}
-            {showBreakout && displayedSlug === "jufaja-homes" && (
+            {showBreakout && displayedProject.edgeLength > 0 && (
               <span key={`breakout-${displayedProject.slug}`} className="gilt-stage-breakout" aria-hidden="true">
                 <span className="gilt-stage-breakout-body">
                   <img
@@ -255,16 +294,16 @@ export function HeroProjectStage({ items, single = false }: HeroProjectStageProp
                   <svg className="gilt-stage-trace" viewBox="0 0 1600 960" preserveAspectRatio="none">
                     <defs>
                       <linearGradient id={traceGradId} x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stopColor="#C9A45C" stopOpacity="0.15" />
-                        <stop offset="30%" stopColor="#C9A45C" stopOpacity="0.95" />
-                        <stop offset="65%" stopColor="#DEC285" stopOpacity="1" />
-                        <stop offset="100%" stopColor="#C9A45C" stopOpacity="0.25" />
+                        <stop offset="0%" stopColor="#2BD3C6" stopOpacity="0.15" />
+                        <stop offset="30%" stopColor="#2BD3C6" stopOpacity="0.95" />
+                        <stop offset="65%" stopColor="#B9FFF8" stopOpacity="1" />
+                        <stop offset="100%" stopColor="#2BD3C6" stopOpacity="0.25" />
                       </linearGradient>
                     </defs>
                     <path
                       className="gilt-stage-trace-glow"
                       d={displayedProject.edgePath}
-                      stroke="#C9A45C"
+                      stroke="#2BD3C6"
                       strokeWidth="6.5"
                       fill="none"
                       strokeLinecap="round"
@@ -282,6 +321,16 @@ export function HeroProjectStage({ items, single = false }: HeroProjectStageProp
                   </svg>
                 </span>
               </span>
+            )}
+            {showBreakout && displayedProject.edgeLength > 0 && (
+              <svg key={`bolts-${displayedProject.slug}`} className="gilt-stage-bolts" viewBox="0 0 1600 960" aria-hidden="true" focusable="false">
+                {boltPaths(displayedProject.slug, displayedProject.breakoutOrigin).map((bolt) => (
+                  <g key={bolt.d} style={{ "--bolt-delay": `${bolt.delay}ms` } as CSSProperties}>
+                    <path className="gilt-stage-bolt-glow" d={bolt.d} pathLength={100} />
+                    <path className="gilt-stage-bolt" d={bolt.d} pathLength={100} />
+                  </g>
+                ))}
+              </svg>
             )}
             {!displayedProject.camera && displayedSlug !== "jufaja-homes" && displayedSlug !== "mrk-removals-adelaide" && <span key={displayedSlug} className="scene-inset">
               {displayedSlug === "247-inventory-system" ? <span className="scene-stock">Demo transfer<br/>Workshop A → Workshop B<br/>4 tyres · received</span> :

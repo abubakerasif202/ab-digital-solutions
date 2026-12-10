@@ -6,18 +6,23 @@ import { PortfolioSection } from "./components/PortfolioSection";
 import { ProcessSection } from "./components/ProcessSection";
 import { SectionEyebrow } from "./components/SectionEyebrow";
 import { TickerToggle } from "./components/cinematic/TickerToggle";
+import { BuildLog } from "./components/home/BuildLog";
+import { HeroCurrents } from "./components/home/HeroCurrents";
 import { HeroProjectStage } from "./components/home/HeroProjectStage";
+import { ScopeEstimator } from "./components/home/ScopeEstimator";
 import { PageTransition } from "./components/motion/PageTransition";
 import { EnquirySection } from "./components/studio/EnquirySection";
 import { StudioAbout } from "./components/studio/StudioAbout";
 import { ArrowIcon } from "./icons";
 import { STARTER_PRICE } from "./pricing";
+import { projects } from "./project-data";
 import { heroProjects } from "./components/home/project-scenes";
 import { findService, serviceDisciplines } from "./services/service-data";
 import { SiteHeader } from "./site-chrome";
 import { SiteFooter } from "./site-footer";
 
-const bandWords = ["Websites", "Online stores", "Business systems", "Made in Sydney"] as const;
+// The ticker names real clients from the portfolio registry, in registry order.
+const clientNames = projects.map((project) => project.name);
 
 export default function AgencyHome({ currentYear, fontClassName = "" }: { currentYear: number; fontClassName?: string }) {
   return (
@@ -25,27 +30,36 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
       <SiteHeader />
       <PageTransition>
         <main id="main-content" className="folio-home">
-          <section className="folio-hero gilt-hero folio-grain" aria-labelledby="hero-heading">
-            <div className="container gilt-hero-grid">
-              <div className="folio-hero-copy gilt-hero-intro folio-arrival">
-                <p className="eyebrow folio-chapter">AB Web Studio <span className="hero-location">/ Sydney</span></p>
-                <h1 id="hero-heading">Websites, online stores and AI apps.</h1>
-                <p className="content-lead">Designed and built in Sydney for Australian businesses.</p>
+          <section className="folio-hero gilt-hero hero-console folio-grain" aria-labelledby="hero-heading">
+            <div className="hero-console-backdrop" aria-hidden="true">
+              <span className="hero-console-grid-lines" />
+              {/* eslint-disable-next-line @next/next/no-img-element -- a decorative static SVG; the optimiser cannot improve it. */}
+              <img className="hero-console-map" src="/hero/sydney-waterways.svg" alt="" width={700} height={799} decoding="async" />
+              <HeroCurrents />
+            </div>
+            <div className="container gilt-hero-grid hero-console-layout">
+              <div className="folio-hero-copy gilt-hero-intro hero-console-copy folio-arrival">
+                <p className="hero-console-chip">Sydney digital studio <span aria-hidden="true">·</span> Next.js <span aria-hidden="true">·</span> WebGL <span aria-hidden="true">·</span> AI systems</p>
+                <h1 id="hero-heading">Fast, custom websites engineered for Australian leaders.</h1>
+                <p className="content-lead">Bespoke websites, online stores and AI-powered business systems. Designed and built in Sydney for Australian businesses.</p>
                 <div className="content-actions folio-hero-actions">
-                  <a className="button button-primary" href="#contact" data-magnetic>Start a project <ArrowIcon /></a>
-                  <a className="button button-ghost" href="#work">Explore our work <ArrowIcon direction="down-right" /></a>
+                  <a className="button button-primary" href="#contact" data-magnetic>Start your project <ArrowIcon /></a>
+                  <a className="button button-ghost" href="#work">Explore case studies <ArrowIcon direction="down-right" /></a>
                 </div>
                 <Link className="folio-hero-offer" href="/guides/website-cost-australia#starter-websites" prefetch={false}>
                   Websites from {STARTER_PRICE}<ArrowIcon />
                 </Link>
+                <BuildLog />
               </div>
-              <div className="folio-hero-art gilt-hero-stage">
+              <div className="folio-hero-art gilt-hero-stage hero-console-stage">
                 <HeroProjectStage items={heroProjects} />
+                <ScopeEstimator />
               </div>
             </div>
+            <p className="hero-console-credit">Map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">OpenStreetMap contributors</a></p>
           </section>
 
-          <section className="folio-ticker" aria-label="Studio capabilities">
+          <section className="folio-ticker folio-ticker--clients" aria-label="Recent clients">
             <noscript><style>{`
               .folio-ticker-inner { display: block; padding-block: 10px; }
               .folio-ticker-control, .folio-ticker-group[aria-hidden="true"] { display: none; }
@@ -55,12 +69,14 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
               .folio-ticker-group li { padding-inline: 10px; }
             `}</style></noscript>
             <div className="container folio-ticker-inner">
+              {/* The label precedes the control: the marquee starts from `.folio-ticker-control + .folio-ticker-window`. */}
+              <p className="folio-ticker-label">Recent clients</p>
               <TickerToggle className="folio-ticker-control" />
               <div className="folio-ticker-window">
                 <div id="services-ticker-track" className="folio-ticker-track">
                   {[0, 1].map(copy => (
                     <ul className="folio-ticker-group" role="list" key={copy} aria-hidden={copy === 1 || undefined}>
-                      {bandWords.map(word => <li key={word}>{word}</li>)}
+                      {clientNames.map(name => <li key={name}>{name}</li>)}
                     </ul>
                   ))}
                 </div>

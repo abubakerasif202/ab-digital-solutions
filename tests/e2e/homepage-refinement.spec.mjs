@@ -5,7 +5,7 @@ test("hero work anchor focuses Selected work below the sticky header", async ({ 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const work = page.locator("#work");
-  const action = page.getByRole("link", { name: "Explore our work" });
+  const action = page.getByRole("link", { name: "Explore case studies" });
   await expect(action).toBeInViewport({ ratio: 1 });
   await action.focus();
   await action.press("Enter");
@@ -49,7 +49,7 @@ test("the hero project stage supports switching, rapid clicks, reduced motion an
 
   await expect(page.locator(".folio-ticker-group").nth(1)).toHaveAttribute("aria-hidden", "true");
   await expect(hero.locator("figure")).toHaveCount(1);
-  await expect(hero.getByRole("link", { name: "Explore our work" })).toHaveAttribute("href", "#work");
+  await expect(hero.getByRole("link", { name: "Explore case studies" })).toHaveAttribute("href", "#work");
 
   const chooser = stage.getByRole("combobox", { name: "Choose project" });
   await expect(chooser).toHaveValue("jufaja-homes");

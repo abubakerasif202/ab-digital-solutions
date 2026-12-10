@@ -335,12 +335,13 @@ test("Folio foregrounds and filled controls use contrast-safe token pairs", asyn
     const v = parseInt(part, 16) / 255;
     return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
   }).reduce((sum, value, i) => sum + value * [.2126, .7152, .0722][i], 0);
-  for (const [foreground, background] of [[folio.paper, folio.ink], [folio.inkMuted, folio.inkSoft], [folio.champagne, folio.ink], [folio.ruby, folio.paper], [folio.paper, folio.ruby]]) {
+  for (const [foreground, background] of [[folio.paper, folio.ink], [folio.inkMuted, folio.inkSoft], [folio.champagne, folio.ink], [folio.onTeal, folio.teal], [folio.tealTextPaper, folio.paper], [folio.paper, folio.tealTextPaper]]) {
     const [light, dark] = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
     assert.ok((light + .05) / (dark + .05) >= 4.5, `${foreground} on ${background}`);
   }
-  // Ruby fills carry ivory text on both dark and light surfaces.
-  assert.equal(styles.match(/--solid: var\(--ruby\);\s*--on-solid: var\(--paper\);/g)?.length, 2);
+  // Every surface is dark, so actions fill with electric teal and carry dark text on both grounds.
+  assert.match(styles, /:root \{[\s\S]*?--solid: var\(--teal\);\s*--on-solid: var\(--on-teal\);/);
+  assert.match(styles, /\.paper \{[\s\S]*?--solid: var\(--teal\);\s*--on-solid: var\(--on-teal\);/);
   assert.match(styles, /\.button-primary,[^{]+\{[^}]*background: var\(--solid\);\s*color: var\(--on-solid\);/);
   assert.match(styles, /\.mobile-project-cta\s*\{\s*display: none/);
 });
@@ -465,8 +466,8 @@ test("typography is self-hosted so every platform gets the intended pairing", as
   ]);
   assert.match(layout, /from "next\/font\/local"/);
   assert.match(layout, /variable: "--font-sans"/);
-  assert.match(layout, /variable: "--font-display"/);
-  assert.match(layout, /<html[^>]*className=\{`\$\{sansFont\.variable\} \$\{displayFont\.variable\}`\}/);
+  assert.match(layout, /<html[^>]*className=\{sansFont\.variable\}/);
+  assert.match(styles, /--font-display: var\(--font-sans\);/);
   assert.match(styles, /body \{ font: [^;]*var\(--font-sans\)/);
   assert.match(styles, /h1, h2, h3, [^}]*var\(--font-display\)/);
   assert.match(styles, /--font-mono: ui-monospace/);
@@ -554,12 +555,12 @@ test("anchor jumps re-align once offscreen sections have rendered", async () => 
   assert.match(settle, /passes >= 2/);
 });
 
-test("the main typography only loads a variable sans and two regular-weight serif faces", async () => {
-  const layout = await read("../app/layout.tsx");
+test("the main typography loads only one variable sans for body and display", async () => {
+  const [layout, home] = await Promise.all([read("../app/layout.tsx"), read("../app/page.tsx")]);
   assert.match(layout, /schibsted-grotesk\.woff2",\s*weight: "400 700"/);
-  assert.match(layout, /instrument-serif\.woff2", weight: "400", style: "normal"/);
-  assert.match(layout, /instrument-serif-italic\.woff2", weight: "400", style: "italic"/);
-  assert.equal(layout.match(/localFont\(/g)?.length, 2);
+  assert.equal(layout.match(/localFont\(/g)?.length, 1);
+  // The homepage adds only its deferred monospace face for code details; no serif display face.
+  assert.doesNotMatch(home, /bodoni/i);
 });
 
 test("icons come from one tree-shaken library through named imports", async () => {
@@ -591,7 +592,8 @@ test("the studio interface inherits the shared Folio type, palette and focus sty
     read("../app/globals.css"),
   ]);
 
-  assert.match(layout, /variable: "--font-display"/);
+  assert.match(layout, /variable: "--font-sans"/);
+  assert.match(layer, /--font-display: var\(--font-sans\);/);
   assert.match(studio, /\.entry h1 \{[^}]*var\(--font-display\)/);
   assert.match(studio, /\.control[s] \{[^}]*var\(--ink-soft\)/);
   assert.match(studio, /\.stage :focus-visible,[\s\S]*?outline: 2px solid var\(--paper\)/);

@@ -1,34 +1,35 @@
-/* Gilt & Ruby homepage scope --------------------------------------------------
-   Recovered from the original rendered Gilt & Ruby system (commit d5b0750:
-   app/styles/ruby-palette.css, app/globals.css, app/styles/studio-system.css).
-   Scoped to `.gilt-home` so `/studio` and other routes keep their own styles. */
+/* Homepage scope ---------------------------------------------------------------
+   "Teal & Champagne" (owner choice, 10 December 2026). The homepage keeps its own
+   scope so it can run a slightly deeper ground than inner pages; every value here
+   mirrors a token in app/globals.css. */
 
 html:has(.gilt-home) {
-  background: #070708;
+  background: #040E10;
 }
 
 .gilt-home {
-  --ink: #070708;
-  --ink-soft: #0F0F12;
-  --panel: #151519;
-  --paper: #F4F1EA;
-  --paper-deep: #EDE8DE;
-  --ink-muted: #C9C8C5;
-  --ivory-muted: #A7A29A;
-  --paper-muted: #524E48;
+  --ink: #040E10;
+  --ink-soft: #0A1D21;
+  --panel: #10272B;
+  --paper: #EAF2EF;
+  --paper-deep: #DAE6E2;
+  --ink-muted: #A8BEBA;
+  --ivory-muted: #8FA7A3;
+  --paper-muted: #3D524F;
   --champagne: #C9A45C;
   --gold: #C9A45C;
   --gold-bright: #EFE0B8;
-  --gold-text-paper: #73501C;
-  --ruby: #B3122E;
-  --ruby-hover: #C8173A;
-  --ruby-deep: #7A0C1F;
-  --ruby-on: #FFFFFF;
-  --ruby-text-paper: #9B111E;
-  --rule-dark: rgba(244, 241, 234, 0.14);
-  --rule-light: rgba(7, 7, 8, 0.14);
-  --control-dark: rgba(244, 241, 234, 0.34);
-  --control-light: rgba(7, 7, 8, 0.30);
+  --gold-text-paper: #6B4B16;
+  --teal: #2BD3C6;
+  --teal-hover: #5FE2D7;
+  --teal-deep: #1BAEA2;
+  --on-teal: #03201E;
+  --teal-text-dark: #4FDDD2;
+  --teal-text-paper: #0A6963;
+  --rule-dark: rgba(234, 242, 239, 0.12);
+  --rule-light: rgba(4, 14, 16, 0.14);
+  --control-dark: rgba(234, 242, 239, 0.34);
+  --control-light: rgba(4, 14, 16, 0.30);
   --ground: var(--ink);
   --surface: var(--ink-soft);
   --text: var(--paper);
@@ -36,26 +37,25 @@ html:has(.gilt-home) {
   --accent: var(--gold);
   --rule: var(--rule-dark);
   --control: var(--control-dark);
-  --solid: var(--ruby);
-  --on-solid: var(--ruby-on);
-  --hover-solid: var(--ruby-hover);
-  --font-display: var(--font-bodoni), Georgia, serif;
+  --solid: var(--teal);
+  --on-solid: var(--on-teal);
+  --hover-solid: var(--teal-hover);
   --font-mono: var(--font-ibm-mono), ui-monospace, "SFMono-Regular", Consolas, monospace;
   color: var(--text);
   background: var(--ground);
 }
 
 .gilt-home .paper {
-  --ground: var(--paper);
-  --surface: var(--paper-deep);
-  --text: var(--ink);
-  --muted: var(--paper-muted);
-  --accent: var(--ruby-text-paper);
-  --rule: var(--rule-light);
-  --control: var(--control-light);
-  --solid: var(--ruby);
-  --on-solid: var(--ruby-on);
-  --hover-solid: var(--ruby-hover);
+  --ground: var(--ink-soft);
+  --surface: var(--panel);
+  --text: var(--paper);
+  --muted: var(--ink-muted);
+  --accent: var(--gold);
+  --rule: var(--rule-dark);
+  --control: var(--control-dark);
+  --solid: var(--teal);
+  --on-solid: var(--on-teal);
+  --hover-solid: var(--teal-hover);
   color: var(--text);
   background: var(--ground);
 }
@@ -74,15 +74,15 @@ html:has(.gilt-home) {
 }
 
 .gilt-home .nav-wrap--home .header-project-cta {
-  border-color: var(--ruby);
-  background: var(--ruby);
-  color: var(--ruby-on);
+  border-color: var(--teal);
+  background: var(--teal);
+  color: var(--on-teal);
 }
 
 .gilt-home .nav-wrap--home .header-project-cta:is(:hover, :focus-visible) {
-  border-color: var(--ruby-hover);
-  background: var(--ruby-hover);
-  color: var(--ruby-on);
+  border-color: var(--teal-hover);
+  background: var(--teal-hover);
+  color: var(--on-teal);
 }
 
 .gilt-home .site-nav a.is-active::after {
@@ -158,15 +158,15 @@ html:has(.gilt-home) {
   padding-inline: 22px;
   font-size: 0.92rem;
   font-weight: 600;
-  border-color: var(--ruby);
-  background: var(--ruby);
-  color: var(--ruby-on);
+  border-color: var(--teal);
+  background: var(--teal);
+  color: var(--on-teal);
 }
 
 .folio-hero-actions .button-primary:is(:hover, :focus-visible) {
-  border-color: var(--ruby-hover);
-  background: var(--ruby-hover);
-  color: var(--ruby-on);
+  border-color: var(--teal-hover);
+  background: var(--teal-hover);
+  color: var(--on-teal);
 }
 
 .folio-hero-actions .button-primary:focus-visible {
@@ -247,9 +247,9 @@ html:has(.gilt-home) {
 }
 
 .gilt-stage-tab.is-selected {
-  border-color: var(--ruby);
-  background: var(--ruby);
-  color: var(--ruby-on);
+  border-color: var(--teal);
+  background: var(--teal);
+  color: var(--on-teal);
   box-shadow: 0 10px 24px rgba(179, 18, 46, 0.34);
 }
 
@@ -261,9 +261,9 @@ html:has(.gilt-home) {
   }
 
   .gilt-stage-tab.is-selected:hover {
-    border-color: var(--ruby-hover);
-    background: var(--ruby-hover);
-    color: var(--ruby-on);
+    border-color: var(--teal-hover);
+    background: var(--teal-hover);
+    color: var(--on-teal);
   }
 }
 
@@ -276,7 +276,7 @@ html:has(.gilt-home) {
 }
 
 .gilt-stage-tab.is-selected .gilt-stage-tab-index {
-  color: var(--ruby-on);
+  color: var(--on-teal);
 }
 
 .gilt-stage-tab-copy {
@@ -358,12 +358,12 @@ html:has(.gilt-home) {
   gap: clamp(14px, 1.8vw, 24px);
   padding-inline: clamp(10px, 1.8vw, 28px);
   white-space: nowrap;
-  font: 400 clamp(1.05rem, 1.6vw, 1.45rem)/1.25 var(--font-display), Georgia, serif;
+  font: 600 clamp(0.9rem, 1.38vw, 1.25rem)/1.25 var(--font-display), Arial, sans-serif;
   color: var(--paper);
 }
 
 .folio-ticker-group li:nth-child(even) {
-  font-style: italic;
+  font-style: normal;
   color: var(--gold);
 }
 
@@ -372,7 +372,7 @@ html:has(.gilt-home) {
   width: 6px;
   height: 6px;
   transform: rotate(45deg);
-  background: var(--ruby);
+  background: var(--teal);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -411,7 +411,7 @@ html:has(.gilt-home) {
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.14em;
-  color: var(--gold-text-paper);
+  color: var(--accent);
 }
 
 .home-work-goals ul {
@@ -428,9 +428,9 @@ html:has(.gilt-home) {
   gap: 7px;
   font-size: 0.88rem;
   font-weight: 600;
-  color: var(--ink);
+  color: var(--text);
   text-decoration: underline;
-  text-decoration-color: rgba(7, 7, 8, 0.25);
+  text-decoration-color: rgba(234, 242, 239, 0.28);
   text-underline-offset: 5px;
   transition: color 200ms, text-decoration-color 200ms;
 }
@@ -438,13 +438,13 @@ html:has(.gilt-home) {
 .home-work-goals a small {
   font-family: var(--font-mono);
   font-size: var(--fs-label);
-  color: var(--ruby-text-paper);
+  color: var(--teal-text-dark);
   font-variant-numeric: tabular-nums;
 }
 
 .home-work-goals a:is(:hover, :focus-visible) {
-  color: var(--ruby-text-paper);
-  text-decoration-color: var(--ruby-text-paper);
+  color: var(--teal-text-dark);
+  text-decoration-color: var(--teal-text-dark);
 }
 
 .home-work-grid {
@@ -472,11 +472,11 @@ html:has(.gilt-home) {
   --rule: var(--rule-dark);
 }
 
-.home-work-card:nth-child(1) .home-work-card-link:focus-visible { outline-color: var(--ruby); }
+.home-work-card:nth-child(1) .home-work-card-link:focus-visible { outline-color: var(--teal); }
 .home-work-card:nth-child(1) .home-work-caption { border: 0; padding: 0; }
 .home-work-card:nth-child(1) h3 { font-size: clamp(2.1rem, 3.4vw, 3.6rem); }
 .home-work-card-link { display: block; }
-.home-work-image { position: relative; isolation: isolate; overflow: hidden; border: 1px solid var(--rule); background: var(--paper-deep); }
+.home-work-image { position: relative; isolation: isolate; overflow: hidden; border: 1px solid var(--rule); background: var(--panel); }
 .home-work-image img { display: block; object-fit: cover; object-position: top center; transition: scale 740ms var(--ease-lux); }
 .folio-work-open { position: absolute; right: 16px; bottom: 16px; display: grid; place-items: center; width: 46px; height: 46px; color: var(--paper); background: var(--ink); border: 1px solid rgba(201, 164, 92, 0.45); visibility: hidden; opacity: 0; translate: 0 6px; transition: opacity .35s, translate .35s var(--ease-lux), visibility .35s; }
 .home-work-caption { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px 20px; border-bottom: 1px solid var(--rule); padding: 19px 0 16px; }
@@ -518,7 +518,7 @@ html:has(.gilt-home) {
 .folio-process .folio-heading { max-width: 48rem; }
 .folio-disciplines { border-top: 1px solid var(--rule); }
 .folio-disciplines > li { border-bottom: 1px solid var(--rule); }
-.folio-disciplines summary { display: grid; grid-template-columns: 32px minmax(0, 1fr) 24px; align-items: center; gap: 8px 14px; padding-block: clamp(15px, 2.2vw, 27px); font: 400 clamp(1.75rem, 3vw, 3.1rem)/1.06 var(--font-display), Georgia, serif; }
+.folio-disciplines summary { display: grid; grid-template-columns: 32px minmax(0, 1fr) 24px; align-items: center; gap: 8px 14px; padding-block: clamp(15px, 2.2vw, 27px); font: 600 clamp(1.5rem, 2.58vw, 2.67rem)/1.06 var(--font-display), Arial, sans-serif; }
 .folio-disciplines summary:hover { color: var(--accent); }
 .folio-disclosure-mark { display: grid; place-items: center; width: 24px; height: 24px; color: var(--accent); }
 .folio-disclosure-mark::before, .folio-disclosure-mark::after { content: ""; grid-area: 1/1; width: 14px; border-top: 1px solid currentColor; }
@@ -591,9 +591,9 @@ html:has(.gilt-home) {
     padding: 9px 13px;
   }
   .gilt-stage-tab.is-selected {
-    border-color: var(--ruby);
-    background: var(--ruby);
-    color: var(--ruby-on);
+    border-color: var(--teal);
+    background: var(--teal);
+    color: var(--on-teal);
   }
   .gilt-stage-tab-copy {
     display: flex;

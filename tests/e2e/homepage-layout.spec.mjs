@@ -14,7 +14,7 @@ test("mobile homepage protects hero legibility, menu focus, work and contact ord
 
   const toggle = page.locator(".menu-toggle");
   const nav = page.getByRole("navigation", { name: "Primary navigation" });
-  await hero.getByRole("link", { name: "Explore our work" }).click();
+  await hero.getByRole("link", { name: "Explore case studies" }).click();
   await expect(page.locator("#work")).toBeFocused();
   await expect(toggle).toBeInViewport({ ratio: 1 });
   const scrollBeforeMenu = await page.evaluate(() => window.scrollY);

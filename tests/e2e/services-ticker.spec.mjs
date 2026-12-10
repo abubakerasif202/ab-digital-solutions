@@ -1,6 +1,9 @@
 import { expect, test } from "@playwright/test";
 
-const words = ["Websites", "Online stores", "Business systems", "Made in Sydney"];
+import { projects } from "../../app/project-data.ts";
+
+// The band names every client in the portfolio registry, in registry order (owner request, 10 December 2026).
+const words = projects.map((project) => project.name);
 
 for (const width of [390, 1150]) {
   test.describe(`homepage services ticker at ${width}px`, () => {
@@ -8,7 +11,7 @@ for (const width of [390, 1150]) {
 
     test("preserves placement and wording and loops seamlessly without overflow", async ({ page }) => {
       await page.goto("/");
-      // The capabilities band sits directly beneath the hero, ahead of the selected work.
+      // The recent-clients band sits directly beneath the hero, ahead of the selected work.
       const ticker = page.locator(".folio-hero + .folio-ticker:has(+ #work)");
       await expect(ticker).toBeVisible();
       // Motion begins only once the pause control has hydrated.
@@ -71,7 +74,7 @@ for (const width of [390, 1150]) {
 
       test("keeps all labels visible while its pause control is inert", async ({ page }) => {
         await page.goto("/");
-        const ticker = page.getByRole("region", { name: "Studio capabilities" });
+        const ticker = page.getByRole("region", { name: "Recent clients" });
         await expect(ticker.getByRole("listitem")).toHaveText(words);
         await expect(ticker.locator(".folio-ticker-track")).toHaveCSS("animation-name", "none");
         expect(await ticker.evaluate(async band => {
@@ -93,7 +96,7 @@ for (const width of [390, 1150]) {
     test("shows every label in a readable static strip for reduced motion", async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto("/");
-      const ticker = page.getByRole("region", { name: "Studio capabilities" });
+      const ticker = page.getByRole("region", { name: "Recent clients" });
       await expect(ticker.getByRole("listitem")).toHaveText(words);
       await expect(ticker.locator(".folio-ticker-track")).toHaveCSS("animation-name", "none");
       await expect(ticker.locator("[aria-hidden=true].folio-ticker-group")).toBeHidden();

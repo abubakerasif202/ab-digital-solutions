@@ -2,14 +2,14 @@
 .studio-about.studio-about--intro { background: radial-gradient(ellipse at 66% 35%, var(--ink-soft), transparent 70%); padding-top: clamp(34px, 6vw, 88px); }
 .studio-about .studio-split { align-items: center; row-gap: 32px; }
 .studio-about-copy { grid-column: 1 / 7; }
-.studio-about-copy h1 { font-size: clamp(3.55rem, 8.2vw, 8.9rem); max-width: 12ch; }
+.studio-about-copy h1 { font-size: clamp(2.50rem, 6.40vw, 6.59rem); max-width: 12ch; }
 .studio-about-plate-wrap { grid-column: 8 / -1; }
 .studio-about-plate { max-width: 500px; margin-inline: auto 0; }
 .studio-founder-portrait { width: 100%; aspect-ratio: 4/5; border: 1px solid var(--rule); overflow: hidden; background: var(--surface); }
 .studio-founder-portrait img { width: 100%; height: 100%; object-fit: cover; object-position: center 31%; }
 .studio-about-plate figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 3px 14px; color: var(--muted); font-size: .85rem; margin-top: 11px; }
 .studio-founder-name { border-top: 1px solid var(--rule); padding-top: 13px; width: min(100%, 27rem); }
-.studio-founder-name p { font: 400 clamp(1.8rem, 3vw, 3rem)/1.07 var(--font-display), Georgia, serif; }
+.studio-founder-name p { font: 600 clamp(1.55rem, 2.58vw, 2.58rem)/1.07 var(--font-display), Arial, sans-serif; }
 .folio-founder-facts { display: flex; flex-wrap: wrap; gap: 10px 32px; border-block: 1px solid var(--rule); padding-block: 12px; }
 .folio-founder-facts dt { font-size: var(--fs-label); color: var(--muted); }
 .folio-founder-facts dd { font-size: .95rem; font-weight: 600; }
@@ -22,7 +22,7 @@
 .gr-about-tile--3 { grid-column: 4 / 11; }
 .gr-about-tile-media { position: relative; display: block; aspect-ratio: 1.48; border: 1px solid var(--rule); overflow: hidden; }
 .gr-about-tile-media img { object-fit: cover; object-position: top center; transition: scale .75s var(--ease-lux); }
-.gr-about-tile-caption { display: block; font: 400 clamp(1.85rem, 3.1vw, 3.4rem)/1 var(--font-display), Georgia, serif; margin: 14px 0 9px; }
+.gr-about-tile-caption { display: block; font: 600 clamp(1.59rem, 2.67vw, 2.92rem)/1 var(--font-display), Arial, sans-serif; margin: 14px 0 9px; }
 .gr-about-tile-caption span { display: block; color: var(--accent); font: 600 var(--fs-label)/1.3 var(--font-sans); text-transform: uppercase; letter-spacing: .12em; margin-bottom: 6px; }
 .studio-project-evidence { display: block; color: var(--muted); font-size: .92rem; max-width: 60ch; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) { .gr-about-tile:is(:hover,:focus-visible) img { scale: 1.028; } }
@@ -34,6 +34,6 @@
   .studio-about .studio-split, .gr-about-collage-grid { grid-template-columns: minmax(0, 1fr); }
   .studio-about .studio-split > *, .gr-about-collage-grid > * { grid-column: 1; margin-top: 0; }
   .studio-about-plate { margin-left: 0; }
-  .studio-about-copy h1 { font-size: clamp(3.5rem, 12vw, 5.8rem); }
+  .studio-about-copy h1 { font-size: clamp(2.50rem, 9.36vw, 4.29rem); }
   .studio-founder-portrait { aspect-ratio: 4/4.35; }
 }

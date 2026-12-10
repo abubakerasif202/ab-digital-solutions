@@ -20,25 +20,29 @@ record the change here.
 - Enquiries: keep validation, success and error states working. Never trigger real customer notifications
   during testing (contact tests intercept `/api/contact`; see `docs/gilt-ruby-restoration-qa.md`).
 
-## 2. Design system: The Sydney Folio
+## 2. Design system: Teal & Champagne
 
-- The Sydney Folio is the approved direction for the public site and the Studio's interface. Gilt & Ruby
-  materials are historical references, not production guidance. The November 2026 "Harbour After Dark"
-  rebuild (branch `redesign/studio-2026`, commit `9aa436e`) was rejected and never merged; do not revive it.
-- Palette (owner choice, 9 December 2026: "Black Cherry & Champagne"): near-black (`--ink #120C10`),
-  deep wine (`--ink-soft #35121F`), ivory (`--paper #FFF6E9`), deep ivory (`--paper-deep #F5E9D8`),
-  champagne for accents on dark surfaces (`--champagne #D8B77D`), and ruby for primary actions, the
-  homepage ticker and accents on light surfaces (`--ruby #A91E46`). Ruby is too dark for text or focus
-  rings on near-black. This is a palette change within The Sydney Folio, not a revival of Gilt & Ruby.
-  Reuse the semantic surface, text, accent and rule tokens in `app/globals.css`; do not hard-code new
-  colours. Keep the non-CSS counterparts in `app/folio.ts` aligned for metadata and Open Graph imagery.
-- Type: locally hosted Instrument Serif (roman and italic) for display and Schibsted Grotesk for body text
-  and UI. Use the system monospace token for indexes and technical captions where appropriate.
-  `app/layout.tsx` wires the licensed faces from `app/fonts/`.
-- Composition: use generous space, asymmetric editorial grids, fine rules and clear hierarchy. Preserve
-  the supplied AB mark and show authentic Sydney imagery, portraits and client captures in full colour.
-  Let the work lead; use champagne and ruby with intent, with strong contrast on both light and dark surfaces. Avoid
-  generic gradients, washed-out colour, heavy overlays, needless glassmorphism, clutter and blurry imagery.
+- Owner choice, 10 December 2026, from the owner's homepage reference video: a dark "engineering console"
+  look across the whole public site. It replaces the 9 December "Black Cherry & Champagne" palette and the
+  Instrument Serif display face. Gilt & Ruby and The Sydney Folio palettes are historical references. The
+  November 2026 "Harbour After Dark" Studio rebuild (branch `redesign/studio-2026`, commit `9aa436e`) remains
+  rejected; do not revive it.
+- Palette: teal-black grounds (`--ink #061416`, `--ink-soft #0C2226`, `--panel #122C31`), light text
+  (`--paper #EAF2EF`, muted `--ink-muted #A8BEBA`), champagne gold for eyebrows, headings accents, numbers and
+  fine details (`--champagne #D8B77D`; homepage `--gold #C9A45C`), and electric teal for primary actions,
+  live states and the hero currents (`--teal #2BD3C6` with dark `--on-teal #03201E` text; text-on-dark
+  `--teal-text-dark #4FDDD2`). The site runs dark end to end: the `.paper` class now lifts a band one step
+  (`--ink-soft`) instead of switching to a light page. Every text and fill pair meets WCAG AA; the pairs are
+  pinned in `tests/buyer-journey.test.mjs` and `tests/source-guards.test.mjs`. Reuse the semantic tokens in
+  `app/globals.css`; keep `app/folio.ts` aligned for metadata and Open Graph imagery.
+- Type: locally hosted Schibsted Grotesk (variable 400–700) for display (bold, tight tracking) and body;
+  `--font-display` aliases `--font-sans`, so no serif face loads. IBM Plex Mono is loaded on the homepage
+  only (not preloaded) for console details; elsewhere use the system monospace token.
+- Composition: rounded console panels (14px; 8px for controls), faint teal edges, a blueprint grid and the
+  real Sydney waterways map behind the homepage hero (`public/hero/sydney-waterways.svg`, OpenStreetMap data
+  credited on the page). Preserve the supplied gold AB mark and authentic client captures. Avoid washed-out
+  colour, clutter and decorative claims: console panels show only true facts (build log lines describe the
+  real stack; project cards show no invented metrics).
 
 ## 3. Homepage
 

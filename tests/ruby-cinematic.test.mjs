@@ -24,7 +24,8 @@ test("the shared Folio base loads before motion and shares filled-action tokens"
   const imports = [...layout.matchAll(/^import "\.\/(?:styles\/)?[^"]+\.css";$/gm)].map((match) => match[0]);
   assert.deepEqual(imports, ['import "./globals.css";', 'import "./motion.css";']);
   assert.match(identity, /background: var\(--solid\);\s*color: var\(--on-solid\);/);
-  assert.match(identity, /\) em,[^}]*var\(--font-display\)[^}]*font-style: italic;/);
+  // Headline emphasis keeps the heading face (no synthetic italic of the sans) and takes the accent colour.
+  assert.match(identity, /\) em,[^}]*font-style: normal;[^}]*color: var\(--accent\);/);
 });
 
 test("shared About chapter uses the supplied founder portrait", async () => {

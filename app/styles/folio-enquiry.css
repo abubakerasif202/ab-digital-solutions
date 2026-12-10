@@ -2,8 +2,8 @@
 .studio-page--contact .studio-enquiry { padding-top: clamp(34px, 6vw, 86px); }
 .studio-split--enquiry { align-items: start; row-gap: 30px; }
 .studio-enquiry-copy { grid-column: 1 / 6; }
-.studio-enquiry-copy :is(h1,h2) { font-size: clamp(3.3rem, 6.6vw, 7rem); max-width: 12ch; }
-.studio-enquiry-form { grid-column: 7 / -1; border: 1px solid var(--rule-light); }
+.studio-enquiry-copy :is(h1,h2) { font-size: clamp(2.38rem, 5.15vw, 5.18rem); max-width: 12ch; }
+.studio-enquiry-form { grid-column: 7 / -1; border: 1px solid var(--rule); }
 .studio-enquiry-copy .studio-crumbs { margin-top: -8px; }
 .studio-contact-rows { border-top: 1px solid var(--rule); margin-top: 7px; }
 .studio-contact-rows li { border-bottom: 1px solid var(--rule); }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowIcon } from "./icons";
+import { STARTER_PRICE } from "./pricing";
 import { siteConfig } from "./site-config";
 
 export function SiteHeader() {
@@ -398,7 +399,12 @@ export function SiteHeader() {
             <Link href="/contact" prefetch={prefetchNavigation} onClick={handleNavLinkClick} className={`nav-contact ${navLinkClass("contact") ?? ""}`} aria-current={navLinkCurrent("contact")}>Contact</Link>
             <a className="nav-phone" href={`tel:${siteConfig.phoneInternational}`} onClick={handleNavLinkClick}>{siteConfig.phoneDisplay}</a>
           </nav>
-          <Link className="header-project-cta" href={pathname === "/" ? "#contact" : "/contact"} prefetch={false} aria-current={routeSection === "contact" ? "page" : undefined}>Start a project <ArrowIcon /></Link>
+          <div className="header-actions">
+            <Link className="header-offer" href="/guides/website-cost-australia#starter-websites" prefetch={false}>
+              <span className="header-offer-dot" aria-hidden="true" />From {STARTER_PRICE}
+            </Link>
+            <Link className="header-project-cta" href={pathname === "/" ? "#contact" : "/contact"} prefetch={false} aria-current={routeSection === "contact" ? "page" : undefined}>Start a project <ArrowIcon /></Link>
+          </div>
         </div>
       </header>
       {/* Marks the top of the page on routes without a hero, so the bar still waits for the first screen to pass. */}

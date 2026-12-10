@@ -145,19 +145,9 @@ const sansFont = localFont({
   variable: "--font-sans",
 });
 
-const displayFont = localFont({
-  src: [
-    { path: "./fonts/instrument-serif.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/instrument-serif-italic.woff2", weight: "400", style: "italic" },
-  ],
-  adjustFontFallback: "Times New Roman",
-  display: "swap",
-  variable: "--font-display",
-});
-
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-AU" data-scroll-behavior="smooth" className={`${sansFont.variable} ${displayFont.variable}`}>
+    <html lang="en-AU" data-scroll-behavior="smooth" className={sansFont.variable}>
       <body id="top">
         <WebVitals />
         <AttributionCapture />

@@ -92,6 +92,7 @@ export const heroProjects: HeroStageProject[] = projects.map((project: Project) 
     breakoutShiftX: left > 45 ? "-4%" : "4%", breakoutShiftY: "-3%",
     edgePath: "", edgeLength: 0, ...cutout, slug: project.slug, name: project.name,
     image: project.image, alt: project.alt, displayUrl: project.displayUrl, sector: project.sector,
+    live: project.destination === undefined,
     poster: cutout || details[project.slug] ? `/project-scenes/${project.slug}.webp` : undefined,
     detail: camera || cutout ? undefined : detail, focalPosition: `${(left+right)/2}% ${(top+bottom)/2}%`,
   };

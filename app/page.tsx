@@ -1,4 +1,5 @@
 import "./styles/folio-home.css";
+import "./styles/hero-console.css";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import AgencyHome from "./agency-home";
@@ -7,16 +8,6 @@ import { siteConfig } from "./site-config";
 const homeTitle = "Web Design & Development Sydney | AB Web Studio";
 const homeDescription =
   "AB Web Studio creates premium, fast and search-ready websites for Australian businesses. Custom web design, development and technical SEO in Sydney.";
-
-const bodoniFont = localFont({
-  src: [
-    { path: "./fonts/bodonimoda-normal-400-700.woff2", weight: "400 700", style: "normal" },
-    { path: "./fonts/bodonimoda-italic-400-700.woff2", weight: "400 700", style: "italic" },
-  ],
-  adjustFontFallback: "Times New Roman",
-  display: "swap",
-  variable: "--font-bodoni",
-});
 
 const monoFont = localFont({
   src: [
@@ -47,5 +38,5 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-  return <AgencyHome currentYear={new Date().getUTCFullYear()} fontClassName={`${bodoniFont.variable} ${monoFont.variable}`} />;
+  return <AgencyHome currentYear={new Date().getUTCFullYear()} fontClassName={monoFont.variable} />;
 }
