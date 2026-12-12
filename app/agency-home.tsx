@@ -23,7 +23,7 @@ const clientNames = projects.map((project) => project.name);
 
 export default function AgencyHome({ currentYear, fontClassName = "" }: { currentYear: number; fontClassName?: string }) {
   return (
-    <div className={`gilt-home${fontClassName ? ` ${fontClassName}` : ""}`}>
+    <div className={`gilt-home harbour-home${fontClassName ? ` ${fontClassName}` : ""}`}>
       <SiteHeader />
       <PageTransition>
         <main id="main-content" className="folio-home">
@@ -31,7 +31,7 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
             <div className="container gilt-hero-grid hero-console-layout">
               <div className="folio-hero-copy gilt-hero-intro hero-console-copy">
                 <p className="eyebrow">Sydney web studio</p>
-                <h1 id="hero-heading">Custom websites, online stores and AI apps.</h1>
+                <h1 id="hero-heading" aria-label="Custom websites, online stores and AI apps.">Custom websites, <em>online stores</em> and AI apps.</h1>
                 <p className="content-lead">Designed and built in Sydney for Australian businesses.</p>
                 <div className="content-actions folio-hero-actions">
                   <a className="button button-primary" href="#contact" data-magnetic>Start your project <ArrowIcon /></a>
@@ -78,8 +78,8 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
             <div className="container folio-grid">
               <header className="folio-heading folio-services-heading">
                 <SectionEyebrow section="services" />
-                <h2 id="services-heading">The <em>practice.</em></h2>
-                <p className="content-lead">From the first impression to the software behind it. Design and development, considered together.</p>
+                <h2 id="services-heading">What we <em>do.</em></h2>
+                <p className="content-lead">Need a new site, an online checkout or a simpler way to manage bookings? Explore the services behind each build.</p>
                 <Link className="text-link" href="/services" prefetch={false}>View all services <ArrowIcon /></Link>
               </header>
               <div className="folio-services-ledger">

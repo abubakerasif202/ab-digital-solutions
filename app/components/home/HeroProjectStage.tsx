@@ -62,6 +62,7 @@ export function resolveStagePoster(item: Pick<HeroStageProject, "poster" | "imag
 }
 
 export function HeroProjectStage({ items, single = false }: HeroProjectStageProps & { single?: boolean }) {
+  const [split, setSplit] = useState<number | null>(null);
   const [playing, setPlaying] = useState(!single);
   const [focused, setFocused] = useState(false);
   const [selectedSlug, setSelectedSlug] = useState(items[0].slug);
@@ -224,6 +225,7 @@ export function HeroProjectStage({ items, single = false }: HeroProjectStageProp
   }, [playing, focused, reducedMotion, single, openingReady, items, selectProject, selectedIndex]);
 
   const stageStyle = {
+    "--split": `${split ?? 34}%`,
     "--stage-backdrop": displayedProject.backdrop,
     "--subject-clip": displayedProject.subjectClip,
     "--breakout-origin": displayedProject.breakoutOrigin,
@@ -240,6 +242,7 @@ export function HeroProjectStage({ items, single = false }: HeroProjectStageProp
       onBlurCapture={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
       }}
+      data-comparing={split !== null || undefined}
       data-camera={displayedProject.camera && openingReady && !reducedMotion ? "true" : undefined}
       data-project-stage
       data-active-slug={selectedProject.slug}
@@ -357,6 +360,40 @@ export function HeroProjectStage({ items, single = false }: HeroProjectStageProp
                 )}
               </span>
             )}
+            {openingReady && !single && (
+              <span className="draft-lens">
+                <svg width="0" height="0" aria-hidden="true" focusable="false">
+                  <filter id={`edges-${traceGradId}`} colorInterpolationFilters="sRGB">
+                    <feColorMatrix type="saturate" values="0" />
+                    <feConvolveMatrix order="3" kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1" preserveAlpha="true" />
+                    <feColorMatrix values="0.74 0 0 0 .02  0 1.7 0 0 .15  0 0 1.6 0 .17  0 0 0 1 0" />
+                  </filter>
+                </svg>
+                <span className="draft-print" aria-hidden="true">
+                  <img
+                    className={`gilt-stage-img gilt-stage-img--${displayedProject.imageFit}`}
+                    {...displayedImage}
+                    alt=""
+                    style={{ objectPosition, filter: `url(#edges-${traceGradId})` }}
+                  />
+                </span>
+                <input
+                  type="range"
+                  aria-label="Reveal blueprint"
+                  aria-valuetext={`${split ?? 34}% blueprint`}
+                  value={split ?? 34}
+                  onChange={(event) => {
+                    setPlaying(false);
+                    setSplit(event.currentTarget.valueAsNumber);
+                  }}
+                />
+                <span className="draft-rule" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                    <path d="m9 7-5 5 5 5m6-10 5 5-5 5" />
+                  </svg>
+                </span>
+              </span>
+            )}
           </span>
         </div>
 
@@ -397,7 +434,10 @@ export function HeroProjectStage({ items, single = false }: HeroProjectStageProp
           </label>
           <button type="button" aria-label="Next project" onClick={() => step(1)}>→</button>
           {!reducedMotion && (
-            <button className="scene-play" type="button" onClick={() => setPlaying(!playing)}>
+            <button className="scene-play" aria-label={playing ? "Pause slideshow" : "Play slideshow"} type="button" onClick={() => {
+                if (!playing) setSplit(null);
+                setPlaying(!playing);
+              }}>
               {playing ? "Pause slideshow" : "Play slideshow"}
             </button>
           )}
