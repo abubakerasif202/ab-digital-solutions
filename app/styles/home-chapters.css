@@ -1,0 +1,326 @@
+/* Carry the project masthead’s typography through the numbered chapters. */
+.harbour-home :is(.folio-section, .studio-enquiry) {
+  padding-block: clamp(4rem, 8vw, 9rem);
+}
+
+.harbour-home .folio-heading h2 {
+  font-size: clamp(2.55rem, 5vw, 5.25rem);
+  line-height: 1.06;
+  letter-spacing: -.055em;
+}
+
+.harbour-home .folio-heading h2 em {
+  font: italic 450 1.04em/1.06 var(--font-bodoni), Georgia, serif;
+  letter-spacing: -.045em;
+  color: var(--champagne);
+}
+
+.harbour-home .folio-chapter {
+  font-family: var(--font-ibm-mono), monospace;
+  font-weight: 500;
+  color: var(--champagne);
+}
+
+.harbour-home .home-work,
+.harbour-home .studio-about {
+  background: var(--ink);
+}
+
+.harbour-home .home-work .folio-heading {
+  max-width: none;
+}
+
+.harbour-home .home-work .content-lead {
+  max-width: 54ch;
+}
+
+.harbour-home .home-work .folio-chapter-head {
+  margin-bottom: 2rem;
+}
+
+.harbour-home .home-work-goals {
+  justify-content: space-between;
+  padding-block: .5rem;
+}
+
+.harbour-home .home-work-goals ul {
+  gap: 0 clamp(.9rem, 2.5vw, 3rem);
+}
+
+.harbour-home .home-work-goals a small {
+  color: var(--champagne);
+  align-self: flex-start;
+  margin-top: .5rem;
+}
+
+/* Lead spread, two supporting pieces, then a compact project index. */
+.harbour-home .home-work-card:first-child .home-work-card-link {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.harbour-home .home-work-caption {
+  align-items: start;
+  border: 0;
+  padding-block: 1.4rem 0;
+  gap: clamp(.65rem, 1.3vw, 1.3rem);
+}
+
+.harbour-home .home-work-caption .folio-index {
+  border-top: 1px solid;
+  padding-top: .35rem;
+}
+
+.harbour-home .home-work-caption h3 {
+  margin-top: .55rem;
+  letter-spacing: -.035em;
+}
+
+.harbour-home .home-work-action {
+  margin-top: 1rem;
+  color: var(--champagne);
+  font-size: .94rem;
+  text-underline-offset: .4rem;
+}
+
+.harbour-home .home-work-card-link:is(:hover, :focus-visible) .home-work-action {
+  color: var(--teal-text-dark);
+}
+
+.harbour-home .home-work-card:nth-child(n+4) {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule-dark);
+}
+
+.harbour-home .folio-disciplines details[open] summary {
+  color: var(--champagne);
+}
+
+.harbour-home .folio-disciplines summary {
+  letter-spacing: -.032em;
+}
+
+.harbour-home .folio-discipline-body ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem 1.5rem;
+}
+
+.harbour-home .folio-discipline-body a {
+  border-bottom: 1px solid var(--rule);
+}
+
+.harbour-home .folio-offer {
+  padding: 1.5rem 0 0;
+  gap: 1rem;
+}
+
+.harbour-home .folio-offer div {
+  flex: 1 1 18rem;
+}
+
+.harbour-home .folio-offer p:first-child {
+  margin-bottom: .4rem;
+  color: var(--champagne);
+}
+
+/* A continuous timeline rather than four separate panels. */
+.harbour-home .folio-process {
+  background: var(--ink);
+  padding-block: clamp(4rem, 6vw, 7rem);
+}
+
+.harbour-home .folio-process .folio-heading {
+  max-width: none;
+}
+
+.harbour-home .folio-process .folio-rows {
+  column-gap: 0;
+}
+
+.harbour-home .folio-process .folio-rows > li {
+  position: relative;
+  padding: 1.25rem clamp(1rem, 2.2vw, 2.5rem) 0 0;
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--rule-dark);
+  background: none;
+}
+
+.harbour-home .folio-process .folio-rows > li::before {
+  content: "";
+  position: absolute;
+  inset: -4px auto auto 0;
+  width: 7px;
+  height: 7px;
+  background: var(--champagne);
+  transform: rotate(45deg);
+}
+
+.harbour-home .folio-process .folio-index {
+  font: italic 450 2.4rem/1.1 var(--font-bodoni), Georgia, serif;
+  color: var(--champagne);
+}
+
+.harbour-home .folio-deliverable {
+  color: var(--ink-muted);
+  font-size: .95rem;
+}
+
+.harbour-home .home-studio {
+  background: var(--ink-soft);
+}
+
+.harbour-home .studio-enquiry {
+  border-top: 1px solid var(--rule-dark);
+  background: var(--ink-soft);
+}
+
+.harbour-home .studio-enquiry-form {
+  background: var(--ink);
+  border-color: color-mix(in srgb, var(--champagne) 35%, transparent);
+}
+
+.harbour-home .studio-enquiry-form button[type="submit"] {
+  color: var(--on-ruby);
+  background: var(--ruby);
+  border-color: var(--ruby);
+}
+
+.harbour-home .studio-enquiry-form button[type="submit"]:enabled:is(:hover, :focus-visible) {
+  background: var(--ruby-hover);
+  border-color: var(--ruby-hover);
+}
+
+@media (min-width: 721px) {
+  .harbour-home .home-work-card:nth-child(n+4) {
+    grid-column: span 6;
+  }
+
+  .harbour-home .studio-about-plate-wrap {
+    grid-column: 1 / 6;
+    grid-row: 1;
+  }
+
+  .harbour-home .studio-about-copy {
+    grid-column: 7 / -1;
+  }
+
+  .harbour-home .studio-about-plate {
+    margin-inline: 0 auto;
+  }
+}
+
+@media (min-width: 1061px) {
+  .harbour-home .home-work h2 {
+    font-size: clamp(4rem, 7vw, 7.5rem);
+  }
+
+  .harbour-home .home-work-card:nth-child(n+4) .home-work-card-link {
+    display: grid;
+    grid-template-columns: 36% minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .harbour-home .home-work-card:nth-child(n+4) .home-work-caption {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 0;
+  }
+
+  .harbour-home .home-work-card:nth-child(n+4) .folio-index {
+    display: none;
+  }
+
+  .harbour-home .folio-services-heading {
+    grid-column: 1 / 6;
+  }
+
+  .harbour-home .folio-services-ledger {
+    grid-column: 7 / -1;
+  }
+
+  .harbour-home .folio-process .folio-heading {
+    grid-template-columns: 1.5fr 1fr;
+    align-items: end;
+  }
+
+  .harbour-home .folio-process .folio-chapter {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 1060px) {
+  .harbour-home .folio-process .folio-rows {
+    row-gap: 2rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .harbour-home .home-work-goals {
+    display: grid;
+    gap: 0;
+    padding-top: 1rem;
+  }
+
+  .harbour-home .home-work-caption {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .harbour-home .home-work-caption > .icon-swap {
+    display: none;
+  }
+
+  .harbour-home .folio-process .folio-rows > li {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    align-items: center;
+    padding-right: 0;
+  }
+
+  .harbour-home .folio-process .folio-rows > li > div {
+    grid-column: 2;
+  }
+}
+
+/* Registration marks and a drawn rule connect the sections to the hero lens. */
+.harbour-home .folio-chapter::before {
+  content: "";
+  display: inline-block;
+  border: 0;
+  width: 32px;
+  height: 12px;
+  background:
+    linear-gradient(var(--teal), var(--teal)) 5px center / 1px 11px no-repeat,
+    linear-gradient(var(--teal), var(--teal)) left center / 100% 1px no-repeat;
+  transform-origin: left;
+}
+
+.harbour-home .home-work-image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, #38e5cc25 48%, #80ffeb 50%, transparent 50.3%);
+  translate: -110% 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .harbour-home .folio-chapter::before {
+      animation: draw-guide linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 25%;
+    }
+
+    @keyframes draw-guide { from { scale: .1 1; } to { scale: 1; } }
+  }
+
+  @media (hover: hover) {
+    .harbour-home .home-work-card-link:is(:hover, :focus-visible) .home-work-image::after {
+      animation: inspect-work .85s cubic-bezier(.23,.64,.31,1);
+    }
+
+    @keyframes inspect-work { to { translate: 110% 0; } }
+  }
+}

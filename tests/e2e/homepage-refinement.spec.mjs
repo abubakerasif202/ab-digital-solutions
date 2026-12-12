@@ -75,3 +75,19 @@ test("the hero project stage supports switching, rapid clicks, reduced motion an
   await expect(stage.locator("[data-stage-project-name]")).toHaveText("Maple Rentals");
   await expect(stage.locator("[data-stage-case-link]")).toHaveAttribute("href", "/work/maple-rentals");
 });
+
+test("blueprint reveal follows the visitor and respects reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const slider = page.getByRole("slider", { name: "Reveal blueprint" });
+  await expect(slider).toHaveValue("34");
+  await expect(page.locator(".draft-print")).toHaveCSS("animation-name", "none");
+  await slider.press("End");
+  await expect(slider).toHaveAttribute("aria-valuetext", "100% blueprint");
+  await slider.press("Home");
+  await expect(slider).toHaveValue("0");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await slider.click({ position: { x: 80, y: 50 } });
+  await expect(slider).not.toHaveValue("0");
+  await expect(page.getByRole("button", { name: "Play slideshow" })).toBeVisible();
+});

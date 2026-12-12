@@ -53,7 +53,7 @@ record the change here.
 
 ## 3. Homepage
 
-- Sydney-led, fast, accessible and conversion-focused. Lead with responsive Harbour Bridge imagery and
+- Sydney-led, fast, accessible and conversion-focused. Lead with an interactive blueprint reveal over real portfolio captures and
   clear enquiry and portfolio links. Prefer cinematic imagery or video over heavy real-time 3D on marketing
   pages; any homepage enhancement is optional and must retain a readable, responsive static first paint.
 - Preserve working animations, the services ticker, navigation and announcement elements. Do not remove a
