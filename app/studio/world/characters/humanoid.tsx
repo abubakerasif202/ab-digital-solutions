@@ -32,6 +32,7 @@ function createHeadGeometry() {
   const columns = 36, rows = 24;
   const geometry = new THREE.SphereGeometry(1, columns, rows).scale(.092, .115, .1);
   const positions = geometry.getAttribute("position");
+  const tones = new THREE.BufferAttribute(new Float32Array(positions.count * 3), 3);
   const falloff = (x: number, y: number, cx: number, cy: number, width: number, height: number) =>
     Math.exp(-(((x - cx) / width) ** 2 + ((y - cy) / height) ** 2));
 
@@ -44,9 +45,14 @@ function createHeadGeometry() {
     const chin = falloff(x, y, 0, -.083, .041, .026) * .012;
     const face = THREE.MathUtils.smoothstep(z, .01, .075);
     const jaw = 1 - .19 * THREE.MathUtils.smoothstep(-y, .020, .101);
+    // Bake subtle cheek warmth and socket occlusion into the shared head once.
+    const shade = 1 - face * socket * 10 - .18 * THREE.MathUtils.smoothstep(-y, .06, .11);
+    const warmth = face * cheek * 12;
+    tones.setXYZ(i, shade, shade - warmth, shade - warmth * .8);
     positions.setXYZ(i, x * jaw, y, z + face * (cheek - socket + bridge + noseTip + chin));
   }
 
+  geometry.setAttribute("color", tones);
   geometry.computeVertexNormals();
   // The UV seam sits at the ear; share normals across it to avoid a lighting crease.
   const normals = geometry.getAttribute("normal");
@@ -172,7 +178,7 @@ export function createHumanoid(kit: Kit, a: Appearance, { shadowRadius = 0.36 }:
   mesh(spine, geo.sphere, a.blouse ? kit.mat(a.blouse, 0.7) : top, [0.062, 0.022, 0.058], [0, BODY.neckY + 0.012, 0.002]);
   const head = group(neck, 0, BODY.headY, 0, "YXZ");
   const cy = BODY.headCenterY;
-  mesh(head, geo.head, skin, [1, 1, 1], [0, cy, 0]);
+  mesh(head, geo.head, skin, [1, 1, 1], [0, cy, 0]).name = "facial-surface";
   for (const m of [1, -1]) mesh(head, geo.sphere, skin, [0.011, 0.021, 0.014], [m * 0.0905, cy - 0.004, -0.002]); // ears
   const eyes = mesh(head, geo.eyes, kit.mat("#d9cbbf", .4), [1, 1, 1], [0, cy + FACE.eyeY, FACE.eyeZ]);
   const irises = mesh(eyes, geo.irises, dark, [1, 1, 1], [0, 0, .0082]);
@@ -222,12 +228,15 @@ export function createHumanoid(kit: Kit, a: Appearance, { shadowRadius = 0.36 }:
     chunk.applyMatrix4(transform);
     chunk.deleteAttribute("uv");
     const count = chunk.getAttribute("position").count;
+    const tint = chunk.getAttribute("color");
     const colors = new Float32Array(count * 3);
     const indices = new Uint16Array(count * 4);
     const weights = new Float32Array(count * 4);
     const boneIndex = bones.indexOf(bone);
     for (let i = 0; i < count; i++) {
-      colors.set([color.r, color.g, color.b], i * 3);
+      colors[i * 3] = color.r * (tint?.getX(i) ?? 1);
+      colors[i * 3 + 1] = color.g * (tint?.getY(i) ?? 1);
+      colors[i * 3 + 2] = color.b * (tint?.getZ(i) ?? 1);
       indices[i * 4] = boneIndex;
       weights[i * 4] = 1;
     }

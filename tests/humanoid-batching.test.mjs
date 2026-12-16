@@ -155,7 +155,14 @@ test("the batched head has carved eye sockets and a continuous projected nose br
     const geometry = figure.geometry;
     const positions = geometry.getAttribute("position");
     const colours = geometry.getAttribute("color");
-    const skin = new THREE.Color(CAST.receptionist.skin);
+    const boneIndices = geometry.getAttribute("skinIndex");
+    const face = figure.skeleton.bones.findIndex(bone => bone.name === "facial-surface");
+    assert.ok(face >= 0);
+    const tones = new Set();
+    for (let i = 0; i < positions.count; i++) {
+      if (boneIndices.getX(i) === face) tones.add(colours.getY(i));
+    }
+    assert.ok(tones.size > 1, "facial shading varies across the continuous skin");
     const triangle = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
     const hit = new THREE.Vector3();
     const ray = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, 0, -1));
@@ -163,7 +170,7 @@ test("the batched head has carved eye sockets and a continuous projected nose br
       ray.origin.set(x, y, 1);
       let nearest = -Infinity;
       for (let i = 0; i < positions.count; i += 3) {
-        if (Math.abs(colours.getX(i) - skin.r) > 1e-5) continue;
+        if (boneIndices.getX(i) !== face) continue;
         triangle.forEach((point, offset) => point.fromBufferAttribute(positions, i + offset));
         const result = ray.intersectTriangle(...triangle, true, hit);
         if (result) nearest = Math.max(nearest, result.z);

@@ -5,7 +5,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { useSceneClock } from "./SceneClock";
 import { worldState } from "./worldState";
-import { createPedestrians, groundHeight } from "./sim/pedestrians";
+import { createPedestrians, footTravel, groundHeight } from "./sim/pedestrians";
 import { createShadowGeometry, createShadowMaterial } from "./contact-shadow";
 import { disposeAfterNextFrames } from "./deferred-dispose";
 
@@ -56,7 +56,7 @@ export function Pedestrians() {
     hand.translate(0, -ARM - 0.01, 0);
     const shoe = new THREE.SphereGeometry(1, 10, 6);
     shoe.scale(0.125, 0.05, 0.058);
-    shoe.translate(0.045, -THIGH - 0.005, 0);
+    shoe.translate(0.045, -0.005, 0);
     const material = new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0 });
     const shadowMaterial = createShadowMaterial();
     const make = (geometry: THREE.BufferGeometry, count: number, surface: THREE.Material = material) => {
@@ -119,19 +119,30 @@ export function Pedestrians() {
         pair(arms, i, p.shirt); pair(hands, i, p.skin);
         pair(thighs, i, p.trousers); pair(shins, i, p.trousers);
         pair(shoes, i, SHOES[p.id % SHOES.length]);
-        const swing = Math.sin(p.gait) * 0.5 * p.motion;
-        const bob = Math.abs(Math.cos(p.gait)) * 0.02 * p.motion;
-        root.compose(position.set(p.x, ground + bob, p.z), quaternion.setFromAxisAngle(up, p.heading), scale.setScalar(p.scale));
-        heads.setMatrixAt(i, root); hairs.setMatrixAt(i, root); torsos.setMatrixAt(i, root);
+        const swing = Math.cos(p.gait) * 0.37 * p.motion;
+        const bob = -0.012 - 0.06 * Math.cos(p.gait) ** 2 * p.motion;
+        root.compose(position.set(p.x, ground + bob * p.scale, p.z), quaternion.setFromAxisAngle(up, p.heading), scale.setScalar(p.scale));
+        // Counter-rotate shoulders against the advancing hip, keeping gaze level.
+        part.makeRotationY(-swing * 0.24).premultiply(root);
+        torsos.setMatrixAt(i, part);
+        part.makeRotationY(0.09 * Math.sin(p.gait + p.id)).premultiply(root);
+        heads.setMatrixAt(i, part); hairs.setMatrixAt(i, part);
         for (const side of [0, 1] as const) {
           const sign = side === 0 ? 1 : -1, slot = i * 2 + side;
-          // The knee folds while the leg travels forward and straightens before the heel lands.
-          const knee = (0.05 + 0.8 * Math.max(0, Math.cos(p.gait + side * Math.PI)) ** 1.4) * p.motion;
-          joint(upper, root, HIP, sign * 0.1, sign * swing);
+          // Solve the two equal-length links from a planted ankle, not a swinging shin.
+          const phase = p.gait + side * Math.PI;
+          const reach = footTravel(phase) * p.motion;
+          const lift = 0.105 * Math.min(0, Math.sin(phase)) ** 2 * p.motion;
+          const drop = HIP + bob - (0.055 + lift);
+          const bend = Math.acos(Math.min(1, Math.hypot(reach, drop) / (2 * THIGH)));
+          joint(upper, root, HIP, sign * 0.1, Math.atan2(reach, drop) + bend);
           thighs.setMatrixAt(slot, upper);
-          joint(part, upper, -THIGH, 0, -knee);
-          shins.setMatrixAt(slot, part); shoes.setMatrixAt(slot, part);
-          joint(part, root, SHOULDER, sign * 0.245, -sign * swing * 0.83 - 0.045 * p.motion);
+          joint(part, upper, -THIGH, 0, -2 * bend);
+          shins.setMatrixAt(slot, part);
+          part.makeTranslation(reach, HIP - drop, sign * 0.1).premultiply(root);
+          shoes.setMatrixAt(slot, part);
+          upper.makeRotationY(-swing * 0.24).premultiply(root);
+          joint(part, upper, SHOULDER, sign * 0.245, -sign * swing - 0.045 * p.motion);
           arms.setMatrixAt(slot, part); hands.setMatrixAt(slot, part);
         }
         const radius = 0.42 * p.scale;

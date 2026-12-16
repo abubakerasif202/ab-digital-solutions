@@ -150,6 +150,22 @@ export function planWalkRoute(start: WalkPoint, goal: WalkPoint, floor = 0): Wal
   return route.reverse();
 }
 
+// Integrate the exponential velocity curve, not just its end-of-frame sample.
+// This keeps travel and stopping distance consistent across adaptive frame rates.
+export function walkStride(vx: number, vz: number, targetX: number, targetZ: number, dt: number) {
+  const stopping = targetX === 0 && targetZ === 0;
+  const reversing = vx * targetX + vz * targetZ < 0;
+  const response = stopping ? 24 : reversing ? 20 : 12;
+  const blend = -Math.expm1(-response * dt);
+  const travel = blend / response;
+  return {
+    vx: vx + (targetX - vx) * blend,
+    vz: vz + (targetZ - vz) * blend,
+    x: targetX * dt + (vx - targetX) * travel,
+    z: targetZ * dt + (vz - targetZ) * travel,
+  };
+}
+
 export function moveVisitor(start: WalkPoint, delta: WalkPoint, floor = 0): WalkPoint {
   if (!isWalkable(start, floor) || !Number.isFinite(delta.x) || !Number.isFinite(delta.z)) return start;
   const extent = Math.max(1, Math.hypot(delta.x, delta.z) / 30);

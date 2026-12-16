@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isWalkable, planWalkRoute, walkAnchor, walkCameraClearance } from "../app/studio/world/sim/walk.ts";
+import { isWalkable, planWalkRoute, walkAnchor, walkCameraClearance, walkStride } from "../app/studio/world/sim/walk.ts";
 import { departments } from "../app/studio/departments.ts";
 import { layout } from "../app/studio/world/world-layout.ts";
 
@@ -85,4 +85,20 @@ test("third-person boom retracts before fixtures and the roof edge", () => {
   const edgeFraction = walkCameraClearance({ x: 0, z: 7 }, { x: 0, z: 10 }, roof);
   assert.ok(edgeFraction > .3 && edgeFraction < 1 / 3);
   assert.equal(walkCameraClearance({ x: 0, z: 8.5 }, { x: 0, z: 10 }, roof), 0);
+});
+
+test("walk stride maintains distance across frame rates and brakes promptly", () => {
+  for (const fps of [24, 60, 120]) {
+    let speed = 0;
+    let distance = 0;
+    for (let i = 0; i < fps; i++) {
+      const stride = walkStride(speed, 0, 3.1, 0, 1 / fps);
+      speed = stride.vx;
+      distance += stride.x;
+    }
+    assert.ok(Math.abs(distance - 2.84167) < .00001);
+    const brake = walkStride(speed, 0, 0, 0, .25);
+    assert.ok(brake.vx < .01 && brake.x < .13);
+    assert.ok(walkStride(0, speed, 0, -3.1, .04).vz < 0);
+  }
 });

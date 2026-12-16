@@ -152,8 +152,8 @@ export function createPedestrians({ seed, count }: { seed: number; count: number
       // Smooth speed/gait/heading.
       const sp = want > 0 ? want : 0;
       p.speed = sp;
-      p.motion += (Math.min(1, sp / 1.4) - p.motion) * Math.min(1, dt * 8);
-      p.gait += sp * dt * 4.2;
+      p.motion += (Math.min(1, sp / 1.05) - p.motion) * Math.min(1, dt * 8);
+      p.gait += sp * dt * Math.PI / (STEP_LENGTH * p.scale);
       if (Math.hypot(faceX, faceZ) > 1e-6) {
         let diff = headingTo(faceX, faceZ) - p.heading;
         diff = Math.atan2(Math.sin(diff), Math.cos(diff));
@@ -170,4 +170,13 @@ export function createPedestrians({ seed, count }: { seed: number; count: number
       for (let i = 0; i < n; i++) substep(sub, time - dt + (i + 1) * sub, kangaroo);
     },
   };
+}
+
+// Half a cycle is one planted step. Match ground travel to local leg length.
+export const STEP_LENGTH = 0.62;
+export function footTravel(phase: number) {
+  const cycle = (phase / Math.PI) % 2;
+  if (cycle < 1) return STEP_LENGTH * (0.5 - cycle);
+  const t = cycle - 1;
+  return STEP_LENGTH * (t * t * (3 - 2 * t) - 0.5);
 }

@@ -10,7 +10,7 @@ import { createGreetingCue, createReceptionist } from "../sim/receptionist-behav
 import type { VisitorAim } from "../sim/receptionist-behavior";
 import { CAST, createHumanoid, createHumanoidKit } from "./humanoid";
 import { createRocketboxRig } from "./rocketbox-rig";
-import { createScreen, Keyboard, Monitor, OfficeChair } from "./StudioStaff";
+import { createPoseFollower, createScreen, Keyboard, Monitor, OfficeChair } from "./StudioStaff";
 
 const BRASS = "#bca06b", CREAM = "#e8dcc4";
 
@@ -48,13 +48,14 @@ export function Receptionist({ greeting = false, position = [-6.1, 0.12, 2.95], 
   useEffect(() => {
     const aim: VisitorAim = { yaw: 0, pitch: 0.05 };
     const greet = createGreetingCue();
+    const follow = createPoseFollower(sim.pose);
     const offSim = scheduler.add(`receptionist-${id}`, (dt) => {
       const v = worldState.visitor, dx = v.x - px, dz = v.z - pz;
       aim.yaw = Math.atan2(dx, dz);
       aim.pitch = Math.atan2(-(v.y - (py + 1.35)), Math.hypot(dx, dz));
       sim.step(dt, greet(dt, greetingRef.current), aim);
-      if (useAuthoredRef.current) authoredRig.apply(sim.pose);
-      else fallbackRig.apply(sim.pose);
+      const rig = useAuthoredRef.current ? authoredRig : fallbackRig;
+      rig.apply(follow(dt));
     });
     const offScreen = scheduler.add(`receptionist-screen-${id}`, () => screen.repaint(), 1.1);
     return () => { offSim(); offScreen(); };

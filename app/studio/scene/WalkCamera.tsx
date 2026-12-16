@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Euler, PerspectiveCamera, Plane, Raycaster, Vector2, Vector3 } from "three";
-import { moveVisitor, planWalkRoute, walkAnchor, walkCameraClearance, type WalkPoint } from "../world/sim/walk";
+import { moveVisitor, planWalkRoute, walkAnchor, walkCameraClearance, walkStride, type WalkPoint } from "../world/sim/walk";
 import { CAST, approach, blendPose, createHumanoid, createHumanoidKit, createPose, poseStanding, poseWalk, wrapAngle, type HumanoidRig } from "../world/characters/humanoid";
 import { floorHeight } from "../world/sim/staff-behavior";
 import { worldState } from "../world/worldState";
@@ -175,7 +175,9 @@ export function WalkCamera({ area, outside, onPosition, walkTarget, thirdPerson 
       const dz = waypoint.z - z;
       const distance = Math.hypot(dx, dz);
       const final = route.index === route.points.length - 1;
-      const targetSpeed = final ? Math.min(walkSpeed, Math.max(.25, distance * 6)) : walkSpeed;
+      // Ease into turns without rounding the validated path through furniture.
+      const cornerSpeed = final ? .12 : walkSpeed * .48;
+      const targetSpeed = Math.min(walkSpeed, cornerSpeed + distance * 4);
       route.speed += (targetSpeed - route.speed) * mix;
       const step = route.speed * dt;
       // Follow the validated segment exactly to avoid cutting fixture corners while turning.
@@ -195,11 +197,10 @@ export function WalkCamera({ area, outside, onPosition, walkTarget, thirdPerson 
       const dx = strafe * Math.cos(yaw) - forward * Math.sin(yaw);
       const dz = -strafe * Math.sin(yaw) - forward * Math.cos(yaw);
       const scale = walkSpeed / Math.max(1, Math.hypot(dx, dz));
-      motion.velocity.x += (dx * scale - motion.velocity.x) * mix;
-      motion.velocity.y += (dz * scale - motion.velocity.y) * mix;
-      if (motion.velocity.lengthSq() > .0004) {
-        next = moveVisitor({ x, z }, { x: motion.velocity.x * dt, z: motion.velocity.y * dt }, floor);
-      }
+      const stride = walkStride(motion.velocity.x, motion.velocity.y, dx * scale, dz * scale, dt);
+      motion.velocity.set(stride.vx, stride.vz);
+      if (motion.velocity.lengthSq() <= .0004 && !forward && !strafe) motion.velocity.set(0, 0);
+      if (stride.x || stride.z) next = moveVisitor(motion.position, stride, floor);
     }
     const traveled = Math.hypot(next.x - x, next.z - z);
     if (traveled > 0) {

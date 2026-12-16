@@ -7,11 +7,30 @@ import { useStudioModel } from "../../scene/load-model";
 import { studioModelUrls } from "../../studio-assets";
 import { useSceneClock } from "../SceneClock";
 import { worldState } from "../worldState";
+import { copyPose, lerp, type Pose } from "../sim/humanoid-pose";
 import { createStaff, STATIONS } from "../sim/staff-behavior";
 import { CAST, createHumanoid, createHumanoidKit } from "./humanoid";
 import { createRocketboxRig } from "./rocketbox-rig";
 
 const CHARCOAL = "#22272a", BRASS = "#bca06b", RUBY = "#792c40", CREAM = "#e8dcc4";
+
+// Eyes acquire a target first, followed by the head and then the neck. Keep
+// blinks, fingertip timing, foot placement and root travel on the simulation clock.
+const headKeys = ["headYaw", "headPitch", "headRoll", "brow"] as const;
+const settleKeys = ["neckYaw", "neckPitch", "neckRoll", "smile"] as const;
+
+export function createPoseFollower(target: Pose) {
+  const previous = { ...target };
+  const pose = { ...target };
+  return (dt: number) => {
+    copyPose(pose, target);
+    const head = 1 - Math.exp(-13 * dt);
+    const settle = 1 - Math.exp(-8 * dt);
+    for (const key of headKeys) pose[key] = previous[key] = lerp(previous[key], target[key], head);
+    for (const key of settleKeys) pose[key] = previous[key] = lerp(previous[key], target[key], settle);
+    return pose;
+  };
+}
 
 export type ScreenKind = "dashboard" | "design" | "code";
 const hash = (n: number) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -172,12 +191,15 @@ export function StudioStaff() {
   useEffect(() => { walking.current = quality.walkingStaff; }, [quality.walkingStaff]);
 
   useEffect(() => {
+    const designer = createPoseFollower(sim.designer);
+    const developer = createPoseFollower(sim.developer);
+    const walker = createPoseFollower(sim.walker);
     const offSim = scheduler.add(`staff-${id}`, (dt) => {
       sim.step(dt, { walking: walking.current, visitor: worldState.visitor });
       const active = useAuthoredRef.current ? authoredRigs : fallbackRigs;
-      active.designer.apply(sim.designer);
-      active.developer.apply(sim.developer);
-      active.walker.apply(sim.walker);
+      active.designer.apply(designer(dt));
+      active.developer.apply(developer(dt));
+      active.walker.apply(walker(dt));
     });
     const offScreens = scheduler.add(`staff-screens-${id}`, () => { screens.design.repaint(); screens.code.repaint(); }, 0.9);
     return () => { offSim(); offScreens(); };

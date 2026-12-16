@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { layout } from "../app/studio/world/world-layout.ts";
 import { signalAt } from "../app/studio/world/sim/signals.ts";
-import { createPedestrians } from "../app/studio/world/sim/pedestrians.ts";
+import { createPedestrians, footTravel, STEP_LENGTH } from "../app/studio/world/sim/pedestrians.ts";
 
 const none = { active: false, x: 6, z: 11.5, r: 1.7 };
 const x0 = layout.crossing.x - layout.crossing.width / 2;
@@ -91,4 +91,16 @@ test("pedestrians keep out of an active kangaroo zone and resume afterwards", ()
     }
   }, kangaroo);
   assert.ok(passedAfter > 0, "people walk through the spot again once the kangaroo leaves");
+});
+
+test("a planted shoe stays in place through stance and returns at the next contact", () => {
+  for (const scale of [0.94, 1, 1.06]) {
+    for (let frame = 0; frame <= 60; frame++) {
+      const travel = STEP_LENGTH * scale * frame / 60;
+      const phase = Math.PI * travel / (STEP_LENGTH * scale);
+      assert.ok(Math.abs(travel + scale * footTravel(phase) - scale * STEP_LENGTH / 2) < 1e-8);
+      assert.ok(Math.abs(footTravel(phase + Math.PI)) <= STEP_LENGTH / 2);
+    }
+  }
+  assert.equal(footTravel(0), footTravel(2 * Math.PI));
 });

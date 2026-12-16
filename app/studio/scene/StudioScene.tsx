@@ -81,10 +81,10 @@ function attachEnvironment(scene: THREE.Scene, texture: THREE.Texture) {
 
 function BaseStudioLights() {
   return <>
-    <ambientLight intensity={.42} color="#8f9dc0" />
-    <hemisphereLight args={["#ffe6bd", "#1d2230", 0.35]} />
-    <directionalLight position={[3,12,8]} intensity={1.7} color="#ffe0a6" />
-    <directionalLight position={[-8,8,-12]} intensity={.85} color="#7695c4" />
+    <ambientLight intensity={.32} color="#93a8bb" />
+    <hemisphereLight args={["#ffefd9", "#294044", 0.45]} />
+    <directionalLight position={[3,12,8]} intensity={1.5} color="#ffe4bf" />
+    <directionalLight position={[-8,8,-12]} intensity={1.05} color="#81b1cb" />
     <pointLight position={[-5,4,3]} intensity={24} distance={10} color="#ffd08a" />
     <pointLight position={[-4.4,3.6,-2]} intensity={16} distance={6} color="#ffe2b1" />
     <pointLight position={[5,4,-4]} intensity={20} distance={10} color="#ffc67b" />
@@ -456,7 +456,7 @@ export default function StudioScene({ state, reduced, walking, thirdPerson, walk
       gl.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
       gl.domElement.setAttribute("aria-hidden", "true");
       gl.domElement.tabIndex = -1;
-      gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.16;
+      gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05;
       scene.background = new THREE.Color(skyFog);
       scene.fog = new THREE.Fog(skyFog, 52, 175);
     }}>
