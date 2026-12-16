@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import "./project-stage.css";
+import { preload } from "react-dom";
 import { getImageProps } from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
@@ -207,6 +208,14 @@ export function HeroProjectStage({ items, single = false }: HeroProjectStageProp
   const showBreakout = revealing && !reducedMotion && openingReady;
   const displayedSrc = resolveStagePoster(displayedProject);
   const displayedImage = stageImageProps(displayedSrc);
+  if (displayedProject.slug === items[0].slug) {
+    preload(displayedImage.src, {
+      as: "image",
+      imageSrcSet: displayedImage.srcSet,
+      imageSizes: displayedImage.sizes,
+      fetchPriority: "high",
+    });
+  }
   const isPoster = Boolean(displayedProject.poster);
   const objectPosition = isPoster ? "center top" : displayedProject.imagePosition;
 
@@ -366,7 +375,7 @@ export function HeroProjectStage({ items, single = false }: HeroProjectStageProp
                   <filter id={`edges-${traceGradId}`} colorInterpolationFilters="sRGB">
                     <feColorMatrix type="saturate" values="0" />
                     <feConvolveMatrix order="3" kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1" preserveAlpha="true" />
-                    <feColorMatrix values="0.74 0 0 0 .02  0 1.7 0 0 .15  0 0 1.6 0 .17  0 0 0 1 0" />
+                    <feColorMatrix values="1.36 0 0 0 .02  0 1.12 0 0 .08  0 0 .72 0 .09  0 0 0 1 0" />
                   </filter>
                 </svg>
                 <span className="draft-print" aria-hidden="true">

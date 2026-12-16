@@ -18,6 +18,19 @@ export function SiteHeader() {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const mobileCtaRef = useRef<HTMLAnchorElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  const originRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const origin = originRef.current;
+    if (!origin || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      headerRef.current?.toggleAttribute("data-scrolled", !entry.isIntersecting);
+    });
+    observer.observe(origin);
+    return () => observer.disconnect();
+  }, []);
+
   const topSentinelRef = useRef<HTMLDivElement>(null);
   const ctaShown = pathname !== "/" && mobileCtaVisible && !menuOpen;
 
@@ -356,7 +369,8 @@ export function SiteHeader() {
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <header className="site-header">
+      <div ref={originRef} className="cta-sentinel" aria-hidden="true" />
+      <header className="site-header" ref={headerRef}>
         <noscript><style>{`
           @media (max-width: 960px) {
             .site-header { position: relative; }

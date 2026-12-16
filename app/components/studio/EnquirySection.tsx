@@ -23,7 +23,7 @@ export function EnquirySection({ id, index, showIndex = true, showNextSteps = fa
         <div className="studio-enquiry-copy folio-heading">
           {before}
           {showIndex && <p className="eyebrow folio-chapter">{index ? `${index} / ` : ""}Correspondence</p>}
-          <Heading id="contact-heading">Tell us about <em>your project.</em></Heading>
+          <Heading id="contact-heading">Tell us <span>about <em>your project.</em></span></Heading>
           <p className="content-lead">A few lines will do. Share what you’re building, and we’ll suggest where to start.</p>
           <ul className="studio-contact-rows" aria-label="Contact directly" role="list">
             <li><a href={`tel:${siteConfig.phoneInternational}`}><span>Call</span><strong>{siteConfig.phoneDisplay}</strong><ArrowIcon direction="right" /></a></li>

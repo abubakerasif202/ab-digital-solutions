@@ -30,8 +30,10 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
           <section className="folio-hero gilt-hero hero-console folio-grain" aria-labelledby="hero-heading">
             <div className="container gilt-hero-grid hero-console-layout">
               <div className="folio-hero-copy gilt-hero-intro hero-console-copy">
-                <p className="eyebrow">Sydney web studio</p>
-                <h1 id="hero-heading" aria-label="Custom websites, online stores and AI apps.">Custom websites, <em>online stores</em> and AI apps.</h1>
+                <p className="eyebrow">00 / Sydney web studio</p>
+                <h1 id="hero-heading" aria-label="Custom websites, online stores and AI apps.">
+                  <span>Custom websites,</span> <span className="hero-console-accent"><em>online stores</em> and</span> <span>AI apps.</span>
+                </h1>
                 <p className="content-lead">Designed and built in Sydney for Australian businesses.</p>
                 <div className="content-actions folio-hero-actions">
                   <a className="button button-primary" href="#contact" data-magnetic>Start your project <ArrowIcon /></a>
@@ -81,6 +83,10 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
                 <h2 id="services-heading">What we <em>do.</em></h2>
                 <p className="content-lead">Need a new site, an online checkout or a simpler way to manage bookings? Explore the services behind each build.</p>
                 <Link className="text-link" href="/services" prefetch={false}>View all services <ArrowIcon /></Link>
+                <div className="folio-offer">
+                  <div><p>Scope and pricing</p><p>Starter websites for small businesses, with tailored solutions for custom websites, e-commerce and advanced business systems.</p></div>
+                  <Link className="text-link" href="/guides/website-cost-australia" prefetch={false}>Pricing guide <ArrowIcon /></Link>
+                </div>
               </header>
               <div className="folio-services-ledger">
                 <ol className="folio-disciplines" aria-label="Service disciplines">
@@ -96,10 +102,6 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
                     </li>
                   ))}
                 </ol>
-                <div className="folio-offer">
-                  <div><p>Scope and pricing</p><p>Starter websites for small businesses, with tailored solutions for custom websites, e-commerce and advanced business systems.</p></div>
-                  <Link className="text-link" href="/guides/website-cost-australia" prefetch={false}>Pricing guide <ArrowIcon /></Link>
-                </div>
               </div>
             </div>
           </section>

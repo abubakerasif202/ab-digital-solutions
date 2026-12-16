@@ -154,7 +154,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <AnchorSettle />
         <PointerFX />
         {children}
-        {process.env.NODE_ENV !== "development" && <SpeedInsights />}
+        {process.env.VERCEL === "1" && <SpeedInsights />}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}

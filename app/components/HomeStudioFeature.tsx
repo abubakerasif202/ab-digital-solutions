@@ -16,7 +16,7 @@ export function HomeStudioFeature() {
           <Reveal as="h2" id="home-studio-heading">Step <em>inside.</em></Reveal>
           <p className="content-lead">Walk through our Virtual Studio in real time. Explore {rooms.length} spaces, find the work on the walls, and meet a few Sydney locals.</p>
           <div className="home-studio-actions">
-            <Link className="button button-primary" href="/studio" prefetch={false} data-magnetic>Enter the Virtual Studio <ArrowIcon /></Link>
+            <Link className="button button-ghost" href="/studio" prefetch={false}>Enter the Virtual Studio <ArrowIcon /></Link>
             <Link className="text-link" href="/studio#studio-content" prefetch={false}>Explore without 3D <ArrowIcon /></Link>
           </div>
           <details className="home-studio-directory">

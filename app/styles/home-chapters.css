@@ -4,16 +4,19 @@
 }
 
 .harbour-home .folio-heading h2 {
-  font-size: clamp(2.55rem, 5vw, 5.25rem);
+  font-size: var(--console-heading);
+  text-wrap: balance;
   line-height: 1.06;
   letter-spacing: -.055em;
 }
 
 .harbour-home .folio-heading h2 em {
-  font: italic 450 1.04em/1.06 var(--font-bodoni), Georgia, serif;
+  font: italic 450 1em/1.06 var(--font-bodoni), Georgia, serif;
   letter-spacing: -.045em;
   color: var(--champagne);
 }
+
+.harbour-home #contact-heading span { display: inline-block; }
 
 .harbour-home .folio-chapter {
   font-family: var(--font-ibm-mono), monospace;
@@ -53,45 +56,57 @@
   margin-top: .5rem;
 }
 
-/* Lead spread, two supporting pieces, then a compact project index. */
-.harbour-home .home-work-card:first-child .home-work-card-link {
-  padding: 0;
-  border: 0;
-  background: none;
+.harbour-home .home-work-grid { align-items: stretch; }
+.work-frame {
+  position: relative;
+  padding: 1px;
+  border-radius: var(--radius-frame);
+  background: var(--panel);
+  box-shadow: var(--console-shadow);
 }
-
-.harbour-home .home-work-caption {
-  align-items: start;
-  border: 0;
-  padding-block: 1.4rem 0;
-  gap: clamp(.65rem, 1.3vw, 1.3rem);
+.work-frame .home-work-image {
+  border: none;
+  border-radius: inherit;
 }
-
-.harbour-home .home-work-caption .folio-index {
-  border-top: 1px solid;
-  padding-top: .35rem;
+.work-chrome {
+  display: block;
+  padding: .75rem 2.75rem;
+  text-align: center;
+  color: var(--ink-muted);
+  font: .75rem/1.3 var(--font-mono);
 }
-
-.harbour-home .home-work-caption h3 {
-  margin-top: .55rem;
-  letter-spacing: -.035em;
+.work-chrome::before {
+  content: "";
+  position: absolute;
+  left: .85rem;
+  top: 1rem;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 10px 0 var(--gold), 20px 0 var(--gold);
 }
-
-.harbour-home .home-work-action {
-  margin-top: 1rem;
-  color: var(--champagne);
-  font-size: .94rem;
-  text-underline-offset: .4rem;
+.work-chrome::after {
+  content: "";
+  position: absolute;
+  inset: -4px -4px auto auto;
+  width: 18px;
+  height: 18px;
+  border-top: 1px solid var(--gold);
+  border-right: 1px solid var(--gold);
 }
-
-.harbour-home .home-work-card-link:is(:hover, :focus-visible) .home-work-action {
-  color: var(--teal-text-dark);
+.work-chrome + .home-work-image { border-radius: 0 0 var(--radius-frame) var(--radius-frame); }
+.harbour-home .home-work-caption h3 { margin-block: .6rem 1rem; letter-spacing: -.035em; }
+.harbour-home .home-work-action { margin-top: 1rem; color: var(--gold); font-size: .94rem; }
+.harbour-home .home-work-card-link:is(:hover, :focus-visible) .home-work-action { color: var(--gold-bright); }
+.home-work-card:nth-child(n+4) :is(.reveal, .home-work-card-link) {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
-
-.harbour-home .home-work-card:nth-child(n+4) {
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--rule-dark);
-}
+.home-work-card:nth-child(n+4) .home-work-caption { flex: 1; }
+.home-work-card:nth-child(n+4) .home-work-caption > div { display: flex; flex-direction: column; }
+.harbour-home .home-work-card:nth-child(n+4) .home-work-action { margin-top: auto; }
 
 .harbour-home .folio-disciplines details[open] summary {
   color: var(--champagne);
@@ -112,12 +127,13 @@
 }
 
 .harbour-home .folio-offer {
-  padding: 1.5rem 0 0;
+  border-top: 1px solid var(--rule);
+  padding: var(--console-gap) 0 0;
   gap: 1rem;
 }
 
 .harbour-home .folio-offer div {
-  flex: 1 1 18rem;
+  flex: 1 1 100%;
 }
 
 .harbour-home .folio-offer p:first-child {
@@ -174,12 +190,15 @@
 
 .harbour-home .studio-enquiry {
   border-top: 1px solid var(--rule-dark);
-  background: var(--ink-soft);
+  background: var(--blueprint), var(--ink-soft);
+  background-size: 36px 36px;
 }
 
 .harbour-home .studio-enquiry-form {
   background: var(--ink);
-  border-color: color-mix(in srgb, var(--champagne) 35%, transparent);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--console-shadow);
 }
 
 .harbour-home .studio-enquiry-form button[type="submit"] {
@@ -194,8 +213,10 @@
 }
 
 @media (min-width: 721px) {
-  .harbour-home .home-work-card:nth-child(n+4) {
-    grid-column: span 6;
+  .harbour-home .folio-services-heading {
+    position: sticky;
+    top: calc(var(--header-height) + var(--console-gap));
+    align-self: start;
   }
 
   .harbour-home .studio-about-plate-wrap {
@@ -213,25 +234,6 @@
 }
 
 @media (min-width: 1061px) {
-  .harbour-home .home-work h2 {
-    font-size: clamp(4rem, 7vw, 7.5rem);
-  }
-
-  .harbour-home .home-work-card:nth-child(n+4) .home-work-card-link {
-    display: grid;
-    grid-template-columns: 36% minmax(0, 1fr);
-    gap: 1.5rem;
-  }
-
-  .harbour-home .home-work-card:nth-child(n+4) .home-work-caption {
-    grid-template-columns: minmax(0, 1fr) auto;
-    padding: 0;
-  }
-
-  .harbour-home .home-work-card:nth-child(n+4) .folio-index {
-    display: none;
-  }
-
   .harbour-home .folio-services-heading {
     grid-column: 1 / 6;
   }
@@ -263,9 +265,7 @@
     padding-top: 1rem;
   }
 
-  .harbour-home .home-work-caption {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
+  .harbour-home .home-work-caption { grid-template-columns: minmax(0, 1fr); }
 
   .harbour-home .home-work-caption > .icon-swap {
     display: none;
@@ -291,36 +291,34 @@
   width: 32px;
   height: 12px;
   background:
-    linear-gradient(var(--teal), var(--teal)) 5px center / 1px 11px no-repeat,
-    linear-gradient(var(--teal), var(--teal)) left center / 100% 1px no-repeat;
+    linear-gradient(var(--gold), var(--gold)) 5px center / 1px 11px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) left center / 100% 1px no-repeat;
   transform-origin: left;
 }
 
-.harbour-home .home-work-image::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(90deg, transparent, #38e5cc25 48%, #80ffeb 50%, transparent 50.3%);
-  translate: -110% 0;
+
+.harbour-home .folio-home .eyebrow {
+  font: 500 var(--fs-label)/1.45 var(--font-mono);
+  letter-spacing: .11em;
+  color: var(--gold);
+  text-transform: uppercase;
 }
-
+.harbour-home .home-studio-actions .button-ghost {
+  color: var(--gold-bright);
+  border-color: var(--gold);
+  background: transparent;
+}
+.harbour-home .home-studio-actions .button-ghost:is(:hover, :focus-visible) { background: var(--panel); }
+.harbour-home :is(.button, .form-field input, .form-field textarea, .form-field select, .form-chip, .form-chip span) {
+  border-radius: var(--radius-control);
+}
+.harbour-home :is(.home-studio-art img, .studio-about-plate img) { border-radius: var(--radius-frame); }
+.harbour-home :is(.text-link, .home-work-goals a, .folio-discipline-body a, .site-footer a, .form-note a, .folio-hero-offer) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.harbour-home :focus-visible { outline-color: var(--gold-bright); }
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .harbour-home .folio-chapter::before {
-      animation: draw-guide linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 25%;
-    }
-
-    @keyframes draw-guide { from { scale: .1 1; } to { scale: 1; } }
-  }
-
-  @media (hover: hover) {
-    .harbour-home .home-work-card-link:is(:hover, :focus-visible) .home-work-image::after {
-      animation: inspect-work .85s cubic-bezier(.23,.64,.31,1);
-    }
-
-    @keyframes inspect-work { to { translate: 110% 0; } }
-  }
+  .harbour-home .reveal[data-reveal-state] { transition-duration: var(--console-reveal); }
 }

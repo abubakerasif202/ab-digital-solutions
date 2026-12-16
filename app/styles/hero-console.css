@@ -6,7 +6,8 @@
   align-items: center;
   min-height: clamp(580px, 77svh, 890px);
   padding-block: clamp(54px, 6vw, 108px);
-  background: radial-gradient(ellipse 54% 76% at 78% 46%, #14454a, transparent), #040e10;
+  background: var(--blueprint), var(--ink);
+  background-size: 36px 36px;
 }
 
 .hero-console .hero-console-layout {
@@ -22,17 +23,6 @@
   isolation: isolate;
 }
 
-/* The same grid continues from the drawing plane into the project. */
-.hero-console-stage::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -18% -15%;
-  pointer-events: none;
-  background: linear-gradient(#75eadd21 1px, transparent 1px), linear-gradient(90deg, #75eadd21 1px, transparent 1px);
-  background-size: 32px 32px;
-  mask-image: radial-gradient(ellipse, black 40%, transparent 72%);
-}
 .hero-console .gilt-hero-intro {
   gap: clamp(16px, 1.7vw, 28px);
   padding: 0;
@@ -48,28 +38,27 @@
   content: "</>" / "";
   font: 500 1.25rem/1 var(--font-ibm-mono), monospace;
   letter-spacing: -.08em;
-  color: var(--teal-text-dark);
+  color: var(--gold);
 }
 
 .hero-console .gilt-hero-intro h1 {
   max-width: none;
-  font: 650 clamp(2.25rem, 4.36vw, 4.8rem)/1.06 var(--font-sans);
+  font: 650 var(--console-title)/1.06 var(--font-sans);
   text-rendering: optimizeLegibility;
   letter-spacing: -.045em;
   color: var(--paper);
-  text-wrap: initial;
+  text-wrap: balance;
 }
 
 .hero-console h1 em {
-  display: block;
-  font: italic 450 1.16em/1.07 var(--font-bodoni), Georgia, serif;
+  font: italic 450 1em/1.1 var(--font-bodoni), Georgia, serif;
   color: var(--gold-bright);
 }
 
 .hero-console .gilt-hero-intro .content-lead {
   max-width: 34ch;
   text-wrap: balance;
-  color: #e0e5e3;
+  color: var(--paper);
   font-size: clamp(1rem, 1.25vw, 1.2rem);
 }
 
@@ -78,13 +67,13 @@
 }
 
 .hero-console .folio-hero-actions .button {
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   min-height: 52px;
 }
 
 .hero-console .folio-hero-actions .button-ghost {
-  background: #041416a6;
-  border-color: #ffffff75;
+  background: transparent;
+  border-color: var(--gold);
 }
 
 .hero-console .folio-hero-offer {
@@ -96,7 +85,6 @@
   .hero-console.folio-hero.gilt-hero {
     min-height: 0;
     padding-block: clamp(32px, 6vw, 56px);
-    background-image: radial-gradient(ellipse 76% 36% at 65% 75%, #14454a, transparent);
   }
 
   .hero-console .hero-console-layout {
@@ -106,7 +94,7 @@
   }
 
   .hero-console .gilt-hero-intro h1 {
-    font-size: clamp(2rem, 9.6vw, 4.7rem);
+    font-size: clamp(2.5rem, 11vw, 4.5rem);
   }
 }
 
@@ -115,7 +103,6 @@
     min-height: 0;
     padding-block: 36px;
   }
-  .hero-console .gilt-hero-intro h1 { font-size: min(4.36vw, 10svh); }
   .hero-console .gilt-hero-intro { gap: 14px; }
 }
 
@@ -125,10 +112,10 @@
 }
 
 .hero-console .gilt-stage-shell {
-  background: #10262a;
-  border: 1px solid #b4d1c947;
-  border-radius: 12px;
-  box-shadow: 0 24px 52px -22px #000c;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-frame);
+  box-shadow: var(--console-shadow);
 }
 
 .hero-console .gilt-stage-chrome {
@@ -355,6 +342,7 @@
 }
 
 .draft-lens {
+  container-type: inline-size;
   z-index: 12;
   overflow: hidden;
   border-radius: 0 0 11px 11px;
@@ -367,7 +355,7 @@
 
 .draft-print::after {
   content: "";
-  background: linear-gradient(#8af4eb24 1px, transparent 1px), linear-gradient(90deg, #8af4eb24 1px, transparent 1px);
+  background: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
@@ -385,11 +373,10 @@
   inset-block: 0;
   left: clamp(22px, var(--split), 100% - 22px);
   width: 2px;
-  background: #a6fff2;
+  background: var(--gold-bright);
   pointer-events: none;
   display: grid;
   place-content: center;
-  box-shadow: 0 0 14px #25f7d7aa;
 }
 
 .draft-rule svg {
@@ -398,12 +385,12 @@
   padding: 9px;
   border-radius: 50%;
   color: var(--on-teal);
-  background: var(--teal);
+  background: var(--gold);
   box-shadow: 0 3px 18px #00181488;
 }
 
 .draft-lens input:focus-visible + .draft-rule svg {
-  outline: 3px solid #fff;
+  outline: 3px solid var(--gold-bright);
   outline-offset: 3px;
 }
 
@@ -433,7 +420,26 @@
     58% { clip-path: inset(0 23% 0 0); }
   }
   @keyframes draft-scan {
-    from { left: 0; }
-    58% { left: 77%; }
+    /* Start from the resting split, without relaying out the handle per frame. */
+    from { transform: translateX(-34cqw); }
+    58% { transform: translateX(43cqw); }
+    to { transform: translateX(0); }
+  }
+}
+
+.hero-console h1 > span { display: block; }
+@media (min-width: 961px) {
+  .hero-console h1 .hero-console-accent, .hero-console h1 span:last-child { display: inline; }
+  .hero-console h1 em { display: block; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-console h1 > *, .hero-console-stage {
+    animation: console-arrive var(--console-reveal) var(--ease-lux) backwards;
+  }
+  .hero-console h1 .hero-console-accent { animation-delay: 60ms; }
+  .hero-console h1 span:last-child { animation-delay: 120ms; }
+  .hero-console-stage { --entry-offset: 22px; animation-delay: 90ms; }
+  @keyframes console-arrive {
+    from { opacity: 0; transform: translate(var(--entry-offset, 0), 12px); }
   }
 }

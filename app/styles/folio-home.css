@@ -1,14 +1,10 @@
-/* Homepage scope ---------------------------------------------------------------
-   "Teal & Champagne" (owner choice, 10 December 2026). The homepage keeps its own
-   scope so it can run a slightly deeper ground than inner pages; every value here
-   mirrors a token in app/globals.css. */
-
-html:has(.gilt-home) {
-  background: #040E10;
-}
-
+/* Console roles are scoped to home; the shared header uses global ink. */
 .gilt-home {
-  --ink: #040E10;
+  --console-title: clamp(4rem, 5.7vw, 6rem);
+  --console-heading: clamp(2.125rem, 4.45vw, 4.5rem);
+  --grid-line: rgb(168 190 186 / 4%);
+  --blueprint: linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
   --ink-soft: #0A1D21;
   --panel: #10272B;
   --paper: #EAF2EF;
@@ -16,17 +12,17 @@ html:has(.gilt-home) {
   --ink-muted: #A8BEBA;
   --ivory-muted: #8FA7A3;
   --paper-muted: #3D524F;
-  --champagne: #C9A45C;
+  --champagne: var(--gold);
   --gold: #C9A45C;
-  --gold-bright: #EFE0B8;
+  --gold-bright: var(--gilt-gold-bright);
   --gold-text-paper: #6B4B16;
-  --teal: #2BD3C6;
-  --teal-hover: #5FE2D7;
-  --teal-deep: #1BAEA2;
+  --teal: var(--gold);
+  --teal-hover: var(--gold-bright);
+  --teal-deep: var(--gold);
   --on-teal: #03201E;
-  --teal-text-dark: #4FDDD2;
+  --teal-text-dark: var(--gold-bright);
   --teal-text-paper: #0A6963;
-  --rule-dark: rgba(234, 242, 239, 0.12);
+  --rule-dark: var(--gilt-rule);
   --rule-light: rgba(4, 14, 16, 0.14);
   --control-dark: rgba(234, 242, 239, 0.34);
   --control-light: rgba(4, 14, 16, 0.30);
@@ -68,11 +64,6 @@ html:has(.gilt-home) {
   font-optical-sizing: auto;
 }
 
-.gilt-home .site-header {
-  background: var(--gilt-ink, #090808);
-  border-bottom: 1px solid var(--gilt-rule, rgba(201, 164, 92, 0.24));
-}
-
 .gilt-home .nav-wrap--home .header-project-cta {
   border-color: var(--ruby, #B3122E);
   background: var(--ruby, #B3122E);
@@ -91,23 +82,9 @@ html:has(.gilt-home) {
 
 /* First screen: Gilt & Ruby hero — two columns whenever they fit, crisp single column below 760px. */
 .folio-hero.gilt-hero {
-  --ink: #090808;
-  --ink-soft: #141212;
-  --panel: #1C191A;
-  --paper: #F6F1E9;
-  --ink-muted: #B6ADA0;
-  --ivory-muted: #9F9587;
-  --gold: #C9A45C;
-  --gold-bright: #E6CB93;
-  --rule-dark: rgba(201, 164, 92, 0.22);
-  --control-dark: rgba(246, 241, 233, 0.3);
-  --font-display: var(--font-bodoni), Georgia, "Times New Roman", serif;
+  --paper: var(--gilt-paper);
+  --ink-muted: var(--gilt-muted);
   position: relative;
-  padding-block: clamp(18px, 2.6vw, 44px) clamp(24px, 3vw, 48px);
-  background:
-    radial-gradient(ellipse 56% 60% at 78% 36%, rgba(201, 164, 92, 0.08), transparent 68%),
-    radial-gradient(ellipse 46% 52% at 14% 84%, rgba(179, 18, 46, 0.1), transparent 72%),
-    var(--ink);
   overflow-x: clip;
 }
 
@@ -391,6 +368,10 @@ html:has(.gilt-home) {
   .folio-ticker-control[data-ready="true"] + .folio-ticker-window .folio-ticker-track {
     animation: folio-marquee 43s linear infinite;
   }
+  @media (hover: hover) {
+    .folio-ticker:hover .folio-ticker-window .folio-ticker-track { animation-play-state: paused; }
+  }
+  .folio-ticker:focus-within .folio-ticker-window .folio-ticker-track,
   .folio-ticker-control[aria-pressed="true"] + .folio-ticker-window .folio-ticker-track {
     animation-play-state: paused;
   }
@@ -464,34 +445,27 @@ html:has(.gilt-home) {
   align-items: start;
 }
 
-.home-work-card:nth-child(1) { grid-column: 1 / -1; }
-.home-work-card:nth-child(2) { grid-column: 1 / 7; }
-.home-work-card:nth-child(3) { grid-column: 7 / -1; }
-.home-work-card:nth-child(n+4) { grid-column: span 3; }
+.home-work-card:nth-child(-n+3) { grid-column: 1 / -1; }
+.home-work-card:nth-child(n+4) { grid-column: span 6; }
+.home-work-card-link { display: block; }
+.home-work-card-link:focus-visible { outline-color: var(--gold); }
+.home-work-card:nth-child(-n+3) h3 { font-size: clamp(2rem, 3vw, 3.25rem); }
 
-.home-work-card:nth-child(1) .home-work-card-link {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(20px, 3vw, 52px);
-  padding: clamp(18px, 2.5vw, 40px);
-  border: 1px solid rgba(201, 164, 92, 0.32);
-  color: var(--paper);
-  background: linear-gradient(135deg, var(--ink), var(--ink-soft));
-  --text: var(--paper);
-  --muted: var(--ink-muted);
-  --accent: var(--gold);
-  --rule: var(--rule-dark);
+@media (min-width: 861px) {
+  .home-work-card:nth-child(-n+3) .home-work-card-link {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(20px, 4vw, 68px);
+  }
+  .home-work-card:nth-child(2) .home-work-card-link { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
+  .home-work-card:nth-child(2) .work-frame { order: 1; }
 }
 
-.home-work-card:nth-child(1) .home-work-card-link:focus-visible { outline-color: var(--teal); }
-.home-work-card:nth-child(1) .home-work-caption { border: 0; padding: 0; }
-.home-work-card:nth-child(1) h3 { font-size: clamp(2.1rem, 3.4vw, 3.6rem); }
-.home-work-card-link { display: block; }
 .home-work-image { position: relative; isolation: isolate; overflow: hidden; border: 1px solid var(--rule); background: var(--panel); }
 .home-work-image img { display: block; object-fit: cover; object-position: top center; transition: scale 740ms var(--ease-lux); }
 .folio-work-open { position: absolute; right: 16px; bottom: 16px; display: grid; place-items: center; width: 46px; height: 46px; color: var(--paper); background: var(--ink); border: 1px solid rgba(201, 164, 92, 0.45); visibility: hidden; opacity: 0; translate: 0 6px; transition: opacity .35s, translate .35s var(--ease-lux), visibility .35s; }
-.home-work-caption { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px 20px; border-bottom: 1px solid var(--rule); padding: 19px 0 16px; }
+.home-work-caption { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; padding-top: 1.25rem; }
 .home-work-caption h3 { margin-top: 4px; }
 .home-work-outcome { color: var(--muted); font-size: .92rem; margin-top: 10px; max-width: 49ch; }
 .home-work-action { display: block; margin-top: 9px; color: var(--text); font-size: .84rem; text-decoration: underline; text-underline-offset: 4px; }
@@ -510,7 +484,7 @@ html:has(.gilt-home) {
 .home-studio-grid { align-items: center; row-gap: 40px; }
 .home-studio-copy { grid-column: 1 / 5; }
 .home-studio-art { grid-column: 6 / -1; }
-.home-studio-art a { display: block; overflow: hidden; border: 1px solid rgba(201, 164, 92, 0.32); }
+.home-studio-art a { display: block; overflow: hidden; border: 1px solid var(--rule); border-radius: var(--radius-frame); }
 .home-studio-art img { width: 100%; display: block; transition: scale .8s var(--ease-lux); }
 .home-studio-art figcaption { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; padding-top: 14px; font-size: .83rem; color: var(--muted); }
 .home-studio-actions { display: grid; justify-items: start; gap: 6px; }
@@ -554,7 +528,6 @@ html:has(.gilt-home) {
 /* Responsive adjustments ------------------------------------------------------ */
 @media (max-width: 1060px) {
   .folio-process .folio-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .home-work-card:nth-child(n+4) { grid-column: span 6; }
 }
 
 @media (max-width: 759.98px) {
@@ -577,7 +550,6 @@ html:has(.gilt-home) {
 @media (max-width: 860px) {
   .home-studio-copy, .folio-services-heading { grid-column: 1 / 6; }
   .home-studio-art, .folio-services-ledger { grid-column: 7 / -1; }
-  .home-work-card:nth-child(1) .home-work-card-link { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 720px) {

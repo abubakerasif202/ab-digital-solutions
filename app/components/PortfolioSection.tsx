@@ -49,19 +49,24 @@ export function PortfolioSection() {
           {featured.map(({ slug, category }, index) => {
             const project = findProject(slug);
             if (!project) throw new Error(`Unknown featured project: ${slug}`);
-            const outcome = project.buyerOutcome;
+            const lead = index < 3;
+            const outcome = lead && project.buyerOutcome;
             return (
               <li key={slug} className="home-work-card">
                 <Reveal>
                   <Link className="home-work-card-link" href={`/work/${project.slug}`} prefetch={false} aria-labelledby={`selected-${slug} selected-action-${slug}`}>
-                    <div className="home-work-image" style={{ aspectRatio: projectArtworkRatio(project) }}>
-                      <ProjectArtwork project={project} sizes={`(max-width: 720px) 90vw, ${index === 0 ? "55vw" : index < 3 ? "44vw" : "22vw"}`} />
-                      <span className="folio-work-open" aria-hidden="true"><ArrowIcon /></span>
+                    <div className="work-frame">
+                      {lead && <span className="work-chrome" aria-hidden="true">AB / {project.titleName ?? project.name}</span>}
+                      <div className="home-work-image" style={{ aspectRatio: lead ? projectArtworkRatio(project) : "16 / 10" }}>
+                        <ProjectArtwork project={project} sizes={lead
+                          ? "(max-width: 860px) 90vw, min(52vw, 900px)"
+                          : "(max-width: 720px) 90vw, min(44vw, 750px)"} />
+                        <span className="folio-work-open" aria-hidden="true"><ArrowIcon /></span>
+                      </div>
                     </div>
                     <div className="home-work-caption">
-                      <span className="folio-index" aria-hidden="true">0{index + 1}</span>
                       <div>
-                        <p className="eyebrow">{category}</p>
+                        <p className="eyebrow">0{index + 1} / {category}</p>
                         <h3 id={`selected-${slug}`}>{project.titleName ?? project.name}</h3>
                         {outcome && <p className="home-work-outcome">{outcome.problem} {outcome.built} {outcome.result}</p>}
                         <span className="home-work-action" id={`selected-action-${slug}`}>View case study</span>

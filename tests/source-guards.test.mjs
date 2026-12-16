@@ -483,10 +483,12 @@ test("typography is self-hosted so every platform gets the intended pairing", as
   assert.match(nextConfig, /"font-src 'self'/);
 });
 
-test("portfolio frames reserve the intrinsic proportions of the authentic screenshots", async () => {
+test("portfolio frames reserve intrinsic proportions or the secondary 16:10 crop", async () => {
   for (const file of ["PortfolioSection.tsx", "WorkIndexBody.tsx", "../work/[slug]/page.tsx"]) {
     const source = await read(`../app/components/${file}`);
-    if (file === "WorkIndexBody.tsx") {
+    if (file === "PortfolioSection.tsx") {
+      assert.ok(source.includes('aspectRatio: lead ? projectArtworkRatio(project) : "16 / 10"'));
+    } else if (file === "WorkIndexBody.tsx") {
       assert.match(source, /scene\?\.poster \? "5 \/ 3" : projectArtworkRatio\(project\)/);
       assert.match(source, /width=\{960\} height=\{576\}/);
     } else {

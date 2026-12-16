@@ -60,12 +60,18 @@ for (const width of [390, 1150]) {
       const control = page.getByRole("button", { name: "Pause ticker" });
       const track = page.locator(".folio-ticker-track");
       await expect(track).toHaveCSS("animation-play-state", "running");
+      await page.locator(".folio-ticker-window").hover();
+      await expect(track).toHaveCSS("animation-play-state", "paused");
+      await page.mouse.move(0, 0);
+      await expect(track).toHaveCSS("animation-play-state", "running");
       await control.focus();
       await page.keyboard.press("Space");
       await expect(control).toHaveAttribute("aria-pressed", "true");
       await expect(track).toHaveCSS("animation-play-state", "paused");
       await page.keyboard.press("Space");
       await expect(control).toHaveAttribute("aria-pressed", "false");
+      await expect(track).toHaveCSS("animation-play-state", "paused");
+      await page.keyboard.press("Tab");
       await expect(track).toHaveCSS("animation-play-state", "running");
     });
 
