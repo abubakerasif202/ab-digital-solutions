@@ -1,0 +1,36 @@
+.state {
+  min-height: 60dvh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 32px 20px;
+  text-align: center;
+  color: #eaf2ef;
+  background: #061416;
+}
+.state h1 { margin: 0; font-size: 1.5rem; }
+.state p { margin: 0; max-width: 40ch; color: #a8beba; }
+.state button {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 8px;
+  background: #2bd3c6;
+  color: #03201e;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid rgba(234, 242, 239, 0.2);
+  border-top-color: #2bd3c6;
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; border-top-color: #2bd3c6; }
+}

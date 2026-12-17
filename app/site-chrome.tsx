@@ -358,6 +358,7 @@ export function SiteHeader() {
   // Real pages mark their own nav item as the current page; on the homepage
   // the scroll-spy marks the in-page section being read instead.
   const routeSection = pathname.startsWith("/work") ? "work"
+    : pathname.startsWith("/experience") || pathname.startsWith("/demo") ? "experience"
     : pathname.startsWith("/services") ? "services"
     : pathname.startsWith("/studio") ? "studio"
     : pathname.startsWith("/about") ? "about"
@@ -405,6 +406,7 @@ export function SiteHeader() {
             aria-label="Primary navigation"
           >
             <Link href="/work" prefetch={prefetchNavigation} onClick={handleNavLinkClick} className={navLinkClass("work")} aria-current={navLinkCurrent("work")}>Work</Link>
+            <Link href="/experience" prefetch={false} onClick={handleNavLinkClick} className={navLinkClass("experience")} aria-current={navLinkCurrent("experience")}>Try the demos</Link>
             {/* Never prefetched: the studio route ships the 3D experience, which other pages should not pay for. */}
             <Link href="/studio" prefetch={false} onClick={handleNavLinkClick} className={navLinkClass("studio")} aria-current={navLinkCurrent("studio")}>Virtual Studio</Link>
             <Link href="/services" prefetch={prefetchNavigation} onClick={handleNavLinkClick} className={navLinkClass("services")} aria-current={navLinkCurrent("services")}>Services</Link>

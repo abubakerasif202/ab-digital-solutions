@@ -1,0 +1,13 @@
+.chart { margin: 0; display: grid; gap: 0.35rem; min-width: 0; }
+.title { font: 600 0.8125rem/1.2 var(--font-sans, sans-serif); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.readout { margin: 0; min-height: 1.3em; font-size: 0.875rem; font-weight: 600; }
+.chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.grid { stroke: var(--line); stroke-width: 1; }
+.axis { font: 400 12px var(--font-sans, sans-serif); fill: var(--muted); }
+.bar { outline: none; cursor: pointer; }
+.bar:focus-visible rect:last-of-type, .bar:focus-visible text { outline: none; }
+.bar:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.cursor { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0; padding: 0; list-style: none; font-size: 0.8125rem; }
+.legend li { display: inline-flex; align-items: center; gap: 0.35rem; }
+.legend span { width: 14px; height: 3px; display: inline-block; }

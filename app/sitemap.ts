@@ -49,6 +49,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.9,
     },
+    {
+      url: `${siteConfig.url}/experience`,
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
     // A shared registry's commit date cannot date each case study independently.
     ...projects.map(({ slug }) => ({
       url: `${siteConfig.url}/work/${slug}`,

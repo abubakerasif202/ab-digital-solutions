@@ -8,6 +8,7 @@ import { siteConfig } from "../site-config";
 import { readAttribution } from "../lib/enquiry-attribution";
 import { AUTOMATION_SERVICE, BUDGET_OPTIONS, budgetHelp, budgetNote, contactScopedServices, contactScopeNote, contactServiceKeys, contactServices, legacyServiceLabels, UNSURE_SERVICE } from "../contact-options";
 import { trackEnquiryStart, trackEnquirySuccess } from "../lib/contact-analytics";
+import type { DemoCatalogEntry } from "../demo/catalog";
 
 type FormState = "idle" | "sending" | "success" | "error";
 
@@ -59,6 +60,10 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
   const [showScopeNote, setShowScopeNote] = useState(false);
   // The case study that sent the visitor here, shown as an ordinary field they can change or clear.
   const [projectReference, setProjectReference] = useState("");
+  // A demo that sent the visitor here (/contact?demo=ember-olive): its name goes in the project
+  // reference, and its features are offered as chips so the visitor can say what they want built.
+  const [demoEntry, setDemoEntry] = useState<DemoCatalogEntry | null>(null);
+  const [demoFeatureIds, setDemoFeatureIds] = useState<string[]>([]);
 
   // Only a published project slug is accepted, so the field can never be filled with link text.
   useEffect(() => {
@@ -69,6 +74,23 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
     void import("../project-data").then(({ findProject }) => {
       const project = findProject(slug);
       if (active && project) setProjectReference(project.name);
+    });
+    return () => { active = false; };
+  }, []);
+
+  // Only a catalogued demo slug is accepted; ?feature= preselects known feature ids and ignores the rest.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const slug = params.get("demo");
+    if (!slug) return;
+    const wanted = (params.get("feature") ?? "").split(",").filter(Boolean);
+    let active = true;
+    void import("../demo/catalog").then(({ findDemo }) => {
+      const entry = findDemo(slug);
+      if (!active || !entry) return;
+      setDemoEntry(entry);
+      setDemoFeatureIds(entry.features.filter((feature) => wanted.includes(feature.id)).map((feature) => feature.id));
+      setProjectReference("Demo: " + entry.name + " (" + entry.product + ")");
     });
     return () => { active = false; };
   }, []);
@@ -140,7 +162,12 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
     setFormState("sending");
     setFormStatus("Sending your enquiry…");
     // Both form variants submit the same services array.
-    const fields = Object.fromEntries([...formData.entries()].filter(([key]) => key !== "service"));
+    const fields = Object.fromEntries([...formData.entries()].filter(([key]) => key !== "service" && key !== "feature"));
+    // Demo context travels in the message, so the enquiry API and its notification need no new fields.
+    const wantedFeatures = formData.getAll("feature").map(String);
+    const demoNote = demoEntry
+      ? "\n\nDemo explored: " + demoEntry.name + " (" + demoEntry.industry + ")\nFeatures wanted: " + (wantedFeatures.length ? wantedFeatures.join(", ") : "not specified")
+      : "";
     submissionIdRef.current ??= crypto.randomUUID();
     let attribution = {};
     try {
@@ -148,7 +175,7 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
     } catch {
       // Blocked storage must never block an enquiry.
     }
-    const payload = { ...fields, services, submissionId: submissionIdRef.current, attribution };
+    const payload = { ...fields, message: String(fields.message ?? "") + demoNote, services, submissionId: submissionIdRef.current, attribution };
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15_000);
 
@@ -265,6 +292,21 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
         </div>
       )}
 
+      {demoEntry && (
+        <fieldset className="form-chips form-demo-features" data-testid="demo-features">
+          <legend>Features you would like <span className="form-optional">(optional)</span></legend>
+          <p className="form-help">You explored {demoEntry.name}. Tick what you would like built for your business.</p>
+          <div className="form-chip-row">
+            {demoEntry.features.map((feature) => (
+              <label className="form-chip" key={feature.id}>
+                <input type="checkbox" name="feature" value={feature.label} defaultChecked={demoFeatureIds.includes(feature.id)} />
+                <span>{feature.label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
+
       <fieldset className="form-chips form-services" aria-describedby={fieldErrors.services ? `${SERVICES_HELP_ID} ${SERVICES_ERROR_ID}` : SERVICES_HELP_ID}>
         <legend>What do you need? <span className="form-req" aria-hidden="true">*</span><span className="sr-only"> (required)</span></legend>
         <p className="form-help" id={SERVICES_HELP_ID}>Choose at least one service. You can select several; “Not sure yet” clears the others.</p>
@@ -306,8 +348,8 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
 
       <div className="form-field">
         <label htmlFor="message">Project details <span className="form-req" aria-hidden="true">*</span></label>
-        <textarea id="message" name="message" rows={5} maxLength={4000} required aria-required="true"
-          placeholder="What you are building, who it is for and what success looks like."
+        <textarea id="message" name="message" rows={5} maxLength={demoEntry ? 3500 : 4000} required aria-required="true"
+          placeholder={demoEntry ? "Tell us about your business and how you would like this to work for you." : "What you are building, who it is for and what success looks like."}
           aria-invalid={Boolean(fieldErrors.message)} aria-describedby={describedBy("message", "message-help")} />
         <p className="form-help" id="message-help">A few sentences is plenty.</p>
         {fieldErrors.message && <span className="field-error" id="message-error">{fieldErrors.message}</span>}

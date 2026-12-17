@@ -150,7 +150,7 @@ test("structured data links pages to the one organisation and website entity", (
 
 test("every literal internal link points at an existing route", () => {
   const routes = new Set([
-    "/", "/about", "/contact", "/work", "/services", "/studio", "/privacy",
+    "/", "/about", "/contact", "/work", "/services", "/studio", "/privacy", "/experience",
     ...servicePages.map(({ slug }) => `/services/${slug}`),
     ...allLandingPages.map((page) => landingPath(page)),
     ...projects.map(({ slug }) => `/work/${slug}`),

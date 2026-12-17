@@ -1,0 +1,131 @@
+.tools { display: grid; gap: 0.8rem; margin-bottom: 1.25rem; }
+.search { max-width: 28rem; }
+.tabs {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  padding: 0.25rem 0;
+  scrollbar-width: thin;
+  position: sticky;
+  top: calc(var(--demo-bar-h, 56px) + 56px);
+  z-index: 20;
+  background: var(--bg);
+}
+.tabBtn {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0.4rem 1.05rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+  font: 500 0.9375rem/1 var(--font-sans), system-ui, sans-serif;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.tabBtn:hover { background: var(--hover); }
+.tabOn { background: var(--olive); border-color: var(--olive); color: #fff9ee; }
+.tabOn:hover { background: var(--olive); }
+@media (max-width: 760px) { .tabs { position: static; } }
+.diet { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.dietLabel { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-right: 0.25rem; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 1.1rem; }
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 220ms ease;
+  min-width: 0;
+}
+.card:hover { transform: translateY(-3px); box-shadow: 0 18px 30px -22px rgba(60, 30, 10, 0.7); }
+.art { aspect-ratio: 16 / 10; width: 100%; display: block; background: #2b1b10; }
+.soldArt { filter: grayscale(0.85) brightness(0.7); }
+.cardBody { display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem 1.1rem 1.1rem; flex: 1; }
+.cardTop { display: flex; justify-content: space-between; gap: 0.75rem; align-items: baseline; }
+.name { margin: 0; font: 400 1.4rem/1.15 "Demo Instrument Serif", Georgia, serif; }
+.price { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.desc { margin: 0; color: var(--muted); font-size: 0.9375rem; flex: 1; }
+.tags { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.tag {
+  padding: 0.12rem 0.5rem;
+  border-radius: 6px;
+  background: var(--olive-soft);
+  color: #3d4a1a;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.cardFoot { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: 0.25rem; }
+.sold { color: var(--danger); font-weight: 700; font-size: 0.875rem; }
+.low { color: var(--warn); font-weight: 600; font-size: 0.8125rem; }
+
+.empty { display: grid; justify-items: center; gap: 0.75rem; padding: 3rem 1rem; text-align: center; border: 1px dashed var(--line-strong); border-radius: 18px; }
+.empty h3 { margin: 0; font: 400 1.7rem/1.2 "Demo Instrument Serif", Georgia, serif; }
+.empty p { margin: 0; color: var(--muted); }
+
+/* ---- dish sheet ---- */
+.sheetArt { aspect-ratio: 16 / 8; width: calc(100% + 2.5rem); margin: -1.1rem -1.25rem 0; display: block; max-height: 190px; }
+.sheetDesc { margin: 0; color: var(--muted); }
+.group { border: 0; margin: 0; padding: 0; display: grid; gap: 0.5rem; min-width: 0; }
+.group legend { font-weight: 700; padding: 0; margin-bottom: 0.35rem; font-size: 0.9375rem; }
+.req { color: var(--ember); font-weight: 600; font-size: 0.8125rem; margin-left: 0.4rem; }
+.opt {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 48px;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  cursor: pointer;
+  background: var(--field);
+}
+.opt:has(input:checked) { border-color: var(--olive); background: var(--olive-soft); }
+.opt:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.opt input { width: 1.2rem; height: 1.2rem; accent-color: var(--olive); }
+.optLabel { flex: 1; }
+.optPrice { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 0.875rem; }
+.qty { display: inline-flex; align-items: center; gap: 0.25rem; border: 1px solid var(--line-strong); border-radius: 999px; padding: 0.15rem; }
+.qtyBtn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--hover);
+  color: var(--ink);
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+.qtyBtn:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.qtyBtn:disabled { opacity: 0.4; cursor: not-allowed; }
+.qtyNum { min-width: 2.2rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sheetFoot { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.notice { margin: 0; padding: 0.6rem 0.8rem; border-radius: 10px; background: #f6e2c8; color: #5b3a12; font-size: 0.875rem; }
+
+/* ---- cart ---- */
+.lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.8rem; }
+.line { display: grid; gap: 0.5rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--line); }
+.lineTop { display: flex; justify-content: space-between; gap: 0.75rem; font-weight: 600; }
+.lineMeta { margin: 0; color: var(--muted); font-size: 0.875rem; }
+.lineActions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; }
+.modeRow { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+.promoRow { display: flex; gap: 0.5rem; align-items: end; }
+.promoRow > div { flex: 1; }
+.totals { display: grid; gap: 0.35rem; margin: 0; }
+.totals div { display: flex; justify-content: space-between; gap: 1rem; font-variant-numeric: tabular-nums; }
+.totals dt { color: var(--muted); }
+.totals dd { margin: 0; }
+.grand { font-weight: 800; font-size: 1.25rem; padding-top: 0.5rem; border-top: 1px solid var(--line-strong); }
+.grand dt { color: var(--ink) !important; }
+.gstNote { margin: 0; font-size: 0.8125rem; color: var(--muted); }
+.warnBox { margin: 0; padding: 0.6rem 0.8rem; border-radius: 10px; background: #fbe3dc; color: #7a1f12; font-size: 0.875rem; }
+.okBox { margin: 0; padding: 0.6rem 0.8rem; border-radius: 10px; background: #e5ebce; color: #34431a; font-size: 0.875rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .card { transition: none; }
+  .card:hover { transform: none; }
+}

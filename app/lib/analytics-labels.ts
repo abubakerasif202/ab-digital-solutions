@@ -129,7 +129,9 @@ export function attributionLabel(
   return attributionParts(pairs, approvedCampaigns);
 }
 
-const CTA_LABEL = /^(phone|email|whatsapp|project_cta|studio_entry|portfolio:[a-z0-9-]{1,80}|outbound:[a-z0-9.-]{1,200})$/;
+// demo:<kind>:<slug> for launches, admin visits and enquiry clicks; demo:<kind>:<slug>:<id> for a named
+// feature or completed workflow. The slug is checked against the demo catalogue when stored.
+const CTA_LABEL = /^(phone|email|whatsapp|project_cta|studio_entry|portfolio:[a-z0-9-]{1,80}|outbound:[a-z0-9.-]{1,200}|demo:(?:launch|admin|enquiry):[a-z0-9-]{1,40}|demo:(?:feature|complete):[a-z0-9-]{1,40}:[a-z0-9-]{1,40})$/;
 
 /**
  * Server-side screen for a label posted to /api/analytics. The browser already builds safe
