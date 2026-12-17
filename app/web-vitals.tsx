@@ -131,11 +131,19 @@ export function WebVitals() {
     function trackEnquiryStart() {
       sendAnalytics({ event_name: "form_start", path: window.location.pathname, label: "contact_form" });
     }
+    // Demo interactions raise this window event (app/demo/_shared/demo-events.ts); sending them here keeps
+    // consent signals and the label vocabulary in one place. The label never carries visitor-entered text.
+    function trackDemoEvent(event: Event) {
+      const label = (event as CustomEvent<{ label?: unknown }>).detail?.label;
+      if (typeof label === "string") sendAnalytics({ event_name: "cta_click", path: window.location.pathname, label: label.slice(0, 160) });
+    }
     document.addEventListener("click", trackClick, { capture: true });
+    window.addEventListener("ab:demo-event", trackDemoEvent);
     window.addEventListener("ab:enquiry-success", trackEnquiry);
     window.addEventListener("ab:enquiry-start", trackEnquiryStart);
     return () => {
       document.removeEventListener("click", trackClick, { capture: true });
+      window.removeEventListener("ab:demo-event", trackDemoEvent);
       window.removeEventListener("ab:enquiry-success", trackEnquiry);
       window.removeEventListener("ab:enquiry-start", trackEnquiryStart);
     };

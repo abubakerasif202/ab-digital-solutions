@@ -1,3 +1,4 @@
+import { demoSlugs } from "../demo/catalog";
 import { projects } from "../project-data";
 import { servicePages } from "../services/service-data";
 import { allLandingPages, landingPath } from "../services/landing-data";
@@ -14,10 +15,13 @@ import { sanitizeLabel } from "./analytics-labels";
 export const OTHER_PATH = "/(other)";
 const OTHER = "other";
 
-const STATIC_ROUTES = ["/", "/about", "/contact", "/privacy", "/services", "/studio", "/work"];
+const STATIC_ROUTES = ["/", "/about", "/contact", "/experience", "/privacy", "/services", "/studio", "/work"];
+
+const DEMO_SLUGS: ReadonlySet<string> = new Set(demoSlugs);
 
 const KNOWN_ROUTES: ReadonlySet<string> = new Set([
   ...STATIC_ROUTES,
+  ...demoSlugs.map((slug) => `/demo/${slug}`),
   ...projects.map((project) => `/work/${project.slug}`),
   ...servicePages.map((service) => `/services/${service.slug}`),
   ...allLandingPages.map((page) => landingPath(page)),
@@ -75,6 +79,7 @@ export function storedLabel(eventName: string, label: string) {
   const value = sanitizeLabel(eventName, label);
   if (!value) return "";
   if (eventName === "cta_click") {
+    if (value.startsWith("demo:")) return DEMO_SLUGS.has(value.split(":")[2]) ? value : "";
     if (value.startsWith("portfolio:")) return PROJECT_SLUGS.has(value.slice("portfolio:".length)) ? value : "";
     if (value.startsWith("outbound:")) return `outbound:${destinationCategory(value.slice("outbound:".length))}`;
     return value;

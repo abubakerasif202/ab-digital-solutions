@@ -73,6 +73,14 @@ export default function WorkPage() {
         </nav>
         <WorkIndexBody />
 
+        <section className="container" aria-labelledby="work-experience-heading" style={{ paddingBlock: "clamp(40px, 6vw, 88px)", display: "grid", gap: 12, justifyItems: "start" }}>
+          <h2 id="work-experience-heading" style={{ margin: 0 }}>Prefer to try it yourself?</h2>
+          <p style={{ margin: 0, maxWidth: "56ch", color: "var(--ink-muted)" }}>
+            Open working demos of a restaurant system, a property CRM and an online store. No signup, and nothing is sent.
+          </p>
+          <Link className="button button-ghost" href="/experience" prefetch={false}>Experience Our Work</Link>
+        </section>
+
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }}
