@@ -8,6 +8,7 @@ import type { Reservation } from "../types";
 import { hoursOn, slotLabel, sydneyParts, sydneyTs } from "../time";
 import { useApp } from "../ctx";
 import { commit, patchUi, store } from "../store";
+import { EMBER_SCENES } from "../media";
 import { Field, Spinner } from "../ui/bits";
 import { cx, longDayOf } from "../../../_shared/format";
 import { useNow } from "../../../_shared/hooks";
@@ -143,6 +144,19 @@ export function Reserve() {
         Book a <em>table</em>
       </h1>
       <p className={f.sub}>Open Tuesday to Sunday. Seatings are 90 minutes. For parties over {MAX_PARTY}, call 02 5550 0123.</p>
+      <figure className={f.resHero}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={EMBER_SCENES.reservation.src}
+          srcSet={EMBER_SCENES.reservation.srcSet} sizes="(max-width: 860px) 100vw, 50vw"
+          alt={EMBER_SCENES.reservation.alt}
+          width={EMBER_SCENES.reservation.width}
+          height={EMBER_SCENES.reservation.height}
+          decoding="async"
+          className={f.resHeroImg}
+        />
+        <figcaption className={f.resHeroCap}>41 Darley Lane, Newtown &middot; Intimate timber booths and hearth-side tables</figcaption>
+      </figure>
       <form className={f.cols} onSubmit={submit} noValidate>
         <div className={f.card}>
           <h2>When</h2>

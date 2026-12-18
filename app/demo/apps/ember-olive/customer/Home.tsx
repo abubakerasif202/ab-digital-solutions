@@ -3,13 +3,12 @@
 import { serviceStatus, HOURS, clockLabel, dayName } from "../time";
 import { patchUi, store } from "../store";
 import { useApp } from "../ctx";
-import { DishArt } from "../ui/DishArt";
+import { EMBER_SCENES } from "../media";
 import { useNow } from "../../../_shared/hooks";
 import { cx } from "../../../_shared/format";
 import { DishCard } from "./Menu";
 import s from "../ui/shared.module.css";
 import c from "./customer.module.css";
-import m from "./menu.module.css";
 
 function Status() {
   const now = useNow();
@@ -25,10 +24,13 @@ function Status() {
 
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
 
+const FEATURED_IDS = ["d-ribeye", "d-lamb", "d-burrata", "d-prawns"] as const;
+
 export function Home() {
   const state = store.use();
   const { onViewChange } = useApp();
-  const featured = state.menu.filter((d) => d.cat === "fire" || d.cat === "share").slice(0, 4);
+  const preferred = FEATURED_IDS.map((id) => state.menu.find((d) => d.id === id)).filter((d): d is NonNullable<typeof d> => Boolean(d));
+  const featured = preferred.length >= 4 ? preferred : state.menu.filter((d) => d.cat === "fire" || d.cat === "share").slice(0, 4);
   return (
     <>
       <section className={c.hero} aria-labelledby="hero-h">
@@ -55,12 +57,59 @@ export function Home() {
           </div>
         </div>
         <div className={c.heroArt}>
-          <DishArt kind="meat" id="hero" />
+          <picture className={c.heroPicture}>
+            <source media="(max-width: 860px)" srcSet={EMBER_SCENES.heroMobile.srcSet ?? EMBER_SCENES.heroMobile.src} sizes="95vw" width={EMBER_SCENES.heroMobile.width} height={EMBER_SCENES.heroMobile.height} />
+            <img
+              src={EMBER_SCENES.heroDesktop.src} srcSet={EMBER_SCENES.heroDesktop.srcSet} sizes="48vw"
+              alt={EMBER_SCENES.heroDesktop.alt}
+              width={EMBER_SCENES.heroDesktop.width}
+              height={EMBER_SCENES.heroDesktop.height}
+              fetchPriority="high"
+              decoding="sync"
+              className={c.heroImg}
+            />
+          </picture>
           <div className={c.floatCard}>
             <strong>Dry-aged ribeye</strong>
             Cooked on the open grill, finished with charred rosemary butter.
           </div>
         </div>
+      </section>
+
+      <section className={c.atmosphere} aria-label="Inside Ember and Olive">
+        <figure className={c.sceneCard}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={EMBER_SCENES.interiorDining.src}
+            alt={EMBER_SCENES.interiorDining.alt}
+            width={EMBER_SCENES.interiorDining.width}
+            height={EMBER_SCENES.interiorDining.height}
+            loading="lazy"
+            decoding="async"
+            className={c.sceneImg}
+          />
+          <figcaption className={c.sceneCap}>
+            <strong>The dining room</strong>
+            <span>Dark timber booths, sandstone brick and candlelight on Darley Lane.</span>
+          </figcaption>
+        </figure>
+        <figure className={c.sceneCard}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={EMBER_SCENES.woodFire.src}
+            srcSet={EMBER_SCENES.woodFire.srcSet} sizes="(max-width: 860px) 100vw, 50vw"
+            alt={EMBER_SCENES.woodFire.alt}
+            width={EMBER_SCENES.woodFire.width}
+            height={EMBER_SCENES.woodFire.height}
+            loading="lazy"
+            decoding="async"
+            className={c.sceneImg}
+          />
+          <figcaption className={c.sceneCap}>
+            <strong>Red gum &amp; ironbark</strong>
+            <span>Every steak, fish and flatbread finished over live wood embers.</span>
+          </figcaption>
+        </figure>
       </section>
 
       <section className={c.info} aria-label="Visit us">
@@ -96,7 +145,7 @@ export function Home() {
           See the full menu
         </button>
       </div>
-      <ul className={m.grid} style={{ listStyle: "none", margin: 0, padding: 0 }}>
+      <ul className={c.featured} style={{ listStyle: "none", margin: 0, padding: 0 }}>
         {featured.map((d) => (
           <DishCard key={d.id} dish={d} />
         ))}

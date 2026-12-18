@@ -7,6 +7,7 @@ import { useApp } from "../ctx";
 import { commit, patchUi, store } from "../store";
 import type { CartLine, Dish } from "../types";
 import { Modal } from "../ui/Modal";
+import { DishArt } from "../ui/DishArt";
 import { aud, uid } from "../../../_shared/format";
 import { Field } from "../ui/bits";
 import s from "../ui/shared.module.css";
@@ -69,6 +70,7 @@ export function DishSheet({ dish, editLine }: Props) {
         </div>
       }
     >
+      <DishArt kind={dish.art} id={dish.id} className={m.sheetArt} priority />
       <p className={m.sheetDesc}>{dish.desc}</p>
       {dish.tags.length > 0 && <p className={s.hint}>{dish.tags.map((t) => TAG_LABEL[t]).join(", ")}</p>}
       {left <= 3 && <p className={m.notice}>Only {Math.max(left, 0)} more can be made tonight.</p>}

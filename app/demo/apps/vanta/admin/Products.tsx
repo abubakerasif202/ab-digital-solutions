@@ -75,7 +75,7 @@ export function Products({ state }: { state: VantaState }) {
               <thead><tr><th scope="col">Product</th><th scope="col">Category</th><th scope="col" className={ui.num}>Price</th><th scope="col" className={ui.num}>In stock</th><th scope="col">Status</th><th scope="col"><span className={ui.srOnly}>Edit</span></th></tr></thead>
               <tbody>{rows.map((p) => (
                 <tr key={p.id} data-testid={`product-row-${p.id}`}>
-                  <td data-label="Product"><div className={styles.cellMain}><span className={styles.mini}><ProductArt form={p.form} c1={p.colourways[0].hex} c2={p.colourways[0].hex2} /></span><span><b>{p.name}</b>{p.featured ? <span className={ui.badge} style={{ marginLeft: 6 }}>Featured</span> : null}<br /><span className={ui.hint}>{p.sku}</span></span></div></td>
+                  <td data-label="Product"><div className={styles.cellMain}><span className={styles.mini}><ProductArt productId={p.id} colourId={p.colourways[0].id} form={p.form} c1={p.colourways[0].hex} c2={p.colourways[0].hex2} /></span><span><b>{p.name}</b>{p.featured ? <span className={ui.badge} style={{ marginLeft: 6 }}>Featured</span> : null}<br /><span className={ui.hint}>{p.sku}</span></span></div></td>
                   <td data-label="Category">{CATEGORY_LABEL[p.category]}</td>
                   <td data-label="Price" className={ui.num}>{aud(p.basePrice)}</td>
                   <td data-label="In stock" className={ui.num}>{productStock(p)}</td>

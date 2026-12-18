@@ -1,10 +1,13 @@
 import { useId } from "react";
+import { EMBER_DISH_PHOTOS } from "../media";
 import type { ArtKind } from "../types";
 
 interface Props {
   kind: ArtKind;
-  /** The dish id picks small colour variations (red or white wine, and so on). */
+  /** The dish id selects the dish photograph (or colour variation on queued items). */
   id?: string;
+  alt?: string;
+  priority?: boolean;
   className?: string;
 }
 
@@ -264,9 +267,25 @@ function Art({ kind, id }: { kind: ArtKind; id: string }) {
   }
 }
 
-/** Procedural plated-food illustration. Decorative: the dish name always sits next to it. */
-export function DishArt({ kind, id = "", className }: Props) {
+/** Dish photography when approved locally; falls back to procedural plate art only for queued items. */
+export function DishArt({ kind, id = "", alt, priority = false, className }: Props) {
   const gid = useId();
+  const photo = id ? EMBER_DISH_PHOTOS[id] : undefined;
+  if (photo) {
+    return (
+      /* eslint-disable-next-line @next/next/no-img-element */
+      <img
+        src={photo.src} srcSet={photo.srcSet} sizes={priority ? "100vw" : "auto, (max-width: 768px) 92vw, 36vw"}
+        alt={alt ?? photo.alt}
+        width={photo.width}
+        height={photo.height}
+        loading={priority ? "eager" : "lazy"}
+        decoding={priority ? "sync" : "async"}
+        fetchPriority={priority ? "high" : undefined}
+        className={className}
+      />
+    );
+  }
   const [a, b] = BG[kind];
   return (
     <svg viewBox="0 0 240 180" className={className} aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice">

@@ -90,6 +90,8 @@
 .table th, .table td { padding: 0.55rem 0.75rem; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .table thead th { position: sticky; top: 0; background: var(--paper); font: 600 0.75rem/1.2 var(--font-sans, sans-serif); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .table tbody th { font-weight: 600; }
+.propCell { display: flex; align-items: center; gap: 0.65rem; min-width: 0; }
+.propThumb { width: 52px; height: 34px; border-radius: 3px; object-fit: cover; flex: none; background: #16161a; border: 1px solid var(--line); display: block; }
 .rowOn { background: #efe8d4; }
 .pill { display: inline-block; margin-left: 0.5rem; padding: 0.1rem 0.45rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: var(--wash); color: var(--ink); text-transform: capitalize; }
 .pill_new { background: #d8e6f5; color: #153a63; }
@@ -163,3 +165,14 @@
 .kpis dd { margin: 0.3rem 0 0; font: 500 1.6rem/1.1 var(--display); }
 
 @media (prefers-reduced-motion: reduce) { .eventHit { animation: none; } }
+
+.stageJump { display: none; }
+@media (max-width: 900px) {
+  .stageJump { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; margin-bottom: .6rem; }
+  .stageJump select { min-height: 44px; max-width: 100%; font-size: 1rem; flex: 1 1 11rem; }
+  .board { grid-auto-columns: min(88%, 300px); }
+  .column:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .board { scroll-behavior: smooth; }
+}

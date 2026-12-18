@@ -1,14 +1,31 @@
 import { useId } from "react";
 import { luminance, mix, shade } from "../colour";
+import { productPhoto } from "../media";
 import type { ArtForm } from "../types";
 import { FORMS } from "./forms";
 import type { Paint } from "./forms";
 
-interface ProductArtProps { form: ArtForm; c1: string; c2: string; className?: string }
+interface ProductArtProps { form: ArtForm; c1: string; c2: string; productId?: string; colourId?: string; className?: string }
 
-/** One flat render of a product in a given colourway. Gradients and specular highlights come from the two colours. */
-export function ProductArt({ form, c1, c2, className }: ProductArtProps) {
+/** Renders approved local studio photography when available; falls back to SVG while assets are queued. */
+export function ProductArt({ form, c1, c2, productId, colourId, className }: ProductArtProps) {
   const id = useId().replace(/[^a-z0-9]/gi, "");
+  const media = productPhoto(productId, colourId);
+  if (media) {
+    return (
+      /* eslint-disable-next-line @next/next/no-img-element */
+      <img
+        src={media.src} srcSet={media.srcSet} sizes="128px"
+        alt={media.alt}
+        width={media.width}
+        height={media.height}
+        loading="lazy"
+        decoding="async"
+        className={className}
+        style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+      />
+    );
+  }
   const url = (n: string) => `url(#${id}${n})`;
   const dark = luminance(c1) < 0.12;
   const light = dark ? mix(c1, "#ffffff", 0.78) : mix(c1, "#ffffff", 0.55);

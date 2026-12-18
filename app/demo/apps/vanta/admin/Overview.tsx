@@ -1,5 +1,7 @@
 "use client";
 
+import { Amount } from "../../../_shared/Amount";
+
 import { useMemo, useState } from "react";
 import { aud, audWhole, count, dateTimeOf, percent } from "../../../_shared/format";
 import { useNow } from "../../../_shared/hooks";
@@ -21,7 +23,7 @@ function KpiCell({ id, label, kpi, format, inverse }: { id: string; label: strin
   return (
     <div className={styles.kpi} data-testid={`kpi-${id}`}>
       <span className={styles.kpiLabel}>{label}</span>
-      <span className={styles.kpiValue} data-testid={`kpi-${id}-value`}>{format(kpi.value)}</span>
+      <span className={styles.kpiValue} data-testid={`kpi-${id}-value`}>{id === "aov" ? <Amount value={kpi.value} /> : format(kpi.value)}</span>
       <span className={styles.delta} data-tone={tone}>{d === null ? "No prior period" : `${d > 0 ? "▲" : d < 0 ? "▼" : "■"} ${Math.abs(d).toFixed(1)}% vs previous`}</span>
     </div>
   );

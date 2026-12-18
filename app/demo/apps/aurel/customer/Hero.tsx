@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import { ListingImage } from "../art/ListingImage";
+import { AUREL_HERO } from "../media";
 import { useReducedMotion } from "../../../_shared/hooks";
 import { PRICE_OPTIONS, suggest, type Filters } from "../search";
 import type { Listing } from "../types";
@@ -45,7 +46,22 @@ export function Hero({ slides, all, filters, onSearch }: Props) {
       <div className={css.heroStage} aria-hidden="true">
         {slides.map((s, i) => (
           <div key={s.id} className={`${css.heroSlide} ${i === index ? css.heroSlideOn : ""} ${reduced ? css.still : ""}`}>
-            <ListingImage art={s.art} shot="exterior" className={css.heroImg} />
+            {i === 0 && AUREL_HERO ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={AUREL_HERO.src}
+                srcSet={AUREL_HERO.srcSet}
+                sizes="100vw"
+                alt=""
+                width={AUREL_HERO.width}
+                height={AUREL_HERO.height}
+                fetchPriority="high"
+                className={css.heroImg}
+                style={{ objectFit: "cover", objectPosition: "58% center" }}
+              />
+            ) : (
+              <ListingImage listingId={s.id} art={s.art} shot="exterior" priority={i === 0} className={css.heroImg} />
+            )}
           </div>
         ))}
         <div className={css.heroScrim} />

@@ -119,12 +119,38 @@
 
 .stage { flex: 1; min-width: 0; outline: none; }
 
-@media (max-width: 720px) {
-  .badge { display: none; }
-  .controls { width: 100%; justify-content: space-between; }
-  .toggle { flex: 1 1 100%; }
-  .toggle button { flex: 1; }
-  .build { flex: 1 1 auto; justify-content: center; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.short, .more { display: none; }
+
+@media (max-width: 960px) {
+  .bar { gap: 4px; padding: 5px 8px; }
+  .lead, .controls { display: contents; }
+  .label, .full, .actions[data-expanded="false"] { display: none; }
+  .short { display: inline; }
+  .back { justify-content: center; min-height: 44px; width: 44px; padding: 0; font-size: 1.25rem; }
+  .toggle { flex: 1; max-width: 22rem; min-width: 0; }
+  .toggle button { flex: 1; min-height: 38px; padding: 0 4px; overflow-wrap: anywhere; }
+  .more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 8px;
+    background: none;
+    border: none;
+    border-radius: 8px;
+    color: var(--champagne, #d8b77d);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .more span { line-height: 1; transform: translateY(-2px); }
+  .more[aria-expanded="true"] span { transform: translateY(2px) rotate(180deg); }
+  .actions { flex: 1 0 100%; padding-block: 4px; justify-content: center; }
+  .build, .ghost, .confirm button { min-height: 44px; }
+  .build { justify-content: center; white-space: normal; text-align: center; }
+  .confirm { justify-content: center; }
 }
 
 @media (prefers-reduced-motion: reduce) {

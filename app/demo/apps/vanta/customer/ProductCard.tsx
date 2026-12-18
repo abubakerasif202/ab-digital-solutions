@@ -21,7 +21,7 @@ export function ProductCard({ product: p, wished, onOpen, onWish }: Props) {
   return (
     <article className={styles.card} data-testid={`product-card-${p.id}`}>
       <button type="button" className={styles.cardMain} onClick={() => onOpen(p.id)} aria-label={`${p.name}, ${aud(p.basePrice)}${state === "out" ? ", sold out" : ""}`}>
-        <Stage3D form={p.form} colour={p.colourways[0]} view={0} depth={2} />
+        <Stage3D productId={p.id} form={p.form} colour={p.colourways[0]} view={0} depth={2} />
         <span className={styles.cardBody}>
           <span className={styles.cardName}>{p.name}</span>
           <span className={styles.cardTag}>{p.tagline}</span>

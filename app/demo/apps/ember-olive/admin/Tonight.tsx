@@ -1,5 +1,7 @@
 "use client";
 
+import { Amount } from "../../../_shared/Amount";
+
 import { customerStatusLabel, stockLevel, todayStats, STATUS_LABEL } from "../orders";
 import { patchUi, store } from "../store";
 import { useApp } from "../ctx";
@@ -57,7 +59,7 @@ export function Tonight() {
         <section className={a.panel} aria-label="Revenue">
           <h2>Revenue vs target</h2>
           <div className={a.stat} data-testid="stat-revenue">
-            {aud(t.revenue)}
+            <Amount value={t.revenue} />
           </div>
           <div className={a.meter} role="progressbar" aria-valuemin={0} aria-valuemax={t.target} aria-valuenow={Math.round(t.revenue)} aria-label="Revenue against target">
             <div className={a.meterFill} style={{ transform: `scaleX(${pct})` }} />
@@ -80,7 +82,7 @@ export function Tonight() {
         </section>
         <section className={a.panel} aria-label="Average ticket">
           <h2>Average ticket</h2>
-          <div className={a.stat}>{aud(t.avgTicket)}</div>
+          <div className={a.stat}><Amount value={t.avgTicket} /></div>
           <p className={a.statSub}>Across completed orders</p>
         </section>
       </div>

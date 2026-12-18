@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { audCompact, audWhole } from "../../../_shared/format";
 import { STAGES, moveDeal, pipelineTotals, stageLabel } from "../crm";
 import { store } from "../store";
@@ -14,6 +14,7 @@ interface Props {
 }
 
 export function Pipeline({ state, onFeature, onOpenLead }: Props) {
+  const board = useRef<HTMLDivElement>(null);
   const [agent, setAgent] = useState("all");
   const [dragId, setDragId] = useState<string | null>(null);
   const [over, setOver] = useState<StageId | null>(null);
@@ -62,13 +63,32 @@ export function Pipeline({ state, onFeature, onOpenLead }: Props) {
       <p className={css.srOnly} role="status" aria-live="polite">
         {announce}
       </p>
-      <div className={css.board} data-testid="pipeline-board">
+      <label className={css.stageJump}>
+        Jump to stage
+        <select
+          value=""
+          onChange={(event) => {
+            const column = board.current?.children.item(Number(event.target.value));
+            if (column instanceof HTMLElement) {
+              column.focus({ preventScroll: true });
+              column.scrollIntoView({ block: "nearest", inline: "start" });
+            }
+          }}
+        >
+          <option value="" disabled>Choose stage</option>
+          {STAGES.map((stage, index) => (
+            <option key={stage.id} value={index}>{stage.label} ({deals.filter((deal) => deal.stage === stage.id).length})</option>
+          ))}
+        </select>
+      </label>
+      <div ref={board} className={css.board} data-testid="pipeline-board">
         {STAGES.map((st) => {
           const col = deals.filter((d) => d.stage === st.id);
           const sum = col.reduce((s, d) => s + d.value, 0);
           return (
             <section
               key={st.id}
+              tabIndex={-1}
               className={`${css.column} ${over === st.id ? css.columnOver : ""}`}
               aria-label={`${st.label}, ${col.length} deals`}
               data-testid={`pipeline-col-${st.id}`}
@@ -100,7 +120,7 @@ export function Pipeline({ state, onFeature, onOpenLead }: Props) {
                   return (
                     <li key={d.id}>
                       <article className={`${css.dealCard} ${dragId === d.id ? css.dragging : ""}`} draggable onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", d.id); setDragId(d.id); }} onDragEnd={() => { setDragId(null); setOver(null); }} data-testid={`pipeline-card-${d.id}`}>
-                        <span className={css.agentDot} style={{ background: ag?.colour }} title={ag?.name} aria-label={`Agent ${ag?.name}`} />
+                        <span role="img" className={css.agentDot} style={{ background: ag?.colour }} title={ag?.name} aria-label={ag ? `Agent ${ag.name}` : "Unassigned"} />
                         <button type="button" className={css.dealName} onClick={() => lead && onOpenLead(lead.id)}>
                           {lead?.name ?? "Unknown"}
                         </button>

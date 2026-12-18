@@ -139,13 +139,13 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
     const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-height")) || 0;
     const target = Math.max(margin, header);
     if (!align) {
-      // Re-align if the stage left the screen OR if its top (and room panel header) is clipped behind the sticky nav.
-      const clippedTop = rect.top < target - 24;
+      // The stage can extend behind the header while its inset room heading remains visible.
+      const clippedTop = (heading.current?.getBoundingClientRect().top ?? rect.top) < header;
       const mostlyHidden = rect.bottom <= target + MIN_STAGE_VISIBLE || rect.top >= innerHeight - MIN_STAGE_VISIBLE;
       if (!clippedTop && !mostlyHidden) return;
       let top = scrollY + rect.top - target;
       const bar = roomNav.current?.getBoundingClientRect();
-      if (bar && !clippedTop) top = Math.min(top, scrollY + bar.bottom - innerHeight);
+      if (bar) top = Math.max(top, scrollY + bar.bottom - innerHeight);
       scrollTo({ top: Math.max(0, top), behavior: "instant" });
       return;
     }

@@ -84,7 +84,7 @@ export function Saved({ state, onOpen, onFavourite, onBrowse, onFeature }: Props
                       </th>
                       {chosen.map((l) => (
                         <th key={l.id} scope="col">
-                          <ListingImage art={l.art} shot="exterior" className={css.compareImg} />
+                          <ListingImage listingId={l.id} art={l.art} shot="exterior" className={css.compareImg} />
                           <button type="button" className={css.linkBtn} onClick={() => onOpen(l.id)}>
                             {l.address}, {l.suburb}
                           </button>

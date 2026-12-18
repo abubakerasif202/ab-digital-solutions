@@ -13,8 +13,8 @@ export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileCtaVisible, setMobileCtaVisible] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
-  // Keep speculative route assets off the homepage's initial rendering path.
-  const prefetchNavigation = (pathname !== "/" && pathname !== "/studio") || menuOpen;
+  // Keep speculative assets off media-heavy pages until the menu opens.
+  const prefetchNavigation = (pathname !== "/" && pathname !== "/studio" && pathname !== "/experience") || menuOpen;
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const mobileCtaRef = useRef<HTMLAnchorElement>(null);

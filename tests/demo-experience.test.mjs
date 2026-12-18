@@ -40,14 +40,17 @@ test("demo routes are recorded by path and the landing page is a known route", (
   assert.equal(analyticsPath("/demo/unknown"), OTHER_PATH);
 });
 
-test("only /experience is indexable: demos are disallowed, noindexed and out of the sitemap", () => {
+test("only /experience is indexable: demos remain crawlable so noindex and X-Robots-Tag work, and stay out of the sitemap", () => {
   const rules = [robots().rules].flat();
-  for (const rule of rules) assert.ok([rule.disallow].flat().includes("/demo/"), "every robots rule disallows /demo/");
+  for (const rule of rules) {
+    assert.ok(![rule.disallow].flat().includes("/demo/"), "robots.txt must not disallow /demo/ so crawlers can read noindex");
+  }
   const urls = sitemap().map((entry) => entry.url);
   assert.ok(urls.some((url) => url.endsWith("/experience")));
   assert.ok(!urls.some((url) => url.includes("/demo")));
   assert.match(read("app/demo/layout.tsx"), /index: false, follow: false/);
   assert.match(read("app/demo/[app]/page.tsx"), /dynamicParams = false/);
+  assert.match(read("next.config.ts"), /source: "\/demo\/:path\*"[\s\S]{0,120}X-Robots-Tag[\s\S]{0,60}noindex, nofollow/);
 });
 
 test("the enquiry form reads a catalogued demo and sends the chosen features inside the message", () => {

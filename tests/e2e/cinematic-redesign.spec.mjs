@@ -98,6 +98,12 @@ test("the ticker supports keyboard pause and respects live reduced motion", asyn
   await expect(pause).toHaveAttribute("aria-pressed", "true");
   await expect(column).toHaveCSS("animation-play-state", "paused");
   await pause.press("Space");
+  // Releasing manual pause keeps the focus hold until the keyboard leaves the band.
+  await expect(pause).toHaveAttribute("aria-pressed", "false");
+  await expect(pause).toBeFocused();
+  await expect(column).toHaveCSS("animation-play-state", "paused");
+  await page.keyboard.press("Tab");
+  await expect(pause).not.toBeFocused();
   await expect(column).toHaveCSS("animation-play-state", "running");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(column).toHaveCSS("animation-name", "none");

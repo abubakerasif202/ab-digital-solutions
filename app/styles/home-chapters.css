@@ -89,7 +89,7 @@
 .work-chrome::after {
   content: "";
   position: absolute;
-  inset: -4px -4px auto auto;
+  inset: -4px 0 auto auto;
   width: 18px;
   height: 18px;
   border-top: 1px solid var(--gold);
@@ -263,6 +263,14 @@
     display: grid;
     gap: 0;
     padding-top: 1rem;
+  }
+
+  /* Let the capture's width/height attributes reserve the full image on phones,
+     overriding the inline desktop crop and absolute fill. */
+  .home-work-card:nth-child(n+4) .home-work-image { aspect-ratio: auto !important; }
+  .home-work-card:nth-child(n+4) .home-work-image img {
+    position: static !important;
+    height: auto !important;
   }
 
   .harbour-home .home-work-caption { grid-template-columns: minmax(0, 1fr); }

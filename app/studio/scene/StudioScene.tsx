@@ -325,7 +325,7 @@ function GoldDust({ animate }: { animate: boolean }) {
 // Each committed stage renders before yielding construction of the next system.
 // Arrival starts only after every system visible in the film is ready.
 type WarmupCallbacks = { environmentReady: boolean; onFailure: () => void };
-function StudioWarmup({ phase, onPhase, onReady, environmentReady, onFailure, group }: { phase: StudioPhase; onPhase: (phase: StudioPhase) => void; onReady: () => void; group: RefObject<THREE.Group | null> } & WarmupCallbacks) {
+function StudioWarmup({ phase, onPhase, environmentReady, onFailure, group }: { phase: StudioPhase; onPhase: (phase: StudioPhase) => void; group: RefObject<THREE.Group | null> } & WarmupCallbacks) {
   const { gl, camera, scene, invalidate } = useThree();
   useEffect(() => {
     const root = group.current;
@@ -351,28 +351,26 @@ function StudioWarmup({ phase, onPhase, onReady, environmentReady, onFailure, gr
       },
       advance: () => {
         invalidate();
-        const next = nextWarmupPhase(phase);
-        onPhase(next);
-        if (isStudioRevealPhase(next)) onReady();
+        onPhase(nextWarmupPhase(phase));
       },
       yieldTask: () => {
         const scheduler = (globalThis as typeof globalThis & { scheduler?: { yield: () => Promise<void> } }).scheduler;
         return yieldToBrowser(scheduler);
       },
     });
-  }, [phase, environmentReady, group, gl, camera, scene, invalidate, onPhase, onReady, onFailure]);
+  }, [phase, environmentReady, group, gl, camera, scene, invalidate, onPhase, onFailure]);
   return null;
 }
 // The marker commits only when this stage's lazy modules and textures resolve.
 // Earlier stages stay mounted while a later boundary is suspended.
-function WarmupStage({ name, phase, onPhase, onReady, children, ...preparation }: { name: StudioPhase; phase: StudioPhase; onPhase: (phase: StudioPhase) => void; onReady: () => void; children: ReactNode } & WarmupCallbacks) {
+function WarmupStage({ name, phase, onPhase, children, ...preparation }: { name: StudioPhase; phase: StudioPhase; onPhase: (phase: StudioPhase) => void; children: ReactNode } & WarmupCallbacks) {
   const group = useRef<THREE.Group>(null);
   if (warmupPhases.indexOf(phase) < warmupPhases.indexOf(name)) return null;
   return <Suspense fallback={null}>
     {/* Hidden before the first draw; shader compilation traverses hidden materials. */}
     <group ref={group} visible={false}>
       {children}
-      {phase === name && <StudioWarmup group={group} phase={phase} onPhase={onPhase} onReady={onReady} {...preparation} />}
+      {phase === name && <StudioWarmup group={group} phase={phase} onPhase={onPhase} {...preparation} />}
     </group>
   </Suspense>;
 }
@@ -406,11 +404,12 @@ export default function StudioScene({ state, reduced, walking, thirdPerson, walk
   const [phase, setPhase] = useState<StudioPhase>("core");
   const [environmentReady, setEnvironmentReady] = useState(false);
   const reportedReady = useRef(false);
-  const handleStageReady = useCallback(() => {
-    if (reportedReady.current) return;
+  // Start arrival only after the final stage commits, including degraded ambient stages.
+  useEffect(() => {
+    if (phase !== "done" || reportedReady.current) return;
     reportedReady.current = true;
     onReady();
-  }, [onReady]);
+  }, [phase, onReady]);
   useEffect(() => {
     // The renderer mounts after entry. Fetch these independently while core shaders compile.
     // The staged Suspense boundaries still own when each system constructs and draws.
@@ -477,14 +476,14 @@ export default function StudioScene({ state, reduced, walking, thirdPerson, walk
       <SceneClock tier={tier} active={visible && isStudioRevealPhase(phase) && !reduced} paused={state.mode === "arrival" && state.arrivalPaused} onDowngrade={downgrade}>
       <Suspense fallback={null}>
       <MaterialLibrary>
-        <WarmupStage name="core" phase={phase} onPhase={setPhase} onReady={handleStageReady} {...preparation}>
+        <WarmupStage name="core" phase={phase} onPhase={setPhase} {...preparation}>
           <Architecture />
           <Facade reduced={reduced} walking={walking} exterior={walking || state.mode === "arrival" || state.mode === "loading" || state.outside} />
           <Ground />
           <GoldDust animate={animate} />
           <Landmarks />
         </WarmupStage>
-        <WarmupStage name="interior" phase={phase} onPhase={setPhase} onReady={handleStageReady} {...preparation}>
+        <WarmupStage name="interior" phase={phase} onPhase={setPhase} {...preparation}>
           {phase === "interior" && <GalleryWarmup projects={projects} selected={selectedProject} />}
           <Reception animate={animate} onSelect={onSelect} />
           <Gallery projects={projects} selected={selectedProject} crisp={crispScreens} onSelect={onSelect} onProject={onProject} />
@@ -493,11 +492,11 @@ export default function StudioScene({ state, reduced, walking, thirdPerson, walk
           <Receptionist greeting={greeting} />
           <HeadquartersDecks area={state.area} onSelect={onSelect} />
         </WarmupStage>
-        <WarmupStage name="exterior" phase={phase} onPhase={setPhase} onReady={handleStageReady} {...preparation}><Exterior /></WarmupStage>
-        <WarmupStage name="traffic" phase={phase} onPhase={setPhase} onReady={handleStageReady} {...preparation}><Traffic /></WarmupStage>
-        <WarmupStage name="pedestrians" phase={phase} onPhase={setPhase} onReady={handleStageReady} {...preparation}><Pedestrians /></WarmupStage>
-        <WarmupStage name="wildlife" phase={phase} onPhase={setPhase} onReady={handleStageReady} {...preparation}><Wildlife /></WarmupStage>
-        <WarmupStage name="staff" phase={phase} onPhase={setPhase} onReady={handleStageReady} {...preparation}><StudioStaff /></WarmupStage>
+        <WarmupStage name="exterior" phase={phase} onPhase={setPhase} {...preparation}><Exterior /></WarmupStage>
+        <WarmupStage name="traffic" phase={phase} onPhase={setPhase} {...preparation}><Traffic /></WarmupStage>
+        <WarmupStage name="pedestrians" phase={phase} onPhase={setPhase} {...preparation}><Pedestrians /></WarmupStage>
+        <WarmupStage name="wildlife" phase={phase} onPhase={setPhase} {...preparation}><Wildlife /></WarmupStage>
+        <WarmupStage name="staff" phase={phase} onPhase={setPhase} {...preparation}><StudioStaff /></WarmupStage>
       </MaterialLibrary>
       </Suspense>
       </SceneClock>
