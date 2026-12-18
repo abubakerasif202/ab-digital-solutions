@@ -2,6 +2,7 @@
 
 import { aud } from "../../../_shared/format";
 import { Stage3D } from "../art/Stage3D";
+import { VANTA_COLLECTION_PHOTOS, VANTA_HERO_PHOTOS } from "../media";
 import { CATEGORY_LABEL, storefrontProducts } from "../logic";
 import type { Category, VantaState } from "../types";
 import { ArrowIcon } from "../ui/icons";
@@ -43,7 +44,25 @@ export function Home({ state, onOpen, onWish, onShop }: Props) {
           </div>
         </div>
         <div className={styles.heroStage}>
-          <Stage3D form={hero.form} colour={hero.colourways[0]} interactive turntable depth={5} testId="hero-stage" />
+          {VANTA_HERO_PHOTOS && hero.id === "meridian" ? (
+            <div className={styles.heroPhotoWrap} data-testid="hero-stage">
+              <picture className={styles.heroPicture}>
+                <source media="(max-width: 860px)" srcSet={VANTA_HERO_PHOTOS.mobile.srcSet ?? VANTA_HERO_PHOTOS.mobile.src} sizes="95vw" width={VANTA_HERO_PHOTOS.mobile.width} height={VANTA_HERO_PHOTOS.mobile.height} />
+                <img
+                  src={VANTA_HERO_PHOTOS.desktop.src} srcSet={VANTA_HERO_PHOTOS.desktop.srcSet} sizes="48vw"
+                  alt={VANTA_HERO_PHOTOS.desktop.alt}
+                  width={VANTA_HERO_PHOTOS.desktop.width}
+                  height={VANTA_HERO_PHOTOS.desktop.height}
+                  fetchPriority="high"
+                  decoding="sync"
+                  className={styles.heroPhotoImg} style={{ objectPosition: "92% center" }}
+                />
+              </picture>
+              <div className={styles.heroPhotoScrim} aria-hidden="true" />
+            </div>
+          ) : (
+            <Stage3D productId={hero.id} form={hero.form} colour={hero.colourways[0]} priority interactive turntable depth={5} testId="hero-stage" />
+          )}
           <div className={styles.heroMeta}>
             <div><p className={styles.heroName}>{hero.name}</p><p className={ui.mono} style={{ fontSize: "0.8125rem", color: "var(--v-silver)" }}>{aud(hero.basePrice)}</p></div>
             <button type="button" className={`${ui.btn} ${ui.small}`} onClick={() => onOpen(hero.id)}>View</button>
@@ -63,9 +82,20 @@ export function Home({ state, onOpen, onWish, onShop }: Props) {
         <div className={styles.collections}>
           {COLLECTIONS.map((c) => {
             const p = byId(c.pick);
+            const lifestyle = VANTA_COLLECTION_PHOTOS[c.category];
             return (
               <button key={c.category} type="button" className={styles.collection} onClick={() => onShop(c.category)} data-testid={`collection-${c.category}`}>
-                <span className={styles.art} aria-hidden="true"><Stage3D form={p.form} colour={p.colourways[0]} depth={1} /></span>
+                <span className={styles.art} aria-hidden="true">
+                  {lifestyle ? (
+                    <>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={lifestyle.src} srcSet={lifestyle.srcSet} sizes="auto, 33vw" alt="" width={lifestyle.width} height={lifestyle.height} loading="lazy" decoding="async" className={styles.collectionImg} />
+                      <span className={styles.collectionScrim} />
+                    </>
+                  ) : (
+                    <Stage3D productId={p.id} form={p.form} colour={p.colourways[0]} depth={1} />
+                  )}
+                </span>
                 <h3>{c.title}</h3>
                 <p>{c.line} {CATEGORY_LABEL[c.category]}</p>
               </button>

@@ -44,7 +44,7 @@ export function Wishlist({ state, onOpen, onWish, onShop, onCart }: Props) {
           {items.map((p) => (
             <li key={p.id} className={styles.card}>
               <button type="button" className={styles.cardMain} onClick={() => onOpen(p.id)} aria-label={`Open ${p.name}`}>
-                <Stage3D form={p.form} colour={p.colourways[0]} depth={2} />
+                <Stage3D productId={p.id} form={p.form} colour={p.colourways[0]} depth={2} />
                 <span className={styles.cardBody}><span className={styles.cardName}>{p.name}</span><span className={styles.price}>{aud(p.basePrice)}</span></span>
               </button>
               <div style={{ display: "flex", gap: "0.5rem", padding: "0 1.1rem 1.1rem", flexWrap: "wrap" }}>

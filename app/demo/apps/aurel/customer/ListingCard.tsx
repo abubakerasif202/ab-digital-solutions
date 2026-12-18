@@ -49,7 +49,7 @@ export function ListingCard({ listing, agent, layout, favourite, onOpen, onFavou
     <article className={`${css.card} ${layout === "list" ? css.cardList : ""}`} data-testid={`listing-card-${listing.id}`}>
       <div className={css.cardMedia}>
         <button type="button" className={css.cardOpen} onClick={onOpen} aria-label={`Open ${listing.address}, ${listing.suburb}`} data-testid={`listing-open-${listing.id}`}>
-          <ListingImage art={listing.art} shot="exterior" className={css.cardImg} />
+          <ListingImage listingId={listing.id} art={listing.art} shot="exterior" className={css.cardImg} />
         </button>
         {badge ? <span className={css.badge}>{badge}</span> : null}
         <button

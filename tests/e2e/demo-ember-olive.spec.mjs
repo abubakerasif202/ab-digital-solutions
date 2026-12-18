@@ -4,11 +4,12 @@ import { expect, test } from "@playwright/test";
 // and /api/contact are intercepted anyway so a stray request would fail the test.
 async function guardNetwork(page) {
   const requests = [];
+  const origin = new URL(test.info().project.use.baseURL).origin;
   await page.route("**/api/analytics", (route) => route.fulfill({ status: 204 }));
   await page.route("**/api/contact", () => { throw new Error("contact request sent from a demo"); });
   page.on("request", (request) => {
     const url = new URL(request.url());
-    if (url.origin !== new URL(page.url() === "about:blank" ? "http://127.0.0.1:3100" : page.url()).origin) requests.push(request.url());
+    if (url.origin !== origin) requests.push(request.url());
   });
   return requests;
 }

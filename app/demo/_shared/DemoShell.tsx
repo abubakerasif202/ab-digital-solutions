@@ -27,6 +27,9 @@ interface DemoShellProps {
  */
 export function DemoShell({ demo, view, onViewChange, onReset, notice, children }: DemoShellProps) {
   const barRef = useRef<HTMLElement>(null);
+  const moreRef = useRef<HTMLButtonElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const resetRef = useRef<HTMLButtonElement>(null);
   const [confirmReset, setConfirmReset] = useState(false);
 
   useEffect(() => {
@@ -42,22 +45,30 @@ export function DemoShell({ demo, view, onViewChange, onReset, notice, children 
     };
   }, []);
 
-  useEffect(() => {
-    if (!confirmReset) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setConfirmReset(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [confirmReset]);
+  function dismissReset() {
+    setConfirmReset(false);
+    requestAnimationFrame(() => resetRef.current?.focus());
+  }
 
   return (
     <div className={styles.frame} data-demo={demo.slug}>
       <a className={styles.skip} href="#demo-app">Skip to the demo</a>
-      <header className={styles.bar} ref={barRef} aria-label="AB Web Studio demonstration controls">
+      <header
+        className={styles.bar}
+        ref={barRef}
+        aria-label="AB Web Studio demonstration controls"
+        onKeyDown={(event) => {
+          if (event.key !== "Escape") return;
+          if (confirmReset) dismissReset();
+          else if (expanded) {
+            setExpanded(false);
+            moreRef.current?.focus();
+          }
+        }}
+      >
         <div className={styles.lead}>
-          <Link className={styles.back} href="/experience" prefetch={false}>
-            <span aria-hidden="true">←</span> <span>Back to AB Web Studio</span>
+          <Link aria-label="Back to AB Web Studio" className={styles.back} href="/experience" prefetch={false}>
+            <span aria-hidden="true">←</span> <span className={styles.full}>Back to AB Web Studio</span>
           </Link>
           <p className={styles.label}>
             <strong>{demo.name}</strong>
@@ -68,31 +79,48 @@ export function DemoShell({ demo, view, onViewChange, onReset, notice, children 
         <div className={styles.controls}>
           <div className={styles.toggle} role="group" aria-label="Switch view">
             <button type="button" aria-pressed={view === "customer"} onClick={() => onViewChange("customer")}>
-              {demo.customerLabel}
+              <span className={styles.full}>{demo.customerLabel}</span>
+              <span className={styles.short}>Customer</span>
             </button>
             <button type="button" aria-pressed={view === "admin"} onClick={() => onViewChange("admin")}>
-              {demo.adminLabel}
+              <span className={styles.full}>{demo.adminLabel}</span>
+              <span className={styles.short}>Admin</span>
             </button>
           </div>
 
-          {confirmReset ? (
-            <span className={styles.confirm} role="group" aria-label="Confirm reset">
-              <span>Reset to sample data?</span>
-              <button type="button" className={styles.danger} autoFocus onClick={() => { setConfirmReset(false); onReset(); }}>Reset</button>
-              <button type="button" onClick={() => setConfirmReset(false)}>Keep</button>
-            </span>
-          ) : (
-            <button type="button" className={styles.ghost} onClick={() => setConfirmReset(true)}>Reset demo</button>
-          )}
-
-          <Link
-            className={styles.build}
-            href={demoEnquiryPath(demo.slug)}
-            onClick={() => trackDemo("enquiry", demo.slug)}
-            prefetch={false}
+          <button
+            ref={moreRef}
+            className={styles.more}
+            type="button"
+            aria-expanded={expanded}
+            aria-controls="demo-actions"
+            onClick={() => {
+              setConfirmReset(false);
+              setExpanded(!expanded);
+            }}
           >
-            Build This for My Business
-          </Link>
+            Demo <span aria-hidden="true">⌄</span>
+          </button>
+          <div className={styles.actions} id="demo-actions" data-expanded={expanded}>
+            {confirmReset ? (
+              <span className={styles.confirm} role="group" aria-label="Confirm reset">
+                <span>Reset to sample data?</span>
+                <button type="button" className={styles.danger} autoFocus onClick={() => { dismissReset(); onReset(); }}>Reset</button>
+                <button type="button" onClick={dismissReset}>Keep</button>
+              </span>
+            ) : (
+              <button type="button" ref={resetRef} className={styles.ghost} onClick={() => setConfirmReset(true)}>Reset demo</button>
+            )}
+
+            <Link
+              className={styles.build}
+              href={demoEnquiryPath(demo.slug)}
+              onClick={() => trackDemo("enquiry", demo.slug)}
+              prefetch={false}
+            >
+              Build This for My Business
+            </Link>
+          </div>
         </div>
       </header>
       <p className={styles.live} role="status" aria-live="polite">{notice}</p>

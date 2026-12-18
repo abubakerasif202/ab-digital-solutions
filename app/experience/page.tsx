@@ -7,10 +7,10 @@ import { ArrowIcon } from "../icons";
 import { SiteHeader } from "../site-chrome";
 import { SiteFooter } from "../site-footer";
 import { siteConfig } from "../site-config";
-import { ShowcaseArt } from "./ShowcaseArt";
+import { DeviceTheatre, ExploreLink } from "./DeviceTheatre";
 import { ShowcaseCard } from "./ShowcaseCard";
 import type { ShowcaseFeature } from "./ShowcaseCard";
-import "../demo/demo-fonts.css";
+
 import styles from "./experience.module.css";
 
 const title = "Experience Our Work: Try Our Websites and Business Systems";
@@ -44,11 +44,7 @@ const previews: Record<DemoSlug, readonly ShowcaseFeature[]> = {
   ],
 };
 
-const facts = [
-  ["No signup", "Open any demo straight away. No account, no email, no personal details."],
-  ["Nothing is sent or charged", "Orders, enquiries and payments are simulated. Nothing leaves your browser."],
-  ["Your changes stay yours", "Demo data is saved only in your browser, and every demo has a Reset button."],
-] as const;
+const facts = ["No account needed", "Simulated payments", "Reset anytime"];
 
 const schema = {
   "@context": "https://schema.org",
@@ -87,52 +83,46 @@ export default function ExperiencePage() {
       <PageTransition>
         <main className={`${styles.page} paper`} id="main-content">
           <header className={`container ${styles.hero}`}>
-            <nav className="content-breadcrumb" aria-label="Breadcrumb">
-              <Link href="/">Home</Link>
-              <span aria-hidden="true">/</span>
-              <span aria-current="page">Experience Our Work</span>
-            </nav>
-            <p className="eyebrow folio-chapter">Experience Our Work</p>
-            <h1>Don’t Just Look. <em>Try It.</em></h1>
-            <p className={styles.lede}>
-              Explore the websites, applications and business systems we build. Real interactions. Working features. No signup required.
-            </p>
+            <div className={styles.pitch}>
+              <nav className="content-breadcrumb" aria-label="Breadcrumb">
+                <Link href="/" prefetch={false}>Home</Link>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">Experience Our Work</span>
+              </nav>
+              <p className="eyebrow folio-chapter">Experience Our Work</p>
+              <h1>Don’t Just Look. <em>Try It.</em></h1>
+              <p className={styles.lede}>
+                Real interactions. Working features. No signup required.
+              </p>
+              <ExploreLink />
+            </div>
+            <DeviceTheatre />
             <ul className={styles.facts} role="list">
-              {facts.map(([heading, copy]) => (
-                <li key={heading}><strong>{heading}</strong><span>{copy}</span></li>
-              ))}
+              {facts.map((fact) => <li key={fact}>{fact}</li>)}
             </ul>
           </header>
 
-          <div className={`container ${styles.list}`}>
+          <div id="live-demos" className={`container ${styles.list}`}>
             {demoCatalog.map((demo, index) => (
               <ShowcaseCard
                 key={demo.slug}
                 slug={demo.slug}
                 flip={index % 2 === 1}
+                priority={index === 0}
                 features={previews[demo.slug]}
-                art={<ShowcaseArt slug={demo.slug} />}
                 intro={(
                   <>
                     <p className={styles.index}><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span> {demo.industry}</p>
                     <h2>{demo.name}</h2>
                     <p className={styles.product}>{demo.product}</p>
-                    <dl className={styles.story}>
-                      <div><dt>The problem</dt><dd>{demo.problem}</dd></div>
-                      <div><dt>What we built</dt><dd>{demo.solution}</dd></div>
-                      <div><dt>Try this</dt><dd>{demo.signature}</dd></div>
-                    </dl>
-                    <ul className={styles.stack} role="list" aria-label={`${demo.name} technology`}>
-                      {demo.stack.map((item) => <li key={item}>{item}</li>)}
-                    </ul>
                   </>
                 )}
                 actions={(
                   <div className={styles.actions}>
-                    <Link className="button button-primary" href={demoPath(demo.slug)} prefetch={false}>
+                    <Link className={`button ${styles.rubyBtn}`} href={demoPath(demo.slug)} prefetch={false}>
                       Launch Live Demo <ArrowIcon direction="right" />
                     </Link>
-                    <Link className="button button-ghost" href={demoPath(demo.slug, "admin")} prefetch={false}>
+                    <Link className={`button ${styles.goldGhostBtn}`} href={demoPath(demo.slug, "admin")} prefetch={false}>
                       Explore Admin Panel
                     </Link>
                     <Link className={styles.similar} href={demoEnquiryPath(demo.slug)} prefetch={false}>
@@ -146,14 +136,13 @@ export default function ExperiencePage() {
 
           <section className={`container ${styles.closing}`} aria-labelledby="experience-closing">
             <p className="eyebrow folio-chapter">Your business next</p>
-            <h2 id="experience-closing">Seen something you would like <em>for your business?</em></h2>
+            <h2 id="experience-closing">Imagine What We Could <em>Build for You.</em></h2>
             <p>
-              These are fictional businesses, built to show what is possible. Tell us about yours and we will scope something
-              that fits, with the price in writing before any work begins.
-            </p>
+              These demos show fictional businesses. Tell us what your customers need and which tasks take your team the most time.
+              </p>
             <div className={styles.actions}>
-              <Link className="button button-primary" href="/contact" prefetch={false}>Start a project <ArrowIcon direction="right" /></Link>
-              <Link className="button button-ghost" href="/work" prefetch={false}>See client work</Link>
+              <Link className={`button ${styles.rubyBtn}`} href="/contact" prefetch={false}>Start a project <ArrowIcon direction="right" /></Link>
+              <Link className={`button ${styles.goldGhostBtn}`} href="/work" prefetch={false}>See client work</Link>
             </div>
           </section>
 

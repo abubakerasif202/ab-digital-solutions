@@ -76,7 +76,7 @@ export function CartDrawer({ open, state, method, onMethod, onClose, onCheckout,
               const max = p ? variantStock(p, l.colourId, l.optionId) : 0;
               return (
                 <li key={l.key} className={styles.cartLine} data-testid={`cart-line-${l.productId}`}>
-                  <div className={styles.mini}>{p && colour ? <Stage3D form={p.form} colour={colour} depth={1} /> : null}</div>
+                  <div className={styles.mini}>{p && colour ? <Stage3D productId={p.id} form={p.form} colour={colour} depth={1} /> : null}</div>
                   <div>
                     <h3>{l.name}</h3>
                     <p className={styles.cartMeta}>{l.colourName}{l.optionLabel && l.optionLabel !== "Standard" ? ` · ${l.optionLabel}` : ""} · {aud(l.unitPrice)}</p>

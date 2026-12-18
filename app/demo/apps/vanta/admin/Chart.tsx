@@ -67,7 +67,7 @@ export function Chart({ days, previous, series, compare }: Props) {
   const summary = point && idx !== null
     ? `${dayOf(point.ts)}: ${scaled.map((s) => `${s.meta.label} ${s.meta.fmt(s.cur[idx])}`).join(", ")}${compare && previous[idx] ? `. Previous period ${scaled.map((s) => s.meta.fmt(s.prev[idx])).join(", ")}` : ""}`
     : "";
-  const ticks = [0, Math.floor((n - 1) / 3), Math.floor(((n - 1) * 2) / 3), n - 1].filter((v, i, a) => a.indexOf(v) === i);
+  const ticks = (w < 320 ? [0, Math.floor((n - 1) / 2), n - 1] : [0, Math.floor((n - 1) / 3), Math.floor(((n - 1) * 2) / 3), n - 1]).filter((v, i, a) => a.indexOf(v) === i);
   const tipLeft = idx === null ? 0 : Math.min(Math.max(x(idx) + 12, 0), Math.max(0, w - 170));
 
   return (
@@ -84,7 +84,7 @@ export function Chart({ days, previous, series, compare }: Props) {
         onBlur={() => setIdx(null)}
         data-testid="sales-chart"
       >
-        <svg className={styles.chart} width={w} height={H} role="img" aria-label={`Line chart of ${series.map((s) => s.toString()).join(", ")} over ${n} days`}>
+        <svg key={series.join("-") + n + String(compare)} className={styles.chart} width={w} height={H} role="img" aria-label={`Line chart of ${series.map((s) => s.toString()).join(", ")} over ${n} days`}>
           {[0, 0.25, 0.5, 0.75, 1].map((f) => <line key={f} x1={PAD.l} x2={w - PAD.r} y1={PAD.t + plotH * f} y2={PAD.t + plotH * f} stroke="rgba(242,242,240,0.08)" />)}
           {first ? <path d={area} fill="url(#vanta-area)" /> : null}
           <defs><linearGradient id="vanta-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f2f2f0" stopOpacity="0.16" /><stop offset="1" stopColor="#f2f2f0" stopOpacity="0" /></linearGradient></defs>

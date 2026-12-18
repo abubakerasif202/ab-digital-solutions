@@ -5,7 +5,7 @@ export type ListingStatus = "draft" | "live" | "under-offer" | "sold";
 export type SaleMethod = "auction" | "guide" | "offers";
 export type ArtStyle = "modern" | "heritage" | "tower" | "waterfront" | "terrace";
 export type SkyTone = "dusk" | "dawn" | "day" | "night";
-export type ShotKind = "exterior" | "living" | "kitchen" | "bedroom" | "view" | "garden";
+export type ShotKind = "exterior" | "living" | "kitchen" | "bedroom" | "bathroom" | "view" | "garden" | "aerial";
 export type OutlookKind = "harbour" | "city" | "garden" | "ocean";
 
 export interface ArtParams {

@@ -61,6 +61,10 @@
 .times li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.65rem 0; border-bottom: 1px solid var(--line); font-size: 0.9rem; }
 .timeTaken { color: var(--muted); text-decoration: line-through; }
 
+.aerialBand { display: grid; gap: 1rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.aerialFigure { margin: 0; position: relative; border: 1px solid var(--line); overflow: hidden; background: #16161a; aspect-ratio: 16 / 9; }
+.aerialImg { width: 100%; height: 100%; object-fit: cover; display: block; }
+.aerialCap { position: absolute; inset: auto 0 0; padding: 1.25rem 1rem 0.75rem; background: linear-gradient(180deg, rgba(22, 22, 26, 0), rgba(22, 22, 26, 0.84)); color: #f5f1e8; font-size: 0.875rem; }
 .locality, .estimator, .similar { display: grid; gap: 1rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
 .locGrid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.5rem; align-items: center; }
 @media (max-width: 800px) { .locGrid { grid-template-columns: 1fr; } }

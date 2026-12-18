@@ -9,6 +9,7 @@ import { Estimator } from "./Estimator";
 import { Facts, ListingCard } from "./ListingCard";
 import { Gallery } from "./Gallery";
 import { Locality } from "./Locality";
+import { AUREL_LISTING_PHOTOS } from "../media";
 import css from "./property.module.css";
 
 interface Props {
@@ -120,6 +121,26 @@ export function Property({ listing, state, now, onBack, onOpen, onFavourite, onB
           </section>
         </aside>
       </div>
+      {AUREL_LISTING_PHOTOS[listing.id]?.aerial ? (
+        <section aria-labelledby="aerial-title" className={css.aerialBand}>
+          <h2 id="aerial-title" className={css.h2}>
+            Aerial <em>perspective</em>
+          </h2>
+          <figure className={css.aerialFigure}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={AUREL_LISTING_PHOTOS[listing.id]!.aerial!.src}
+              alt={AUREL_LISTING_PHOTOS[listing.id]!.aerial!.alt}
+              width={AUREL_LISTING_PHOTOS[listing.id]!.aerial!.width}
+              height={AUREL_LISTING_PHOTOS[listing.id]!.aerial!.height}
+              loading="lazy"
+              decoding="async"
+              className={css.aerialImg}
+            />
+            <figcaption className={css.aerialCap}>{listing.address}, {listing.suburb} &middot; Site and outlook overview</figcaption>
+          </figure>
+        </section>
+      ) : null}
       <Locality suburb={listing.suburb} seed={listing.art.seed} />
       <Estimator price={listing.price} onUse={() => onFeature("repayment-estimator")} />
       {similar.length > 0 ? (

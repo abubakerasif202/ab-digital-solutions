@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { addListing, daysOnMarket, setListingPrice, setListingStatus, toggleFeatured } from "../crm";
+import { ListingImage } from "../art/ListingImage";
 import { store } from "../store";
 import type { AurelState, ContactErrors, Listing, ListingStatus, ListingType } from "../types";
 import { Dialog } from "../ui/Dialog";
@@ -137,8 +138,13 @@ export function Properties({ state, now, onFeature }: Props) {
             {state.listings.map((l) => (
               <tr key={l.id} data-testid={`property-row-${l.id}`}>
                 <th scope="row">
-                  {l.address}
-                  <span className={css.muted}> {l.suburb}</span>
+                  <div className={css.propCell}>
+                    <ListingImage listingId={l.id} art={l.art} shot="exterior" className={css.propThumb} />
+                    <div>
+                      {l.address}
+                      <span className={css.muted} style={{ display: "block" }}>{l.suburb}</span>
+                    </div>
+                  </div>
                 </th>
                 <td>
                   <label>

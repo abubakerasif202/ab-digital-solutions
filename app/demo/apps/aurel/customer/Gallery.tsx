@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { AUREL_LISTING_PHOTOS } from "../media";
 import { ListingImage, shotLabel } from "../art/ListingImage";
 import type { Listing } from "../types";
 import { Dialog } from "../ui/Dialog";
 import css from "./property.module.css";
 
 export function Gallery({ listing }: { listing: Listing }) {
-  const shots = listing.art.shots;
+  const extras = (["bathroom", "aerial"] as const).filter((kind) => AUREL_LISTING_PHOTOS[listing.id]?.[kind] && !listing.art.shots.includes(kind));
+  const shots = [...listing.art.shots, ...extras];
   const [index, setIndex] = useState(0);
   const [lightbox, setLightbox] = useState(false);
   const go = (n: number) => setIndex((i) => (i + n + shots.length) % shots.length);
@@ -18,7 +20,7 @@ export function Gallery({ listing }: { listing: Listing }) {
       <div className={css.stage}>
         {shots.map((shot, i) => (
           <div key={shot} className={`${css.slide} ${i === index ? css.slideOn : ""}`} aria-hidden={i !== index}>
-            <ListingImage art={listing.art} shot={shot} label={i === index ? label(i) : undefined} className={css.slideImg} />
+            <ListingImage listingId={listing.id} art={listing.art} shot={shot} priority={i === 0} label={i === index ? label(i) : undefined} className={css.slideImg} />
           </div>
         ))}
         <button type="button" className={css.stageOpen} onClick={() => setLightbox(true)} data-testid="gallery-open" aria-label={`Enlarge photograph ${index + 1} of ${shots.length}`} />
@@ -40,7 +42,7 @@ export function Gallery({ listing }: { listing: Listing }) {
         {shots.map((shot, i) => (
           <li key={shot}>
             <button type="button" className={`${css.thumb} ${i === index ? css.thumbOn : ""}`} onClick={() => setIndex(i)} aria-label={`Show ${shotLabel(shot)}`} aria-current={i === index} data-testid={`gallery-thumb-${i}`}>
-              <ListingImage art={listing.art} shot={shot} className={css.thumbImg} />
+              <ListingImage listingId={listing.id} art={listing.art} shot={shot} className={css.thumbImg} />
             </button>
           </li>
         ))}
@@ -55,7 +57,7 @@ export function Gallery({ listing }: { listing: Listing }) {
             }}
           >
             <div className={css.lightStage}>
-              <ListingImage art={listing.art} shot={shots[index]} label={label(index)} className={css.lightImg} />
+              <ListingImage listingId={listing.id} art={listing.art} shot={shots[index]} priority label={label(index)} className={css.lightImg} />
             </div>
             <div className={css.lightBar}>
               <button type="button" className={css.lightBtn} onClick={() => go(-1)} data-testid="lightbox-prev">

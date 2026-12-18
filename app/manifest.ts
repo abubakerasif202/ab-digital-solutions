@@ -13,9 +13,9 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: folio.ink,
     icons: [
       {
-        src: "/brand/ab-luxury-mark-192.png",
+        src: "/brand/ab-luxury-mark-192.webp",
         sizes: "192x192",
-        type: "image/png",
+        type: "image/webp",
         purpose: "any",
       },
       {

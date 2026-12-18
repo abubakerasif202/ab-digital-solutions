@@ -92,3 +92,11 @@
 .lines { display: grid; gap: 0.6rem; }
 .lineRow { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; border: 1px solid var(--v-line); border-radius: 12px; padding: 0.7rem 0.9rem; }
 .stateGroup { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+
+@media (max-width: 600px) {
+  .axis { font-size: .8125rem; fill: #c5c9d0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chart path { animation: seriesIn 300ms ease-out; }
+}
+@keyframes seriesIn { from { opacity: .35; transform: translateY(5px); } }

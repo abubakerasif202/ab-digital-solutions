@@ -7,13 +7,14 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        // The interactive demos are applications, not pages to rank; /experience is the indexed entry.
-        disallow: ["/api/", "/demo/"],
+        // /demo/ stays crawlable so search engines can read its noindex meta tag and X-Robots-Tag header
+        // (disallowing /demo/ in robots.txt blocks crawlers from seeing noindex).
+        disallow: ["/api/"],
       },
       {
         userAgent: ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "PerplexityBot"],
         allow: "/",
-        disallow: ["/api/", "/demo/"],
+        disallow: ["/api/"],
       },
     ],
     sitemap: `${siteConfig.url}/sitemap.xml`,

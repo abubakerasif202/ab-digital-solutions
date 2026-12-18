@@ -99,11 +99,12 @@ test.describe("Experience Our Work", () => {
     expect(events.some((event) => event.label === "demo:enquiry:ember-olive")).toBe(true);
   });
 
-  test("demo pages tell crawlers not to index them", async ({ page }) => {
-    await page.goto("/demo/vanta", { waitUntil: "domcontentloaded" });
+  test("demo pages are crawlable in robots.txt and tell crawlers not to index them via meta and header", async ({ page }) => {
+    const response = await page.goto("/demo/vanta", { waitUntil: "domcontentloaded" });
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    expect(response?.headers()["x-robots-tag"]).toMatch(/noindex,\s*nofollow/i);
     const robots = await page.request.get("/robots.txt");
-    expect(await robots.text()).toContain("Disallow: /demo/");
+    expect(await robots.text()).not.toContain("Disallow: /demo/");
   });
 
   test("a demo that is not catalogued is a 404", async ({ page }) => {

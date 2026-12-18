@@ -10,6 +10,7 @@ import { store, update } from "../store";
 import { useApp } from "../ctx";
 import type { Category, Dish, Tag } from "../types";
 import { Modal } from "../ui/Modal";
+import { DishArt } from "../ui/DishArt";
 import { Badge, Field } from "../ui/bits";
 import { aud, cx } from "../../../_shared/format";
 import a from "./admin.module.css";
@@ -136,11 +137,16 @@ export function MenuEditor() {
                   return (
                     <tr key={d.id} data-testid={`menu-row-${d.id}`}>
                       <td>
-                        {d.name}
-                        <span className={a.statSub} style={{ display: "block" }}>
-                          {CATEGORIES.find((c) => c.id === d.cat)?.label}
-                          {d.tags.length ? ` · ${d.tags.join(" ")}` : ""}
-                        </span>
+                        <div className={a.dishCell}>
+                          <DishArt kind={d.art} id={d.id} className={a.dishThumb} />
+                          <div>
+                            {d.name}
+                            <span className={a.statSub} style={{ display: "block" }}>
+                              {CATEGORIES.find((c) => c.id === d.cat)?.label}
+                              {d.tags.length ? ` · ${d.tags.join(" ")}` : ""}
+                            </span>
+                          </div>
+                        </div>
                       </td>
                       <td className={a.mono}>{aud(d.price)}</td>
                       <td>

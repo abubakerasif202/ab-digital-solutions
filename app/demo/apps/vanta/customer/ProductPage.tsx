@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { aud } from "../../../_shared/format";
+import { galleryPhoto, primaryView } from "../media";
 import { Stage3D, VIEWS } from "../art/Stage3D";
 import { useApp } from "../ctx";
 import { CATEGORY_LABEL, addToCart, isOnSale, storefrontProducts, variantPrice, variantSku, variantStock } from "../logic";
@@ -42,6 +43,15 @@ export function ProductPage({ state, productId, onOpen, onBack, onWish, onCart }
   const colourId = fresh ? pick.colour : product.colourways[0].id;
   const optionId = fresh ? pick.option : product.options[0].id;
   const colour = product.colourways.find((c) => c.id === colourId) ?? product.colourways[0];
+  const views = VIEWS.map((item) => {
+    if (item.id === "front" && primaryView(product.id, colour.id) === "studio") {
+      return { ...item, label: "Studio" };
+    }
+    if (item.id === "angle" && galleryPhoto(product.id, colour.id, item.id)?.crop) {
+      return { ...item, label: "Zoom" };
+    }
+    return item;
+  });
   const stock = variantStock(product, colour.id, optionId);
   const price = variantPrice(product, optionId);
   const inCart = state.cart.filter((l) => l.productId === product.id && l.colourId === colour.id && l.optionId === optionId).reduce((n, l) => n + l.qty, 0);
@@ -69,12 +79,12 @@ export function ProductPage({ state, productId, onOpen, onBack, onWish, onCart }
       <div className={styles.detail}>
         <div className={styles.gallery}>
           <div className={styles.galleryMain}>
-            <Stage3D form={product.form} colour={colour} view={view} interactive turntable depth={5} testId="detail-stage" />
+            <Stage3D productId={product.id} form={product.form} colour={colour} view={view} priority interactive turntable depth={5} testId="detail-stage" />
           </div>
           <div className={styles.thumbs} role="group" aria-label="Product views">
-            {VIEWS.map((v, i) => (
+            {views.map((v, i) => (
               <button key={v.id} type="button" className={styles.thumb} aria-pressed={view === i} aria-label={`${v.label} view`} onClick={() => setView(i)} data-testid={`view-${v.id}`}>
-                <Stage3D form={product.form} colour={colour} view={i} depth={1} />
+                <Stage3D productId={product.id} form={product.form} colour={colour} view={i} depth={1} />
                 <span>{v.label}</span>
               </button>
             ))}
