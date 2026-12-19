@@ -51,15 +51,18 @@ export const BUDGET_OPTIONS = [
   "$1,000–$2,000",
   "$2,000–$4,000",
   "$4,000–$8,000",
-  "$8,000+",
+  "$8,000–$15,000",
+  "$15,000+",
   "Not sure — discuss my project",
 ] as const;
+
+export type BudgetOption = (typeof BUDGET_OPTIONS)[number];
 
 /**
  * Values earlier versions of the form sent. Open tabs and cached pages still post them, so the API keeps
  * accepting them and the enquiry email shows what the visitor chose. Never remove one.
  */
-export const LEGACY_BUDGET_OPTIONS = ["$500–$2,000", "$8,000–$15,000", "$15,000+", "Not sure yet"] as const;
+export const LEGACY_BUDGET_OPTIONS = ["$500–$2,000", "$8,000+", "Not sure yet"] as const;
 
 /** Services whose scope typically starts above the lowest budget bracket. */
 export const contactScopedServices: readonly string[] = [

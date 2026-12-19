@@ -20,13 +20,13 @@ test("hero work anchor focuses Selected work below the sticky header", async ({ 
 test("all featured work and both studio entries reach their destinations", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const links = [
-    [/MRK Removals Adelaide.*View case study/, "/work/mrk-removals-adelaide"],
-    [/On Call Trailers.*View case study/, "/work/on-call-trailers"],
+    [/Milestone Renovate.*View case study/, "/work/milestone-renovate"],
     [/247 Inventory System.*View case study/, "/work/247-inventory-system"],
-    [/Wild Pest Solutions.*View case study/, "/work/wild-pest-solutions"],
+    [/On Call Trailers.*View case study/, "/work/on-call-trailers"],
     [/Pept Up Labs.*View case study/, "/work/pept-up-labs"],
-    [/HF Removals Adelaide.*View case study/, "/work/hf-removals-adelaide"],
-    [/ZQ Removals.*View case study/, "/work/zq-removals"],
+    [/Wild Pest Solutions.*View case study/, "/work/wild-pest-solutions"],
+    [/Fresh Stop.*View case study/, "/work/fresh-stop"],
+    [/MRK Removals Adelaide.*View case study/, "/work/mrk-removals-adelaide"],
     [/Explore all \d+ projects/, "/work"],
     ["Enter the Virtual Studio", "/studio"],
     ["Explore without 3D", "/studio#studio-content"],

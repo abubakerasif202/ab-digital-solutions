@@ -277,7 +277,7 @@
       "description": "A confident booking experience for weekly car rentals in Sydney.",
       "solution": "We designed an accessible, mobile-first website that simplifies vehicle selection, highlights weekly rates, and provides a clear contact and enquiry system.",
       "keyFeatures": [
-        "Weekly rate transparency and vehicle catalog",
+        "Weekly rate transparency and vehicle catalogue",
         "Mobile-first reservation enquiry flow",
         "Local Sydney service area positioning",
         "Search-optimised page architecture"
@@ -306,9 +306,10 @@
       "name": "ZQ Removals",
       "sector": "Removals",
       "category": "Services · Removals",
-      "description": "Local-service positioning and a direct path to quote requests.",
-      "solution": "We built a local service website with clear moving services, Adelaide coverage information and direct quote request pathways.",
+      "description": "Local-service positioning for Adelaide removals and house clearance with direct quote requests.",
+      "solution": "We built a local service website with clear moving and house clearance services, Adelaide coverage information and direct quote request pathways.",
       "keyFeatures": [
+        "Dedicated house clearance and moving quote pathways",
         "Direct quote request form integration",
         "Adelaide service area positioning",
         "Residential vs commercial service breakdown",
@@ -328,10 +329,10 @@
       "isSoftware": false,
       "caseStudyUrl": "https://www.abwebstudio.com.au/work/zq-removals",
       "image": {
-        "src": "/site/ab-digital-premium/assets/ab-portfolio-zq-removals.jpg",
+        "src": "/site/ab-digital-premium/assets/ab-portfolio-zq-removals-v2.webp",
         "width": 2400,
         "height": 1649,
-        "alt": "ZQ Removals website homepage preview"
+        "alt": "ZQ Removals desktop homepage presenting Adelaide removals and house clearance with direct quote and call actions"
       }
     },
     {
@@ -340,12 +341,12 @@
       "sector": "Property & construction",
       "category": "Property · Development",
       "description": "A refined digital presence for a Sydney construction business.",
-      "solution": "We crafted a dark, sophisticated portfolio site emphasizing project photography, service information and direct consultation enquiries.",
+      "solution": "We crafted a dark, sophisticated portfolio site emphasising project photography, service information and direct consultation enquiries.",
       "keyFeatures": [
         "Full-width architectural project gallery",
         "Construction service and project information",
         "Dark luxury aesthetic matching brand identity",
-        "Fast page load & image optimization"
+        "Fast page load & image optimisation"
       ],
       "techStack": [
         "React",

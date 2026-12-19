@@ -1,0 +1,121 @@
+.social-proof {
+  border-top: 1px solid var(--rule);
+}
+
+.social-proof-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px var(--column);
+  margin-bottom: clamp(28px, 4vw, 52px);
+}
+
+.social-proof-rating {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 12px 18px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-frame);
+  background: var(--panel);
+}
+
+.social-proof-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--gilt-gold-bright);
+}
+
+.social-proof-rating-text {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.social-proof-rating-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--gilt-gold-bright);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.social-proof-rating-link:is(:hover, :focus-visible) {
+  color: var(--paper);
+}
+
+.social-proof-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: clamp(16px, 2vw, 28px);
+}
+
+.social-proof-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  height: 100%;
+  margin: 0;
+  padding: clamp(20px, 2.4vw, 32px);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-frame);
+  background: var(--panel);
+}
+
+.social-proof-quote {
+  margin: 0;
+}
+
+.social-proof-quote p {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(1rem, 1.25vw, 1.15rem);
+  line-height: 1.6;
+}
+
+.social-proof-meta {
+  display: grid;
+  gap: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+
+.social-proof-author {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.social-proof-role {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-label);
+}
+
+.social-proof-project {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--gilt-gold-bright);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.social-proof-project:is(:hover, :focus-visible) {
+  color: var(--paper);
+}

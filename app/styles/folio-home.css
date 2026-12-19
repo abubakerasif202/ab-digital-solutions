@@ -177,29 +177,6 @@
   background: var(--ink-soft);
 }
 
-.folio-hero-offer {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  gap: 10px;
-  margin-top: -2px;
-  color: var(--paper);
-  font-size: 0.9rem;
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: var(--gold);
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 6px;
-}
-
-.folio-hero-offer > * {
-  color: var(--gold-bright);
-}
-
-.folio-hero-offer:is(:hover, :focus-visible) {
-  color: var(--gold-bright);
-}
-
 .hero-location {
   white-space: nowrap;
 }
@@ -621,11 +598,6 @@
     gap: 8px;
     font-size: 0.82rem;
   }
-  .folio-hero-offer {
-    gap: 6px;
-    font-size: 0.84rem;
-    text-underline-offset: 4px;
-  }
   .gilt-stage-tab-subject {
     display: none;
   }
@@ -644,8 +616,9 @@
   }
   .folio-ticker-control, .folio-ticker-group[aria-hidden="true"] { display: none; }
   .folio-ticker-inner { display: block; padding-block: 14px; }
+  .folio-ticker-label { margin-bottom: 8px; }
   .folio-ticker-window { mask-image: none; }
-  .folio-ticker-track { display: block; width: auto; min-width: 0; }
+  .folio-ticker-track { display: block; width: auto; min-width: 0; animation: none; }
   .folio-ticker-group { flex-wrap: wrap; row-gap: 8px; }
   .folio-ticker-group li { padding-inline: 10px; }
 }

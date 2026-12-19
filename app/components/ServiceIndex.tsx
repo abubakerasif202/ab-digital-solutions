@@ -9,6 +9,7 @@ import type { Project } from "../project-data";
 export type ServiceIndexItem = {
   slug: string;
   title: string;
+  discipline?: string;
   summary: string;
   intro: string;
   benefits: readonly string[];
@@ -34,7 +35,10 @@ export function ServiceIndex({ items }: { items: readonly ServiceIndexItem[] }) 
               onFocus={() => setActive(index)}
             >
               <span className="gr-svc-num" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-              <span className="gr-svc-title">{item.title}</span>
+              <span className="gr-svc-title">
+                {item.discipline && <span className="gr-svc-discipline">{item.discipline}</span>}
+                {item.title}
+              </span>
               <span className="gr-svc-summary">{item.summary}</span>
               <span className="gr-svc-arrow" aria-hidden="true"><ArrowIcon /></span>
             </Link>
@@ -47,7 +51,7 @@ export function ServiceIndex({ items }: { items: readonly ServiceIndexItem[] }) 
           <ProjectArtwork project={current.project} sizes="(max-width: 860px) 1px, 36vw" decorative />
         </div>
         <div className="gr-svc-panel-copy" key={current.slug}>
-          <p className="gr-kicker"><span className="gr-kicker-num">{String(active + 1).padStart(2, "0")}</span> / As seen in {current.project.name}</p>
+          <p className="gr-kicker"><span className="gr-kicker-num" aria-hidden="true">{`${String(active + 1).padStart(2, "0")} / `}</span>As seen in {current.project.name}</p>
           <p className="gr-svc-panel-intro">{current.intro}</p>
           <ul>
             {current.benefits.map((benefit) => <li key={benefit}>{benefit}</li>)}

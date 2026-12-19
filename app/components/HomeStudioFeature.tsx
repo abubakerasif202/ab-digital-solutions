@@ -22,7 +22,7 @@ export function HomeStudioFeature() {
           <details className="home-studio-directory">
             <summary>Room directory <span aria-hidden="true">+</span></summary>
             <ol role="list" aria-label="Rooms in the virtual studio">
-              {rooms.map((room, index) => <li key={room}><span className="folio-index" aria-hidden="true">0{index + 1}</span>{room}</li>)}
+              {rooms.map((room, index) => <li key={room}><span className="folio-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>{room}</li>)}
             </ol>
           </details>
         </div>

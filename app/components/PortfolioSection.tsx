@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { SectionEyebrow } from "./SectionEyebrow";
 import { Reveal } from "./motion/Reveal";
@@ -6,13 +7,13 @@ import { buyerGoals, findProject, projects, projectsForGoal } from "../project-d
 import { ProjectArtwork, projectArtworkRatio } from "../project-artwork";
 
 const featured: readonly { slug: string; category: string }[] = [
-  { slug: "mrk-removals-adelaide", category: "Quote enquiries" },
-  { slug: "on-call-trailers", category: "Booking journeys" },
+  { slug: "milestone-renovate", category: "Construction & planning" },
   { slug: "247-inventory-system", category: "Internal software" },
-  { slug: "wild-pest-solutions", category: "Regional services" },
+  { slug: "on-call-trailers", category: "Booking & fleet" },
   { slug: "pept-up-labs", category: "E-commerce catalogue" },
-  { slug: "hf-removals-adelaide", category: "Removals & logistics" },
-  { slug: "zq-removals", category: "Local service website" },
+  { slug: "wild-pest-solutions", category: "Regional services" },
+  { slug: "fresh-stop", category: "Grocery & wholesale" },
+  { slug: "mrk-removals-adelaide", category: "Removals & quotes" },
 ];
 
 export function PortfolioSection() {
@@ -29,7 +30,10 @@ export function PortfolioSection() {
         </header>
 
         <nav className="home-work-goals" aria-label="Browse portfolio by goal">
-          <span className="home-work-goals-label">By goal</span>
+          <div className="home-work-goals-head">
+            <span className="home-work-goals-label">By goal</span>
+            <span className="home-work-goals-note">Projects can span multiple goals across all {projects.length} builds.</span>
+          </div>
           <ul role="list">
             {buyerGoals.map((goal) => {
               const count = projectsForGoal(goal.id).length;
@@ -57,7 +61,13 @@ export function PortfolioSection() {
                   <Link className="home-work-card-link" href={`/work/${project.slug}`} prefetch={false} aria-labelledby={`selected-${slug} selected-action-${slug}`}>
                     <div className="work-frame">
                       {lead && <span className="work-chrome" aria-hidden="true">AB / {project.titleName ?? project.name}</span>}
-                      <div className="home-work-image" style={{ aspectRatio: lead ? projectArtworkRatio(project) : "16 / 10" }}>
+                      <div
+                        className="home-work-image"
+                        style={{
+                          aspectRatio: lead ? projectArtworkRatio(project) : "16 / 10",
+                          "--artwork-ratio": projectArtworkRatio(project),
+                        } as CSSProperties}
+                      >
                         <ProjectArtwork project={project} sizes={lead
                           ? "(max-width: 860px) 90vw, min(52vw, 900px)"
                           : "(max-width: 720px) 90vw, min(44vw, 750px)"} />
@@ -66,7 +76,10 @@ export function PortfolioSection() {
                     </div>
                     <div className="home-work-caption">
                       <div>
-                        <p className="eyebrow">0{index + 1} / {category}</p>
+                        <p className="eyebrow">
+                          <span aria-hidden="true">{`${String(index + 1).padStart(2, "0")} / `}</span>
+                          {category}
+                        </p>
                         <h3 id={`selected-${slug}`}>{project.titleName ?? project.name}</h3>
                         {outcome && <p className="home-work-outcome">{outcome.problem} {outcome.built} {outcome.result}</p>}
                         <span className="home-work-action" id={`selected-action-${slug}`}>View case study</span>

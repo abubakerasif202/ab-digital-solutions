@@ -76,11 +76,6 @@
   border-color: var(--gold);
 }
 
-.hero-console .folio-hero-offer {
-  margin-top: -10px;
-  color: var(--gold-bright);
-}
-
 @media (max-width: 960px) {
   .hero-console.folio-hero.gilt-hero {
     min-height: 0;

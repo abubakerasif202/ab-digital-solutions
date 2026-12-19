@@ -34,9 +34,9 @@ function memoryStorage() {
 
 test("budget bands are the shared project ranges, and older values stay known", () => {
   assert.deepEqual([...BUDGET_OPTIONS], [
-    "Under $1,000", "$1,000–$2,000", "$2,000–$4,000", "$4,000–$8,000", "$8,000+", "Not sure — discuss my project",
+    "Under $1,000", "$1,000–$2,000", "$2,000–$4,000", "$4,000–$8,000", "$8,000–$15,000", "$15,000+", "Not sure — discuss my project",
   ]);
-  assert.deepEqual([...LEGACY_BUDGET_OPTIONS], ["$500–$2,000", "$8,000–$15,000", "$15,000+", "Not sure yet"]);
+  assert.deepEqual([...LEGACY_BUDGET_OPTIONS], ["$500–$2,000", "$8,000+", "Not sure yet"]);
   assert.match(budgetNote, /project budgets, not fixed packages/);
 });
 
@@ -48,8 +48,8 @@ test("the starter price is $500 AUD and is written in one place", () => {
   }
   assert.ok(read("public/llms.txt").includes(`start from ${STARTER_PRICE}`));
   const hero = read("app/agency-home.tsx");
-  assert.match(hero, />\s*Starter websites from \{STARTER_PRICE\}</);
-  assert.ok(hero.includes("Starter websites for small businesses, with tailored solutions for custom websites, e-commerce and advanced business systems."));
+  assert.doesNotMatch(hero, /Starter websites from \{STARTER_PRICE\}/);
+  assert.ok(hero.includes("Starter websites for small businesses from {STARTER_PRICE}, with tailored solutions for custom websites, e-commerce and advanced business systems."));
 });
 
 test("portfolio totals come from the registry", () => {

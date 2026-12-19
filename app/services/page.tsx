@@ -6,7 +6,7 @@ import { findProject, projects } from "../project-data";
 import { ServiceIndex, type ServiceIndexItem } from "../components/ServiceIndex";
 import { SiteHeader } from "../site-chrome";
 import { SiteFooter } from "../site-footer";
-import { AUTOMATION_SERVICE_SLUG, servicePages } from "./service-data";
+import { AUTOMATION_SERVICE_SLUG, serviceDisciplineFor, servicePages } from "./service-data";
 import { AutomationWorkflow } from "../components/AutomationWorkflow";
 import { allLandingPages, landingPath } from "./landing-data";
 import { LinkList } from "./service-sections";
@@ -71,6 +71,7 @@ const serviceItems: ServiceIndexItem[] = servicePages.map((service) => {
   return {
     slug: service.slug,
     title: service.title,
+    discipline: serviceDisciplineFor(service.slug)?.name ?? "",
     summary: service.summary,
     intro: service.intro,
     benefits: service.benefits,
@@ -127,7 +128,7 @@ export default function ServicesPage() {
         <section className="gr-svc-section" aria-labelledby="services-index-heading">
           <div className="container">
             <div className="gr-section-head">
-              <p className="eyebrow folio-chapter">01 / Capabilities</p>
+              <p className="eyebrow folio-chapter"><span><span aria-hidden="true">{"01 / "}</span>Capabilities</span></p>
               <h2 id="services-index-heading" className="gr-display-l">The service <em>index.</em></h2>
               <div className="gr-section-head-aside">
                 <p>Explore the scope and project experience behind each service. Deliverables and costs are agreed in writing.</p>
@@ -155,7 +156,7 @@ export default function ServicesPage() {
         <section className="gr-svc-process" aria-labelledby="services-process-heading">
           <div className="container">
             <div className="gr-section-head">
-              <p className="eyebrow folio-chapter">02 / Process</p>
+              <p className="eyebrow folio-chapter"><span><span aria-hidden="true">{"02 / "}</span>Process</span></p>
               <h2 id="services-process-heading" className="gr-display-l">From brief <em>to build.</em></h2>
               <div className="gr-section-head-aside">
                 <p>A collaborative process, with decisions and progress visible along the way.</p>

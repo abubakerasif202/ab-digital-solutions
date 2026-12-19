@@ -5,6 +5,7 @@ import { HomeStudioFeature } from "./components/HomeStudioFeature";
 import { PortfolioSection } from "./components/PortfolioSection";
 import { ProcessSection } from "./components/ProcessSection";
 import { SectionEyebrow } from "./components/SectionEyebrow";
+import { SocialProof } from "./components/SocialProof";
 import { TickerToggle } from "./components/cinematic/TickerToggle";
 import { HeroProjectStage } from "./components/home/HeroProjectStage";
 import { PageTransition } from "./components/motion/PageTransition";
@@ -14,7 +15,7 @@ import { ArrowIcon } from "./icons";
 import { STARTER_PRICE } from "./pricing";
 import { projects } from "./project-data";
 import { heroProjects } from "./components/home/project-scenes";
-import { findService, serviceDisciplines } from "./services/service-data";
+import { findService, serviceDisciplines, serviceIndexNumber, servicePages } from "./services/service-data";
 import { SiteHeader } from "./site-chrome";
 import { SiteFooter } from "./site-footer";
 
@@ -30,7 +31,7 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
           <section className="folio-hero gilt-hero hero-console folio-grain" aria-labelledby="hero-heading">
             <div className="container gilt-hero-grid hero-console-layout">
               <div className="folio-hero-copy gilt-hero-intro hero-console-copy">
-                <p className="eyebrow">00 / Sydney web studio</p>
+                <p className="eyebrow"><span><span aria-hidden="true">{"00 / "}</span>Sydney web studio</span></p>
                 <h1 id="hero-heading" aria-label="Custom websites, online stores and AI apps.">
                   <span>Custom websites,</span> <span className="hero-console-accent"><em>online stores</em> and</span> <span>AI apps.</span>
                 </h1>
@@ -39,9 +40,6 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
                   <a className="button button-primary" href="#contact" data-magnetic>Start your project <ArrowIcon /></a>
                   <a className="button button-ghost" href="#work">Explore case studies <ArrowIcon direction="down-right" /></a>
                 </div>
-                <Link className="folio-hero-offer" href="/guides/website-cost-australia#starter-websites" prefetch={false}>
-                  Starter websites from {STARTER_PRICE}<ArrowIcon />
-                </Link>
               </div>
               <div className="folio-hero-art gilt-hero-stage hero-console-stage">
                 <HeroProjectStage items={heroProjects} />
@@ -82,10 +80,16 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
                 <SectionEyebrow section="services" />
                 <h2 id="services-heading">What we <em>do.</em></h2>
                 <p className="content-lead">Need a new site, an online checkout or a simpler way to manage bookings? Explore the services behind each build.</p>
-                <Link className="text-link" href="/services" prefetch={false}>View all services <ArrowIcon /></Link>
+                <Link className="text-link" href="/services" prefetch={false}>View all {servicePages.length} services <ArrowIcon /></Link>
                 <div className="folio-offer">
-                  <div><p>Scope and pricing</p><p>Starter websites for small businesses, with tailored solutions for custom websites, e-commerce and advanced business systems.</p></div>
-                  <Link className="text-link" href="/guides/website-cost-australia" prefetch={false}>Pricing guide <ArrowIcon /></Link>
+                  <div>
+                    <p>Scope and pricing</p>
+                    <p>Starter websites for small businesses from {STARTER_PRICE}, with tailored solutions for custom websites, e-commerce and advanced business systems.</p>
+                  </div>
+                  <div className="folio-offer-links">
+                    <Link className="text-link" href="/guides/website-cost-australia#starter-websites" prefetch={false}>Pricing guide <ArrowIcon /></Link>
+                    <Link className="text-link" href="/services/small-business-website-design" prefetch={false}>Small business websites <ArrowIcon /></Link>
+                  </div>
                 </div>
               </header>
               <div className="folio-services-ledger">
@@ -96,7 +100,15 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
                         {discipline.services.map(slug => {
                           const service = findService(slug);
                           if (!service) throw new Error(`Unknown homepage service: ${slug}`);
-                          return <li key={slug}><Link href={`/services/${slug}`} prefetch={false}>{service.title}<ArrowIcon direction="right" /></Link></li>;
+                          return (
+                            <li key={slug}>
+                              <Link href={`/services/${slug}`} prefetch={false}>
+                                <span className="folio-index" aria-hidden="true">{serviceIndexNumber(slug)}</span>
+                                {service.title}
+                                <ArrowIcon direction="right" />
+                              </Link>
+                            </li>
+                          );
                         })}
                       </HomeServiceGroup>
                     </li>
@@ -109,6 +121,7 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
           <ProcessSection />
           <HomeStudioFeature />
           <StudioAbout id="about" showStudioLink eyebrow={<SectionEyebrow section="about" />} />
+          <SocialProof />
           <EnquirySection id="contact" showIndex={false} showNextSteps before={<SectionEyebrow section="contact" />}><ContactForm simplified /></EnquirySection>
         </main>
       </PageTransition>

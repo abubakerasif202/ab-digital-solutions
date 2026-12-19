@@ -24,4 +24,11 @@ export const siteConfig = {
   },
 } as const;
 
+export const socialProfiles = [
+  ["LinkedIn", siteConfig.social.linkedin],
+  ["GitHub", siteConfig.social.github],
+  ["Facebook", siteConfig.social.facebook],
+  ["Instagram", siteConfig.social.instagram],
+] as const;
+
 export const assetBase = "/site/ab-digital-premium/assets";

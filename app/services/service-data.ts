@@ -352,6 +352,17 @@ export const serviceDisciplines: readonly ServiceDiscipline[] = [
   { name: "Ongoing support", description: "Updates, maintenance and improvements for your existing website.", services: ["website-maintenance"] },
 ];
 
+/** Two-digit canonical index ("01"–"07") matching the `/services` index order. */
+export function serviceIndexNumber(slug: ServicePage["slug"]): string {
+  const index = servicePages.findIndex((service) => service.slug === slug);
+  return String(index + 1).padStart(2, "0");
+}
+
+/** Homepage discipline pillar that groups a canonical service. */
+export function serviceDisciplineFor(slug: ServicePage["slug"]): ServiceDiscipline | undefined {
+  return serviceDisciplines.find((discipline) => discipline.services.includes(slug));
+}
+
 // Delivery details stay beside the canonical service definitions.
 export const serviceDelivery: Record<ServicePage["slug"], {
   steps: readonly [string, string][];

@@ -12,7 +12,7 @@ const whatsappHref = `https://wa.me/${siteConfig.phoneInternational.replace("+",
 
 function ProcessList() {
   return <ol className={styles.process} aria-label="How a project runs">
-    {studioProcess.map(([title, text], index) => <li key={title}><span>{String(index + 1).padStart(2, "0")}</span><strong>{title}</strong><em>{text}</em></li>)}
+    {studioProcess.map(([title, text], index) => <li key={title}><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><strong>{title}</strong><em>{text}</em></li>)}
   </ol>;
 }
 
