@@ -143,7 +143,7 @@ export function LandingPageView({ page }: { page: LandingPage }) {
                   <p className="eyebrow">In this guide</p>
                   <ol role="list">
                     {page.sections.map((section, index) => (
-                      <li key={section.id}><a href={`#${section.id}`}><span className="folio-index" aria-hidden="true">0{index + 1}</span>{section.eyebrow}<ArrowIcon direction="down-right" /></a></li>
+                      <li key={section.id}><a href={`#${section.id}`}><span className="folio-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>{section.eyebrow}<ArrowIcon direction="down-right" /></a></li>
                     ))}
                   </ol>
                 </nav>

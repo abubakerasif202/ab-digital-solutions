@@ -31,12 +31,15 @@ test("MRK explains how the first screen serves a caller and a written-quote requ
   assert.match(mrk.solution, /in writing/);
 });
 
-test("homepage hero carries the direct presentation, linked starter price and signature project stage", async () => {
+test("homepage hero focuses on custom/store/AI CTAs while starter pricing lives in Services", async () => {
   const [home, portfolio] = await Promise.all([source("app/agency-home.tsx"), source("app/components/PortfolioSection.tsx")]);
-  // Owner-approved homepage (10 December 2026, AI Studio revision).
+  // Owner-approved homepage (10 December 2026, AI Studio revision), refined so hero CTAs stay focused on primary offers.
   assert.ok(home.includes("Custom websites, online stores and AI apps."));
   assert.ok(home.includes("Designed and built in Sydney for Australian businesses."));
-  assert.match(home, /href="\/guides\/website-cost-australia#starter-websites"[^>]*>\s*Starter websites from \{STARTER_PRICE\}/);
+  assert.doesNotMatch(home, /folio-hero-offer/);
+  assert.match(home, /Starter websites for small businesses from \{STARTER_PRICE\}/);
+  assert.match(home, /href="\/guides\/website-cost-australia#starter-websites"/);
+  assert.match(home, /href="\/services\/small-business-website-design"/);
   assert.doesNotMatch(home, /BrandIntro|<HarbourPlate/);
   assert.ok(home.indexOf("gilt-hero-intro") < home.indexOf("<HeroProjectStage"), "intro and actions come before the project stage");
   assert.match(await source("app/components/home/project-scenes.ts"), /projects\.map\(/);

@@ -5,7 +5,7 @@ import { AnchorSettle } from "./components/AnchorSettle";
 import { AttributionCapture } from "./components/AttributionCapture";
 import { PointerFX } from "./components/PointerFX";
 import { folio } from "./folio";
-import { siteConfig } from "./site-config";
+import { siteConfig, socialProfiles } from "./site-config";
 import { servicePages } from "./services/service-data";
 import { WebVitals } from "./web-vitals";
 import "./globals.css";
@@ -79,7 +79,7 @@ const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": ["Organization", "ProfessionalService"],
+      "@type": ["Organization", "LocalBusiness", "ProfessionalService"],
       "@id": `${siteConfig.url}/#organization`,
       name: siteConfig.name,
       url: siteConfig.url,
@@ -93,8 +93,9 @@ const structuredData = {
         { "@type": "City", name: "Sydney" },
         { "@type": "Country", name: "Australia" },
         { "@type": "AdministrativeArea", name: "Western Sydney" },
+        { "@type": "AdministrativeArea", name: "New South Wales" },
       ],
-      sameAs: [siteConfig.social.linkedin, siteConfig.social.github, siteConfig.social.facebook, siteConfig.social.instagram].filter((url): url is string => Boolean(url)),
+      sameAs: socialProfiles.map(([, href]) => href).filter((url): url is string => Boolean(url)),
       address: {
         "@type": "PostalAddress",
         addressLocality: "Sydney",

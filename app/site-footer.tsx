@@ -3,17 +3,13 @@ import { ABBrandImage } from "./components/brand/ABBrandImage";
 import { ArrowIcon } from "./icons";
 import { allLandingPages, landingPath } from "./services/landing-data";
 import { servicePages } from "./services/service-data";
-import { siteConfig } from "./site-config";
+import { siteConfig, socialProfiles } from "./site-config";
 
 const studioLinks = [
   ["/work", "Work"], ["/services", "Services"], ["/studio", "Virtual Studio"],
   ["/#process", "Process"], ["/about", "About"], ["/contact", "Contact"],
 ] as const;
 const whatsappHref = `https://wa.me/${siteConfig.phoneInternational.replace("+", "")}`;
-const profiles = [
-  ["LinkedIn", siteConfig.social.linkedin], ["GitHub", siteConfig.social.github],
-  ["Facebook", siteConfig.social.facebook], ["Instagram", siteConfig.social.instagram],
-] as const;
 
 export function SiteFooter({ currentYear, home = false }: { currentYear: number; home?: boolean }) {
   return (
@@ -46,7 +42,7 @@ export function SiteFooter({ currentYear, home = false }: { currentYear: number;
             <li><a href={whatsappHref} target="_blank" rel="noopener noreferrer">WhatsApp <ArrowIcon /><span className="sr-only"> (opens in a new tab)</span></a></li>
           </ul>
           <ul className="studio-footer-profiles" aria-label="AB Web Studio profiles" role="list">
-            {profiles.map(([label, href]) => <li key={label}><a href={href} target="_blank" rel="noopener noreferrer">{label}<span className="sr-only"> (opens in a new tab)</span></a></li>)}
+            {socialProfiles.map(([label, href]) => <li key={label}><a href={href} target="_blank" rel="noopener noreferrer">{label}<span className="sr-only"> (opens in a new tab)</span></a></li>)}
           </ul>
         </div>
       </div>

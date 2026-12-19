@@ -22,7 +22,7 @@ export function ProcessSection() {
         <ol className="folio-rows" role="list">
           {steps.map(([name, description], index) => (
             <li key={name}>
-              <span className="folio-index" aria-hidden="true">0{index + 1}</span><h3>{name}</h3>
+              <span className="folio-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><h3>{name}</h3>
               <div><p>{description}</p><p className="folio-deliverable"><span className="eyebrow">You receive</span>{deliverables[index]}</p></div>
             </li>
           ))}

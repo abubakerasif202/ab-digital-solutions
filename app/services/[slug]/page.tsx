@@ -154,7 +154,7 @@ export default async function ServicePage({ params }: Props) {
 
           <section className="studio-concept" aria-labelledby="concept-heading">
             <div><p className="eyebrow">Planning the work</p><h2 id="concept-heading">Scope, in <em>layers.</em></h2><p>Your proposal sets out the deliverables, responsibilities and costs.</p></div>
-            <ol className="studio-interface-layers">{delivery.layers.map((layer, index) => <li key={layer}><span aria-hidden="true">0{index + 1}</span>{layer}</li>)}</ol>
+            <ol className="studio-interface-layers">{delivery.layers.map((layer, index) => <li key={layer}><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>{layer}</li>)}</ol>
           </section>
 
           <section className="service-inclusions" aria-labelledby="included-heading">
@@ -162,7 +162,7 @@ export default async function ServicePage({ params }: Props) {
               <p className="eyebrow">Built around the goal</p>
               <h2 id="included-heading">What we can help with</h2>
             </div>
-            <ul>{service.benefits.map((benefit, index) => <li key={benefit}><span>{String(index + 1).padStart(2, "0")}</span>{benefit}</li>)}</ul>
+            <ul>{service.benefits.map((benefit, index) => <li key={benefit}><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>{benefit}</li>)}</ul>
           </section>
 
           <section className="service-context" aria-labelledby="service-context-heading">
@@ -194,7 +194,7 @@ export default async function ServicePage({ params }: Props) {
             <ol>
               {process.map(([number, title, description]) => (
                 <li key={number} data-reveal>
-                  <span>{number}</span>
+                  <span aria-hidden="true">{number}</span>
                   <div><h3>{title}</h3><p>{description}</p></div>
                 </li>
               ))}

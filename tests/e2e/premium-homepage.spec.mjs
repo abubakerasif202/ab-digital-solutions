@@ -1,13 +1,22 @@
 import { expect, test } from "@playwright/test";
 
-const selectedSlugs = ["hf-removals-adelaide", "zq-removals", "mrk-removals-adelaide", "wild-pest-solutions", "pept-up-labs", "on-call-trailers"];
+const featuredHomeSlugs = [
+  "milestone-renovate",
+  "247-inventory-system",
+  "on-call-trailers",
+  "pept-up-labs",
+  "wild-pest-solutions",
+  "fresh-stop",
+  "mrk-removals-adelaide",
+];
+const mobileGallerySlugs = ["hf-removals-adelaide", "zq-removals", "mrk-removals-adelaide", "wild-pest-solutions", "pept-up-labs", "on-call-trailers"];
 
 test("homepage presents the studio offer, founder and selected client work", async ({ page }) => {
   await page.goto("/");
   const hero = page.locator(".folio-hero");
   await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Custom websites, online stores and AI apps.");
-  await expect(hero.getByText("Starter websites from $500 AUD", { exact: true })).toBeVisible();
-  await expect(page.locator("#services").getByText("Starter websites for small businesses, with tailored solutions for custom websites, e-commerce and advanced business systems.", { exact: true })).toBeVisible();
+  await expect(hero.getByText("Starter websites from $500 AUD", { exact: true })).toHaveCount(0);
+  await expect(page.locator("#services").getByText("Starter websites for small businesses from $500 AUD, with tailored solutions for custom websites, e-commerce and advanced business systems.", { exact: true })).toBeVisible();
   await expect(hero.getByRole("link", { name: "Start your project" })).toHaveAttribute("href", "#contact");
   await expect(hero.getByRole("link", { name: "Explore case studies" })).toHaveAttribute("href", "#work");
   const founder = page.locator("#about");
@@ -21,12 +30,12 @@ test("homepage presents the studio offer, founder and selected client work", asy
   })).toBeGreaterThan(0);
   expect((await portrait.boundingBox()).height).toBeGreaterThan(100);
   const work = page.locator("#work");
-  for (const slug of selectedSlugs) {
+  for (const slug of featuredHomeSlugs) {
     await expect(work.locator(`a[href="/work/${slug}"]`)).toHaveCount(1);
   }
 });
 
-for (const slug of selectedSlugs) {
+for (const slug of mobileGallerySlugs) {
   test(`${slug} documents the business challenge and shows a mobile capture`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ reducedMotion: "reduce" });

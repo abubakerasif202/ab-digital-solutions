@@ -9,7 +9,7 @@ export function HomeServiceGroup({ title, description, initiallyOpen, index, chi
 }) {
   return (
     <details open={initiallyOpen || undefined}>
-      <summary><span className="folio-index" aria-hidden="true">0{index}</span><span>{title}</span><span className="folio-disclosure-mark" aria-hidden="true" /></summary>
+      <summary><span className="folio-index" aria-hidden="true">{String(index).padStart(2, "0")}</span><span>{title}</span><span className="folio-disclosure-mark" aria-hidden="true" /></summary>
       <div className="folio-discipline-body"><p>{description}</p><ul role="list">{children}</ul></div>
     </details>
   );

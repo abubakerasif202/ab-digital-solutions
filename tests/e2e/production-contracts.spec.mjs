@@ -4,7 +4,8 @@ import { allLandingPages } from "../../app/services/landing-data.ts";
 
 const expectedBudgets = [
   "Under $1,000", "$1,000\u2013$2,000", "$2,000\u2013$4,000",
-  "$4,000\u2013$8,000", "$8,000+", "Not sure \u2014 discuss my project",
+  "$4,000\u2013$8,000", "$8,000\u2013$15,000", "$15,000+",
+  "Not sure \u2014 discuss my project",
 ];
 const expectedServices = [
   "Web Design Sydney", "E-commerce Website Development",

@@ -79,11 +79,12 @@ test("all seven SEO-named services use one registry across the hub and footer", 
     "Website Maintenance & Support",
     "AI Automation & Business Systems",
   ]);
-  const [hub, footer, layout, header] = await Promise.all([
+  const [hub, footer, layout, header, siteConfigSource] = await Promise.all([
     read("../app/services/page.tsx"),
     read("../app/site-footer.tsx"),
     read("../app/layout.tsx"),
     read("../app/site-chrome.tsx"),
+    read("../app/site-config.ts"),
   ]);
   assert.match(hub, /servicePages\.map/);
   assert.match(footer, /servicePages\.map/);
@@ -95,8 +96,10 @@ test("all seven SEO-named services use one registry across the hub and footer", 
   assert.match(header, /href="\/studio"/);
   assert.doesNotMatch(header, /href="#film"/);
   assert.match(footer, /\["\/studio", "Virtual Studio"\]/);
-  for (const platform of ["WhatsApp", "LinkedIn", "GitHub", "Facebook", "Instagram"]) {
-    assert.ok(footer.includes(platform), platform);
+  assert.match(footer, /socialProfiles\.map/);
+  assert.ok(footer.includes("WhatsApp"), "WhatsApp");
+  for (const platform of ["LinkedIn", "GitHub", "Facebook", "Instagram"]) {
+    assert.ok(siteConfigSource.includes(platform), platform);
   }
   assert.match(header, /aria-hidden=\{ctaShown \? undefined : true\}/);
   assert.match(header, /tabIndex=\{ctaShown \? undefined : -1\}/);
@@ -108,7 +111,8 @@ test("both enquiry routes and API use exactly the same allowed budget values", a
     "$1,000\u2013$2,000",
     "$2,000\u2013$4,000",
     "$4,000\u2013$8,000",
-    "$8,000+",
+    "$8,000\u2013$15,000",
+    "$15,000+",
     "Not sure \u2014 discuss my project",
   ]);
   const [form, home, contact, route] = await Promise.all([

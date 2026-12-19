@@ -81,6 +81,11 @@ export const projects = [
   {
     slug: "milestone-renovate",
     goals: ["enquiries"],
+    buyerOutcome: {
+      problem: "Sydney homeowners needed clarity on renovation scope, indicative costs and NSW approvals before speaking to a builder.",
+      built: "We built four guided tools: an indicative cost planner, moodboard design studio, questionnaire and DA/CDC approvals guide.",
+      result: "Homeowners explore ranges and design direction up front, then send a validated brief ready for the first conversation.",
+    },
     searchImplementation: "FAQPage and HomeAndConstructionBusiness structured data and an XML sitemap describe the renovation services and planning tools for search engines.",
     name: "Milestone Renovate",
     category: "Renovation / Planning Platform",
@@ -156,9 +161,9 @@ export const projects = [
     slug: "247-inventory-system",
     goals: ["operations"],
     buyerOutcome: {
-      problem: "The team needed one place for stock and sales.",
-      built: "We built a system with role-based access.",
-      result: "Staff can manage inventory, quotes, invoices and receivables together.",
+      problem: "Stock movements, purchasing, point of sale and invoicing were split across separate workflows.",
+      built: "We engineered a role-protected Next.js and PostgreSQL operations platform.",
+      result: "Staff manage tyre inventory, transfers, suppliers, quotes, invoices and receivables from one interface.",
     },
     name: "247 Inventory System",
     category: "Custom Business Software / Inventory Management",
@@ -280,7 +285,7 @@ export const projects = [
     alt: "Gala Rentals website homepage preview",
     tags: ["Web Architecture", "Vehicle Showcase", "Local SEO"],
     keyFeatures: [
-      "Weekly rate transparency and vehicle catalog",
+      "Weekly rate transparency and vehicle catalogue",
       "Mobile-first reservation enquiry flow",
       "Local Sydney service area positioning",
       "Search-optimised page architecture",
@@ -293,24 +298,25 @@ export const projects = [
     gallery: [
       { src: `${assetBase}/ab-portfolio-zq-removals-mobile.webp`, alt: "ZQ Removals mobile homepage with Adelaide moving services and a quote action", caption: "Live homepage at a 390 px mobile viewport.", aspectRatio: "390 / 844" },
     ],
-    challenge: "Make residential and commercial moving options easy to distinguish while giving Adelaide customers a direct way to request a quote.",
+    challenge: "Make residential moves, commercial relocations and house clearance options clear while giving Adelaide customers a direct path to a quote.",
     searchImplementation: "Dedicated pages describe moving services and Adelaide coverage. JSON-LD supplies structured information about the business.",
     enquiryWorkflow: "The online move brief gathers job details before the team reviews the request.",
-    seoDescription: "ZQ Removals case study: an Adelaide removals website presenting residential and commercial moving services with a direct path to quote requests.",
+    seoDescription: "ZQ Removals case study: an Adelaide removals and house clearance website presenting moving and clearance services with direct quote requests.",
     name: "ZQ Removals",
     category: "Services / Removals",
     sector: "Removals",
-    description: "Local-service positioning and a direct path to quote requests.",
+    description: "Local-service positioning for Adelaide removals and house clearance with direct quote requests.",
     overview:
-      "ZQ Removals presents residential and commercial moving services in Adelaide with a direct path to quote enquiries.",
+      "ZQ Removals presents residential moves, commercial relocations and house clearance in Adelaide with direct paths to quote enquiries.",
     solution:
-      "We built a local service website with clear moving services, Adelaide coverage information and direct quote request pathways.",
+      "We built a local service website with clear moving and house clearance services, Adelaide coverage information and direct quote request pathways.",
     url: "https://zqremovalsadelaide.com.au/",
     displayUrl: "zqremovalsadelaide.com.au",
-    image: `${assetBase}/ab-portfolio-zq-removals.jpg`,
-    alt: "ZQ Removals website homepage preview",
+    image: `${assetBase}/ab-portfolio-zq-removals-v2.webp`,
+    alt: "ZQ Removals desktop homepage presenting Adelaide removals and house clearance with direct quote and call actions",
     tags: ["Lead Conversion", "Local Service SEO", "Fast Touch-UI"],
     keyFeatures: [
+      "Dedicated house clearance and moving quote pathways",
       "Direct quote request form integration",
       "Adelaide service area positioning",
       "Residential vs commercial service breakdown",
@@ -330,7 +336,7 @@ export const projects = [
     overview:
       "DECENT Development builds custom architectural homes and commercial developments in Sydney, needing a digital presence that reflects their craftsmanship.",
     solution:
-      "We crafted a dark, sophisticated portfolio site emphasizing project photography, service information and direct consultation enquiries.",
+      "We crafted a dark, sophisticated portfolio site emphasising project photography, service information and direct consultation enquiries.",
     url: "https://www.decentdevelopment.com.au/",
     displayUrl: "decentdevelopment.com.au",
     image: `${assetBase}/ab-portfolio-decent-development.jpg`,
@@ -340,7 +346,7 @@ export const projects = [
       "Full-width architectural project gallery",
       "Construction service and project information",
       "Dark luxury aesthetic matching brand identity",
-      "Fast page load & image optimization",
+      "Fast page load & image optimisation",
     ],
     techStack: ["React", "Vite", "Tailwind CSS", "Framer Motion"],
   },
@@ -573,9 +579,9 @@ export const projects = [
     slug: "on-call-trailers",
     goals: ["bookings"],
     buyerOutcome: {
-      problem: "Hirers needed to choose the right trailer.",
-      built: "We built a fleet comparison and towing guide.",
-      result: "Customers can compare trailers and follow a direct booking link.",
+      problem: "Sydney hirers needed to match trailer size, payload and towing limits before booking.",
+      built: "We built side-by-side fleet comparisons, a towing checklist and direct per-trailer booking links.",
+      result: "Customers confirm the right cage, motorcycle or car trailer and book straight into its live listing.",
     },
     gallery: [
       { src: `${assetBase}/ab-portfolio-on-call-trailers-mobile.webp`, alt: "On Call Trailers mobile homepage with fleet and booking links above the Sydney Harbour Bridge", caption: "Live homepage at a 390 px mobile viewport.", aspectRatio: "390 / 844" },
@@ -613,9 +619,9 @@ export const projects = [
     slug: "mrk-removals-adelaide",
     goals: ["enquiries"],
     buyerOutcome: {
-      problem: "Customers needed a faster way to reach MRK.",
-      built: "We built a mobile-friendly removals website.",
-      result: "Customers can request a quote or call from the first screen.",
+      problem: "Adelaide movers on mobile needed to compare move types and request a price without hunting for contact details.",
+      built: "We paired house, apartment and office service breakdowns with side-by-side quote and click-to-call actions on the first screen.",
+      result: "Customers either call the owner directly or submit a written quote request from any phone.",
     },
     gallery: [
       { src: `${assetBase}/ab-portfolio-mrk-removals-adelaide-mobile.webp`, alt: "MRK Removals Adelaide mobile homepage with a branded removals truck and quote action", caption: "At 390 px: “Get a Free Quote” and the call button sit side by side above the truck.", aspectRatio: "390 / 844" },

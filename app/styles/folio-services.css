@@ -16,7 +16,8 @@
 .gr-svc-list { border-top: 1px solid var(--rule); }
 .gr-svc-row { display: grid; grid-template-columns: 29px minmax(0, 1fr) 20px; column-gap: 12px; align-items: center; padding-block: clamp(15px, 2vw, 26px); border-bottom: 1px solid var(--rule); min-height: 54px; }
 .gr-svc-num { font: .75rem/1.4 var(--font-mono); color: var(--accent); }
-.gr-svc-title { font: 600 clamp(1.63rem, 2.58vw, 2.67rem)/1.06 var(--font-display), Arial, sans-serif; }
+.gr-svc-title { display: grid; gap: 4px; font: 600 clamp(1.63rem, 2.58vw, 2.67rem)/1.06 var(--font-display), Arial, sans-serif; }
+.gr-svc-discipline { font: 600 var(--fs-label)/1.3 var(--font-sans), Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .gr-svc-summary { grid-column: 2; grid-row: 2; margin-top: 6px; color: var(--muted); font-size: .93rem; }
 .gr-svc-arrow { grid-column: 3; grid-row: 1; color: var(--accent); }
 .gr-svc-row:is(:hover,:focus-visible,.is-active) .gr-svc-title { color: var(--accent); }

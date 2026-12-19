@@ -21,7 +21,7 @@
 .harbour-home .folio-chapter {
   font-family: var(--font-ibm-mono), monospace;
   font-weight: 500;
-  color: var(--champagne);
+  color: var(--gold-bright);
 }
 
 .harbour-home .home-work,
@@ -44,6 +44,21 @@
 .harbour-home .home-work-goals {
   justify-content: space-between;
   padding-block: .5rem;
+}
+
+.harbour-home .home-work-goals-head {
+  display: grid;
+  gap: 2px;
+}
+
+.harbour-home .home-work-goals-label {
+  color: var(--gold-bright);
+}
+
+.harbour-home .home-work-goals-note {
+  font-size: var(--fs-label);
+  line-height: 1.4;
+  color: var(--muted);
 }
 
 .harbour-home .home-work-goals ul {
@@ -132,13 +147,19 @@
   gap: 1rem;
 }
 
-.harbour-home .folio-offer div {
+.harbour-home .folio-offer > div:first-child {
   flex: 1 1 100%;
+}
+
+.harbour-home .folio-offer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
 }
 
 .harbour-home .folio-offer p:first-child {
   margin-bottom: .4rem;
-  color: var(--champagne);
+  color: var(--gold-bright);
 }
 
 /* A continuous timeline rather than four separate panels. */
@@ -265,13 +286,9 @@
     padding-top: 1rem;
   }
 
-  /* Let the capture's width/height attributes reserve the full image on phones,
-     overriding the inline desktop crop and absolute fill. */
-  .home-work-card:nth-child(n+4) .home-work-image { aspect-ratio: auto !important; }
-  .home-work-card:nth-child(n+4) .home-work-image img {
-    position: static !important;
-    height: auto !important;
-  }
+  /* Reserve the capture's intrinsic ratio on phones (preventing layout shift while
+     showing the full uncropped frame) instead of the desktop 16:10 crop. */
+  .home-work-card:nth-child(n+4) .home-work-image { aspect-ratio: var(--artwork-ratio) !important; }
 
   .harbour-home .home-work-caption { grid-template-columns: minmax(0, 1fr); }
 
@@ -308,7 +325,7 @@
 .harbour-home .folio-home .eyebrow {
   font: 500 var(--fs-label)/1.45 var(--font-mono);
   letter-spacing: .11em;
-  color: var(--gold);
+  color: var(--gold-bright);
   text-transform: uppercase;
 }
 .harbour-home .home-studio-actions .button-ghost {
@@ -321,7 +338,7 @@
   border-radius: var(--radius-control);
 }
 .harbour-home :is(.home-studio-art img, .studio-about-plate img) { border-radius: var(--radius-frame); }
-.harbour-home :is(.text-link, .home-work-goals a, .folio-discipline-body a, .site-footer a, .form-note a, .folio-hero-offer) {
+.harbour-home :is(.text-link, .home-work-goals a, .folio-discipline-body a, .site-footer a, .form-note a) {
   display: inline-flex;
   align-items: center;
   min-height: 44px;

@@ -48,6 +48,30 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: homeTitle, description: homeDescription, images: ["/opengraph-image"] },
 };
 
+const homeSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${siteConfig.url}/#webpage`,
+      url: siteConfig.url,
+      name: homeTitle,
+      description: homeDescription,
+      inLanguage: "en-AU",
+      isPartOf: { "@id": `${siteConfig.url}/#website` },
+      about: { "@id": `${siteConfig.url}/#organization` },
+    },
+  ],
+};
+
 export default function Home() {
-  return <AgencyHome currentYear={new Date().getUTCFullYear()} fontClassName={`${monoFont.variable} ${bodoniFont.variable}`} />;
+  return (
+    <>
+      <AgencyHome currentYear={new Date().getUTCFullYear()} fontClassName={`${monoFont.variable} ${bodoniFont.variable}`} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeSchema).replace(/</g, "\\u003c") }}
+      />
+    </>
+  );
 }

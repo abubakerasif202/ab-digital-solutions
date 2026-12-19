@@ -70,6 +70,15 @@ const nextConfig: NextConfig = {
     ];
   },
   async redirects() {
+    // Consolidate the apex domain onto the canonical www host with a 301 redirect.
+    const hostRedirects = [
+      {
+        source: "/:path*",
+        has: [{ type: "host" as const, value: "abwebstudio.com.au" }],
+        destination: "https://www.abwebstudio.com.au/:path*",
+        statusCode: 301,
+      },
+    ];
     // Retire the deleted legacy static concept. Paths are enumerated (not a
     // :path* wildcard) so the live portfolio assets under /assets keep serving.
     const legacySitePaths = [
@@ -79,11 +88,14 @@ const nextConfig: NextConfig = {
       "/site/ab-digital-premium/styles.css",
       "/site/ab-digital-premium/README.md",
     ];
-    return legacySitePaths.map((source) => ({
-      source,
-      destination: "/",
-      permanent: true,
-    }));
+    return [
+      ...hostRedirects,
+      ...legacySitePaths.map((source) => ({
+        source,
+        destination: "/",
+        permanent: true,
+      })),
+    ];
   },
   async headers() {
     return [

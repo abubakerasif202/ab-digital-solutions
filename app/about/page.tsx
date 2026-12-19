@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { StudioAbout } from "../components/studio/StudioAbout";
+import { SocialProof } from "../components/SocialProof";
 import { PageTransition } from "../components/motion/PageTransition";
 import { ArrowIcon } from "../icons";
 import { ProjectArtwork } from "../project-artwork";
@@ -101,7 +102,7 @@ export default function AboutPage() {
 
         <section className="container gr-about-approach folio-section" aria-labelledby="approach-heading">
           <div className="gr-section-head">
-            <p className="eyebrow folio-chapter">02 / Approach</p>
+            <p className="eyebrow folio-chapter"><span><span aria-hidden="true">{"02 / "}</span>Approach</span></p>
             <h2 id="approach-heading">Under <em>one roof.</em></h2>
           </div>
           <ol className="folio-rows" role="list">
@@ -118,7 +119,7 @@ export default function AboutPage() {
         <section className="gr-about-principles paper folio-section" aria-labelledby="principles-heading">
           <div className="container">
             <div className="gr-section-head">
-              <p className="eyebrow folio-chapter">03 / Principles</p>
+              <p className="eyebrow folio-chapter"><span><span aria-hidden="true">{"03 / "}</span>Principles</span></p>
               <h2 id="principles-heading">What we <em>pay attention to.</em></h2>
             </div>
             <ol className="folio-rows" role="list">
@@ -133,6 +134,8 @@ export default function AboutPage() {
           </div>
         </section>
 
+
+        <SocialProof />
 
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
       </main>
