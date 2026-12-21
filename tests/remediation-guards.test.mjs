@@ -36,13 +36,18 @@ test("next.config.ts redirects the apex host to www with HTTP 301", async () => 
   assert.equal(apexRule.permanent, undefined);
 });
 
-test("social proof data ships empty with TODO(AB) slots and no fabricated entries", async () => {
+test("social proof data carries only owner-verified Google rating with no fabricated testimonials", async () => {
   const [{ socialProofData }, source, component] = await Promise.all([
     import("../app/testimonials-data.ts"),
     read("app/testimonials-data.ts"),
     read("app/components/SocialProof.tsx"),
   ]);
-  assert.equal(socialProofData.googleRating, null);
+  assert.deepEqual(socialProofData.googleRating, {
+    ratingValue: 5.0,
+    reviewCount: 4,
+    profileUrl: "https://share.google/B6mp6Yy8hrsZSP6kk",
+    verifiedDate: "2026-12-22",
+  });
   assert.deepEqual(socialProofData.testimonials, []);
   assert.match(source, /TODO\(AB\)/);
   assert.match(component, /if \(!hasSocialProof\(data\)\) return null/);

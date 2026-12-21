@@ -25,13 +25,16 @@
 - [Digital Marketing](https://www.abwebstudio.com.au/services/digital-marketing): Landing page design, lead generation, and campaign strategy.
 - [AI Automation & Business Systems](https://www.abwebstudio.com.au/services/custom-software-business-systems): Workflow automation with human review, role-protected web applications, inventory platforms and internal tools.
 - [Website Maintenance Services](https://www.abwebstudio.com.au/services/website-maintenance): Updates, security fixes, hosting support, technical health checks and performance tuning.
+- [Guides](https://www.abwebstudio.com.au/guides): Website pricing and technical guides for Australian small businesses.
 - [How Much Does a Website Cost in Australia?](https://www.abwebstudio.com.au/guides/website-cost-australia): Guide to the factors that drive website pricing, with the studio's typical project ranges.
 - [Work & Case Studies](https://www.abwebstudio.com.au/work): Every portfolio project with its own case study.
+- [Experience Our Work (Interactive Demos)](https://www.abwebstudio.com.au/experience): Live in-browser demonstrations of a restaurant ordering system, real estate CRM and e-commerce storefront.
 - [Services](https://www.abwebstudio.com.au/services): Index of all 7 services.
 - [About](https://www.abwebstudio.com.au/about): The studio, its approach and principles.
 - [The Virtual Studio](https://www.abwebstudio.com.au/studio): An interactive studio tour of the same case studies and services, with or without 3D.
 - [Contact](https://www.abwebstudio.com.au/contact): Start a project — enquiry form, phone, email and WhatsApp.
 - [Privacy Policy](https://www.abwebstudio.com.au/privacy): Information handling and privacy guidelines under Australian law.
+- [Terms of Use](https://www.abwebstudio.com.au/terms): Website terms of use, project proposal terms and Australian Consumer Law notice.
 
 ## Selected Portfolio (websites, hosted showcases and software)
 
@@ -63,7 +66,9 @@
 ## Contact & Authority Information
 
 - Studio Name: AB Web Studio
+- ABN: 59 196 755 084
 - Founder: Abubakar Asif
 - Email: enquiry@abwebstudio.com.au
 - Phone: +61 423 332 037 (0423 332 037)
 - Location: Sydney, NSW, Australia
+- Google Business Profile: https://share.google/B6mp6Yy8hrsZSP6kk

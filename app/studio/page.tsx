@@ -18,6 +18,29 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "The Virtual Studio | AB Web Studio", description, images: ["/studio/studio-poster.png"] },
 };
 
+const studioSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${siteConfig.url}/studio#webpage`,
+      name: "The Virtual Studio",
+      description,
+      url: `${siteConfig.url}/studio`,
+      inLanguage: "en-AU",
+      isPartOf: { "@id": `${siteConfig.url}/#website` },
+      about: { "@id": `${siteConfig.url}/#organization` },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: siteConfig.url },
+        { "@type": "ListItem", position: 2, name: "The Virtual Studio", item: `${siteConfig.url}/studio` },
+      ],
+    },
+  ],
+};
+
 export default function StudioPage() {
   return <>
     <SiteHeader />
@@ -34,7 +57,7 @@ export default function StudioPage() {
         </div>
         </div>
       </section>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebPage", name: "The Virtual Studio", description, url: `${siteConfig.url}/studio`, isPartOf: { "@id": `${siteConfig.url}/#website` } }).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(studioSchema).replace(/</g, "\\u003c") }} />
     </main>
     <SiteFooter currentYear={new Date().getUTCFullYear()} />
   </>;

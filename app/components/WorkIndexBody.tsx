@@ -98,7 +98,7 @@ export function WorkIndexBody() {
         <div className="container gr-wi-hero-inner">
           <p className="eyebrow folio-chapter">The portfolio</p>
           <div className="gr-wi-hero-row">
-            <h1>Selected <em>work.</em></h1>
+            <h1>Web design &amp; software <em>portfolio.</em></h1>
             <div className="gr-wi-hero-count" aria-hidden="true">
               <span className="gr-number">{String(projects.length).padStart(2, "0")}</span>
             </div>

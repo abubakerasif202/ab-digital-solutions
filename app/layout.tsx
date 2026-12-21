@@ -88,6 +88,7 @@ const structuredData = {
       description: siteConfig.description,
       telephone: siteConfig.phoneInternational,
       email: siteConfig.email,
+      taxID: siteConfig.abn,
       // Service-area business: no street address is published, only the city and the country served.
       areaServed: [
         { "@type": "City", name: "Sydney" },
@@ -95,7 +96,7 @@ const structuredData = {
         { "@type": "AdministrativeArea", name: "Western Sydney" },
         { "@type": "AdministrativeArea", name: "New South Wales" },
       ],
-      sameAs: socialProfiles.map(([, href]) => href).filter((url): url is string => Boolean(url)),
+      sameAs: socialProfiles.map(([, href]) => href).concat(siteConfig.googleBusinessProfile.kgUrl).filter((url): url is string => Boolean(url)),
       address: {
         "@type": "PostalAddress",
         addressLocality: "Sydney",
@@ -113,9 +114,9 @@ const structuredData = {
       hasOfferCatalog: {
         "@type": "OfferCatalog",
         name: "Digital services",
-        itemListElement: servicePages.map(({ title: name }) => ({
+        itemListElement: servicePages.map(({ slug, title: name }) => ({
           "@type": "Offer",
-          itemOffered: { "@type": "Service", name },
+          itemOffered: { "@type": "Service", name, url: `${siteConfig.url}/services/${slug}` },
         })),
       },
     },

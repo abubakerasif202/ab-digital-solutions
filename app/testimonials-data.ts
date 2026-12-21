@@ -35,15 +35,8 @@ export interface SocialProofData {
  * The SocialProof component automatically hides itself while `googleRating` is `null`
  * and `testimonials` is empty. Never populate placeholder, sample, or unverified entries.
  *
- * TODO(AB): Once verified against your live Google Business Profile, replace `googleRating: null`
- * with your exact rating, count, profile URL, and verification date, e.g.:
- *
- *   googleRating: {
- *     ratingValue: 5.0,
- *     reviewCount: 0, // replace with exact published count
- *     profileUrl: "https://g.page/r/...", // replace with real GBP URL
- *     verifiedDate: "2026-12-19",
- *   },
+ * `googleRating` was verified from the owner's live Google Business Profile screenshot on 2026-12-22
+ * (5.0 average from 4 Google reviews).
  *
  * TODO(AB): Add 2–3 verified, named client testimonials with client approval, e.g.:
  *
@@ -56,11 +49,16 @@ export interface SocialProofData {
  *       company: "Company Name",
  *       projectSlug: "on-call-trailers",
  *       source: "Google",
- *       datePublished: "2026-12-19",
+ *       datePublished: "2026-12-22",
  *     },
  *   ],
  */
 export const socialProofData: SocialProofData = {
-  googleRating: null,
+  googleRating: {
+    ratingValue: 5.0,
+    reviewCount: 4,
+    profileUrl: "https://share.google/B6mp6Yy8hrsZSP6kk",
+    verifiedDate: "2026-12-22",
+  },
   testimonials: [],
 };

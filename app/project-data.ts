@@ -220,6 +220,8 @@ export const projects = [
   {
     slug: "247-truck-tyre-services",
     goals: ["enquiries"],
+    challenge: "Help commercial truck drivers and fleet operators in Adelaide reach urgent roadside tyre assistance, tyre fitting and fleet support without delay.",
+    enquiryWorkflow: "Prominent call-to-action paths connect urgent roadside requests and National Roadside Assistance Program registrations straight to the team.",
     name: "24/7 Truck Tyre Services",
     category: "Automotive / Roadside Assistance / Truck Tyre Services",
     sector: "Automotive",
@@ -232,7 +234,7 @@ export const projects = [
     url: "https://www.247trucktyreservices.com.au/",
     displayUrl: "247trucktyreservices.com.au",
     image: `${assetBase}/ab-portfolio-247-truck-tyre-services.jpg`,
-    alt: "24/7 Truck Tyre Services website designed by AB Web Studio",
+    alt: "24/7 Truck Tyre Services homepage showing emergency roadside truck tyre support, fleet services and direct call pathways",
     tags: ["Emergency UX", "Automotive SEO", "Commercial Services"],
     keyFeatures: [
       "Emergency roadside assistance call-to-action pathways",
@@ -245,6 +247,8 @@ export const projects = [
   {
     slug: "maple-rentals",
     goals: ["enquiries"],
+    challenge: "Present driver rental vehicle tiers, eligibility criteria and pricing clearly so applicants can move straight into an online application.",
+    enquiryWorkflow: "Vehicle tier cards connect directly to the online driver application and enquiry pathway on mobile and desktop.",
     seoDescription: "Maple Rentals case study: a driver rental website with a fleet and rental tier showcase and a streamlined online application path.",
     name: "Maple Rentals",
     category: "Mobility / Car rentals",
@@ -257,7 +261,7 @@ export const projects = [
     url: "https://www.maplerentals.com.au/",
     displayUrl: "maplerentals.com.au",
     image: `${assetBase}/ab-portfolio-maple-rentals.jpg`,
-    alt: "Maple Rentals website homepage preview",
+    alt: "Maple Rentals dark homepage featuring driver rental vehicle showcase, rental tier details and online application call to action",
     tags: ["UX Design", "Booking Journey", "Mobile Optimised"],
     keyFeatures: [
       "Vehicle fleet & rental tier showcase",
@@ -270,6 +274,8 @@ export const projects = [
   {
     slug: "gala-rentals",
     goals: ["bookings", "enquiries"],
+    challenge: "Make weekly car hire rates, available vehicles and rental terms easy for Sydney drivers to compare on a phone before submitting a booking request.",
+    enquiryWorkflow: "A mobile-first reservation enquiry flow captures vehicle preference and driver contact details directly from the fleet pages.",
     seoDescription: "Gala Rentals case study: a weekly car rental website for Sydney drivers with clear terms, a vehicle catalogue and a quick booking enquiry flow.",
     name: "Gala Rentals",
     category: "Mobility / Car rentals",
@@ -282,7 +288,7 @@ export const projects = [
     url: "https://www.galarentals.com.au/",
     displayUrl: "galarentals.com.au",
     image: `${assetBase}/ab-portfolio-gala-rentals.jpg`,
-    alt: "Gala Rentals website homepage preview",
+    alt: "Gala Rentals Sydney homepage presenting weekly car rental fleet options, transparent rates and booking enquiry triggers",
     tags: ["Web Architecture", "Vehicle Showcase", "Local SEO"],
     keyFeatures: [
       "Weekly rate transparency and vehicle catalogue",
@@ -328,6 +334,8 @@ export const projects = [
   {
     slug: "decent-development",
     goals: ["enquiries"],
+    challenge: "Present custom architectural homes and commercial construction projects with visual credibility and direct consultation pathways for Sydney clients.",
+    enquiryWorkflow: "Project photography and construction service sections lead directly to consultation enquiry and contact options.",
     seoDescription: "DECENT Development case study: a dark, refined website for a Sydney construction business with a full-width architectural project gallery.",
     name: "DECENT Development",
     category: "Property / Development",
@@ -340,7 +348,7 @@ export const projects = [
     url: "https://www.decentdevelopment.com.au/",
     displayUrl: "decentdevelopment.com.au",
     image: `${assetBase}/ab-portfolio-decent-development.jpg`,
-    alt: "DECENT Development website homepage preview",
+    alt: "DECENT Development dark architectural homepage showcasing Sydney residential construction photography and consultation navigation",
     tags: ["Brand Direction", "Portfolio Gallery", "Performance"],
     keyFeatures: [
       "Full-width architectural project gallery",
@@ -353,6 +361,8 @@ export const projects = [
   {
     slug: "milestone-development",
     goals: ["enquiries"],
+    challenge: "Organise residential and commercial construction capabilities alongside completed project archives for property owners and project stakeholders.",
+    enquiryWorkflow: "Capability overviews and filterable project galleries guide stakeholders straight to direct contact pathways.",
     seoDescription: "Milestone Development case study: a clean corporate showcase of residential and commercial construction with a filterable project portfolio.",
     name: "Milestone Development",
     category: "Property / Construction",
@@ -365,7 +375,7 @@ export const projects = [
     url: "https://milestonedevelopment.com.au/",
     displayUrl: "milestonedevelopment.com.au",
     image: `${assetBase}/ab-portfolio-milestone-development.jpg`,
-    alt: "Milestone Development website homepage preview",
+    alt: "Milestone Development homepage displaying residential and commercial construction portfolio navigation and capability overview",
     tags: ["Project Showcase", "Responsive Design", "SEO Structure"],
     keyFeatures: [
       "Filterable project portfolio showcase",
@@ -378,6 +388,8 @@ export const projects = [
   {
     slug: "4-point-concrete",
     goals: ["enquiries"],
+    challenge: "Communicate commercial and industrial concrete placement and structural civil capabilities clearly for builders and project managers.",
+    enquiryWorkflow: "Service capability sections connect directly to a quote enquiry pathway and responsive contact options.",
     seoDescription: "4 Point Concrete case study: a website presenting concrete placement and structural civil services for commercial and industrial projects.",
     destination: "hosted-showcase",
     name: "4 Point Concrete",
@@ -391,7 +403,7 @@ export const projects = [
     url: "https://4point-concrete-website.vercel.app/",
     displayUrl: "4point-concrete-website.vercel.app",
     image: `${assetBase}/ab-portfolio-four-point-concrete.jpg`,
-    alt: "4 Point Concrete website homepage preview",
+    alt: "4 Point Concrete hosted showcase homepage featuring commercial concrete and structural civil services with quote navigation",
     tags: ["Capability Deck", "Civil Services", "Mobile UX"],
     keyFeatures: [
       "Concrete service and capability presentation",
@@ -419,7 +431,7 @@ export const projects = [
     url: "https://www.1stclassexpress.com.au/",
     displayUrl: "1stclassexpress.com.au",
     image: `${assetBase}/ab-portfolio-1st-class-express.jpg`,
-    alt: "1st Class Express transport and logistics website homepage preview",
+    alt: "1st Class Express homepage displaying Australian interstate freight fleet photography, service routes and quote form",
     tags: ["Freight Positioning", "Fleet Showcase", "Quote Engine"],
     keyFeatures: [
       "Interstate freight route & service presentation",
@@ -450,7 +462,9 @@ export const projects = [
     url: "https://www.hfremovalsadelaide.com.au/",
     displayUrl: "hfremovalsadelaide.com.au",
     image: `${assetBase}/ab-portfolio-hf-removals.jpg`,
-    alt: "HF Removals Adelaide website homepage preview",
+    alt: "HF Removals Adelaide homepage featuring published moving rates, instant quote request form and branded removal trucks",
+    seoDescription:
+      "HF Removals Adelaide case study: a rate-transparent removals website with instant quote capture, suburb landing pages and a move-size planner.",
     tags: ["Quote Conversion", "Local Service SEO", "Rate Transparency"],
     keyFeatures: [
       "Above-the-fold instant quote request form",

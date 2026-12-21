@@ -15,7 +15,7 @@ import { sanitizeLabel } from "./analytics-labels";
 export const OTHER_PATH = "/(other)";
 const OTHER = "other";
 
-const STATIC_ROUTES = ["/", "/about", "/contact", "/experience", "/privacy", "/services", "/studio", "/work"];
+const STATIC_ROUTES = ["/", "/about", "/contact", "/experience", "/guides", "/privacy", "/services", "/studio", "/terms", "/work"];
 
 const DEMO_SLUGS: ReadonlySet<string> = new Set(demoSlugs);
 
@@ -38,7 +38,7 @@ const CLIENT_HOSTS: ReadonlyMap<string, string> = new Map(
 
 /** Traffic sources and destinations worth naming. A host matches a domain or its subdomains. */
 const KNOWN_DESTINATIONS: readonly (readonly [string, readonly string[]])[] = [
-  ["google", ["google.com", "google.com.au", "g.page", "goo.gl"]],
+  ["google", ["google.com", "google.com.au", "g.page", "goo.gl", "share.google"]],
   ["bing", ["bing.com"]],
   ["duckduckgo", ["duckduckgo.com"]],
   ["yahoo", ["yahoo.com"]],

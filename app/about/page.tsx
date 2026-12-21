@@ -14,11 +14,11 @@ const description =
   "Meet AB Web Studio, a Sydney digital studio creating websites and custom software for Australian businesses with thoughtful design and practical technology.";
 
 export const metadata: Metadata = {
-  title: "About the Studio",
+  title: "About Our Sydney Web Design Studio",
   description,
   alternates: { canonical: "/about" },
   openGraph: {
-    title: `About the Studio | ${siteConfig.name}`,
+    title: `About Our Sydney Web Design Studio | ${siteConfig.name}`,
     description,
     url: "/about",
     siteName: siteConfig.name,
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     locale: "en_AU",
     images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: `${siteConfig.name} — Sydney digital studio` }],
   },
-  twitter: { card: "summary_large_image", title: `About the Studio | ${siteConfig.name}`, description, images: ["/opengraph-image"] },
+  twitter: { card: "summary_large_image", title: `About Our Sydney Web Design Studio | ${siteConfig.name}`, description, images: ["/opengraph-image"] },
 };
 
 const schema = {

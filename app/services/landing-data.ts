@@ -47,6 +47,8 @@ export type LandingDefinition = {
   serviceType?: string;
   /** Places named in `areaServed`, most specific first. */
   areaServed?: readonly string[];
+  /** ISO date the guide was first published, used by Article schema. */
+  datePublished?: string;
   /** ISO date the content last changed, used by the sitemap and the guide's Article schema. */
   lastModified: string;
 };
@@ -351,7 +353,7 @@ export const landingPages = [
     kind: "location",
     title: "Web Design Penrith",
     h1: "Web Design in Penrith",
-    seoTitle: "Web Design Penrith | AB Web Studio",
+    seoTitle: "Web Design Penrith & Nepean | AB Web Studio",
     seoDescription: "Custom website design and development for Penrith businesses. Premium, fast, search-ready sites from Sydney's AB Web Studio.",
     eyebrow: "Penrith · Nepean · Blue Mountains",
     // TODO(owner): confirm whether you meet Penrith clients in person, and add any Penrith client work or
@@ -538,6 +540,7 @@ export const guidePages = [
       { href: "/services/ecommerce-website-development", label: "Ecommerce website design" },
       { href: "/services/website-maintenance", label: "Website maintenance services" },
     ],
+    datePublished: CONTENT_DATE,
     lastModified: "2026-12-09",
   },
 ] as const satisfies readonly LandingDefinition[];

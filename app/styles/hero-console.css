@@ -427,14 +427,4 @@
   .hero-console h1 .hero-console-accent, .hero-console h1 span:last-child { display: inline; }
   .hero-console h1 em { display: block; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .hero-console h1 > *, .hero-console-stage {
-    animation: console-arrive var(--console-reveal) var(--ease-lux) backwards;
-  }
-  .hero-console h1 .hero-console-accent { animation-delay: 60ms; }
-  .hero-console h1 span:last-child { animation-delay: 120ms; }
-  .hero-console-stage { --entry-offset: 22px; animation-delay: 90ms; }
-  @keyframes console-arrive {
-    from { opacity: 0; transform: translate(var(--entry-offset, 0), 12px); }
-  }
-}
+/* Hero H1 and stage render at full opacity on first paint so LCP is never delayed. */

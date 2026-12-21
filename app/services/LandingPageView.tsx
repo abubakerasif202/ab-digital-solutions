@@ -34,7 +34,8 @@ export function landingMetadata(page: LandingPage): Metadata {
 /** Breadcrumb trail shared by the visible navigation and the BreadcrumbList schema. */
 function breadcrumbs(page: LandingPage) {
   const trail = [{ name: "Home", path: "/" }];
-  if (page.kind !== "guide") trail.push({ name: "Services", path: "/services" });
+  if (page.kind === "guide") trail.push({ name: "Guides", path: "/guides" });
+  else trail.push({ name: "Services", path: "/services" });
   trail.push({ name: page.title, path: landingPath(page) });
   return trail;
 }
@@ -50,7 +51,7 @@ function pageSchema(page: LandingPage) {
         url,
         mainEntityOfPage: url,
         inLanguage: "en-AU",
-        datePublished: page.lastModified,
+        datePublished: "datePublished" in page && page.datePublished ? page.datePublished : page.lastModified,
         dateModified: page.lastModified,
         author: { "@id": `${siteConfig.url}/#founder` },
         publisher: organization,
@@ -121,6 +122,11 @@ export function LandingPageView({ page }: { page: LandingPage }) {
                 <p className="eyebrow folio-chapter">{page.eyebrow}</p>
                 <h1>{page.h1}</h1>
                 <p className="content-lead">{page.intro}</p>
+                {isGuide && (
+                  <p className="eyebrow">
+                    By <Link href="/about">Abubakar Asif</Link> · Founder &amp; Lead Developer · Updated <time dateTime={page.lastModified}>{page.lastModified}</time>
+                  </p>
+                )}
                 <div className="content-actions">
                   <Link className="button button-primary" href={contactHref}>{page.ctaLabel} <ArrowIcon /></Link>
                   <a className="button button-ghost" href={`tel:${siteConfig.phoneInternational}`}>Call {siteConfig.phoneDisplay}</a>
