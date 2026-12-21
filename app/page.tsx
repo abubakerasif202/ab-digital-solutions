@@ -8,7 +8,7 @@ import { siteConfig } from "./site-config";
 
 const homeTitle = "Web Design & Development Sydney | AB Web Studio";
 const homeDescription =
-  "AB Web Studio creates premium, fast and search-ready websites for Australian businesses. Custom web design, development and technical SEO in Sydney.";
+  "AB Web Studio builds custom websites, online stores, AI apps and business software in Sydney. Fast, search-ready digital products for Australian businesses.";
 
 const monoFont = localFont({
   src: [

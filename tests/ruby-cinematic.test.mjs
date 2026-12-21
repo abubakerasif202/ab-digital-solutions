@@ -32,7 +32,7 @@ test("shared About chapter uses the supplied founder portrait", async () => {
   const about = await source("app/components/studio/StudioAbout.tsx");
   assert.match(about, /import founderPortrait from "\.\/founder-portrait\.png"/);
   assert.match(about, /src=\{founderPortrait\}/);
-  assert.match(about, /alt="Abubakar Asif in a black suit"/);
+  assert.match(about, /alt="Abubakar Asif in a black suit — Founder and Lead Developer at AB Web Studio, Sydney"/);
   assert.ok((await stat(new URL("../app/components/studio/founder-portrait.png", import.meta.url))).size > 0);
 });
 

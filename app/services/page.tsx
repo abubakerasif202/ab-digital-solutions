@@ -14,12 +14,12 @@ import { siteConfig } from "../site-config";
 import { ArrowIcon } from "../icons";
 
 export const metadata: Metadata = {
-  title: "Digital Services",
+  title: "Web Design, E-commerce & SEO Services",
   description:
     "Sydney web design, e-commerce, custom software, SEO and website care for Australian businesses. Explore practical digital services from AB Web Studio.",
   alternates: { canonical: "/services" },
   openGraph: {
-    title: `Digital Services | ${siteConfig.name}`,
+    title: `Web Design, E-commerce & SEO Services | ${siteConfig.name}`,
     description:
       "Web design, e-commerce development, SEO, branding, digital marketing and website care for Australian businesses.",
     url: "/services",
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `Digital Services | ${siteConfig.name}`,
+    title: `Web Design, E-commerce & SEO Services | ${siteConfig.name}`,
     description:
       "Web design, e-commerce development, SEO, branding, digital marketing and website care for Australian businesses.",
     images: ["/opengraph-image"],
@@ -102,7 +102,7 @@ export default function ServicesPage() {
           <header className="service-hero gr-svc-hero">
             <div className="service-hero-copy folio-arrival">
               <p className="eyebrow folio-chapter">The practice</p>
-              <h1>Design, with<br /><em>purpose.</em></h1>
+              <h1>Web design, e-commerce<br />&amp; <em>digital services.</em></h1>
               <p className="content-lead">
                 Websites, online stores and custom software. Built around how your business works and what your customers need.
               </p>

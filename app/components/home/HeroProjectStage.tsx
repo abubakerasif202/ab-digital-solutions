@@ -359,6 +359,10 @@ export function HeroProjectStage({ items, single = false }: HeroProjectStageProp
                     <img
                       {...(displayedProject.detail ? { src: displayedProject.detail.src } : displayedImage)}
                       alt={displayedProject.detail?.alt ?? displayedProject.subjectLabel}
+                      width={960}
+                      height={576}
+                      loading="lazy"
+                      decoding="async"
                       style={{
                         objectPosition: displayedProject.focalPosition,
                         transform: displayedProject.detail ? undefined : "scale(1.75)",
@@ -383,6 +387,8 @@ export function HeroProjectStage({ items, single = false }: HeroProjectStageProp
                     className={`gilt-stage-img gilt-stage-img--${displayedProject.imageFit}`}
                     {...displayedImage}
                     alt=""
+                    width={960}
+                    height={576}
                     style={{ objectPosition, filter: `url(#edges-${traceGradId})` }}
                   />
                 </span>

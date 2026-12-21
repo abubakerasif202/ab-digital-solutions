@@ -7,12 +7,12 @@ import { SiteFooter } from "../site-footer";
 import { siteConfig } from "../site-config";
 
 export const metadata: Metadata = {
-  title: "Our Work & Case Studies",
+  title: "Web Design Portfolio & Case Studies",
   description:
     "Explore websites and custom business systems built for Australian grocery, mobility, logistics, construction and local service businesses.",
   alternates: { canonical: "/work" },
   openGraph: {
-    title: `Our Work & Case Studies | ${siteConfig.name}`,
+    title: `Web Design Portfolio & Case Studies | ${siteConfig.name}`,
     description:
       "Explore selected websites and custom software engineered by AB Web Studio for Australian businesses.",
     url: "/work",
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `Our Work & Case Studies | ${siteConfig.name}`,
+    title: `Web Design Portfolio & Case Studies | ${siteConfig.name}`,
     description:
       "Explore selected websites and custom software engineered by AB Web Studio for Australian businesses.",
     images: ["/opengraph-image"],

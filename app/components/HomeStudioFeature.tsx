@@ -18,6 +18,7 @@ export function HomeStudioFeature() {
           <div className="home-studio-actions">
             <Link className="button button-ghost" href="/studio" prefetch={false}>Enter the Virtual Studio <ArrowIcon /></Link>
             <Link className="text-link" href="/studio#studio-content" prefetch={false}>Explore without 3D <ArrowIcon /></Link>
+            <Link className="text-link" href="/experience" prefetch={false}>Try live interactive demos <ArrowIcon /></Link>
           </div>
           <details className="home-studio-directory">
             <summary>Room directory <span aria-hidden="true">+</span></summary>

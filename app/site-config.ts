@@ -14,6 +14,12 @@ export const siteConfig = {
   phoneDisplay: "0423 332 037",
   phoneInternational: "+61423332037",
   location: "Sydney, NSW, Australia",
+  abn: "59 196 755 084",
+  // Owner-confirmed Google Business Profile (short share link and canonical Knowledge Graph entity URL).
+  googleBusinessProfile: {
+    shareUrl: "https://share.google/B6mp6Yy8hrsZSP6kk",
+    kgUrl: "https://www.google.com/search?kgmid=/g/11zddm7674",
+  },
   // Only owner-confirmed profile URLs are listed (tracking parameters removed). Both can be
   // overridden with NEXT_PUBLIC_FACEBOOK_URL / NEXT_PUBLIC_INSTAGRAM_URL. 
   social: {

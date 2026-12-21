@@ -158,8 +158,9 @@ test("breadcrumb templates name every ListItem and service templates include FAQ
   const paths = [
     "../app/work/page.tsx", "../app/work/[slug]/page.tsx",
     "../app/services/page.tsx", "../app/services/[slug]/page.tsx",
+    "../app/guides/page.tsx", "../app/studio/page.tsx",
     "../app/about/page.tsx", "../app/contact/page.tsx",
-    "../app/privacy/page.tsx",
+    "../app/privacy/page.tsx", "../app/terms/page.tsx",
   ];
   for (const path of paths) {
     const source = await read(path);

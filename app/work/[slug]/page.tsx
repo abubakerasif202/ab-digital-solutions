@@ -82,8 +82,12 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
       {
         "@type": "CreativeWork",
         name: `${project.name} ${softwareProject ? "Software" : "Website"} Case Study`,
-        description: project.description,
+        description: project.seoDescription ?? project.description,
         url: `${siteConfig.url}/work/${project.slug}`,
+        mainEntityOfPage: `${siteConfig.url}/work/${project.slug}`,
+        image: `${siteConfig.url}${project.image}`,
+        inLanguage: "en-AU",
+        isPartOf: { "@id": `${siteConfig.url}/#website` },
         author: { "@id": `${siteConfig.url}/#organization` },
       },
       {

@@ -13,9 +13,9 @@ import type { ShowcaseFeature } from "./ShowcaseCard";
 
 import styles from "./experience.module.css";
 
-const title = "Experience Our Work: Try Our Websites and Business Systems";
+const title = "Interactive Web & Software Demos | AB Web Studio";
 const description =
-  "Explore the websites, applications and business systems AB Web Studio builds. Working demos for a restaurant, a property group and an online store. No signup required.";
+  "Try live interactive demos of websites, online stores and business software built by AB Web Studio: restaurant ordering, real estate CRM and e-commerce.";
 
 export const metadata: Metadata = {
   title: { absolute: title },
@@ -90,7 +90,7 @@ export default function ExperiencePage() {
                 <span aria-current="page">Experience Our Work</span>
               </nav>
               <p className="eyebrow folio-chapter">Experience Our Work</p>
-              <h1>Don’t Just Look. <em>Try It.</em></h1>
+              <h1>Try our <em>interactive demos.</em></h1>
               <p className={styles.lede}>
                 Real interactions. Working features. No signup required.
               </p>

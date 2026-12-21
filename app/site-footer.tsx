@@ -6,8 +6,8 @@ import { servicePages } from "./services/service-data";
 import { siteConfig, socialProfiles } from "./site-config";
 
 const studioLinks = [
-  ["/work", "Work"], ["/services", "Services"], ["/studio", "Virtual Studio"],
-  ["/#process", "Process"], ["/about", "About"], ["/contact", "Contact"],
+  ["/work", "Work"], ["/experience", "Interactive Demos"], ["/services", "Services"], ["/studio", "Virtual Studio"],
+  ["/guides", "Guides"], ["/#process", "Process"], ["/about", "About"], ["/contact", "Contact"],
 ] as const;
 const whatsappHref = `https://wa.me/${siteConfig.phoneInternational.replace("+", "")}`;
 
@@ -40,6 +40,7 @@ export function SiteFooter({ currentYear, home = false }: { currentYear: number;
             <li><a className="studio-footer-strong" href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a></li>
             <li><a href={`tel:${siteConfig.phoneInternational}`}>{siteConfig.phoneDisplay}</a></li>
             <li><a href={whatsappHref} target="_blank" rel="noopener noreferrer">WhatsApp <ArrowIcon /><span className="sr-only"> (opens in a new tab)</span></a></li>
+            <li><a href={siteConfig.googleBusinessProfile.shareUrl} target="_blank" rel="noopener noreferrer">Google Business Profile <ArrowIcon /><span className="sr-only"> (opens in a new tab)</span></a></li>
           </ul>
           <ul className="studio-footer-profiles" aria-label="AB Web Studio profiles" role="list">
             {socialProfiles.map(([label, href]) => <li key={label}><a href={href} target="_blank" rel="noopener noreferrer">{label}<span className="sr-only"> (opens in a new tab)</span></a></li>)}
@@ -47,9 +48,9 @@ export function SiteFooter({ currentYear, home = false }: { currentYear: number;
         </div>
       </div>
       <div className="container studio-footer-legal">
-        <p>© {currentYear} AB Web Studio</p>
+        <p>© {currentYear} AB Web Studio · ABN {siteConfig.abn}</p>
         <p>Designed and built by Abubakar Asif.</p>
-        <p className="studio-footer-legal-links"><Link href="/privacy" prefetch={false}>Privacy</Link><a href="#top">Back to top <ArrowIcon direction="up" /></a></p>
+        <p className="studio-footer-legal-links"><Link href="/privacy" prefetch={false}>Privacy</Link><Link href="/terms" prefetch={false}>Terms</Link><a href="#top">Back to top <ArrowIcon direction="up" /></a></p>
       </div>
     </footer>
   );

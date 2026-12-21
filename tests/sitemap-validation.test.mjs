@@ -13,8 +13,8 @@ test("sitemap generates complete, valid, and deduplicated entries for all canoni
   // Check uniqueness
   assert.equal(new Set(urls).size, urls.length, "sitemap must not contain duplicate URLs");
 
-  // Expected count: home, studio, work, experience, projects, services, service pages, landing pages and guides, then about, contact, privacy.
-  const expectedTotal = 1 + 1 + 1 + 1 + projects.length + 1 + servicePages.length + allLandingPages.length + 3;
+  // Expected count: home, studio, work, experience, projects, services, service pages, guides, landing pages and guides, then about, contact, privacy, terms.
+  const expectedTotal = 1 + 1 + 1 + 1 + projects.length + 1 + servicePages.length + 1 + allLandingPages.length + 4;
   assert.equal(entries.length, expectedTotal, `sitemap should contain exactly ${expectedTotal} URLs`);
 
   // Verify core static routes exist
@@ -23,9 +23,11 @@ test("sitemap generates complete, valid, and deduplicated entries for all canoni
   assert.ok(urls.includes(`${siteConfig.url}/work`));
   assert.ok(urls.includes(`${siteConfig.url}/experience`));
   assert.ok(urls.includes(`${siteConfig.url}/services`));
+  assert.ok(urls.includes(`${siteConfig.url}/guides`));
   assert.ok(urls.includes(`${siteConfig.url}/about`));
   assert.ok(urls.includes(`${siteConfig.url}/contact`));
   assert.ok(urls.includes(`${siteConfig.url}/privacy`));
+  assert.ok(urls.includes(`${siteConfig.url}/terms`));
 
   // Verify all 20 project routes are present
   for (const { slug } of projects) {
