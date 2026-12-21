@@ -1,5 +1,5 @@
 // The cinematic arrival as pure keyframes: harbour overlook -> street -> entrance -> kangaroo moment -> door -> reception.
-// Time is wall-clock seconds since the arrival began, so a slow GPU shortens frames, not the film.
+// Key times use the original 18-second timeline. The player maps it onto 7.8 seconds of active time.
 export type Vec3 = [number, number, number];
 export type Pose = { position: Vec3; target: Vec3; fov: number };
 export const arrivalStages = [
@@ -30,7 +30,7 @@ const desktop: Key[] = [
   { t: 11, p: [-1.4, 2.05, 13.6], l: [-.5, 3.7, 9] },
   { t: 13, p: [-.9, 1.8, 12.2], l: [-3.4, 1.05, 11.3] },
   { t: 15.2, p: [-.5, 1.72, 8.6], l: [-3.2, 1.6, 3.6] },
-  { t: ARRIVAL_SECONDS, p: [-1.4, 1.62, 6.6], l: [-4.4, 1.95, 1] },
+  { t: ARRIVAL_SECONDS, p: [-4.48, 1.78, 8.54], l: [-5, 1.93, 3.1], fov: 56 },
 ];
 const portrait: Key[] = [
   { t: 0, p: [-30, 30, -43], l: [-1, 13, -150], fov: 84 },
@@ -40,7 +40,7 @@ const portrait: Key[] = [
   { t: 11, p: [-1, 2, 14.2], l: [-.5, 3.4, 9], fov: 80 },
   { t: 13, p: [-.7, 1.75, 12.6], l: [-2.9, 1.1, 11.2], fov: 80 },
   { t: 15.2, p: [-.5, 1.75, 9.6], l: [-3.5, 1.7, 3.5], fov: 80 },
-  { t: ARRIVAL_SECONDS, p: [-.5, 1.8, 8.2], l: [-4.4, 1.95, 1], fov: 80 },
+  { t: ARRIVAL_SECONDS, p: [-.5, 1.8, 8.2], l: [-5.2, 1.72, 3.4], fov: 80 },
 ];
 
 const mix = (a: number, b: number, u: number) => a + (b - a) * u;

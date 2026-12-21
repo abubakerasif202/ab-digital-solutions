@@ -11,7 +11,7 @@ type BoneBinding = {
   bindLocalQuat: THREE.Quaternion;
   bindWorldQuat: THREE.Quaternion;
   bindWorldQuatInv: THREE.Quaternion;
-  parentBindWorldQuatInv: THREE.Quaternion;
+  parentInverse: THREE.Matrix3;
 };
 
 const _euler = new THREE.Euler();
@@ -35,7 +35,7 @@ function applyCharSpaceRotation(binding: BoneBinding | undefined, x: number, y: 
 /** Apply a character-space position offset (metres) onto a bone relative to its bind position. */
 function applyCharSpaceOffset(binding: BoneBinding | undefined, dx: number, dy: number, dz: number) {
   if (!binding) return;
-  _deltaVec.set(dx, dy, dz).applyQuaternion(binding.parentBindWorldQuatInv);
+  _deltaVec.set(dx, dy, dz).applyMatrix3(binding.parentInverse);
   binding.bone.position.copy(binding.bindLocalPos).add(_deltaVec);
 }
 
@@ -57,6 +57,7 @@ export function createRocketboxRig(
   sourceScene: THREE.Object3D,
   { shadowRadius = 0.42, heightScale = 1 }: { shadowRadius?: number; heightScale?: number } = {},
 ): RocketboxRig {
+  const start = performance.now();
   const root = new THREE.Group();
   root.scale.setScalar(heightScale);
   const avatar = cloneSkinned(sourceScene);
@@ -77,26 +78,26 @@ export function createRocketboxRig(
   root.updateMatrixWorld(true);
   const bindings = new Map<string, BoneBinding>();
   const worldQuat = new THREE.Quaternion();
-  const parentQuat = new THREE.Quaternion();
+
 
   avatar.traverse((obj) => {
     if (obj instanceof THREE.Bone) {
       obj.getWorldQuaternion(worldQuat);
-      if (obj.parent) obj.parent.getWorldQuaternion(parentQuat);
-      else parentQuat.identity();
+
       bindings.set(obj.name, {
         bone: obj,
         bindLocalPos: obj.position.clone(),
         bindLocalQuat: obj.quaternion.clone(),
         bindWorldQuat: worldQuat.clone(),
         bindWorldQuatInv: worldQuat.clone().invert(),
-        parentBindWorldQuatInv: parentQuat.clone().invert(),
+        // The exported pelvis carries the centimetre-to-metre scale for its children.
+        parentInverse: new THREE.Matrix3().setFromMatrix4(obj.parent?.matrixWorld ?? new THREE.Matrix4()).invert().multiplyScalar(heightScale),
       });
     }
   });
 
   const get = (name: string) => bindings.get(name);
-  const bRoot = get("Bip01");
+  const bRoot = get("Bip01") ?? get("Bip01_Pelvis");
   const bPelvis = get("Bip01_Pelvis");
   const bSpine = get("Bip01_Spine");
   const bSpine1 = get("Bip01_Spine1");
@@ -126,10 +127,16 @@ export function createRocketboxRig(
     },
   };
 
+  // Bind once. Flex the proximal joints independently from the existing wrist beat.
+  const fingers = (side: string) => [1, 2, 3, 4].map((digit) => [0,1,2].map(joint => get(`Bip01_${side}_Finger${digit}${joint || ""}`)));
+  const digits = { l: fingers("L"), r: fingers("R") };
+
   // Facial rig bindings (eyelids, gaze eyes, eyebrows, smile corners)
   const face = {
     lEye: get("Bip01_LEye"),
     rEye: get("Bip01_REye"),
+    lLidBottom: get("Bip01_LEyeBlinkBottom"),
+    rLidBottom: get("Bip01_REyeBlinkBottom"),
     lLidTop: get("Bip01_LEyeBlinkTop"),
     rLidTop: get("Bip01_REyeBlinkTop"),
     lMouth: get("Bip01_LMouthCorner"),
@@ -179,6 +186,21 @@ export function createRocketboxRig(
       applyCharSpaceRotation(limb.forearm, -p[`${side}Elbow`], 0, 0, "XYZ");
       applyCharSpaceRotation(limb.hand, -p[`${side}WristPitch`], 0, m * p[`${side}WristYaw`], "XYZ");
 
+      // Roll the palm over the keys around the hand’s longitudinal axis.
+      const typing = clamp((-p[`${side}WristPitch`] - .08) / .13, 0, 1);
+      limb.hand?.bone.rotateX(m * 1.68 * typing);
+
+      const stroke = clamp((-p[`${side}WristPitch`] - .21) / .14, 0, 1);
+      for (let i = 0; i < 4; i++) {
+        const reach = clamp(.5 + m * p[`${side}WristYaw`] * 9, 0, 1);
+        const strike = Math.max(0, 1 - Math.abs(i - 3 * reach));
+        const bend = .045 + .015 * i + stroke * (.04 + strike * .21);
+        const [base, middle, tip] = digits[side][i];
+        applyCharSpaceRotation(base, 0, 0, -m * bend);
+        applyCharSpaceRotation(middle, 0, 0, -m * bend * .76);
+        applyCharSpaceRotation(tip, 0, 0, -m * bend * .36);
+      }
+
       const [hipX, hipY, hipZ] = jointEuler.hip(p, side);
       applyCharSpaceRotation(limb.thigh, hipX, hipY, hipZ, "XYZ");
       applyCharSpaceRotation(limb.calf, p[`${side}Knee`], 0, 0, "XYZ");
@@ -187,8 +209,11 @@ export function createRocketboxRig(
 
     // Natural facial animation: eyelid blink, eye gaze tracking, subtle greeting smile & brows
     const blink = clamp(p.blink, 0, 1);
-    applyCharSpaceOffset(face.lLidTop, 0, -0.011 * blink, 0);
-    applyCharSpaceOffset(face.rLidTop, 0, -0.011 * blink, 0);
+    applyCharSpaceOffset(face.lLidTop, 0, -0.009 * blink, 0);
+    applyCharSpaceOffset(face.rLidTop, 0, -0.009 * blink, 0);
+
+    applyCharSpaceOffset(face.lLidBottom, 0, .002 * blink, 0);
+    applyCharSpaceOffset(face.rLidBottom, 0, .002 * blink, 0);
 
     const gazeY = clamp(p.gazeYaw, -1, 1) * 0.22;
     const gazeP = clamp(p.gazePitch, -1, 1) * 0.16;
@@ -216,5 +241,6 @@ export function createRocketboxRig(
     shadowMat.dispose();
   };
 
+  performance.measure("studio:rig",{start});
   return { root, shadow, apply, dispose };
 }

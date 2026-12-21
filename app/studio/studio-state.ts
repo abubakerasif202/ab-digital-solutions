@@ -7,6 +7,7 @@ export const areaLabels = { reception: "Reception", gallery: "Portfolio gallery"
 export type StudioState = {
   mode: "static" | "loading" | "arrival" | "intro" | "explore" | "failed";
   area: Area;
+  founder?: boolean;
   panel: boolean;
   /** The guided tour is advancing on its own. */
   tour: boolean;
@@ -30,6 +31,7 @@ export type StudioEvent =
   | { type: "enter"; keep?: boolean; reduced?: boolean }
   | { type: "static" }
   | { type: "select"; area: Area }
+  | { type: "founder" }
   | { type: "advance" }
   | { type: "animal"; id: AnimalId | null };
 
@@ -59,7 +61,8 @@ export function studioReducer(state: StudioState, event: StudioEvent): StudioSta
     case "static":
       // Still view keeps the selected room; leaving 3D opens its details so the view is useful immediately.
       return { ...state, animal: null, mode: "static", still: true, panel: state.mode === "static" || state.mode === "failed" ? state.panel : true, tour: false, tourActive: false, manual: false, outside: false, resume: false, shot: state.shot + 1 };
-    case "select": return { ...state, animal: null, mode: pending(state.mode) ? "explore" : state.mode, area: event.area, panel: true, tour: false, tourActive: false, manual: false, outside: false, overview: false, resume: false, shot: state.shot + 1 };
+    case "founder": return { ...studioReducer(state, { type: "select", area: "rooftop" }), founder: true };
+    case "select": return { ...state, founder: false, animal: null, mode: pending(state.mode) ? "explore" : state.mode, area: event.area, panel: true, tour: false, tourActive: false, manual: false, outside: false, overview: false, resume: false, shot: state.shot + 1 };
     // Closing details pauses a running tour but stays in the room.
     case "close": return { ...state, panel: false, tour: false, overview: false };
     // Orbiting pauses a tour; it can still be resumed from the same room.
@@ -74,7 +77,7 @@ export function studioReducer(state: StudioState, event: StudioEvent): StudioSta
     case "tour":
       if (state.tour) return { ...state, tour: false, manual: true };
       if (state.tourActive) return { ...state, animal: null, mode: "explore", tour: true, manual: false, panel: false, outside: false, overview: false, shot: state.shot + 1 };
-      return { ...state, animal: null, mode: "explore", area: "reception", tour: true, tourActive: true, panel: false, manual: false, outside: false, overview: false, shot: state.shot + 1 };
+      return { ...state, founder: false, animal: null, mode: "explore", area: "reception", tour: true, tourActive: true, panel: false, manual: false, outside: false, overview: false, shot: state.shot + 1 };
     // Choosing a local frames that animal. It is always a visitor action, never automatic, and it ends any tour.
     case "animal": return event.id === null ? { ...state, animal: null, shot: state.shot + 1 } : { ...state, mode: pending(state.mode) ? "explore" : state.mode, animal: event.id, panel: false, tour: false, tourActive: false, manual: false, outside: false, overview: false, resume: false, shot: state.shot + 1 };
     case "tourStop": return { ...state, tour: false, tourActive: false };

@@ -1,3 +1,4 @@
+import { ExecutiveOffice } from "./ExecutiveOffice";
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { layout } from "../world/world-layout";
@@ -158,7 +159,7 @@ function LiftCabin() {
   </group>;
 }
 
-export function HeadquartersDecks({ area, onSelect }: { area: Area; onSelect: (area: Area) => void }) {
+export function HeadquartersDecks({ area, onSelect, founder }: { founder?: boolean; area: Area; onSelect: (area: Area) => void }) {
   const { quality } = useSceneClock();
   const rich = quality.tier !== "low";
   const upper = useRef<Group>(null), roof = useRef<Group>(null);
@@ -174,6 +175,7 @@ export function HeadquartersDecks({ area, onSelect }: { area: Area; onSelect: (a
     </group>
     <group ref={roof} position={[0, 11.5, 0]} visible={false}>
       <Deck floor={11.5} />
+      <ExecutiveOffice />
       {/* Honed Sydney sandstone rooftop terrace paving (Poly Haven CC0 PBR) raised above deck inlay to prevent z-fighting */}
       <mesh position={[0, .022, -4.46]}>
         <boxGeometry args={[17.8, .016, 4.35]} />
@@ -189,7 +191,7 @@ export function HeadquartersDecks({ area, onSelect }: { area: Area; onSelect: (a
         <AuthoredProp model="brassVase" position={[1.45, 1.03, -.05]} scale={0.85} visible={rich} />
         <AuthoredProp model="botanicalFeature" position={[-1.45, 1.03, -.05]} scale={0.55} visible={rich} />
       </group>
-      <Hotspot area="rooftop" label="Start a project from the rooftop" position={[0, 1.25, -2.5]} onSelect={onSelect} />
+      {!founder && <Hotspot area="rooftop" label="Start a project from the rooftop" position={[0, 1.25, -2.5]} onSelect={onSelect} />}
     </group>
   </>;
 }

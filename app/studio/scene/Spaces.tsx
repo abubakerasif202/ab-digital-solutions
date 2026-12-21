@@ -1,13 +1,14 @@
+import { ConferenceTable, FloorBounce, Pendants } from "./Interiors";
 import { createContext, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Html, RoundedBox } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { monogramUrl, screenTextureUrl } from "../studio-assets";
-import { Block, MarbleBlock, brass } from "./Architecture";
+import { Block, MarbleBlock } from "./Architecture";
 import { AuthoredProp } from "./AuthoredProps";
 import { useStudioModel, useStudioTexture } from "./load-model";
-import { BrassMaterial, MarbleMaterial, VelvetMaterial, WalnutMaterial } from "./Materials";
-import { AtelierBackdrop, ConsultationDetail, FixtureShadows, GalleryBackdrop, GalleryStatusLight, ReceptionDetail, ServiceExhibit } from "./RoomDetails";
+import { BrassMaterial, VelvetMaterial, WalnutMaterial } from "./Materials";
+import { DetailBoxes, type BoxDetail, AtelierBackdrop, ConsultationDetail, FixtureShadows, GalleryBackdrop, GalleryStatusLight, ReceptionDetail, ServiceExhibit } from "./RoomDetails";
 import { useSceneClock } from "../world/SceneClock";
 import type { Area } from "../studio-state";
 import type { StudioProject } from "../studio-data";
@@ -125,32 +126,11 @@ function Sculpture({ animate }: { animate: boolean }) {
   // The monogram is roughly 3.2 x 1.8 m at source scale. Raised and pulled forward so the brass arch frames the letters.
   return <>
     <mesh ref={halo} position={[-5, 3.15, 1.56]} userData={{ studioOcclusion: false }}>
-      <ringGeometry args={[1.08, 1.13, 48]} />
+      <ringGeometry args={[.86, .89, 64, 1, -.48, Math.PI + .96]} />
       <meshBasicMaterial color="#c8173a" transparent opacity={0.55} side={THREE.DoubleSide} depthWrite={false} />
     </mesh>
     <group ref={group} position={[-5, 3.15, 1.7]} scale={.4}><primitive object={model} /></group>
   </>;
-}
-
-function HarbourInlay() {
-  const arch = useMemo(() => {
-    const shape = new THREE.Shape();
-    shape.moveTo(-.52, -.045);
-    shape.quadraticCurveTo(0, .39, .52, -.045);
-    shape.lineTo(.46, -.045);
-    shape.quadraticCurveTo(0, .28, -.46, -.045);
-    shape.closePath();
-    return shape;
-  }, []);
-  // A small harbour-bridge maker's mark, using the studio's ruby and brass palette.
-  return <group position={[-5,.58,4.556]}>
-    <Block position={[0,0,-.004]} size={[1.3,.46,.034]} color="#481923" roughness={.38} />
-    <Block position={[0,-.09,.016]} size={[1.09,.024,.01]} color="#d8b879" metalness={.65} />
-    <mesh position={[0,0,.016]}>
-      <shapeGeometry args={[arch, 16]} />
-      <meshStandardMaterial {...brass} color="#e2c386" />
-    </mesh>
-  </group>;
 }
 
 export function Reception({ animate, onSelect }: { animate: boolean; onSelect: (area: Area) => void }) {
@@ -160,20 +140,21 @@ export function Reception({ animate, onSelect }: { animate: boolean; onSelect: (
     {/* Reception dais with smoked-walnut inlay trim */}
     <Block position={[-5,.08,3.4]} size={[7,.08,5]} color="#161a1e" roughness={.72} />
     <Block position={[-5,.085,5.92]} size={[7.08,.09,.04]} color="#c9a45c" metalness={.86} />
-    <MarbleBlock position={[-5,.46,4.25]} size={[5.6,.88,.6]} />
-    <Block position={[-5,.15,4.56]} size={[5.5,.09,.03]} color="#c2a166" metalness={.84} />
-    <RoundedBox position={[-5,.94,4.25]} args={[5.8,.12,.9]} radius={.06} smoothness={2} bevelSegments={2}><MarbleMaterial /></RoundedBox>
-    <mesh position={[-5,.23,4.55]} userData={{ studioOcclusion: false }}><boxGeometry args={[5.3,.018,.02]} /><meshBasicMaterial color="#f4ce89" /></mesh>
-    <HarbourInlay />
+    <AuthoredProp model="concierge" position={[-5,0,4.16]} occludes />
+    <AuthoredProp model="coffeeTable" position={[-8.74,.04,4.48]} scale={.55} visible={rich} />
+    <AuthoredProp model="indoorPlant" position={[-1.38,.04,2.18]} scale={1.06} visible={rich} />
     <ReceptionDetail />
+    <FloorBounce room="reception"/>
+    <Pendants/>
+    <AuthoredProp model="reception" position={[-5,0,1.33]} occludes />
     {/* Authored Poly Haven CC0 botanical & brass counter accents */}
-    <AuthoredProp model="botanicalFeature" position={[-7.14, 1.0, 4.24]} scale={0.58} visible={rich} />
+    <AuthoredProp model="botanicalFeature" position={[-7.36, 1.0, 4.24]} scale={0.34} visible={rich} />
     <AuthoredProp model="brassVase" position={[-2.72, 1.0, 4.26]} scale={0.82} visible={rich} />
     {/* Luxury client waiting lounge: two ruby velvet modern armchairs (Poly Haven CC0) + architectural botanical */}
     <AuthoredProp model="accentChair" position={[-9.25, 0.04, 5.55]} rotation={[0, 0.72, 0]} scale={0.96} />
     <AuthoredProp model="accentChair" position={[-8.05, 0.04, 6.45]} rotation={[0, 0.35, 0]} scale={0.96} />
     <AuthoredProp model="indoorPlant" position={[-10.05, 0.04, 2.3]} scale={1.1} visible={rich} />
-    <AuthoredProp model="pendantLamp" position={[-5, 3.95, 4.25]} scale={0.85} visible={rich} />
+
     {/* Staff-side smoked-walnut work shelf: keyboard & monitor sit here behind the counter. */}
     <mesh position={[-5.6,.755,3.52]}><boxGeometry args={[4.4,.05,.85]} /><WalnutMaterial /></mesh>
     {[-7.6,-3.6].map((x) => <Block key={x} position={[x,.38,3.52]} size={[.05,.76,.8]} color="#bca06b" metalness={.84} />)}
@@ -195,7 +176,7 @@ function applyScreenSampling(map: THREE.Texture, anisotropy: number) {
   map.needsUpdate = true;
 }
 
-function DisplayImage({ image, dimmed }: { image: string; dimmed: boolean }) {
+export function DisplayImage({ image, dimmed }: { image: string; dimmed: boolean }) {
   const texture = useStudioTexture(image);
   const gl = useThree((state) => state.gl);
   useLayoutEffect(() => {
@@ -203,8 +184,36 @@ function DisplayImage({ image, dimmed }: { image: string; dimmed: boolean }) {
   }, [texture, gl]);
   return <mesh position={[0,0,.13]}><planeGeometry args={[3.4,2.33]} /><meshBasicMaterial map={texture} color={dimmed ? "#888888" : "#ffffff"} toneMapped={false} /></mesh>;
 }
+/** A supplementary capture must never take the main display down with it. */
+function MobileExhibit({ src }: { src: string }) {
+  const [map, setMap] = useState<THREE.Texture | null>(null);
+  const gl = useThree((state) => state.gl);
+  useEffect(() => {
+    let alive = true;
+    const texture = new THREE.TextureLoader().load(src, (image) => {
+      if (!alive) return;
+      applyScreenSampling(image, Math.min(4, gl.capabilities.getMaxAnisotropy()));
+      setMap(image);
+    }, undefined, () => console.warn("Studio mobile preview unavailable", src));
+    return () => { alive = false; texture.dispose(); };
+  }, [gl, src]);
+  if (!map) return null;
+  return <group position={[1.47,-.82,.36]}>
+    <Block position={[0,-1.015,0]} size={[.055,.82,.06]} color="#d8b77d" metalness={.8} />
+    <Block position={[0,-1.4,0]} size={[.45,.05,.28]} />
+    <RoundedBox args={[.62,1.27,.085]} radius={.055} smoothness={2}>
+      <meshStandardMaterial color="#101b1c" roughness={.32} metalness={.62} />
+    </RoundedBox>
+    <mesh position={[0,0,.044]}>
+      <planeGeometry args={[.54,.54 * 844 / 390]} />
+      <meshBasicMaterial map={map} toneMapped={false} />
+    </mesh>
+  </group>;
+}
+
 function ProjectDisplay({ project, position, selected, crisp, onOpen }: { project: StudioProject; position: [number,number,number]; selected: boolean; crisp: boolean; onOpen: () => void }) {
   const [hover, setHover] = useState(false);
+  const mobile = project.mobile;
   const preview = <DisplayImage image={screenTextureUrl(project.slug, false)} dimmed={crisp && !selected && !hover} />;
   return <group position={position}>
     <Block position={[0,-1.55,0]} size={[.19,.95,.15]} color="#c9a45c" metalness={.88} />
@@ -213,11 +222,15 @@ function ProjectDisplay({ project, position, selected, crisp, onOpen }: { projec
       <boxGeometry args={[3.65,2.58,.22]} />
       <meshStandardMaterial color={selected ? "#d2af66" : hover ? "#9b7e47" : "#2b2520"} emissive={selected ? "#523811" : hover ? "#2d1a0b" : "#000000"} emissiveIntensity={selected ? .35 : hover ? .18 : 0} metalness={.82} roughness={.28} />
     </mesh>
+    <RoundedBox args={[3.54,2.47,.024]} position={[0,0,.11]} radius={.011} smoothness={1}>
+      <meshStandardMaterial color="#080f11" roughness={.28} metalness={.35}/>
+    </RoundedBox>
     <Suspense fallback={null}>
       {crisp && selected
         ? <Suspense fallback={preview}><DisplayImage image={screenTextureUrl(project.slug, true)} dimmed={false} /></Suspense>
         : preview}
     </Suspense>
+    {crisp && selected && mobile && <MobileExhibit key={mobile} src={mobile} />}
     <GalleryStatusLight active={selected} animate={crisp} />
   </group>;
 }
@@ -228,6 +241,7 @@ export function Gallery({ projects, selected, crisp, onSelect, onProject }: { pr
   const slots = galleryDisplaySlots(selected, projects.length);
   return <group>
     <GalleryBackdrop />
+    <FloorBounce room="gallery"/>
     <Block position={[-5,.13,-4.5]} size={[10,.22,5.3]} color="#161a1e" roughness={.68} />
     <Block position={[-5,.245,-1.86]} size={[10.04,.025,.04]} color="#c9a45c" metalness={.88} />
     <AuthoredProp model="indoorPlant" position={[-9.65, 0.24, -2.5]} scale={0.92} visible={rich} />
@@ -265,7 +279,17 @@ const consultationShadows = [
   [3.15, 4.3, .72, .79], [8.05, 4.3, .72, .79],
 ] as const;
 
-export function Consultation({ onSelect }: { onSelect: (area: Area) => void }) {
+const presentationWall: BoxDetail[] = [
+  ["#c3a36d",[0,1.91,.059],[3.16,2.22,.036]],
+  ["#0a1011",[0,1.91,.096],[3.12,2.18,.049]],
+  ["#151e1d",[0,.38,.112],[3.44,.52,.23]],
+  ["#c39e5b",[0,.654,.11],[3.49,.028,.24]],
+  ...[-1,1].flatMap(side=>Array.from({length:15},(_,i):BoxDetail=>[
+    i%4===0?"#a78955":"#41271d",[side*(1.97+.072*i),2.22,.09],[.043,4.28,.087]
+  ])),
+];
+
+export function Consultation({ onSelect, project, onPresent }: { onSelect: (area: Area) => void; project: StudioProject; onPresent: () => void }) {
   const { quality } = useSceneClock();
   const rich = quality.tier !== "low";
   return <group>
@@ -273,9 +297,16 @@ export function Consultation({ onSelect }: { onSelect: (area: Area) => void }) {
     <mesh position={[5.6,.08,4.3]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[3.4,48]} /><VelvetMaterial color="#1b151a" /></mesh>
     <mesh position={[5.6,.085,4.3]} rotation={[-Math.PI/2,0,0]} userData={{ studioOcclusion: false }}><ringGeometry args={[3.35,3.41,48]} /><meshBasicMaterial color="#d2af66" /></mesh>
     <FixtureShadows fixtures={consultationShadows} height={.086} />
-    {/* Honed Nero Marquina marble executive conference table on fluted brass drum pedestal */}
-    <mesh position={[5.6,1.13,4.3]}><cylinderGeometry args={[1.8,1.8,.14,48]} /><MarbleMaterial /></mesh>
-    <mesh position={[5.6,.56,4.3]}><cylinderGeometry args={[.42,.7,1.02,32]} /><BrassMaterial /></mesh>
+    <group position={[10.99,0,3.58]} rotation={[0,-Math.PI/2,0]}>
+      <mesh position={[0,2.21,0]}><boxGeometry args={[6.14,4.33,.09]}/><WalnutMaterial/></mesh>
+      <DetailBoxes pieces={presentationWall}/>
+      <DetailBoxes luminous pieces={[-1,1].map((side):BoxDetail=>["#ffe1af",[side*1.89,2.18,.101],[.026,3.9,.01]])}/>
+      <group position={[0,1.91,.026]} scale={.87} onClick={event=>{event.stopPropagation();onPresent();}}>
+        <Suspense fallback={null}><DisplayImage image={screenTextureUrl(project.slug,false)} dimmed={false}/></Suspense>
+      </group>
+    </group>
+    <ConferenceTable />
+    <FloorBounce room="meeting" />
     {/* Four authentic Poly Haven CC0 mid-century luxury armchairs preserving the exact r=2.45m ring */}
     {[0,1,2,3].map((i) => {
       const angle = i * Math.PI / 2;
@@ -290,7 +321,7 @@ export function Consultation({ onSelect }: { onSelect: (area: Area) => void }) {
       );
     })}
     <ConsultationDetail />
-    <AuthoredProp model="brassVase" position={[5.6, 1.2, 4.3]} scale={0.78} visible={rich} />
+    <AuthoredProp model="brassVase" position={[5.6, .783, 4.3]} scale={0.78} visible={rich} />
     <AuthoredProp model="indoorPlant" position={[9.45, 0.04, 6.8]} scale={1.08} visible={rich} />
     {/* Sculptural suspended champagne-brass architectural halo chandelier */}
     <mesh position={[5.6,3.82,4.3]} rotation={[Math.PI/2,0,0]}><torusGeometry args={[1.5,.068,12,56]} /><BrassMaterial /></mesh>

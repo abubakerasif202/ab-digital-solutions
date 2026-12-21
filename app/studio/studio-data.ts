@@ -1,12 +1,33 @@
-import { projectDestinationLabel, projects, type Project } from "../project-data";
+import { projectDestinationLabel, projectVisitLabel, projects, type Project } from "../project-data";
 import { servicePages } from "../services/service-data";
 import { contactServiceKeys, contactServices } from "../contact-options";
+
+const mobileCaptures = new Set([
+  "1st-class-express",
+  "247-truck-tyre-services",
+  "4-point-concrete",
+  "adelaide-wholesale-tyres",
+  "aftab-sons-transport",
+  "cheap-adelaide-removalist",
+  "decent-development",
+  "fresh-stop",
+  "gala-rentals",
+  "maple-rentals",
+  "milestone-development",
+  "milestone-renovate",
+]);
 
 export const studioProjects = projects.map((project: Project) => ({
   slug: project.slug, name: project.name, sector: project.sector, description: project.description, image: project.image, alt: project.alt,
   destination: project.destination ?? "public",
   // Public websites, hosted showcases and staff-access systems keep the labels the case studies use.
   destinationLabel: projectDestinationLabel(project),
+  visit: project.destination === "unavailable" || project.kind === "software" ? null
+    : { href: project.url, label: projectVisitLabel(project) },
+  gallery: project.gallery ?? [],
+  mobile: project.gallery?.find(shot => shot.src.endsWith("-mobile.webp"))?.src ??
+    (mobileCaptures.has(project.slug) ? `/studio/mobile/${project.slug}-mobile.webp` : null),
+  tags: project.tags,
 }));
 export type StudioProject = (typeof studioProjects)[number];
 export type ContactService = (typeof contactServices)[number];

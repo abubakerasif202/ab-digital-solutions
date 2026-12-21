@@ -29,6 +29,7 @@ export const STATIONS = {
 /** Furniture and fixtures a walking person must keep clear of (plan view, metres). */
 export const STAFF_OBSTACLES: readonly Obstacle[] = [
   rect("reception-counter+workstation", -7.9, 2.3, -2.1, 4.65),
+  rect("reception-screen", -6.95, 1.27, -3.05, 1.39),
   circle("arch-post-l", -7, 2.6, 0.1), circle("arch-post-r", -3, 2.6, 0.1),
   circle("bench", -8.6, 5.9, 1.3),
   ...[-8.7, -4.9, -1.1].map((x, i) => rect(`gallery-post-${i}`, x - 0.55, -5.3, x + 0.55, -4.55)),
@@ -63,7 +64,7 @@ type Vec3 = [number, number, number];
 export type StaffNode = { id: string; kind: "sculpture" | "gallery" | "service" | "chat"; stand: [number, number]; access: [number, number]; focus: Vec3; };
 const SPINE_Z = -0.55;
 export const STAFF_NODES: readonly StaffNode[] = [
-  { id: "sculpture", kind: "sculpture", stand: [-4.9, 1.6], access: [-4.9, SPINE_Z], focus: [-5, 2.35, 3.1] },
+  { id: "sculpture", kind: "sculpture", stand: [-4.9, .54], access: [-4.9, SPINE_Z], focus: [-5, 2.35, 3.1] },
   { id: "gallery-1", kind: "gallery", stand: [-7.7, -3.2], access: [-7.7, SPINE_Z], focus: [-8.7, 2.45, -5] },
   { id: "gallery-2", kind: "gallery", stand: [-4.9, -3.2], access: [-4.9, SPINE_Z], focus: [-4.9, 2.45, -5] },
   { id: "gallery-3", kind: "gallery", stand: [-1.1, -3.2], access: [-1.1, SPINE_Z], focus: [-1.1, 2.45, -5] },
@@ -71,7 +72,8 @@ export const STAFF_NODES: readonly StaffNode[] = [
   { id: "service-3", kind: "service", stand: [6.6, -2.4], access: [6.6, SPINE_Z], focus: [6.6, 1.9, -4.4] },
   { id: "chat", kind: "chat", stand: [8.55, -2.15], access: [8.55, SPINE_Z], focus: [STATIONS.developer.x, 1.55, STATIONS.developer.z] },
 ];
-const HOME = "gallery-2";
+// Keep the centre screen clear when reduced motion or a low tier parks the visitor.
+const HOME = "gallery-1";
 export type Pt = [number, number];
 /** Straight legs: stand -> aisle spine -> along the spine -> stand. Every leg is checked clear by the tests. */
 export function routePoints(a: StaffNode, b: StaffNode): Pt[] {

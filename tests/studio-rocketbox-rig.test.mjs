@@ -67,3 +67,22 @@ test("rocketbox rig retargets standing, seated typing, blinking, smiling and wal
     rig.dispose();
   }
 });
+
+test("exported pelvis and eyelids move in metres and return to their bind positions", async () => {
+  const rig = createRocketboxRig(await loadSyntheticRocketboxScene());
+  try {
+    const height = name => rig.root.getObjectByName("Bip01_"+name).getWorldPosition(new THREE.Vector3()).y;
+    const pose = createPose();
+    rig.apply(pose);
+    const pelvis = height("Pelvis");
+    const gap = () => height("LEyeBlinkTop") - height("LEyeBlinkBottom");
+    const resting = gap();
+    pose.blink = 1;
+    rig.apply(pose);
+    assert.ok(resting - gap() > .009 && resting - gap() < .013);
+    rig.apply(poseSeatedTyping(pose,1,1));
+    assert.ok(Math.abs(height("Pelvis") - pelvis - pose.rootY) < .0001);
+    rig.apply(createPose());
+    assert.ok(Math.abs(gap()-resting) < .0001);
+  } finally { rig.dispose(); }
+});

@@ -1,4 +1,5 @@
 "use client";
+import { usePortrait } from "./use-portrait";
 
 import { useEffect, useId, useMemo, useRef } from "react";
 import { Block } from "../../scene/Architecture";
@@ -15,6 +16,7 @@ import { createPoseFollower, createScreen, Keyboard, Monitor, OfficeChair } from
 const BRASS = "#bca06b", CREAM = "#e8dcc4";
 
 type Props = {
+  onVisit?: () => void;
   /** True while the visitor is in the reception shot; she looks up, smiles and waves once per onset. */
   greeting?: boolean;
   /** Floor point under her chair. Default: behind the counter on the reception platform (top y = 0.12). */
@@ -23,8 +25,8 @@ type Props = {
   shelfY?: number;
 };
 
-export function Receptionist({ greeting = false, position = [-6.1, 0.12, 2.95], shelfY = 0.78 }: Props) {
-  const { scheduler, quality } = useSceneClock();
+export function Receptionist({ onVisit, greeting = false, position = [-6.1, 0.12, 2.95], shelfY = 0.78 }: Props) {
+  const { scheduler } = useSceneClock();
   const id = useId();
   const [px, py, pz] = position;
   const { scene: authoredScene } = useStudioModel(studioModelUrls.charReceptionist);
@@ -33,7 +35,7 @@ export function Receptionist({ greeting = false, position = [-6.1, 0.12, 2.95], 
     authoredScene.traverse((obj) => { if (obj.type === "Bone") found = true; });
     return found;
   }, [authoredScene]);
-  const useAuthored = quality.tier !== "low" && hasBones;
+  const useAuthored = hasBones;
   const useAuthoredRef = useRef(useAuthored);
   useEffect(() => { useAuthoredRef.current = useAuthored; }, [useAuthored]);
 
@@ -41,6 +43,7 @@ export function Receptionist({ greeting = false, position = [-6.1, 0.12, 2.95], 
   const kit = useMemo(() => createHumanoidKit(), []);
   const fallbackRig = useMemo(() => { const r = createHumanoid(kit, CAST.receptionist, { shadowRadius: 0.55 }); r.apply(sim.pose); return r; }, [kit, sim]);
   const authoredRig = useMemo(() => { const r = createRocketboxRig(authoredScene, { shadowRadius: 0.55, heightScale: 1 }); r.apply(sim.pose); return r; }, [authoredScene, sim]);
+  usePortrait(authoredRig,"receptionist");
   const screen = useMemo(() => createScreen("dashboard", 11), []);
   const greetingRef = useRef(greeting);
   useEffect(() => { greetingRef.current = greeting; }, [greeting]);
@@ -72,9 +75,9 @@ export function Receptionist({ greeting = false, position = [-6.1, 0.12, 2.95], 
     <mesh position={[-0.52, shelf + 0.05, 0.62]}><cylinderGeometry args={[0.038, 0.034, 0.1, 12]} /><meshStandardMaterial color={CREAM} roughness={0.5} /></mesh>
     <Block position={[0.3, shelf + 0.008, 0.5]} size={[0.16, 0.012, 0.22]} color="#d8cdb4" roughness={0.7} />
     <mesh position={[0.48, shelf + 0.05, 0.7]}><cylinderGeometry args={[0.045, 0.038, 0.1, 12]} /><meshStandardMaterial color={BRASS} metalness={0.82} roughness={0.3} /></mesh>
-    {/* Authored 80-bone rigged receptionist on Medium/High/Ultra; procedural fallback on Low. */}
+    {/* Keep the foreground portrait on all tiers. Use the fallback only for missing bones. */}
     <group visible={useAuthored}>
-      <primitive object={authoredRig.root} dispose={null} />
+      <primitive onClick={(event: import("@react-three/fiber").ThreeEvent<MouseEvent>)=>{event.stopPropagation();onVisit?.();}} object={authoredRig.root} dispose={null} />
       <primitive object={authoredRig.shadow} dispose={null} />
     </group>
     <group visible={!useAuthored}>

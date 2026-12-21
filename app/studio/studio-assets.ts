@@ -1,6 +1,6 @@
 // Bump this when the bytes of a studio asset change. The public files keep
 // stable names; only the URL segment is versioned, and Next rewrites it back.
-export const STUDIO_ASSET_REV = "r3";
+export const STUDIO_ASSET_REV = "r7";
 
 export const monogramUrl = `/studio/${STUDIO_ASSET_REV}/ab-monogram.glb`;
 export const environmentUrl = `/studio/${STUDIO_ASSET_REV}/room-environment.bin`;
@@ -31,7 +31,9 @@ export const studioTextureUrls = {
 } as const;
 
 export const studioModelUrls = {
+  reception: `/studio/${STUDIO_ASSET_REV}/models/reception.glb`,
   loungeChair: `/studio/${STUDIO_ASSET_REV}/models/lounge-chair.glb`,
+  concierge: `/studio/${STUDIO_ASSET_REV}/models/concierge.glb`,
   accentChair: `/studio/${STUDIO_ASSET_REV}/models/accent-chair.glb`,
   terraceSofa: `/studio/${STUDIO_ASSET_REV}/models/terrace-sofa.glb`,
   coffeeTable: `/studio/${STUDIO_ASSET_REV}/models/coffee-table.glb`,

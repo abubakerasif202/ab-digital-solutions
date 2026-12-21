@@ -1,7 +1,10 @@
 "use client";
+import { usePortrait } from "./use-portrait";
 
 import { useEffect, useId, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { RoundedBox } from "@react-three/drei";
+import { DetailBoxes, type BoxDetail } from "../../scene/RoomDetails";
 import { Block } from "../../scene/Architecture";
 import { useStudioModel } from "../../scene/load-model";
 import { studioModelUrls } from "../../studio-assets";
@@ -107,10 +110,24 @@ export function Monitor({ texture, position, rotationY = 0, width = 0.6 }: { tex
   </group>;
 }
 
+const chairBase:BoxDetail[]=[
+  [BRASS,[0,.76,-.35],[.057,.52,.035]],
+  [CHARCOAL,[0,.44,-.208],[.09,.05,.31]],
+  ...[-1,1].map((side):BoxDetail=>[CHARCOAL,[side*.25,.548,-.13],[.035,.127,.036]]),
+];
+const caps=Array.from({length:60},(_,i):BoxDetail=>[
+  i===0?RUBY:"#4a5258",[-.182+i%15*.026,.011,-.046+Math.floor(i/15)*.023],[.022,.008,.019]
+]);
+caps.push([BRASS,[0,.011,.048],[.159,.008,.018]]);
 export function OfficeChair({ color = CHARCOAL, position = [0, 0, 0], rotationY = 0 }: { color?: string; position?: [number, number, number]; rotationY?: number }) {
   return <group position={position} rotation={[0, rotationY, 0]}>
-    <Block position={[0, 0.465, -0.03]} size={[0.5, 0.07, 0.48]} color={color} roughness={0.82} />
-    <Block position={[0, 0.8, -0.29]} size={[0.46, 0.5, 0.06]} color={color} roughness={0.82} />
+    <RoundedBox args={[.5,.078,.48]} radius={.038} smoothness={2} position={[0,.465,-.03]}>
+      <meshStandardMaterial color={color} roughness={.82}/>
+    </RoundedBox>
+    <RoundedBox args={[.46,.55,.083]} radius={.04} smoothness={2} position={[0,.806,-.296]} rotation={[-.13,0,0]}>
+      <meshStandardMaterial color={color} roughness={.82}/>
+    </RoundedBox>
+    <DetailBoxes pieces={chairBase} metalness={.56} roughness={.31}/>
     {[-0.25, 0.25].map((x) => <Block key={x} position={[x, 0.61, -0.05]} size={[0.04, 0.04, 0.34]} color="#1b1f23" roughness={0.5} />)}
     <mesh position={[0, 0.24, -0.03]}><cylinderGeometry args={[0.03, 0.03, 0.44, 8]} /><meshStandardMaterial color={BRASS} metalness={0.85} roughness={0.3} /></mesh>
     <mesh position={[0, 0.035, -0.03]}><cylinderGeometry args={[0.27, 0.27, 0.04, 16]} /><meshStandardMaterial color="#14181a" roughness={0.6} /></mesh>
@@ -120,7 +137,7 @@ export function OfficeChair({ color = CHARCOAL, position = [0, 0, 0], rotationY 
 export function Keyboard({ position, color = "#2c3338" }: { position: [number, number, number]; color?: string }) {
   return <group position={position}>
     <Block position={[0, 0, 0]} size={[0.42, 0.016, 0.14]} color={color} roughness={0.6} />
-    <Block position={[0, 0.0095, 0]} size={[0.38, 0.003, 0.11]} color="#4a5258" roughness={0.7} />
+    <DetailBoxes pieces={caps}/>
   </group>;
 }
 
@@ -165,7 +182,7 @@ export function StudioStaff() {
     };
     return check(designerScene) && check(developerScene) && check(walkerScene);
   }, [designerScene, developerScene, walkerScene]);
-  const useAuthored = quality.tier !== "low" && hasBones;
+  const useAuthored = hasBones;
   const useAuthoredRef = useRef(useAuthored);
   useEffect(() => { useAuthoredRef.current = useAuthored; }, [useAuthored]);
 
@@ -186,6 +203,9 @@ export function StudioStaff() {
     return r;
   }, [designerScene, developerScene, walkerScene, sim]);
 
+  usePortrait(authoredRigs.designer,"designer");
+  usePortrait(authoredRigs.developer,"developer");
+  usePortrait(authoredRigs.walker,"walker");
   const screens = useMemo(() => ({ design: createScreen("design", 3), code: createScreen("code", 7) }), []);
   const walking = useRef(quality.walkingStaff);
   useEffect(() => { walking.current = quality.walkingStaff; }, [quality.walkingStaff]);
