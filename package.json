@@ -15,7 +15,27 @@
     "typecheck": "node scripts/typecheck.mjs",
     "clickhouse:init": "node scripts/clickhouse-init.mjs",
     "opendesign:data": "node --import ./tests/register-ts-hooks.mjs scripts/export-homepage-data.mjs",
-    "opendesign:serve": "node scripts/serve-luxury-prototype.mjs"
+    "opendesign:serve": "node scripts/serve-luxury-prototype.mjs",
+    "colab:pilot": "python3 -B tools/studio-production/pilot.py",
+    "colab:check": "python3 tools/studio-production/colab.py check",
+    "colab:gpu-test": "python3 tools/studio-production/colab.py gpu-test",
+    "colab:upload": "python3 tools/studio-production/colab.py upload",
+    "colab:render": "python3 tools/studio-production/colab.py render",
+    "colab:bake": "python3 tools/studio-production/colab.py bake",
+    "colab:download": "python3 tools/studio-production/colab.py download",
+    "colab:import": "python3 tools/studio-production/colab.py import",
+    "colab:usage": "python3 tools/studio-production/colab.py usage",
+    "colab:stop": "python3 tools/studio-production/colab.py stop",
+    "studio:prepare": "python3 tools/studio-production/pack.py prepare",
+    "studio:export-colab": "python3 tools/studio-production/pack.py export",
+    "studio:import": "python3 tools/studio-production/pack.py import",
+    "studio:optimise": "node --experimental-strip-types --import ./tests/register-ts-hooks.mjs scripts/generate-studio-assets.mjs --screens",
+    "studio:validate": "npm run studio:prepare && node --experimental-strip-types --import ./tests/register-ts-hooks.mjs --test tests/studio*.test.mjs tests/living-world.test.mjs tests/virtual-studio.test.mjs",
+    "studio:preview": "next start --hostname 127.0.0.1 --port 3100",
+    "studio:benchmark": "node tools/studio-production/inspect.mjs --benchmark",
+    "studio:qa": "node tools/studio-production/inspect.mjs",
+    "studio:cast": "node tools/studio-production/cast.mjs",
+    "studio:hardware": "bash tools/studio-production/windows-hardware.sh"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
@@ -45,7 +65,12 @@
     "sharp": "0.35.5",
     "nanoid": "3.3.18"
   },
-  "browserslist": ["chrome >= 111", "edge >= 111", "firefox >= 111", "safari >= 16.4"],
+  "browserslist": [
+    "chrome >= 111",
+    "edge >= 111",
+    "firefox >= 111",
+    "safari >= 16.4"
+  ],
   "type": "module",
   "displayName": "AB Web Studio"
 }

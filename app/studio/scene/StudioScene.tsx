@@ -1,4 +1,6 @@
 "use client";
+import type { StudioAudio } from "../audio/studio-audio";
+import { FrameMeter } from "./FrameMeter";
 
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
@@ -6,10 +8,10 @@ import { OrbitControls, useTexture } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
 import { createStudioEnvironment } from "./environment";
-import { MaterialLibrary } from "./Materials";
+import { MATERIAL_TEXTURE_URLS, MaterialLibrary } from "./Materials";
 import { cameraFov, cameraProgress, cameraFieldOfView, facadeWaypoint, panelFrameOffset } from "./camera-motion";
 import { Architecture } from "./Architecture";
-import { environmentUrl, monogramUrl, screenTextureUrl, studioModelUrls, studioTextureUrls } from "../studio-assets";
+import { STUDIO_ASSET_REV, environmentUrl, monogramUrl, screenTextureUrl, studioModelUrls, studioTextureUrls } from "../studio-assets";
 import { Consultation, Gallery, HotspotFloorContext, HotspotPortalContext, HotspotsHiddenContext, Reception, Services } from "./Spaces";
 import { galleryDisplaySlots } from "./gallery-layout";
 import { useStudioModel, useStudioTexture } from "./load-model";
@@ -25,7 +27,7 @@ import { SceneClock } from "../world/SceneClock";
 import { isStudioRevealPhase, nextWarmupPhase, warmupPhases, prepareWarmupStage, yieldToBrowser, type StudioPhase } from "./warmup";
 import { compileStageShaders } from "./shader-warmup";
 import { primeStageDraws } from "./draw-warmup";
-import { Landmarks, skyFog } from "../world/Landmarks";
+import { Landmarks, skyFog, type HarbourLight } from "../world/Landmarks";
 import { mobileWildlifeShots, wildlifeShots } from "../world/sim/wildlife";
 import { Receptionist } from "../world/characters/Receptionist";
 import { StudioStaff } from "../world/characters/StudioStaff";
@@ -46,12 +48,17 @@ const Pedestrians = lazy(loadPedestrians);
 
 // This module is imported only after Enter; preload the essential model & PBR textures in parallel.
 useStudioModel.preload(monogramUrl);
-for (const url of Object.values(studioTextureUrls)) useTexture.preload(url);
-for (const url of Object.values(studioModelUrls)) useStudioModel.preload(url);
+const floorMaps = ["gallery","reception","work","study","meeting"].map(room => `/studio/${STUDIO_ASSET_REV}/textures/bounce-${room}.webp`);
+useTexture.preload(MATERIAL_TEXTURE_URLS);
+for (const url of floorMaps) useTexture.preload(url);
+const staffModels: string[] = [studioModelUrls.charDesigner,studioModelUrls.charDeveloper,studioModelUrls.charWalker];
+for (const url of Object.values(studioModelUrls)) {
+  if (!staffModels.includes(url)) useStudioModel.preload(url);
+}
 
 const shots: Record<Exclude<Area, keyof typeof departments>, { position: [number,number,number]; target: [number,number,number] }> = {
   reception: { position: arrivalEnd(false).p, target: arrivalEnd(false).l },
-  gallery: { position: [-4.9,2.55,1.25], target: [-4.9,2.3,-4.8] },
+  gallery: { position: [-4.9,2.55,.9], target: [-4.9,2.3,-4.8] },
   // Offset the eye to keep the brass partition mullions clear of the four exhibits.
   services: { position: [4.85,2.3,1.9], target: [5.5,1.35,-4.4] },
   // Pulled back and raised so the table, chairs and the harbour view read together.
@@ -79,13 +86,16 @@ function attachEnvironment(scene: THREE.Scene, texture: THREE.Texture) {
   return () => { scene.environment = previous; };
 }
 
-function BaseStudioLights() {
+function BaseStudioLights({ lighting }: { lighting: HarbourLight }) {
+  const daylight = lighting === "day";
+  const golden = lighting === "golden";
+  const night = lighting === "night";
   return <>
-    <ambientLight intensity={.32} color="#93a8bb" />
+    <ambientLight intensity={daylight ? .65 : night ? .22 : .32} color="#93a8bb" />
     <hemisphereLight args={["#ffefd9", "#294044", 0.45]} />
-    <directionalLight position={[3,12,8]} intensity={1.5} color="#ffe4bf" />
+    <directionalLight position={[3,12,8]} intensity={daylight ? 2.3 : night ? .68 : 1.5} color={daylight ? "#fffaf0" : golden ? "#ffb56e" : "#ffe4bf"} />
     <directionalLight position={[-8,8,-12]} intensity={1.05} color="#81b1cb" />
-    <pointLight position={[-5,4,3]} intensity={24} distance={10} color="#ffd08a" />
+    <pointLight position={[-5,4,3]} intensity={13} distance={10} color="#ffd08a" />
     <pointLight position={[-4.4,3.6,-2]} intensity={16} distance={6} color="#ffe2b1" />
     <pointLight position={[5,4,-4]} intensity={20} distance={10} color="#ffc67b" />
     <pointLight position={[5.4,3.4,-6.8]} intensity={12} distance={9.5} color="#c8173a" />
@@ -101,7 +111,9 @@ function Lighting({ onReady }: { onReady: () => void }) {
     return createStudioEnvironment(buffer);
   }, [buffer]);
   useEffect(() => {
+    const start = performance.now();
     const detach = attachEnvironment(scene, texture);
+    performance.measure("studio:attachEnvironment",{start});
     onReady();
     invalidate();
     return () => { detach(); texture.dispose(); };
@@ -124,8 +136,8 @@ function applyCameraLens(camera: THREE.PerspectiveCamera, fov: number, width: nu
 }
 
 function deckTrack(from: THREE.Vector3, to: THREE.Vector3, level: number) {
-  if (level < 1) return null;
-  const waypoints = planWalkRoute(from, to, level === 1 ? 6 : 11.5);
+  if (level < 0) return null;
+  const waypoints = planWalkRoute(from, to, level === 0 ? 0 : level === 1 ? 6 : 11.5);
   if (!waypoints || waypoints.length < 2) return null;
   const track = new THREE.CurvePath<THREE.Vector3>();
   let previous = from.clone();
@@ -200,14 +212,15 @@ function CameraRig({ state, mapOpen, reduced, visible, onManual, onArrive, onGre
         ? { position: [1.6, floor + 2.2, 2.2], target: [0, floor + 1, -10] }
         : { position: [x, floor + (mobile ? 2 : 2.32), z + 3.65], target: [x, floor + 1.6, z - 1.55] };
     } else shot = (mobile ? mobileShots : shots)[area];
+    if (area === "rooftop" && state.founder) shot = { position: [-4.95,13.07,mobile ? 7.6 : 6.4], target: [-6.5,12.73,.85] };
     if (mapping) shot = narrowMap ? portraitMapShot : mapShot;
-    if (state.mode === "loading" && !state.resume) { const first = arrivalPose(0, mobile && portrait, baseFov); shot = { position: first.position, target: first.target }; }
+    if (state.mode === "loading" && !state.resume && !reduced) { const first = arrivalPose(0, mobile && portrait, baseFov); shot = { position: first.position, target: first.target }; }
     else if (state.outside) shot = mobile ? mobileEntranceShot : entranceShot;
     if (state.animal && state.mode !== "loading" && state.mode !== "intro") shot = (mobile ? mobileWildlifeShots : wildlifeShots)[state.animal];
     if (camera instanceof THREE.PerspectiveCamera) {
       startFov.current = camera.fov;
       targetFov.current = mapping ? (narrowMap ? 82 : 48)
-        : cameraFieldOfView(mobile, portrait, state.outside || (state.mode === "explore" && ((state.area === "services" && state.panel) || isDepartment(state.area)) && !state.animal));
+        : cameraFieldOfView(mobile, portrait, state.outside || (state.area === "reception" && !state.animal) || (state.mode === "explore" && ((state.area === "services" && state.panel) || isDepartment(state.area)) && !state.animal));
       const view = camera.view;
       startLens.current.set(view?.enabled ? view.offsetX / view.fullWidth : 0, view?.enabled ? view.offsetY / view.fullHeight : 0);
       // Frame the room beside the desktop panel. On mobile the details sit below the scene, so no offset is needed.
@@ -231,7 +244,7 @@ function CameraRig({ state, mapOpen, reduced, visible, onManual, onArrive, onGre
     started.current = performance.now();
     moving.current = true;
     invalidate();
-  }, [state.area, state.animal, state.shot, state.mode, state.panel, state.tour, state.outside, state.overview, state.resume, mapOpen, size.width, size.height, mobile, portrait, baseFov, camera, invalidate]);
+  }, [reduced, state.area, state.founder, state.animal, state.shot, state.mode, state.panel, state.tour, state.outside, state.overview, state.resume, mapOpen, size.width, size.height, mobile, portrait, baseFov, camera, invalidate]);
   useEffect(() => {
     arrivalClock.current.last = 0;
     invalidate();
@@ -259,7 +272,7 @@ function CameraRig({ state, mapOpen, reduced, visible, onManual, onArrive, onGre
     if (arriving) {
       const clock = arrivalClock.current;
       const now = performance.now();
-      if (!state.arrivalPaused && clock.last) clock.seconds += (now - clock.last) / 1000;
+      if (!state.arrivalPaused && clock.last) clock.seconds += (now - clock.last) * ARRIVAL_SECONDS / 7800;
       clock.last = state.arrivalPaused ? 0 : now;
       let seconds = clock.seconds;
       // Development-only hook so QA can freeze the film at an exact second; stripped from production builds.
@@ -284,7 +297,7 @@ function CameraRig({ state, mapOpen, reduced, visible, onManual, onArrive, onGre
     if (state.manual || !moving.current) return;
     limit(true);
     // Wall-clock progress keeps a cinematic move bounded on slower GPUs too.
-    const progress = reduced ? 1 : Math.min(1, (performance.now() - started.current) / (lifts.current ? 2900 : doorway.current ? 2150 : 1700));
+    const progress = reduced ? 1 : Math.min(1, (performance.now() - started.current) / (lifts.current ? 2900 : doorway.current ? 2150 : fromTrack.current ? 2450 : 1700));
     const eased = cameraProgress(progress);
     const door = doorway.current;
     const lift = lifts.current;
@@ -323,9 +336,9 @@ function GoldDust({ animate }: { animate: boolean }) {
 }
 
 // Each committed stage renders before yielding construction of the next system.
-// Arrival starts only after every system visible in the film is ready.
-type WarmupCallbacks = { environmentReady: boolean; onFailure: () => void };
-function StudioWarmup({ phase, onPhase, environmentReady, onFailure, group }: { phase: StudioPhase; onPhase: (phase: StudioPhase) => void; group: RefObject<THREE.Group | null> } & WarmupCallbacks) {
+// The harbour, building and occupied reception precede background population.
+type WarmupCallbacks = { software: boolean; environmentReady: boolean; onFailure: () => void };
+function StudioWarmup({ software, phase, onPhase, environmentReady, onFailure, group }: { phase: StudioPhase; onPhase: (phase: StudioPhase) => void; group: RefObject<THREE.Group | null> } & WarmupCallbacks) {
   const { gl, camera, scene, invalidate } = useThree();
   useEffect(() => {
     const root = group.current;
@@ -333,12 +346,32 @@ function StudioWarmup({ phase, onPhase, environmentReady, onFailure, group }: { 
     let cancelCompilation = () => {};
     return prepareWarmupStage({
       compile: () => {
+        const started = performance.now();
         const compilation = compileStageShaders(gl, root, camera, scene);
         cancelCompilation = compilation.cancel;
-        return compilation.ready;
+        return compilation.ready.then(() => { performance.measure("studio:compile:"+phase,{start:started}); });
       },
       cancelCompile: () => cancelCompilation(),
-      reveal: () => { root.visible = true; primeStageDraws(gl, root, scene, camera); invalidate(); },
+      reveal: () => {
+        root.visible = true;
+        if (software) {
+          // Prime the same programs and buffers without shading seven full
+          // software frames. The following normal R3F draw covers the canvas.
+          const previous = gl.getScissor(new THREE.Vector4());
+          const enabled = gl.getScissorTest();
+          try {
+            gl.setScissor(0, 0, 8, 8);
+            gl.setScissorTest(true);
+            primeStageDraws(gl, root, scene, camera);
+          } finally {
+            gl.setScissor(previous);
+            gl.setScissorTest(enabled);
+          }
+        } else {
+          primeStageDraws(gl, root, scene, camera);
+        }
+        invalidate();
+      },
       onFailure: () => {
         // Once core architecture and interior spaces are already live, degrade ambient stages gracefully
         // rather than tearing down the working 3D studio.
@@ -358,19 +391,28 @@ function StudioWarmup({ phase, onPhase, environmentReady, onFailure, group }: { 
         return yieldToBrowser(scheduler);
       },
     });
-  }, [phase, environmentReady, group, gl, camera, scene, invalidate, onPhase, onFailure]);
+  }, [software, phase, environmentReady, group, gl, camera, scene, invalidate, onPhase, onFailure]);
   return null;
 }
 // The marker commits only when this stage's lazy modules and textures resolve.
 // Earlier stages stay mounted while a later boundary is suspended.
-function WarmupStage({ name, phase, onPhase, children, ...preparation }: { name: StudioPhase; phase: StudioPhase; onPhase: (phase: StudioPhase) => void; children: ReactNode } & WarmupCallbacks) {
+function WarmupStage({ name, phase, onPhase, children, reduced, ...preparation }: { reduced: boolean; name: StudioPhase; phase: StudioPhase; onPhase: (phase: StudioPhase) => void; children: ReactNode } & WarmupCallbacks) {
   const group = useRef<THREE.Group>(null);
-  if (warmupPhases.indexOf(phase) < warmupPhases.indexOf(name)) return null;
+  // Overlap independent GLTF loads and ANGLE shader polls. Release controls only
+  // after all three foreground groups have primed their real draw calls.
+  const [prepared, setPrepared] = useState<StudioPhase>();
+  const foreground = name === "core" || name === "interior" || name === "exterior";
+  useEffect(() => {
+    if (phase === name && prepared) onPhase(prepared);
+  }, [phase, name, prepared, onPhase]);
+  // Stagger software draws to prevent a backlog on the CPU renderer.
+  const mountAt = reduced && !preparation.software && !foreground ? "traffic" : name;
+  if (!foreground && warmupPhases.indexOf(phase) < warmupPhases.indexOf(mountAt)) return null;
   return <Suspense fallback={null}>
     {/* Hidden before the first draw; shader compilation traverses hidden materials. */}
     <group ref={group} visible={false}>
       {children}
-      {phase === name && <StudioWarmup group={group} phase={phase} onPhase={onPhase} {...preparation} />}
+      {!prepared && <StudioWarmup group={group} phase={name} onPhase={setPrepared} {...preparation} />}
     </group>
   </Suspense>;
 }
@@ -390,8 +432,20 @@ function GalleryWarmup({ projects, selected }: { projects: StudioProject[]; sele
 
 function readCapabilities(): Tier { return pickTier(readRuntimeCapabilities()); }
 
-export default function StudioScene({ state, reduced, walking, thirdPerson, walkTarget, quality, mapOpen, projects, selectedProject, visible, onReady, onFailure, onSelect, onProject, onService, onManual, onArrive, onWalkPosition }: {
-  state: StudioState; reduced: boolean; walking: boolean; thirdPerson: boolean; walkTarget?: WalkPoint; quality: Tier | "auto"; mapOpen: boolean; projects: StudioProject[]; selectedProject: number; visible: boolean;
+function HarbourListener({ audio }: {audio: StudioAudio}) {
+  const last = useRef(-1);
+  useFrame(({ camera,clock }) => {
+    if (clock.elapsedTime-last.current < .1) return;
+    last.current = clock.elapsedTime;
+    const {x,y,z} = camera.position;
+    const axis = camera.matrixWorld.elements;
+    audio.listen(x,y,z,axis[0],axis[2]);
+  });
+  return null;
+}
+
+export default function StudioScene({ audio, lighting, state, reduced, walking, thirdPerson, walkTarget, quality, mapOpen, projects, selectedProject, visible, onReady, onFailure, onSelect, onProject, onService, onManual, onArrive, onWalkPosition }: {
+  audio: StudioAudio; lighting: HarbourLight; state: StudioState; reduced: boolean; walking: boolean; thirdPerson: boolean; walkTarget?: WalkPoint; quality: Tier | "auto"; mapOpen: boolean; projects: StudioProject[]; selectedProject: number; visible: boolean;
   onReady: () => void; onFailure: () => void; onSelect: (area: Area) => void; onProject: (index: number) => void; onService: (index: number) => void; onManual: () => void; onArrive: () => void; onWalkPosition: (x: number, z: number) => void;
 }) {
   const mobile = window.innerWidth < 700 || matchMedia("(max-width: 999px) and (max-height: 500px) and (orientation: landscape)").matches;
@@ -403,21 +457,48 @@ export default function StudioScene({ state, reduced, walking, thirdPerson, walk
   const [greetedShot, setGreetedShot] = useState(-1);
   const [phase, setPhase] = useState<StudioPhase>("core");
   const [environmentReady, setEnvironmentReady] = useState(false);
+  const [software, setSoftware] = useState(false);
+  const softwareContext = useRef<WebGL2RenderingContext | null>(null);
   const reportedReady = useRef(false);
-  // Start arrival only after the final stage commits, including degraded ambient stages.
+  // Reveal after exterior draw preparation. Traffic, wildlife and distant staff continue in order.
   useEffect(() => {
-    if (phase !== "done" || reportedReady.current) return;
-    reportedReady.current = true;
-    onReady();
-  }, [phase, onReady]);
+    if (warmupPhases.indexOf(phase) < warmupPhases.indexOf("traffic") || reportedReady.current) return;
+    if (phase === "traffic") for (const url of staffModels) useStudioModel.preload(url);
+    // A static software frame can stall for seconds while priming other rooms.
+    // Finish that work before handing keyboard control to reduced-motion visitors.
+    const ready = () => {
+      reportedReady.current = true;
+      onReady();
+    };
+    const context = softwareContext.current;
+    if (!reduced || !software || !context) return ready();
+    if (phase !== "done") return;
+    // Submission does not imply presentation. Poll without blocking the main
+    // thread until the CPU renderer has drained its queued preparation draws.
+    const fence = context.fenceSync(context.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    if (!fence) return ready();
+    context.flush();
+    const start = performance.now();
+    let frame = 0;
+    const poll = () => {
+      if (context.isContextLost()) return;
+      if (performance.now() - start < 15000 && context.clientWaitSync(fence, 0, 0) === context.TIMEOUT_EXPIRED) {
+        frame = requestAnimationFrame(poll);
+      } else ready();
+    };
+    frame = requestAnimationFrame(poll);
+    return () => {
+      cancelAnimationFrame(frame);
+      context.deleteSync(fence);
+    };
+  }, [phase, onReady, reduced, software]);
   useEffect(() => {
     // The renderer mounts after entry. Fetch these independently while core shaders compile.
     // The staged Suspense boundaries still own when each system constructs and draws.
     void Promise.allSettled([loadExterior(), loadTraffic(), loadPedestrians(), loadWildlife()]);
   }, []);
   const onEnvironmentReady = useCallback(() => setEnvironmentReady(true), []);
-  const preparation = { environmentReady, onFailure };
-  const [software, setSoftware] = useState(false);
+  const preparation = { environmentReady, onFailure, reduced, software };
   const [pixelRatio, setPixelRatio] = useState(1);
   useEffect(() => {
     const element = viewport.current;
@@ -438,7 +519,9 @@ export default function StudioScene({ state, reduced, walking, thirdPerson, walk
   const portrait = matchMedia("(orientation: portrait)").matches;
   const initialPose = arrivalPose(0, mobile && portrait, cameraFieldOfView(mobile, portrait));
   const greeting = state.mode === "intro" || (state.mode === "explore" && state.area === "reception" && !state.outside) || (state.mode === "arrival" && greetedShot === state.shot);
-  const downgrade = useCallback(() => { if (quality === "auto") setAutoTier(stepDownTier); }, [quality, setAutoTier]);
+  // Reset the two sampling windows after priming. Shader stalls are not steady-state frames.
+  const warmed = phase === "done";
+  const downgrade = useCallback(() => { if (warmed && quality === "auto") setAutoTier(stepDownTier); }, [quality, warmed, setAutoTier]);
   return <div ref={viewport} className="ab-spatial-canvas" data-warmup={phase} data-walking={walking} data-quality={tier} style={{ position: "absolute", inset: 0, zIndex: 0 }}>
     <style>{`.ab-spatial-hotspot{display:flex;align-items:center;gap:8px;white-space:nowrap;min-height:44px;padding:6px 13px 6px 7px;border:1px solid #c4a56f88;background:#101619e8;color:#f1e2c2;font:11px var(--font-sans),sans-serif;cursor:pointer;box-shadow:0 4px 16px #0005}.ab-spatial-hotspot span{display:grid;place-items:center;width:25px;height:25px;border:1px solid #d4b67888;border-radius:50%;color:#e9cc96;font-size:17px}.ab-spatial-hotspot:hover{background:#3a3020;border-color:#efd49c}.ab-spatial-canvas canvas{touch-action:pan-y!important}.ab-spatial-canvas[data-walking=true] canvas{touch-action:none!important}`}</style>
     <div ref={portal} style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 1 }} />
@@ -448,7 +531,7 @@ export default function StudioScene({ state, reduced, walking, thirdPerson, walk
       const context = gl.getContext();
       const debug = context.getExtension("WEBGL_debug_renderer_info");
       const renderer = debug ? String(context.getParameter(debug.UNMASKED_RENDERER_WEBGL)) : "";
-      if (/swiftshader|llvmpipe|software|microsoft basic render/i.test(renderer)) { setSoftware(true); setAutoTier("low"); }
+      if (/swiftshader|llvmpipe|software|microsoft basic render/i.test(renderer)) { softwareContext.current = context as WebGL2RenderingContext; setSoftware(true); setAutoTier("low"); }
       // three reads every program's info log on first use; on ANGLE/D3D11 each read blocks until the driver
       // finishes that program (measured 273 ms on the first explore frames). Production keeps the existing
       // context-loss/compile failure path; development keeps the diagnostics.
@@ -465,7 +548,9 @@ export default function StudioScene({ state, reduced, walking, thirdPerson, walk
       <RendererRelease />
       <Suspense fallback={null}>
       <ContextGuard onFailure={onFailure} />
-      <BaseStudioLights />
+      {process.env.NODE_ENV === "development" && <FrameMeter />}
+      <HarbourListener audio={audio} />
+      <BaseStudioLights lighting={lighting} />
       <Suspense fallback={null}><Lighting onReady={onEnvironmentReady} /></Suspense>
       <DeckLights area={state.area} />
       {walking ? <WalkCamera area={state.area} outside={state.outside} thirdPerson={thirdPerson} reduced={reduced} walkTarget={walkTarget} onPosition={onWalkPosition} /> : <CameraRig state={state} reduced={reduced} mapOpen={mapOpen} visible={visible} onManual={onManual} onArrive={onArrive} onGreet={() => setGreetedShot(state.shot)} />}
@@ -481,16 +566,16 @@ export default function StudioScene({ state, reduced, walking, thirdPerson, walk
           <Facade reduced={reduced} walking={walking} exterior={walking || state.mode === "arrival" || state.mode === "loading" || state.outside} />
           <Ground />
           <GoldDust animate={animate} />
-          <Landmarks />
+          <Landmarks lighting={lighting} />
         </WarmupStage>
         <WarmupStage name="interior" phase={phase} onPhase={setPhase} {...preparation}>
-          {phase === "interior" && <GalleryWarmup projects={projects} selected={selectedProject} />}
+          {(phase === "core" || phase === "interior") && <GalleryWarmup projects={projects} selected={selectedProject} />}
           <Reception animate={animate} onSelect={onSelect} />
           <Gallery projects={projects} selected={selectedProject} crisp={crispScreens} onSelect={onSelect} onProject={onProject} />
           <Services onSelect={onSelect} onService={onService} />
-          <Consultation onSelect={onSelect} />
-          <Receptionist greeting={greeting} />
-          <HeadquartersDecks area={state.area} onSelect={onSelect} />
+          <Consultation onSelect={onSelect} project={projects[selectedProject]} onPresent={() => onProject(selectedProject)} />
+          <Receptionist greeting={greeting} onVisit={() => onSelect("reception")} />
+          <HeadquartersDecks founder={state.founder} area={state.area} onSelect={onSelect} />
         </WarmupStage>
         <WarmupStage name="exterior" phase={phase} onPhase={setPhase} {...preparation}><Exterior /></WarmupStage>
         <WarmupStage name="traffic" phase={phase} onPhase={setPhase} {...preparation}><Traffic /></WarmupStage>
@@ -535,7 +620,8 @@ function ContextGuard({ onFailure }: { onFailure: () => void }) {
 export function resetStudioResources(projects: StudioProject[]) {
   useLoader.clear(THREE.FileLoader, environmentUrl);
   useStudioModel.clear(monogramUrl);
-  for (const url of Object.values(studioTextureUrls)) useTexture.clear(url);
+  useTexture.clear(MATERIAL_TEXTURE_URLS);
+  for (const url of [...Object.values(studioTextureUrls),...floorMaps]) useTexture.clear(url);
   for (const url of Object.values(studioModelUrls)) useStudioModel.clear(url);
   for (const project of projects) {
     useTexture.clear(screenTextureUrl(project.slug, false));

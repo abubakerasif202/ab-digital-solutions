@@ -66,19 +66,19 @@ function createBag() {
 }
 
 function buildSky() {
-  const geometry = new THREE.SphereGeometry(SKY_RADIUS, 48, 40);
+  const geometry = new THREE.SphereGeometry(SKY_RADIUS, 96, 64);
   const stops: Array<[number, THREE.Color]> = [
     [-1, new THREE.Color(skyFog)],
     [-0.04, new THREE.Color("#161524")],
-    [0, new THREE.Color("#361d28")],
-    [0.07, new THREE.Color("#261a2c")],
-    [0.2, new THREE.Color("#121728")],
+    [0, new THREE.Color("#543444")],
+    [0.07, new THREE.Color("#34324e")],
+    [0.2, new THREE.Color("#172947")],
     [0.5, new THREE.Color("#090c17")],
     [1, new THREE.Color("#04060b")],
   ];
   const horizonGlow = new THREE.Color("#d98b52");
   const rubyWash = new THREE.Color("#9e1834");
-  const duskBlue = new THREE.Color("#253758");
+  const duskBlue = new THREE.Color("#375e87");
   const sun = new THREE.Vector3(0.32, 0.07, -0.94).normalize();
   const position = geometry.getAttribute("position");
   const colors = new Float32Array(position.count * 3);
@@ -99,10 +99,38 @@ function buildSky() {
   geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
   const material = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false, toneMapped: false });
   const mesh = new THREE.Mesh(geometry, material);
+  const drift = { value: 0 }, vapour = { value: new THREE.Color() };
+  material.onBeforeCompile = shader => {
+    shader.uniforms.drift = drift;
+    shader.uniforms.vapour = vapour;
+    shader.vertexShader = "varying vec3 skyDir;\n"+shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n skyDir = position;");
+    shader.fragmentShader = `
+      varying vec3 skyDir;
+      uniform float drift;
+      uniform vec3 vapour;
+      float skyHash(vec2 p) {
+        vec3 v=fract(p.xyx*vec3(.1031,.11369,.13787));
+        v+=dot(v,v.yzx+19.19);
+        return fract((v.x+v.y)*v.z);
+      }
+      float cloudNoise(vec2 p) {
+        vec2 i=floor(p), f=fract(p);
+        f=f*f*(3.-2.*f);
+        return mix(mix(skyHash(i),skyHash(i+vec2(1,0)),f.x),
+                   mix(skyHash(i+vec2(0,1)),skyHash(i+1.),f.x),f.y);
+      }
+    `+shader.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+      vec3 direction=normalize(skyDir);
+      vec2 p=direction.xz*vec2(1.9,3.4)/max(.04,direction.y)+vec2(drift,0.);
+      float vapourMask=cloudNoise(p)*.56+cloudNoise(p*2.2)*.28+cloudNoise(p*5.1)*.16;
+      float coverage=smoothstep(.45,.79,vapourMask)*smoothstep(.025,.17,direction.y);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vapour,coverage*.39);
+    `);
+  };
   mesh.renderOrder = -1000;
   mesh.frustumCulled = false;
   mesh.userData.studioOcclusion = false;
-  return { mesh, geometry, material };
+  return { mesh, geometry, material, drift, vapour };
 }
 
 function buildStars(detail: number) {
@@ -145,7 +173,7 @@ function buildWater() {
     uniforms: {
       uTime: time,
       uDeep: { value: new THREE.Color("#060e18") },
-      uSky: { value: new THREE.Color("#3b354d") },
+      uSky: { value: new THREE.Color("#354663") },
       uGold: { value: new THREE.Color("#e8a856") },
       uRuby: { value: new THREE.Color("#c02948") },
       uOpal: { value: new THREE.Color("#f0dfc0") },
@@ -209,6 +237,9 @@ function buildWater() {
         // Subtle organic horizon ripple catchlight (non-periodic)
         float swell = clamp((a * 0.45 + b * 0.35 + c * 0.2) * 0.5 + 0.5, 0.0, 1.0);
         color += mix(uSky, uGold, 0.3) * pow(swell, 6.0) * fine * horizon * 0.14;
+        // Broken vertical reflections below the bridge deck lamps.
+        float lamps = pow(max(0.0,cos(bridge.x * 1.42 + b * .65)), 8.0);
+        color += uGold * lamps * glint * facingShore * envelope(bridge, vec2(46.0,15.0), vec2(64.0,16.0)) * .27;
         gl_FragColor = vec4(color, 1.0);
         #include <colorspace_fragment>
       }
@@ -243,7 +274,9 @@ function addShell(bag: Bag, detail: number, x: number, z: number, height: number
     const seam = ix === 0 || ix === wSeg;
     // Warm amber uplight fades gently up the cream-white glossy ceramic sails.
     c.copy(crown).lerp(mid, smooth(0.15, 0.72, slope)).lerp(warmBase, smooth(0.65, 1.0, slope) * 0.75);
-    c.multiplyScalar(seam ? 0.68 : detail > 0 && ix % 2 === 1 ? 0.91 : 1.0);
+    // Cool occlusion between the ceramic ribs keeps neighbouring vaults legible at dusk.
+    c.lerp(new THREE.Color("#546176"), .42 * slope + .17 * ix / wSeg);
+    c.multiplyScalar(seam ? .46 : detail > 0 && ix % 2 === 1 ? .72 : .94);
     colors.set([c.r, c.g, c.b], i * 3);
   }
   g.setAttribute("color", new THREE.BufferAttribute(colors, 3));
@@ -341,6 +374,12 @@ function buildBridge(bag: Bag, glow: Bag, detail: number, cx: number, cz: number
   const lower = (x: number) => 7 + 34 * (1 - (x / (span / 2)) ** 2);
   const depth = (x: number) => 4.2 + 9.2 * (x / (span / 2)) ** 2;
   const panels = detail === 0 ? 16 : 30;
+  if (detail > 0) {
+    for(let i=0;i<panels;i++){
+      const a=span*(i/panels-.5), b=a+span/panels;
+      for (const side of [-1,1]) bag.strut([cx+a,lower(a)+depth(a),cz+side*ribZ],[cx+b,lower(b)+depth(b),cz-side*ribZ],.14,steelDark,4);
+    }
+  }
   const px = (x: number) => x + cx;
 
   // Roadway deck & approach girders
@@ -655,7 +694,16 @@ function buildHarbourLife() {
  * traffic & beacons, Sydney Tower Eye with hyperboloid cables, CBD skyline and animated ferries.
  * All meshes opt out of interior hotspot occlusion raycasting (`studioOcclusion: false`).
  */
-export function Landmarks() {
+export type HarbourLight = "day" | "golden" | "dusk" | "night";
+const palette = {
+  day: ["#d6e4ed", "#5797c0", "#145068", "#80bada"],
+  golden: ["#ffc17e", "#475f89", "#162c3b", "#d8915b"],
+  dusk: ["#543444", "#172947", "#060e18", "#354663"],
+  night: ["#181e31", "#040816", "#030813", "#142238"],
+} as const;
+
+export function Landmarks({ lighting }: { lighting: HarbourLight }) {
+  const applyLight = useRef<(mode: HarbourLight) => void>(() => {});
   const { scheduler, quality } = useSceneClock();
   const invalidate = useThree((state) => state.invalidate);
   const holder = useRef<THREE.Group>(null);
@@ -670,10 +718,42 @@ export function Landmarks() {
       disposables.push(part.geometry, part.material);
       return part;
     };
-    track(buildSky());
-    track(buildStars(detail));
+    const sky = track(buildSky());
+    const stars = track(buildStars(detail));
     track(buildRidge());
     const water = track(buildWater());
+    // Recolour the dome in place. Never rebuild the skyline or restart the ferry clock.
+    const colors = sky.geometry.getAttribute("color");
+    const original = colors.array.slice();
+    const positions = sky.geometry.getAttribute("position");
+    applyLight.current = (mode) => {
+      const [horizon, zenith, deep, reflection] = palette[mode];
+      const top = new THREE.Color(zenith);
+      const haze = new THREE.Color(horizon);
+      const tint = new THREE.Color();
+      colors.array.set(original);
+      if (mode !== "dusk") {
+        for (let i = 0; i < colors.count; i++) {
+          const elevation = Math.max(0, positions.getY(i) / SKY_RADIUS);
+          tint.copy(haze).lerp(top, smooth(0, .48, elevation));
+          colors.setXYZ(i, tint.r, tint.g, tint.b);
+        }
+      }
+      const cloud = new THREE.Color(mode === "golden" ? "#ffe1bf" : mode === "day" ? "#ffffff" : "#98829a");
+      for (let i=0; i<colors.count; i++) {
+        const x = positions.getX(i)/SKY_RADIUS, y = positions.getY(i)/SKY_RADIUS;
+        const band = Math.sin(39*y + 3*x + Math.sin(8*x)) + .52*Math.sin(61*y - 7*x);
+        const opacity = smooth(.35,1.5,band)*smooth(.02,.14,y)*(1-smooth(.24,.48,y));
+        tint.fromBufferAttribute(colors,i).lerp(cloud, opacity*(mode === "night" ? .035 : .23));
+        colors.setXYZ(i,tint.r,tint.g,tint.b);
+      }
+      colors.needsUpdate = true;
+      sky.vapour.value.set(mode === "night" ? "#283453" : mode === "dusk" ? "#b48790" : mode === "day" ? "#fffafa" : "#ffcb99");
+      stars.mesh.visible = mode === "night" || mode === "dusk";
+      water.material.uniforms.uDeep.value.set(deep);
+      water.material.uniforms.uSky.value.set(reflection);
+      invalidate();
+    };
 
     const lit = createBag();
     const flat = createBag();
@@ -686,7 +766,39 @@ export function Landmarks() {
     lit.setOrigin(0, 0, 0);
     flat.setOrigin(0, 0, 0);
     buildQuay(lit, flat, detail);
-    buildSkyline(flat, detail);
+    // Keep the CBD in its own batch. Daylight haze changes the tower faces
+    // without lifting the blacks on the bridge or the Opera House.
+    const city = createBag();
+    buildSkyline(city, detail);
+    const skyline = city.build();
+    city.dispose();
+    if (skyline) {
+      const material = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, toneMapped: false });
+      const mesh = new THREE.Mesh(skyline, material);
+      mesh.userData.studioOcclusion = false;
+      parent.add(mesh);
+      disposables.push(skyline, material);
+      const colour = skyline.getAttribute("color");
+      const vertices = skyline.getAttribute("position");
+      const baseline = colour.array.slice();
+      const skyLight = applyLight.current;
+      applyLight.current = (mode) => {
+        skyLight(mode);
+        const mist = new THREE.Color({ day:"#b7cee1", golden:"#edac88", dusk:"#6275a0", night:"#121933" }[mode]);
+        const strength = { day:.46, golden:.24, dusk:.095, night:.035 }[mode];
+        const tint = new THREE.Color();
+        for (let i=0; i<colour.count; i++) {
+          tint.fromArray(baseline, i*3);
+          const depth = smooth(230,305,-vertices.getZ(i));
+          const windowLit = Math.max(tint.r,tint.g,tint.b) > .16;
+          if (windowLit && mode === "day") tint.multiplyScalar(.32);
+          if (!windowLit && mode === "night") tint.multiplyScalar(.42);
+          tint.lerp(mist, strength*(.35+.65*depth));
+          colour.setXYZ(i,tint.r,tint.g,tint.b);
+        }
+        colour.needsUpdate = true;
+      };
+    }
     const litGeometry = lit.build(), flatGeometry = flat.build();
     if (litGeometry) {
       const material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false });
@@ -712,6 +824,7 @@ export function Landmarks() {
     life.update(scheduler.time);
     invalidate();
     const stop = scheduler.add("landmarks-water", (_dt, time) => {
+      sky.drift.value = time*.009;
       water.update(time);
       life.update(time);
     }, detail === 0 ? 0.07 : 0);
@@ -722,5 +835,8 @@ export function Landmarks() {
     };
   }, [scheduler, quality.landmarkDetail, invalidate]);
 
+  useEffect(() => {
+    applyLight.current(lighting);
+  }, [lighting, scheduler, quality.landmarkDetail, invalidate]);
   return <group ref={holder} />;
 }

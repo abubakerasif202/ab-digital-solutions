@@ -8,6 +8,7 @@ import { Component, useCallback, useEffect, useEffectEvent, useLayoutEffect, use
 import { departments, isDepartment } from "./departments";
 import { walkBounds, type WalkPoint } from "./world/sim/walk";
 import type { Tier } from "./world/sim/quality";
+import type { HarbourLight } from "./world/Landmarks";
 import { areaLabels, areaOrder, initialStudioState, studioReducer, type Area } from "./studio-state";
 import { featuredServiceIndexes, type StudioProject, type StudioService } from "./studio-data";
 import { ConsultationPanel, GalleryPanel, ReceptionPanel, ServicesPanel } from "./StudioPanels";
@@ -48,6 +49,15 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
   const [walking, setWalking] = useState(false);
   const [thirdPerson, setThirdPerson] = useState(false);
   const [walkRequest, setWalkRequest] = useState<{ shot: number; target: WalkPoint }>();
+  const [lighting, setLighting] = useState<HarbourLight>("dusk");
+  const [fullscreen, setFullscreen] = useState(false);
+  const [screenError, setScreenError] = useState(false);
+  const experience = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const changed = () => setFullscreen(document.fullscreenElement === experience.current);
+    document.addEventListener("fullscreenchange", changed);
+    return () => document.removeEventListener("fullscreenchange", changed);
+  }, []);
   const [quality, setQuality] = useState<Tier | "auto">("auto");
   const floor = !state.outside && isDepartment(state.area) ? departments[state.area].floor : 0;
   const marker = useRef<HTMLSpanElement>(null);
@@ -252,8 +262,8 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
   useEffect(() => {
     if (lastFrame.current === frameKey) return;
     lastFrame.current = frameKey;
-    if (state.mode === "explore") audio.play("transition");
-  }, [frameKey, state.mode, audio]);
+    if (state.mode === "explore") audio.play("transition", state.area === "gallery" || state.area === "development" ? -.28 : state.area === "services" || state.area === "consultation" ? .28 : 0);
+  }, [frameKey, state.mode, state.area, audio]);
 
   useEffect(() => {
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -284,8 +294,20 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
 
   useEffect(() => {
     if (!active || sceneReady) return;
-    const timeout = setTimeout(onFailure, 20000);
-    return () => clearTimeout(timeout);
+    // Allow a slow renderer to advance through the finite warmup stages.
+    // Unrelated DOM updates must never extend the stall deadline.
+    let timeout = setTimeout(onFailure, 20000);
+    const progress = new MutationObserver(() => {
+      clearTimeout(timeout);
+      timeout = setTimeout(onFailure, 20000);
+    });
+    if (stage.current) progress.observe(stage.current, {
+      subtree: true, attributes: true, attributeFilter: ["data-warmup"],
+    });
+    return () => {
+      progress.disconnect();
+      clearTimeout(timeout);
+    };
   }, [active, sceneReady, onFailure]);
 
   useEffect(() => {
@@ -344,6 +366,21 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.mode]);
 
+  useEffect(() => {
+    if (!sceneReady || (state.mode !== "intro" && state.mode !== "explore")) return;
+    try { localStorage.setItem("ab-studio-arrival-v1", "seen"); }
+    catch { /* Replay remains available without storage. */ }
+  }, [sceneReady, state.mode]);
+
+  const toggleFullscreen = async () => {
+    setScreenError(false);
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await experience.current?.requestFullscreen();
+      setOptionsOpen(false);
+      optionsButton.current?.focus({ preventScroll: true });
+    } catch { setScreenError(true); }
+  };
   const enter = async (keep = false) => {
     if (state.mode === "failed") {
       try {
@@ -358,7 +395,10 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
     setThirdPerson(false);
     const prefersReduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     setReduced(prefersReduced);
-    dispatch({ type: "enter", keep, reduced: prefersReduced });
+    let returning = false;
+    try { returning = localStorage.getItem("ab-studio-arrival-v1") === "seen"; }
+    catch { /* Private storage can be blocked. */ }
+    dispatch({ type: "enter", keep, reduced: prefersReduced || returning });
   };
   const showStill = () => { setMapOpen(false); setOptionsOpen(false); dispatch({ type: "static" }); };
   const showThreeD = () => enter(state.still);
@@ -391,11 +431,11 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
     : active ? "No scroll lock. Escape closes room details or pauses the tour. Sound can be switched off above."
     : "Still view: choose a room to see its details. Switch to 3D view whenever you like.";
 
-  return <section className={styles.experience} aria-label="Interactive virtual studio" data-conversion-area data-panel={state.panel} data-view={active ? "3d" : "still"} data-map={mapOpen}>
+  return <section ref={experience} className={styles.experience} aria-label="Interactive virtual studio" data-conversion-area data-panel={state.panel} data-view={active ? "3d" : "still"} data-map={mapOpen}>
     <noscript><p className={styles.accessNote}>JavaScript is off. <a href="#studio-content">Explore the projects, services and contact links below.</a></p></noscript>
     <div className={styles.stage} ref={stage} data-mode={state.mode} data-entrance={showEntrance}>
       <Image src="/studio/studio-poster.png" alt="An original cutaway studio with brass architecture, a reception monogram, project gallery and ruby meeting lounge" width={1440} height={900} sizes="(max-width: 768px) 100vw, 1440px" className={styles.poster} preload />
-      {active && <div className={styles.sceneLayer} data-ready={sceneReady} inert={!sceneReady}><SceneBoundary onFailure={onFailure}><StudioScene state={state} reduced={reduced} walking={walkActive} thirdPerson={thirdPerson} walkTarget={walkRequest?.shot === state.shot ? walkRequest.target : undefined} quality={quality} onWalkPosition={onWalkPosition} mapOpen={mapOpen} projects={projects} selectedProject={projectIndex} visible={visible} onReady={onReady} onFailure={onFailure} onSelect={onSelect} onProject={(index) => { selectProject(index); onSelect("gallery"); }} onService={(index) => { setServiceIndex(featuredServiceIndexes[index] ?? 0); onSelect("services"); }} onManual={onManual} onArrive={onArrive} /></SceneBoundary></div>}
+      {active && <div className={styles.sceneLayer} data-ready={sceneReady} inert={!sceneReady}><SceneBoundary onFailure={onFailure}><StudioScene audio={audio} lighting={lighting} state={state} reduced={reduced} walking={walkActive} thirdPerson={thirdPerson} walkTarget={walkRequest?.shot === state.shot ? walkRequest.target : undefined} quality={quality} onWalkPosition={onWalkPosition} mapOpen={mapOpen} projects={projects} selectedProject={projectIndex} visible={visible} onReady={onReady} onFailure={onFailure} onSelect={onSelect} onProject={(index) => { selectProject(index); onSelect("gallery"); }} onService={(index) => { setServiceIndex(featuredServiceIndexes[index] ?? 0); onSelect("services"); }} onManual={onManual} onArrive={onArrive} /></SceneBoundary></div>}
       {walkActive && <button className={`${styles.smallButton} ${styles.walkExit}`} type="button" onClick={() => { setWalking(false); dispatch({ type: "walk" }); optionsButton.current?.focus(); }}>Exit walk mode</button>}
       {walkActive && <div className={styles.walkMap}>
         <div className={styles.walkMapImage} aria-label={floor > 10 ? "Rooftop position map" : floor > 0 ? "Level 1 position map" : "Ground floor position map"} role="img"><span className={styles.walkMarker} ref={marker} /></div>
@@ -477,6 +517,12 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
           <button type="button" aria-pressed={!active} onClick={showStill}>Still view</button>
         </div>
         {active && <>
+          <label className={styles.quality}>Harbour light<select value={lighting} onChange={(event) => setLighting(event.target.value as HarbourLight)}>
+            <option value="day">Day</option><option value="golden">Golden hour</option>
+            <option value="dusk">Blue hour</option><option value="night">Night</option>
+          </select></label>
+          {typeof document !== "undefined" && document.fullscreenEnabled && <button type="button" onClick={toggleFullscreen}>{fullscreen ? "Exit fullscreen" : "Enter fullscreen"}</button>}
+          {screenError && <span role="status">Fullscreen is unavailable. You can keep exploring here.</span>}
           <label className={styles.quality}>Graphics quality<select value={quality} onChange={(event) => setQuality(event.target.value as Tier | "auto")}><option value="auto">Automatic</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></label>
           <button type="button" aria-pressed={walking} onClick={() => { setWalking(!walking); setOptionsOpen(false); stage.current?.scrollIntoView({ block: "start", behavior: "instant" }); dispatch({ type: "walk" }); }}>{walking ? "Return to orbit view" : "Free exploration"}</button>
           {walkActive && <button type="button" aria-pressed={thirdPerson} onClick={() => {
@@ -495,13 +541,14 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
     </div>
     {state.panel && <aside className={styles.panel} aria-labelledby="studio-panel-heading">
       <div className={styles.panelTop}><p className={styles.kicker}>Inside / {areaLabels[state.area]}</p><button type="button" onClick={() => dispatch({ type: "close" })} aria-label="Close room details">Close <span aria-hidden="true">×</span></button></div>
-      <h2 ref={heading} tabIndex={-1} id="studio-panel-heading">{panelHeadings[state.area]}</h2>
+      <h2 ref={heading} tabIndex={-1} id="studio-panel-heading">{state.area === "rooftop" && state.founder ? "Founder’s office" : panelHeadings[state.area]}</h2>
       {state.area === "reception" && <ReceptionPanel />}
+      {(state.area === "reception" || (state.area === "rooftop" && !state.founder)) && <button type="button" className={styles.smallButton} onClick={() => dispatch({ type: "founder" })}>Visit founder’s office</button>}
       {state.area === "gallery" && <GalleryPanel projects={projects} index={projectIndex} onIndex={selectProject} />}
       {state.area === "services" && <ServicesPanel services={services} index={serviceIndex} onIndex={setServiceIndex} />}
       {state.area === "consultation" && <ConsultationPanel />}
       {department && <>
-        <p>{department.copy}</p>
+        {state.area === "rooftop" && state.founder ? <><p>Abubakar Asif · Founder and lead developer</p><Link prefetch={false} href="/about" className={styles.textLink}>Meet the studio</Link></> : <p>{department.copy}</p>}
         <div className={styles.actions}>
           {department.service && <Link prefetch={false} href={department.service} className={styles.textLink}>Explore the related service</Link>}
           {state.area === "development" && <button type="button" className={styles.smallButton} onClick={() => onSelect("gallery")}>Explore real projects</button>}

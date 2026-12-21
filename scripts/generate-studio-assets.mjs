@@ -48,14 +48,22 @@ async function writeCover(sourcePath, width, height, dest) {
     targetHeight = meta.height ?? targetHeight;
     targetWidth = Math.max(1, Math.min(targetWidth, Math.round(targetHeight * aspect)));
   }
-  await sharp(sourcePath).resize({ width: targetWidth, height: targetHeight, fit: "cover", position: "top", withoutEnlargement: true }).webp({ quality: 74 }).toFile(dest);
+  const pipeline = sharp(sourcePath).resize({ width: targetWidth, height: targetHeight, fit: "cover", position: "top", withoutEnlargement: true });
+  const budget = width === 512 ? 32000 : 250000;
+  let output;
+  for (const quality of [74, 70, 66, 62, 58]) {
+    output = await pipeline.clone().webp({ quality }).toBuffer();
+    if (output.length < budget) break;
+  }
+  if (output.length >= budget) throw new Error("Screen exceeds transfer budget " + dest);
+  await writeFile(dest, output);
   const written = await sharp(dest).metadata();
   console.log(`${dest}: ${written.width}x${written.height} from ${meta.width}x${meta.height}`);
 }
 
 for (const project of projects) {
   const source = `public${project.image}`;
-  if (!screensOnly) await writeCover(source, 512, 351, `public/studio/screens/${project.slug}.webp`);
+  await writeCover(source, 512, 351, `public/studio/screens/${project.slug}.webp`);
   await writeCover(source, 1536, 1053, `public/studio/screens/${project.slug}@2x.webp`);
 }
 console.log(`Created detail textures for ${projects.length} portfolio screens.`);

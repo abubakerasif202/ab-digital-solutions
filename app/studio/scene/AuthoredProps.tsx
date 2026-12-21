@@ -6,7 +6,9 @@ import { useStudioModel } from "./load-model";
 import { studioModelUrls } from "../studio-assets";
 
 export type PropModelKey =
+  | "reception"
   | "loungeChair"
+  | "concierge"
   | "accentChair"
   | "terraceSofa"
   | "coffeeTable"
@@ -16,7 +18,7 @@ export type PropModelKey =
   | "pendantLamp";
 
 /**
- * Renders a verified Poly Haven CC0 GLB model, sharing parsed geometry & textures across
+ * Renders a Blender and Poly Haven GLB model, sharing parsed geometry & textures across
  * repeated placements so GPU uploads occur once and disposal never corrupts sibling instances.
  */
 export function AuthoredProp({

@@ -438,3 +438,20 @@
 @media (max-width: 420px) {
   .areaNav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.projectViews { margin-top: 1rem; }
+.projectViews summary { min-height: 44px; padding-block: .75rem; cursor: pointer; color: var(--champagne); }
+.projectViews figure { margin: 0 0 1.25rem; }
+.projectViews img { display: block; width: 100%; height: auto; max-height: 52vh; object-fit: contain; margin-bottom: .5rem; }
+
+@media (min-width: 1600px) {
+  .experience[data-view="3d"] { width: 96%; --stage-h: min(76svh, 56vw); }
+}
+.experience:fullscreen {
+  width: 100%;
+  height: 100%;
+  padding: 12px;
+  background: var(--ink);
+  overflow: auto;
+  --stage-h: max(320px, calc(100svh - 190px));
+}

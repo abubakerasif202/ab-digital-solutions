@@ -1,3 +1,9 @@
+import { FloorBounce } from "./Interiors";
+import { useMemo } from "react";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { DisplayImage } from "./Spaces";
+import { screenTextureUrl } from "../studio-assets";
 import type { Department } from "../departments";
 import { Block } from "./Architecture";
 import { AuthoredProp } from "./AuthoredProps";
@@ -22,12 +28,27 @@ const ivory = "#e2d4bf";
 function workbench(x: number, top: string, seat: string): BoxDetail[] {
   return [
     // Architectural timber/obsidian desk carcass with brass shadow-gap reveal
-    [ink, [x, .36, -.69], [1.62, .66, .69]],
+    ...[-1,1].flatMap((s): BoxDetail[] => [
+      [ink,[x+s*.76,.36,-.65],[.066,.69,.68]],
+      [bronze,[x+s*.76,.048,-.65],[.072,.049,.69]],
+    ]),
+    [ink,[x,.61,-.994],[1.5,.18,.07]],
     [top, [x, .74, -.65], [1.78, .07, .84]],
     [bronze, [x, .655, -.218], [1.72, .022, .018]],
+    // Leather writing pad, mouse and a bound swatch book, resting on the worktop.
+    ["#182526", [x, .777, -.54], [1.06, .004, .40]],
+
+    [seat, [x - .68, .791, -.48], [.19, .032, .26]],
+    [ivory, [x - .68, .791, -.349], [.18, .019, .003]],
+    [bronze, [x - .75, .808, -.48], [.012, .003, .255]],
     // Contoured executive task chair: seat cushion, sculpted high backrest, armrests & pedestal
-    [seat, [x, .45, .17], [.52, .085, .48]],
-    [seat, [x, .76, .40], [.48, .54, .065]],
+
+    [ink,[x,.68,.46],[.073,.55,.033]],
+    [bronze,[x,.88,.479],[.074,.021,.008]],
+    ...[-1,1].flatMap((s): BoxDetail[] => [
+      [ink,[x+s*.23,.048,.18],[.042,.072,.076]],
+      [ink,[x,.048,.18+s*.23],[.076,.072,.042]],
+    ]),
     [bronze, [x, .57, .42], [.34, .04, .035]],
     [ink, [x - .26, .59, .18], [.045, .045, .36]],
     [ink, [x + .26, .59, .18], [.045, .045, .36]],
@@ -42,9 +63,13 @@ function workbench(x: number, top: string, seat: string): BoxDetail[] {
 function monitor(x: number): BoxDetail[] {
   return [
     [ink, [x, 1.07, -.96], [.54, .34, .04]],
-    [bronze, [x, .865, -.96], [.042, .16, .05]],
+    [bronze,[x-.049,.86,-.96],[.034,.174,.036],.65],
+    [ink,[x-.10,.935,-.96],[.054,.054,.058]],
+    [bronze,[x-.046,.98,-.96],[.032,.154,.035],-.85],
+    [ink,[x+.095,.86,-.965],[.009,.17,.009],-.22],
     [ink, [x, .793, -.96], [.24, .024, .16]],
     [ink, [x, .79, -.55], [.42, .02, .14]],
+    ...Array.from({length:56},(_,i): BoxDetail => [i===13 ? "#b3122e" : "#576062", [x-.195+i%14*.03,.805,-.595+Math.floor(i/14)*.03],[.026,.011,.026]]),
   ];
 }
 
@@ -145,6 +170,22 @@ const workshopShadows = [
 ] as const;
 const automationShadows = workshopShadows.filter((_, index) => index !== 2);
 
+function Upholstery({ id }: { id: Workshop }) {
+  const geometry = useMemo(() => {
+    const pads = (id === "automation" ? [2.27] : [-2.27,2.27]).flatMap(x => [
+      new RoundedBoxGeometry(.52,.094,.48,2,.046).translate(x,.45,.17),
+      new RoundedBoxGeometry(.48,.21,.088,2,.043).rotateX(.05).translate(x,.62,.383),
+      new RoundedBoxGeometry(.49,.34,.095,2,.046).rotateX(.14).translate(x,.903,.411),
+      new RoundedBoxGeometry(.31,.127,.088,2,.042).translate(x,1.151,.425),
+      new RoundedBoxGeometry(.072,.035,.113,2,.017).translate(x+.36,.795,-.55),
+    ]);
+    const merged = mergeGeometries(pads);
+    pads.forEach(pad => pad.dispose());
+    return merged;
+  }, [id]);
+  return <mesh geometry={geometry}><VelvetMaterial color={workshopFinishes[id].chair}/></mesh>;
+}
+
 export function DepartmentFurnishings({ id }: { id: Workshop }) {
   const { quality } = useSceneClock();
   const rich = quality.tier !== "low";
@@ -156,9 +197,15 @@ export function DepartmentFurnishings({ id }: { id: Workshop }) {
       <Block position={[0, 1.76, -2.08]} size={[6.46, 3.52, .16]} color={workshopFinishes[id].wall} metalness={.14} roughness={.64} />
     )}
     <DetailBoxes pieces={architecture[id]} metalness={.16} roughness={.62} />
+    <Upholstery id={id}/>
+    {id !== "automation" && <FloorBounce room="work"/>}
     <DetailBoxes pieces={benches[id]} metalness={.18} roughness={.56} />
     <DetailBoxes pieces={equipment[id]} metalness={.22} roughness={.42} />
     <DetailBoxes pieces={displays[id]} luminous />
+    {(id === "development" || id === "marketing") && rich &&
+      <group position={[-1.98,1.07,-.94]} scale={[.149,.126,.15]}>
+        <DisplayImage image={screenTextureUrl(id === "development" ? "pept-up-labs" : "wild-pest-solutions",false)} dimmed={false}/>
+      </group>}
     <DetailBoxes pieces={canopyLights} luminous />
     {/* Bespoke Poly Haven CC0 accents give each department its own studio character */}
     {id === "development" && (

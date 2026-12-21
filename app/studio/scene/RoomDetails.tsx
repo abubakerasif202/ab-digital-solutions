@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { brass } from "./Architecture";
 import { createShadowGeometry, createShadowMaterial } from "../world/contact-shadow";
 
 export type BoxDetail = readonly [
@@ -69,28 +68,46 @@ export function FixtureShadows({ fixtures, height }: { fixtures: readonly Fixtur
   return <instancedMesh ref={shadows} args={[geometry, material, fixtures.length]} raycast={noRaycast} />;
 }
 
+// Champagne pin-mounted lettering. Coordinates are in a six-by-eight signwriter grid.
+const lettering = [
+  "0018345860", "60000868 0464", "0008 004061634404 4465674808",
+  "", "60100103145465675808", "0060 3038", "000718586760", "0008 004061674808", "3038 1050 1858", "100107185867615010",
+];
+// Use a y-down grid for the arch inscription.
+const inscription = lettering.flatMap((glyph, index) => glyph.split(" ").flatMap(path => {
+  const parts: BoxDetail[] = [];
+  for (let i=2; i<path.length; i+=2) {
+    const x=Number(path[i-2]), y=Number(path[i-1]);
+    const dx=Number(path[i])-x, dy=Number(path[i+1])-y;
+    parts.push([light,[-5+((index-4.5)*10+x+dx/2-3)*.022,2.38-(y+dy/2)*.022,1.52],
+      [Math.hypot(dx,dy)*.022+.009,.021,.046],Math.atan2(dy,dx)]);
+  }
+  return parts;
+}));
+
 const counter: readonly BoxDetail[] = [
-  [ink, [-5,.11,4.48], [5.54,.14,.16]],
-  [gold, [-5,.835,4.572], [5.46,.018,.021]],
-  [gold, [-5,.315,4.572], [5.46,.018,.021]],
-  [gold, [-7.48,.575,4.572], [.018,.52,.021]],
-  [gold, [-2.52,.575,4.572], [.018,.52,.021]],
+  ...inscription,
+  [ink, [-5,4.49,3.25], [10,.14,6]],
+  ...Array.from({length:48}, (_,i): BoxDetail => [
+    i%3 ? "#704932" : "#916346", [-9.7+i*.2,4.36,3.25], [.125,.125,5.98],
+  ]),
+  ...[-1,1].flatMap((side): BoxDetail[] => Array.from({length:18}, (_,i): BoxDetail => [
+    i%4 ? "#604033" : "#86583e", [-5+side*(1.51+i*.09),2.21,1.08], [.068,4.18,.24],
+  ])),
   [ink, [-6.7,1.013,4.27], [.56,.025,.39]],
   [ink, [-3.18,1.032,4.25], [.48,.046,.3]],
   [light, [-3.18,1.062,4.25], [.39,.018,.235]],
   [gold, [-3.005,1.077,4.25], [.018,.016,.199]],
   [ruby, [-3.21,1.074,4.23], [.15,.014,.14]],
-  ...Array.from({ length: 11 }, (_, index): BoxDetail => [
-    index % 3 === 0 ? "#906844" : "#624532", [-7.32 + index * .118, .574, 4.57], [.032,.46,.022],
-  ]),
-  ...Array.from({ length: 11 }, (_, index): BoxDetail => [
-    index % 3 === 0 ? "#906844" : "#624532", [-3.87 + index * .118, .574, 4.57], [.032,.46,.022],
-  ]),
 ];
 
 export function ReceptionDetail() {
   return <>
     <DetailBoxes pieces={counter} />
+    <DetailBoxes luminous pieces={[-1,1].flatMap((side): BoxDetail[] => [
+      ["#ffdfa5",[-5+side*3.17,2.21,1.16],[.038,4.2,.035]],
+      ["#ffe6be",[-5+side*3.17,4.29,3.7],[.038,.025,5.06]],
+    ])} />
     <mesh position={[-5,2.45,2.635]} raycast={noRaycast} userData={{ studioOcclusion: false }}>
       <torusGeometry args={[1.97,.019,6,32,Math.PI]} />
       <meshBasicMaterial color="#ffdfa9" />
@@ -155,12 +172,8 @@ const table: readonly BoxDetail[] = [
 ];
 
 export function ConsultationDetail() {
-  return <group position={[5.6,1.2,4.3]}>
+  return <group position={[5.6,.784,4.3]}>
     <DetailBoxes pieces={table} />
-    <mesh position={[0,-.12,0]} raycast={noRaycast}>
-      <cylinderGeometry args={[1.72,1.72,.04,32]} />
-      <meshStandardMaterial {...brass} roughness={.35} />
-    </mesh>
     {[.55,.97].map((x) => <mesh key={x} position={[x,.074,-.22]} raycast={noRaycast}>
       <cylinderGeometry args={[.075,.056,.145,12]} />
       <meshStandardMaterial color="#d4bc99" roughness={.21} />

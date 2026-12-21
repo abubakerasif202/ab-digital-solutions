@@ -71,6 +71,7 @@ export class StudioAudio {
   private state: SoundState = { ...DEFAULT_PREFS, status: "locked" };
   private listeners = new Set<() => void>();
   private ctx: AudioContext | null = null;
+  private harbour?: { source: AudioBufferSourceNode; pan: StereoPannerNode; gain: GainNode };
   private master: GainNode | null = null;
   private gate = createCueGate();
   private attached = false;
@@ -164,16 +165,47 @@ export class StudioAudio {
   }
   private save() { try { this.storage?.setItem(STORAGE_KEY, serializePrefs(this.prefs)); } catch { /* private mode */ } }
 
-  /** Plays a cue if sound is enabled, actually running, and the cooldown rules allow it. Returns whether it started. */
-  play(cue: Cue): boolean {
+  /** Low-pass surf from the harbour, projected on the camera's right axis. */
+  listen(x: number, y: number, z: number, rightX: number, rightZ: number) {
+    const ctx = this.ctx;
+    if (!ctx || !this.master || ctx.state !== "running" || !this.prefs.enabled || !ctx.createStereoPanner) return;
+    if (!this.harbour) {
+      const source = ctx.createBufferSource();
+      const buffer = ctx.createBuffer(1, ctx.sampleRate * 5, ctx.sampleRate);
+      const samples = buffer.getChannelData(0);
+      let pressure = 0;
+      for (let i=0; i<samples.length; i++) {
+        pressure = .97*pressure + .03*(2*Math.random()-1);
+        samples[i] = pressure * (.76 - .24*Math.cos(2*Math.PI*i/samples.length));
+      }
+      source.buffer = buffer;
+      source.loop = true;
+      const pan = ctx.createStereoPanner(), gain = ctx.createGain();
+      gain.gain.value = 0;
+      source.connect(pan).connect(gain).connect(this.master);
+      source.start();
+      this.harbour = {source,pan,gain};
+    }
+    const distance = Math.max(1, Math.hypot(x, z+75));
+    const side = (-x*rightX - (z+75)*rightZ) / distance;
+    this.harbour.pan.pan.setTargetAtTime(.7*side,ctx.currentTime,.15);
+    this.harbour.gain.gain.setTargetAtTime(y>11 || z>10 ? .24 : .085,ctx.currentTime,.5);
+  }
+  /** Plays a cue only when running and past the cooldown. */
+  play(cue: Cue, pan = 0): boolean {
     const ctx = this.ctx;
     if (!ctx || !this.master || !this.prefs.enabled || ctx.state !== "running" || this.prefs.volume <= 0) return false;
     if (!this.gate.allow(cue, this.clock())) return false;
     const t0 = ctx.currentTime + 0.02;
     const bus = ctx.createGain();
     bus.gain.value = WILDLIFE_CUES.includes(cue) ? WILDLIFE_CEILING : 1;
-    bus.connect(this.master);
-    const finish = (seconds: number) => setTimeout(() => bus.disconnect(), (seconds + 0.3) * 1000);
+    const panner = pan && ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+    if (panner) {
+      panner.pan.value = Math.max(-1, Math.min(1, pan));
+      panner.connect(this.master);
+    }
+    bus.connect(panner ?? this.master);
+    const finish = (seconds: number) => setTimeout(() => { bus.disconnect(); panner?.disconnect(); }, (seconds + 0.3) * 1000);
     const tone = (type: OscillatorType, from: number, to: number, start: number, length: number, peak: number, lowpass = 0, bandpass = 0) => {
       const osc = ctx.createOscillator(), env = ctx.createGain();
       osc.type = type;
@@ -215,6 +247,9 @@ export class StudioAudio {
     this.attached = false;
     this.prefsLoaded = false;
     this.gate.reset();
+    this.harbour?.source.stop();
+    this.harbour?.source.disconnect();
+    this.harbour = undefined;
     try { this.master?.disconnect(); } catch { /* already gone */ }
     const ctx = this.ctx;
     this.ctx = null; this.master = null;

@@ -26,6 +26,7 @@ const ground = walkArea([-10.65, 10.65, -7.68, layout.road.z0 - visitorRadius], 
   [-11.4, doorLeft + .06, layout.facadeZ - .06, layout.facadeZ + .06],
   [doorRight - .06, 11.4, layout.facadeZ - .06, layout.facadeZ + .06],
   ...[-7, -3].map((x): Footprint => [x - .08, x + .08, 2.52, 2.68]), // Reception arch posts.
+  [-6.95, -3.05, 1.27, 1.39], // Fluted reception screen.
   [-7.8, -3.4, 3.095, 3.945], // Work surface behind reception.
   [-7.9, -2.1, 3.8, 4.7], // Reception counter.
   [-9.79, -7.41, 5.16, 6.64], // Angled reception bench.
@@ -53,6 +54,10 @@ const levelOne = walkArea(raisedBounds, Object.values(departments)
     [x + 1.35, x + 3.2, z - 1.46, z + .4],
   ]));
 const terrace = walkArea(raisedBounds, [
+  // The glazed study is open towards the terrace entrance only.
+  [-9.63,-3.37,1.06,1.16], [-9.65,-9.55,1.1,6.6], [-3.45,-3.35,1.1,6.6],
+  [-4.23,-3.53,1.22,1.98],
+  [-8.1,-4.9,1.45,3.25], [-9.7,-8.35,.78,1.22], [-9.55,-8.55,3.55,4.55],
   [-2.25, 2.25, -5.13, -4.07],
   ...[-6.8, 6.8].flatMap((x): Footprint[] => [
     [x - 2.1, x + 2.1, -5.2, -4.11],

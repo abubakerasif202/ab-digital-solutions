@@ -63,7 +63,7 @@ export function useStudioTextures() {
   return useContext(Library);
 }
 
-const MATERIAL_TEXTURE_URLS: string[] = [
+export const MATERIAL_TEXTURE_URLS: string[] = [
   studioTextureUrls.marbleAlbedo,
   studioTextureUrls.marbleNormal,
   studioTextureUrls.marbleRough,
