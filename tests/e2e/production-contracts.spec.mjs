@@ -151,3 +151,33 @@ test("global header/footer, service index and JSON-LD remain complete across rou
     }
   }
 });
+
+test("phone filters expand, retain a selection on reload and reset", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/work");
+  const toggle = page.locator(".work-filter-toggle");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  for (const group of await page.locator(".work-index-filters").all()) {
+    expect(await group.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBeTruthy();
+  }
+  await page.getByRole("button", { name: "Take bookings" }).click();
+  await expect(page).toHaveURL(/goal=bookings/);
+  await page.reload();
+  await expect(page.locator(".work-filter-summary")).toContainText("Take bookings");
+  await page.getByRole("button", { name: "Clear filter" }).click();
+  await expect(page.locator(".work-filter-summary")).toContainText("All work");
+  await expect(page).not.toHaveURL(/goal=/);
+});
+
+test("hero text stays within its column across breakpoints", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  for (const width of [360, 390, 430, 768, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    const heading = page.locator("#hero-heading");
+    await expect(heading).toBeVisible();
+    expect(await heading.evaluate(el => el.scrollWidth <= el.clientWidth + 1), String(width)).toBeTruthy();
+    await expect(heading.locator("em")).toHaveCSS("display", "block");
+  }
+});

@@ -47,7 +47,7 @@
 
 .hero-console .gilt-hero-intro h1 {
   max-width: none;
-  font: 650 var(--console-title)/1.06 var(--font-sans);
+  font: 650 min(var(--console-title), clamp(2.5rem, 4.45vw, 4.875rem))/1.06 var(--font-sans);
   text-rendering: optimizeLegibility;
   letter-spacing: -.045em;
   color: var(--paper);
@@ -93,7 +93,7 @@
   }
 
   .hero-console .gilt-hero-intro h1 {
-    font-size: clamp(2.5rem, 11vw, 4.5rem);
+    font-size: clamp(2rem, 10vw, 4.5rem);
   }
 }
 
@@ -445,10 +445,9 @@
 }
 
 .hero-console h1 > span { display: block; }
-@media (min-width: 961px) {
-  .hero-console h1 .hero-console-accent, .hero-console h1 span:last-child { display: inline; }
-  .hero-console h1 em { display: block; }
-}
+/* Keep the conjunction with AI apps at every width, including stacked layouts. */
+.hero-console h1 .hero-console-accent, .hero-console h1 span:last-child { display: inline; }
+.hero-console h1 em { display: block; }
 @media (prefers-reduced-motion: reduce) {
   .hero-console .scene-controls select,
   .hero-console .scene-controls button { transition: none; }
