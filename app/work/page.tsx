@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageTransition } from "../components/motion/PageTransition";
 import { WorkIndexBody } from "../components/WorkIndexBody";
+import { ArrowIcon } from "../icons";
 import { SiteHeader } from "../site-chrome";
 import { SiteFooter } from "../site-footer";
 import { siteConfig } from "../site-config";
@@ -73,12 +74,17 @@ export default function WorkPage() {
         </nav>
         <WorkIndexBody />
 
-        <section className="container" aria-labelledby="work-experience-heading" style={{ paddingBlock: "clamp(40px, 6vw, 88px)", display: "grid", gap: 12, justifyItems: "start" }}>
-          <h2 id="work-experience-heading" style={{ margin: 0 }}>Prefer to try it yourself?</h2>
-          <p style={{ margin: 0, maxWidth: "56ch", color: "var(--ink-muted)" }}>
-            Open working demos of a restaurant system, a property CRM and an online store. No signup, and nothing is sent.
-          </p>
-          <Link className="button button-ghost" href="/experience" prefetch={false}>Experience Our Work</Link>
+        <section className="work-experience-band" aria-labelledby="work-experience-heading">
+          <div className="container">
+            <div className="work-experience-card">
+              <p className="eyebrow folio-chapter">Interactive demos</p>
+              <h2 id="work-experience-heading">Prefer to try it yourself?</h2>
+              <p>
+                Open working demos of a restaurant system, a property CRM and an online store. No signup, and nothing is sent.
+              </p>
+              <Link className="button button-ghost" href="/experience" prefetch={false}>Experience Our Work <ArrowIcon /></Link>
+            </div>
+          </div>
         </section>
 
         <script

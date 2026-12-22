@@ -55,6 +55,7 @@
   color: var(--gilt-paper);
   font-size: 0.875rem;
   font-weight: 600;
+  transition: border-color 200ms ease, background-color 200ms ease, color 200ms ease;
 }
 
 .controls input:checked + span {
@@ -107,4 +108,7 @@
       from { transform: perspective(1200px) rotateX(4deg) translateY(10px); }
     }
   }
+}
+@media (prefers-reduced-motion: reduce) {
+  .controls span { transition: none; }
 }

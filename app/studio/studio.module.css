@@ -414,10 +414,13 @@
 .entry .kicker { margin-bottom: 7px; }
 .entry { width: min(28rem, calc(100% - 48px)); }
 .page .kicker { color: var(--accent); font-family: var(--font-sans); }
-.stage, .controls { border: 1px solid var(--rule); }
-.controls { border-top: 0; }
+.stage, .controls { border: 1px solid color-mix(in srgb, var(--teal) 22%, transparent); }
+.stage { border-radius: 14px 14px 0 0; }
+.controls { border-top: 0; border-radius: 0 0 14px 14px; }
+.smallButton, .primary, .optionsToggle, .localsToggle, .soundToggle, .secondaryControls .quote { border-radius: var(--radius-control); transition: background-color 200ms var(--ease-lux), border-color 200ms var(--ease-lux), color 200ms var(--ease-lux); }
+.panel, .loading, .floorPlan { border-radius: 14px; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .areaNav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.areaNav button { border-inline-end: 1px solid var(--rule); }
+.areaNav button { border-inline-end: 1px solid var(--rule); transition: background-color 200ms var(--ease-lux), border-color 200ms var(--ease-lux), color 200ms var(--ease-lux); }
 .areaNav button[aria-pressed="true"] { font-weight: 600; }
 .directoryIntro .kicker { margin: 0; }
 .directoryItems article { border-top: 1px solid var(--rule); }
@@ -431,6 +434,7 @@
 @media (max-width: 699px) {
   .page { padding-top: 0; }
   .experience { width: 100%; }
+  .stage, .controls { border-radius: 0; border-inline: 0; }
   .entry { width: auto; }
   .entry h1 { font-size: clamp(2.09rem, 8.58vw, 2.96rem); }
   .areaNav button { border-inline-end: 0; }
@@ -454,4 +458,7 @@
   background: var(--ink);
   overflow: auto;
   --stage-h: max(320px, calc(100svh - 190px));
+}
+@media (prefers-reduced-motion: reduce) {
+  .smallButton, .primary, .optionsToggle, .localsToggle, .soundToggle, .secondaryControls .quote, .areaNav button { transition: none; }
 }

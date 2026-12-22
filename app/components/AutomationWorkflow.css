@@ -1,11 +1,18 @@
-.automation-workflow { background: var(--surface); padding: clamp(20px, 5vw, 60px); }
-.automation-workflow-head { display: grid; gap: 8px; margin-bottom: 25px; }
-.automation-workflow-label, .automation-workflow-stage { font-size: var(--fs-label); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
-.automation-workflow-head :is(h2,h3) { font-size: clamp(2.4rem, 4.5vw, 4.7rem); }
+.automation-workflow {
+  padding: clamp(24px, 4.5vw, 56px);
+  border: 1px solid color-mix(in srgb, var(--teal) 24%, transparent);
+  border-radius: var(--radius-panel);
+  background: linear-gradient(180deg, var(--panel), var(--ink));
+  box-shadow: 0 24px 56px -26px rgb(0 0 0 / 65%);
+}
+.automation-workflow-head { display: grid; gap: 10px; margin-bottom: 28px; }
+.automation-workflow-label { font: 600 var(--fs-label)/1.4 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.automation-workflow-stage { display: inline-flex; width: fit-content; align-items: center; padding: 4px 10px; border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--accent) 10%, transparent); font: 600 var(--fs-label)/1.2 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.automation-workflow-head :is(h2,h3) { font-size: clamp(2rem, 4vw, 3.85rem); }
 .automation-workflow-steps { border-top: 1px solid var(--rule); }
-.automation-workflow-steps li { display: grid; grid-template-columns: minmax(76px,.25fr) minmax(0,.8fr) minmax(0,1fr); border-bottom: 1px solid var(--rule); gap: 5px 22px; padding-block: 16px; }
+.automation-workflow-steps li { display: grid; grid-template-columns: minmax(96px,.28fr) minmax(0,.8fr) minmax(0,1fr); align-items: start; border-bottom: 1px solid var(--rule); gap: 8px 22px; padding-block: 18px; }
 .automation-workflow-steps strong { font-weight: 600; }
 .automation-workflow-steps p, .automation-workflow-note { color: var(--muted); font-size: .94rem; }
-.automation-workflow-note { margin-top: 17px; }
-.automation-workflow-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; margin-top: 20px; }
+.automation-workflow-note { margin-top: 18px; }
+.automation-workflow-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 20px; margin-top: 22px; }
 @media (max-width: 720px) { .automation-workflow-steps li { grid-template-columns: minmax(0,1fr); } }

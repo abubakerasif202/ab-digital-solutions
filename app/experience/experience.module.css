@@ -62,15 +62,18 @@
   background: none;
   border: 0;
   border-bottom: 2px solid transparent;
+  transition: color 200ms ease, border-color 200ms ease;
 }
 .chooser button:is(:hover,[aria-pressed=true]) { color: #ebcd97; border-color: currentColor; }
 .facts {
   grid-column: 1/-1;
   list-style: none;
-  padding: 17px 0;
+  padding: 15px 20px;
   margin: 0;
   gap: 1rem 5vw;
-  border-block: 1px solid #c9a45c40;
+  border: 1px solid rgba(201, 164, 92, 0.24);
+  border-radius: var(--radius-frame);
+  background: rgba(201, 164, 92, 0.04);
   color: #e3d9ca;
   font-size: .9rem;
 }
@@ -152,6 +155,11 @@
   border-color: var(--ruby-hover, #cc1939) !important;
   transform: translateY(-1px);
 }
+.rubyBtn:focus-visible,
+.goldGhostBtn:focus-visible {
+  outline: 2px solid var(--gilt-gold-bright, #e6cb93);
+  outline-offset: 3px;
+}
 .goldGhostBtn {
   background: rgba(20, 18, 18, 0.75) !important;
   border-color: rgba(201, 164, 92, 0.45) !important;
@@ -208,7 +216,7 @@
 .closing p:not(:global(.eyebrow)) { margin: 0; max-width: 58ch; color: var(--gilt-muted, #b6ada0); line-height: 1.6; }
 
 @media (prefers-reduced-motion: reduce) {
-  .showcase, .stage, .chip, .rubyBtn, .goldGhostBtn {
+  .chooser button, .showcase, .stage, .chip, .rubyBtn, .goldGhostBtn, .similar {
     opacity: 1;
     transform: none !important;
     transition: none;

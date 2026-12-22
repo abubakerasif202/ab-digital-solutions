@@ -32,7 +32,7 @@ test("direct contact values remain readable inside their rows at every layout wi
     for (const route of ["/", "/contact"]) {
       await page.goto(route, { waitUntil: "networkidle" });
       const contacts = page.locator(".studio-contact-rows strong");
-      await expect(contacts).toHaveCount(3);
+      await expect(contacts).toHaveCount(4);
       for (const contact of await contacts.all()) {
         await contact.scrollIntoViewIfNeeded();
         const geometry = await contact.evaluate((element) => {
