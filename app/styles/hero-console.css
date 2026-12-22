@@ -47,7 +47,7 @@
 
 .hero-console .gilt-hero-intro h1 {
   max-width: none;
-  font: 650 var(--console-title)/1.06 var(--font-sans);
+  font: 650 min(var(--console-title), clamp(2.5rem, 4.45vw, 4.875rem))/1.06 var(--font-sans);
   text-rendering: optimizeLegibility;
   letter-spacing: -.045em;
   color: var(--paper);
@@ -93,7 +93,7 @@
   }
 
   .hero-console .gilt-hero-intro h1 {
-    font-size: clamp(2.5rem, 11vw, 4.5rem);
+    font-size: clamp(2rem, 10vw, 4.5rem);
   }
 }
 
@@ -445,12 +445,45 @@
 }
 
 .hero-console h1 > span { display: block; }
-@media (min-width: 961px) {
-  .hero-console h1 .hero-console-accent, .hero-console h1 span:last-child { display: inline; }
-  .hero-console h1 em { display: block; }
-}
+/* Keep the conjunction with AI apps at every width, including stacked layouts. */
+.hero-console h1 .hero-console-accent, .hero-console h1 span:last-child { display: inline; }
+.hero-console h1 em { display: block; }
 @media (prefers-reduced-motion: reduce) {
   .hero-console .scene-controls select,
   .hero-console .scene-controls button { transition: none; }
 }
 /* Hero H1 and stage render at full opacity on first paint so LCP is never delayed. */
+
+/* Keep the arch beneath the copy and the client capture clear of the skyline. */
+.hero-console .hero-console-copy {
+  position: relative;
+  padding-bottom: clamp(128px, 11vw, 198px);
+}
+.hero-console .hero-console-copy::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  bottom: clamp(-58px, -3.4vw, -32px);
+  left: calc(-1 * max(var(--gutter), (100vw - 1520px) / 2));
+  width: min(67vw, 1200px);
+  height: clamp(166px, 14vw, 250px);
+  background:
+    linear-gradient(0deg, var(--ink), transparent 19%, transparent 76%, var(--ink)),
+    linear-gradient(90deg, transparent 49%, var(--ink) 93%),
+    url("/cinematic/sydney-ruby-v3-poster.webp") left 30% / 75% auto no-repeat;
+  mask-image: linear-gradient(90deg, black 46%, transparent 75%);
+  z-index: -1;
+}
+@media (max-width: 960px) {
+  .hero-console .hero-console-copy { padding-bottom: clamp(112px, 29vw, 196px); }
+  .hero-console .hero-console-copy::after {
+    height: clamp(140px, 36vw, 230px);
+    width: calc(100% + 2 * var(--gutter));
+    left: calc(-1 * var(--gutter));
+    bottom: -24px;
+    background:
+      linear-gradient(0deg, var(--ink), transparent 27%, transparent 70%, var(--ink)),
+      url("/cinematic/sydney-plate-harbour-mobile.webp") center 42% / cover no-repeat;
+    mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+  }
+}

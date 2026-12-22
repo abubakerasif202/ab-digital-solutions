@@ -59,6 +59,7 @@ function composeBlocks(list: readonly Project[]): Block[] {
 
 export function WorkIndexBody() {
   const [filter, setFilter] = useState<Filter>({ sector: ALL_SECTORS });
+  const [expanded, setExpanded] = useState(false);
   const filterBar = useRef<HTMLDivElement>(null);
   const filters = [ALL_SECTORS, ...sectors];
   const activeSector = "sector" in filter ? filter.sector : null;
@@ -68,21 +69,35 @@ export function WorkIndexBody() {
     : filter.sector === ALL_SECTORS
       ? projects
       : projects.filter((project) => project.sector === filter.sector);
+  const selection = activeSector ?? buyerGoals.find(({ id }) => id === activeGoal)?.label;
   const blocks = composeBlocks(visibleProjects);
 
   // /work?goal=bookings, as linked from the homepage, opens on that goal. Unknown values are ignored.
   useEffect(() => {
-    const requested = new URLSearchParams(window.location.search).get("goal");
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get("goal");
     const goal = buyerGoals.find(({ id }) => id === requested);
-    if (!goal) return;
+    const industry = params.get("industry");
+    const sector = sectors.find((item) => item === industry);
+    if (!goal && !sector) return;
     const frame = window.requestAnimationFrame(() => {
-      setFilter({ goal: goal.id });
+      if (goal) setFilter({ goal: goal.id });
+      else if (sector) setFilter({ sector });
       filterBar.current?.scrollIntoView({ block: "start" });
     });
     return () => window.cancelAnimationFrame(frame);
   }, []);
 
   const handleFilterChange = (nextFilter: Filter) => {
+    const url = new URL(window.location.href);
+    if ("goal" in nextFilter) url.searchParams.set("goal", nextFilter.goal);
+    else url.searchParams.delete("goal");
+    if ("sector" in nextFilter && nextFilter.sector !== ALL_SECTORS) {
+      url.searchParams.set("industry", nextFilter.sector);
+    } else {
+      url.searchParams.delete("industry");
+    }
+    window.history.replaceState(null, "", url.href);
     const doc = document as ViewTransitionDocument;
     if (typeof doc.startViewTransition === "function"
       && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -112,8 +127,23 @@ export function WorkIndexBody() {
         </div>
       </section>
 
-      <div className="gr-wi-filter-bar" ref={filterBar}>
-        <div className="container work-index-filters work-index-filters--goals" role="group" aria-label="Filter by goal">
+      <div className="gr-wi-filter-bar" ref={filterBar} data-expanded={expanded}>
+        <div className="container work-filter-summary" tabIndex={-1}>
+          <p aria-live="polite" aria-atomic="true">
+            <strong>{visibleProjects.length} of {projects.length}</strong> · {selection}
+          </p>
+          {activeSector !== ALL_SECTORS && (
+            <button type="button" onClick={() => {
+              filterBar.current?.querySelector<HTMLDivElement>(".work-filter-summary")?.focus();
+              handleFilterChange({ sector: ALL_SECTORS });
+            }}>Clear filter</button>
+          )}
+          <button type="button" className="work-filter-toggle" aria-expanded={expanded}
+            aria-controls="work-goals work-industries" onClick={() => setExpanded(!expanded)}>
+            {expanded ? "Collapse filters" : "Show all filters"}
+          </button>
+        </div>
+        <div id="work-goals" className="container work-index-filters work-index-filters--goals" role="group" aria-label="Filter by goal">
           <span className="work-index-filter-name" aria-hidden="true">By goal</span>
           {buyerGoals.map((goal) => {
             const isActive = goal.id === activeGoal;
@@ -130,7 +160,7 @@ export function WorkIndexBody() {
             );
           })}
         </div>
-        <div className="container work-index-filters" role="group" aria-label="Filter by sector">
+        <div id="work-industries" className="container work-index-filters" role="group" aria-label="Filter by sector">
           <span className="work-index-filter-name" aria-hidden="true">By industry</span>
           {filters.map((sector) => {
             const isActive = sector === activeSector;
@@ -155,9 +185,6 @@ export function WorkIndexBody() {
 
       <section className="gr-wi-list" aria-label="Project index">
         <div className="container">
-          <p className="sr-only" aria-live="polite">
-            Showing {visibleProjects.length} of {projects.length} projects
-          </p>
           {blocks.map((block) => (
             <div className={`gr-wi-block gr-wi-block--${block.type}`} key={block.items.map((p) => p.slug).join("+")}>
               {block.items.map((project) => (

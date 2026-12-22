@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { BrassMaterial, GraniteFloorMaterial, MarbleMaterial, WalnutMaterial, useBlockResources } from "./Materials";
+import { useSceneClock } from "../world/SceneClock";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import * as THREE from "three";
 
 export const brass = { color: "#c9a45c", metalness: 0.88, roughness: 0.2 };
@@ -79,6 +81,7 @@ export function Architecture() {
       <GraniteFloorMaterial />
     </mesh>
     <FloorReflectionPools />
+    <CofferedCeiling />
     {/* Fine brushed-brass reveals articulate the floor grid. */}
     {[-7.5,-3.75,0,3.75,7.5].map((x) => <Block key={x} position={[x,.05,0]} size={[.016,.008,17.3]} color="#c9a45c" metalness={.88} roughness={.24} />)}
     {[-5.75,-2.9,0,2.9,5.75].map((z) => <Block key={z} position={[0,.05,z]} size={[22.3,.008,.016]} color="#c9a45c" metalness={.88} roughness={.24} />)}
@@ -123,8 +126,6 @@ export function Architecture() {
       <Block position={[0,1.58,0]} size={[2.42,.045,.08]} color="#c9a45c" metalness={.86} />
       <Block position={[0,-1.56,0]} size={[2.42,.07,.09]} color="#201c1f" metalness={.45} />
     </group>)}
-    {/* Subtle warm gilt & ruby architectural shafts: low-cost translucent geometry; no postprocessing. */}
-    {[-7,6].map((x, idx) => <mesh key={x} position={[x,2.8,-4]} rotation={[0,0,.25]} userData={{ studioOcclusion: false }}><coneGeometry args={[1.4,5.4,16,1,true]} /><meshBasicMaterial color={idx === 0 ? "#e6ba73" : "#c8173a"} transparent opacity={idx === 0 ? .035 : .024} side={THREE.DoubleSide} depthWrite={false} /></mesh>)}
   </group>;
 }
 
@@ -152,4 +153,48 @@ function WestWallRibs() {
     ref.current!.instanceMatrix.needsUpdate = true;
   }, []);
   return <instancedMesh ref={ref} args={[undefined, undefined, 24]}><boxGeometry args={[.035,3.42,.045]} /><BrassMaterial color="#a6874e" /></instancedMesh>;
+}
+
+/** Four bays between the existing structural beams. Downward faces leave
+ * the cutaway visible from above, including in the floor map. */
+function CofferedCeiling() {
+  const { quality } = useSceneClock();
+  const detailed = quality.tier !== "low";
+  const [timber, baffles, opal] = useMemo(() => {
+    const boards: THREE.BufferGeometry[] = [];
+    const fittings: THREE.BufferGeometry[] = [];
+    const lenses: THREE.BufferGeometry[] = [];
+    const count = detailed ? 17 : 8;
+    const pitch = 5.02 / count;
+    for (const x of [-7.875, -2.625, 2.625, 7.875]) {
+      for (let i = 0; i < count; i++) {
+        const centre = x - 2.51 + pitch * (i + .5);
+        const face = new THREE.PlaneGeometry(pitch - .016, 15.35).rotateX(Math.PI / 2);
+        face.translate(centre, 4.47 + (i % 3) * .011, 0);
+        boards.push(face);
+        if (detailed) {
+          boards.push(new THREE.PlaneGeometry(.046, 15.35)
+            .rotateX(Math.PI / 2).rotateZ(Math.PI / 2)
+            .translate(centre + pitch / 2 - .008, 4.49, 0));
+        }
+      }
+      for (const z of [-6.55, -3.35, -.15, 6.55]) {
+        fittings.push(new THREE.CylinderGeometry(.137, .137, .115, 16, 1, true).translate(x, 4.42, z));
+        fittings.push(new THREE.RingGeometry(.086, .138, 16).rotateX(Math.PI / 2).translate(x, 4.363, z));
+        lenses.push(new THREE.CircleGeometry(.086, 16).rotateX(Math.PI / 2).translate(x, 4.369, z));
+      }
+    }
+    return [boards, fittings, lenses].map(parts => {
+      const geometry = mergeGeometries(parts);
+      parts.forEach(part => part.dispose());
+      return geometry;
+    });
+  }, [detailed]);
+  return <group userData={{ studioOcclusion: false }}>
+    <mesh geometry={timber} raycast={() => {}}><WalnutMaterial color="#836554" /></mesh>
+    <mesh geometry={baffles} raycast={() => {}}><BrassMaterial color="#897452" /></mesh>
+    <mesh geometry={opal} raycast={() => {}}>
+      <meshStandardMaterial color="#fff1d6" emissive="#ffdc9f" emissiveIntensity={1.8} roughness={.36} />
+    </mesh>
+  </group>;
 }
