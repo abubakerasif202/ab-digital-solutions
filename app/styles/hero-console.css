@@ -463,15 +463,15 @@
   content: "";
   position: absolute;
   pointer-events: none;
-  bottom: clamp(-80px, -4vw, -32px);
+  bottom: clamp(-58px, -3.4vw, -32px);
   left: calc(-1 * max(var(--gutter), (100vw - 1520px) / 2));
   width: min(67vw, 1200px);
-  height: clamp(174px, 16vw, 300px);
+  height: clamp(166px, 14vw, 250px);
   background:
-    linear-gradient(0deg, var(--ink), transparent 22%, transparent 72%, var(--ink)),
+    linear-gradient(0deg, var(--ink), transparent 19%, transparent 76%, var(--ink)),
     linear-gradient(90deg, transparent 49%, var(--ink) 93%),
-    url("/cinematic/sydney-ruby-v3-poster.webp") left 39% / 90% auto no-repeat;
-  mask-image: linear-gradient(90deg, black 57%, transparent);
+    url("/cinematic/sydney-ruby-v3-poster.webp") left 30% / 75% auto no-repeat;
+  mask-image: linear-gradient(90deg, black 46%, transparent 75%);
   z-index: -1;
 }
 @media (max-width: 960px) {

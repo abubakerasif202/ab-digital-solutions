@@ -181,3 +181,23 @@ test("hero text stays within its column across breakpoints", async ({ page }) =>
     await expect(heading.locator("em")).toHaveCSS("display", "block");
   }
 });
+
+test("all portfolio stories show their own capture and design decision", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/work");
+  const paths = await page.locator(".gr-wi-card a[href^='/work/']").evaluateAll(links =>
+    Array.from(new Set(links.map(link => link.getAttribute("href")))));
+  expect(paths).toHaveLength(20);
+  const notes = new Set();
+  for (const path of paths) {
+    await page.goto(path);
+    const cover = page.locator(".gr-cs-hero-media");
+    await expect(cover).toBeVisible();
+    await expect.poll(() => cover.locator("img").evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+    await expect(cover.getByRole("link", { name: /Full size/ })).toHaveAttribute("href", /ab-portfolio-/);
+    const note = page.locator(".case-design-note");
+    await expect(note).not.toBeEmpty();
+    notes.add(await note.innerText());
+  }
+  expect(notes.size).toBe(paths.length);
+});

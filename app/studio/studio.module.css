@@ -510,3 +510,9 @@
 @media (max-width: 699px) {
   .walkStart { top: 74px; right: 16px; }
 }
+
+.experience[data-view="3d"] { overflow-anchor: none; }
+.experience[data-view="3d"] .stageTop { top: 14px; }
+@media (max-height: 500px) {
+  .experience[data-view="3d"]:not(:fullscreen) { --stage-h: max(235px, calc(100svh - var(--header-height, 80px) - 12px)); }
+}

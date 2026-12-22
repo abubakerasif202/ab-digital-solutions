@@ -413,6 +413,23 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
   };
   const showStill = () => { setMapOpen(false); setOptionsOpen(false); dispatch({ type: "static" }); };
   const showThreeD = () => enter(state.still);
+
+  // Entering replaces the tall poster and grid. Re-align after the browser
+  // applies scroll anchoring, but never pull a visitor back from the directory.
+  useEffect(() => {
+    if (!active || !sceneReady) return;
+    const frame = requestAnimationFrame(() => {
+      const node = stage.current;
+      if (!node || document.fullscreenElement) return;
+      const rect = node.getBoundingClientRect();
+      const header = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+      if (rect.bottom > innerHeight * .45 && rect.top < innerHeight * .4) {
+        const offset = rect.top - Math.max(0, header);
+        if (Math.abs(offset) > 1) scrollBy({ top: offset, behavior: "instant" });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [active, sceneReady]);
   const selectProject = (index: number) => setProjectIndex(index);
 
   const department = isDepartment(state.area) ? departments[state.area] : null;
@@ -448,14 +465,14 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
       <Image src="/studio/studio-poster.png" alt="An original cutaway studio with brass architecture, a reception monogram, project gallery and ruby meeting lounge" width={1440} height={900} sizes="(max-width: 768px) 100vw, 1440px" className={styles.poster} preload />
       {active && <div className={styles.sceneLayer} data-ready={sceneReady} inert={!sceneReady}><SceneBoundary onFailure={onFailure}><StudioScene audio={audio} lighting={lighting} state={state} reduced={reduced} walking={walkActive} thirdPerson={thirdPerson} walkTarget={walkRequest?.shot === state.shot ? walkRequest.target : undefined} quality={quality} onWalkPosition={onWalkPosition} mapOpen={mapOpen} projects={projects} selectedProject={projectIndex} visible={visible} onReady={onReady} onFailure={onFailure} onSelect={onSelect} onProject={(index) => { selectProject(index); onSelect("gallery"); }} onService={(index) => { setServiceIndex(featuredServiceIndexes[index] ?? 0); onSelect("services"); }} onManual={onManual} onArrive={onArrive} /></SceneBoundary></div>}
       {state.mode === "explore" && !state.panel && !state.animal && !state.tourActive && !state.outside &&
-        !walking && !mapOpen && !optionsOpen && !localsOpen && !state.overview && (
+        !walking && !mapOpen && !optionsOpen && !localsOpen && (
           <button type="button" className={`${styles.smallButton} ${styles.walkStart}`}
             onClick={() => {
               setWalking(true);
               dispatch({ type: "walk" });
             }}>Walk inside <StudioArrow /></button>
         )}
-      {walkActive && <button className={`${styles.smallButton} ${styles.walkExit}`} type="button" onClick={() => { setWalking(false); dispatch({ type: "walk" }); optionsButton.current?.focus(); }}>Exit walk mode</button>}
+      {walkActive && <button className={`${styles.smallButton} ${styles.walkExit}`} type="button" onClick={() => { setWalking(false); dispatch({ type: "walk" }); optionsButton.current?.focus({ preventScroll: true }); }}>Exit walk mode</button>}
       {walkActive && <div className={styles.walkMap}>
         <div className={styles.walkMapImage} aria-label={floor > 10 ? "Rooftop position map" : floor > 0 ? "Level 1 position map" : "Ground floor position map"} role="img"><span className={styles.walkMarker} ref={marker} /></div>
         <button type="button" className={styles.walkMapControl} aria-label="Walk to a point on the map. Press Enter to walk to the centre aisle." onClick={moveFromMap} />
