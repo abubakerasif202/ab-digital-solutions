@@ -22,7 +22,7 @@ test.describe("Experience Our Work", () => {
 
   test("shows the headline, three demos and working launch, admin and enquiry links", async ({ page }) => {
     await page.goto("/experience", { waitUntil: "networkidle" });
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Don’t Just Look. Try It.");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Try our interactive demos.");
     await expect(page.getByText("Real interactions. Working features. No signup required.")).toBeVisible();
     const expected = { "ember-olive": "Ember & Olive", aurel: "AUREL Property Group", vanta: "VANTA Objects" };
     for (const [slug, name] of Object.entries(expected)) {

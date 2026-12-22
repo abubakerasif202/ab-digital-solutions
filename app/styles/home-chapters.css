@@ -62,13 +62,32 @@
 }
 
 .harbour-home .home-work-goals ul {
-  gap: 0 clamp(.9rem, 2.5vw, 3rem);
+  gap: 8px 10px;
+}
+
+.harbour-home .home-work-goals a {
+  padding: 0 14px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--panel) 55%, var(--ink));
+  text-decoration: none;
+  gap: 9px;
+  transition: border-color 200ms var(--ease-lux), background-color 200ms var(--ease-lux), color 200ms var(--ease-lux);
 }
 
 .harbour-home .home-work-goals a small {
-  color: var(--champagne);
-  align-self: flex-start;
-  margin-top: .5rem;
+  color: var(--gold-bright);
+  align-self: center;
+  margin-top: 0;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(201, 164, 92, 0.14);
+}
+
+.harbour-home .home-work-goals a:is(:hover, :focus-visible) {
+  border-color: var(--gold);
+  background: var(--panel);
+  color: var(--paper);
 }
 
 .harbour-home .home-work-grid { align-items: stretch; }
@@ -84,8 +103,12 @@
   border-radius: inherit;
 }
 .work-chrome {
+  position: relative;
   display: block;
   padding: .75rem 2.75rem;
+  border-bottom: 1px solid rgba(201, 164, 92, 0.16);
+  border-radius: calc(var(--radius-frame) - 1px) calc(var(--radius-frame) - 1px) 0 0;
+  background: rgba(6, 20, 22, 0.68);
   text-align: center;
   color: var(--ink-muted);
   font: .75rem/1.3 var(--font-mono);
@@ -94,24 +117,17 @@
   content: "";
   position: absolute;
   left: .85rem;
-  top: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--gold);
-  box-shadow: 10px 0 var(--gold), 20px 0 var(--gold);
-}
-.work-chrome::after {
-  content: "";
-  position: absolute;
-  inset: -4px 0 auto auto;
-  width: 18px;
-  height: 18px;
-  border-top: 1px solid var(--gold);
-  border-right: 1px solid var(--gold);
+  background: var(--gold-bright);
+  box-shadow: 12px 0 #e6cb9399, 24px 0 #e6cb934d;
 }
 .work-chrome + .home-work-image { border-radius: 0 0 var(--radius-frame) var(--radius-frame); }
-.harbour-home .home-work-caption h3 { margin-block: .6rem 1rem; letter-spacing: -.035em; }
+.harbour-home .home-work-caption h3 { margin-block: .6rem 1rem; letter-spacing: -.035em; transition: color 220ms var(--ease-lux); }
+.harbour-home .home-work-card-link:is(:hover, :focus-visible) h3 { color: var(--gold-bright); }
 .harbour-home .home-work-action { margin-top: 1rem; color: var(--gold); font-size: .94rem; }
 .harbour-home .home-work-card-link:is(:hover, :focus-visible) .home-work-action { color: var(--gold-bright); }
 .home-work-card:nth-child(n+4) :is(.reveal, .home-work-card-link) {
@@ -139,11 +155,22 @@
 
 .harbour-home .folio-discipline-body a {
   border-bottom: 1px solid var(--rule);
+  transition: border-color 200ms var(--ease-lux), color 200ms var(--ease-lux);
+}
+
+.harbour-home .folio-discipline-body a:is(:hover, :focus-visible) {
+  border-bottom-color: var(--gold);
+  color: var(--gold-bright);
+  text-decoration: none;
 }
 
 .harbour-home .folio-offer {
-  border-top: 1px solid var(--rule);
-  padding: var(--console-gap) 0 0;
+  padding: 20px 22px;
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--radius-frame);
+  background: var(--ink);
+  box-shadow: var(--console-shadow);
   gap: 1rem;
 }
 
@@ -178,11 +205,19 @@
 
 .harbour-home .folio-process .folio-rows > li {
   position: relative;
+  display: flex;
+  flex-direction: column;
   padding: 1.25rem clamp(1rem, 2.2vw, 2.5rem) 0 0;
   border: 0;
   border-radius: 0;
   border-top: 1px solid var(--rule-dark);
   background: none;
+}
+
+.harbour-home .folio-process .folio-rows > li > div {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 
 .harbour-home .folio-process .folio-rows > li::before {
@@ -201,6 +236,9 @@
 }
 
 .harbour-home .folio-deliverable {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px dashed var(--rule);
   color: var(--ink-muted);
   font-size: .95rem;
 }
@@ -346,4 +384,9 @@
 .harbour-home :focus-visible { outline-color: var(--gold-bright); }
 @media (prefers-reduced-motion: no-preference) {
   .harbour-home .reveal[data-reveal-state] { transition-duration: var(--console-reveal); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .harbour-home .home-work-goals a,
+  .harbour-home .home-work-caption h3,
+  .harbour-home .folio-discipline-body a { transition: none; }
 }
