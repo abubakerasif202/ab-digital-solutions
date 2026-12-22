@@ -91,15 +91,15 @@ function BaseStudioLights({ lighting }: { lighting: HarbourLight }) {
   const golden = lighting === "golden";
   const night = lighting === "night";
   return <>
-    <ambientLight intensity={daylight ? .65 : night ? .22 : .32} color="#93a8bb" />
-    <hemisphereLight args={["#ffefd9", "#294044", 0.45]} />
+    <ambientLight intensity={daylight ? .48 : night ? .13 : .24} color="#93a8bb" />
+    <hemisphereLight args={[daylight ? "#f4f7ff" : "#ffefd9", "#24383b", night ? .21 : .36]} />
     <directionalLight position={[3,12,8]} intensity={daylight ? 2.3 : night ? .68 : 1.5} color={daylight ? "#fffaf0" : golden ? "#ffb56e" : "#ffe4bf"} />
-    <directionalLight position={[-8,8,-12]} intensity={1.05} color="#81b1cb" />
-    <pointLight position={[-5,4,3]} intensity={13} distance={10} color="#ffd08a" />
+    <directionalLight position={[-8,8,-12]} intensity={night ? .42 : golden ? .74 : .87} color="#81b1cb" />
+    <pointLight position={[-5,3.92,3.64]} intensity={daylight ? 8 : 12} distance={10} color="#ffd08a" />
     <pointLight position={[-4.4,3.6,-2]} intensity={16} distance={6} color="#ffe2b1" />
     <pointLight position={[5,4,-4]} intensity={20} distance={10} color="#ffc67b" />
     <pointLight position={[5.4,3.4,-6.8]} intensity={12} distance={9.5} color="#c8173a" />
-    <pointLight position={[5.6,3.5,4.3]} intensity={20} distance={9} color="#ffdca5" />
+    <pointLight position={[5.6,3.5,4.3]} intensity={daylight ? 12 : 18} distance={9} color="#ffdca5" />
   </>;
 }
 

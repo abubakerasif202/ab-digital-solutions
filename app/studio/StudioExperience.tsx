@@ -216,6 +216,17 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
   };
 
   // Opening or closing room details resizes the 3D view on small screens. Keep the room tabs where the visitor's eyes are.
+  // Keep keyboard and tour selections visible without moving the camera vertically.
+  useLayoutEffect(() => {
+    const rail = roomNav.current;
+    const item = areaButtons.current[state.area];
+    if (!active || !rail || !item || rail.scrollWidth <= rail.clientWidth) return;
+    const bounds = rail.getBoundingClientRect();
+    const button = item.getBoundingClientRect();
+    if (button.left < bounds.left) rail.scrollLeft += button.left - bounds.left;
+    else if (button.right > bounds.right) rail.scrollLeft += button.right - bounds.right;
+  }, [active, state.area]);
+
   const navDocumentTop = useRef<number | null>(null);
   useEffect(() => {
     const nav = roomNav.current;
@@ -358,7 +369,7 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
 
   useEffect(() => {
     if (state.mode === "loading" && !state.resume) {
-      showStage();
+      showStage(true);
       skipButton.current?.focus({ preventScroll: true });
     }
     else if (state.mode === "explore" && document.activeElement === document.body) (state.panel ? heading.current : areaButtons.current[state.area])?.focus({ preventScroll: true });
@@ -436,6 +447,14 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
     <div className={styles.stage} ref={stage} data-mode={state.mode} data-entrance={showEntrance}>
       <Image src="/studio/studio-poster.png" alt="An original cutaway studio with brass architecture, a reception monogram, project gallery and ruby meeting lounge" width={1440} height={900} sizes="(max-width: 768px) 100vw, 1440px" className={styles.poster} preload />
       {active && <div className={styles.sceneLayer} data-ready={sceneReady} inert={!sceneReady}><SceneBoundary onFailure={onFailure}><StudioScene audio={audio} lighting={lighting} state={state} reduced={reduced} walking={walkActive} thirdPerson={thirdPerson} walkTarget={walkRequest?.shot === state.shot ? walkRequest.target : undefined} quality={quality} onWalkPosition={onWalkPosition} mapOpen={mapOpen} projects={projects} selectedProject={projectIndex} visible={visible} onReady={onReady} onFailure={onFailure} onSelect={onSelect} onProject={(index) => { selectProject(index); onSelect("gallery"); }} onService={(index) => { setServiceIndex(featuredServiceIndexes[index] ?? 0); onSelect("services"); }} onManual={onManual} onArrive={onArrive} /></SceneBoundary></div>}
+      {state.mode === "explore" && !state.panel && !state.animal && !state.tourActive && !state.outside &&
+        !walking && !mapOpen && !optionsOpen && !localsOpen && !state.overview && (
+          <button type="button" className={`${styles.smallButton} ${styles.walkStart}`}
+            onClick={() => {
+              setWalking(true);
+              dispatch({ type: "walk" });
+            }}>Walk inside <StudioArrow /></button>
+        )}
       {walkActive && <button className={`${styles.smallButton} ${styles.walkExit}`} type="button" onClick={() => { setWalking(false); dispatch({ type: "walk" }); optionsButton.current?.focus(); }}>Exit walk mode</button>}
       {walkActive && <div className={styles.walkMap}>
         <div className={styles.walkMapImage} aria-label={floor > 10 ? "Rooftop position map" : floor > 0 ? "Level 1 position map" : "Ground floor position map"} role="img"><span className={styles.walkMarker} ref={marker} /></div>

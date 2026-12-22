@@ -1,3 +1,4 @@
+import { designNotes } from "../design-notes";
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { PageTransition } from "../../components/motion/PageTransition";
@@ -108,7 +109,8 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
 
   const number = String(currentIndex + 1).padStart(2, "0");
   const total = String(projects.length).padStart(2, "0");
-  const approachHeading = project.headline ?? `${project.tags[0]} for ${project.name}`;
+  const note = designNotes[project.slug];
+  const approachHeading = note?.[0] ?? project.headline ?? `${project.tags[0]} for ${project.name}`;
   // Three presentations share one system so consecutive case studies never
   // feel identical: live software gets a dark system frame, websites
   // alternate between a cinematic full-width hero and an editorial split.
@@ -152,7 +154,27 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
                 </Link>
               </div>
             </div>
-            <span className="gr-number gr-cs-number" aria-hidden="true">{number}</span>
+            <figure className="gr-cs-hero-media">
+              <div className="browser-frame">
+                <div className="browser-bar" aria-hidden="true">
+                  <span>Project capture</span>
+                  <span>{project.displayUrl}</span>
+                </div>
+                {/* Same name as the work-index card image, so it morphs between them. */}
+                <div
+                  className="case-study-hero-image"
+                  style={{ aspectRatio: projectArtworkRatio(project), viewTransitionName: `project-${project.slug}` } as CSSProperties}
+                >
+                  <ProjectArtwork project={project} priority sizes="(max-width: 960px) 92vw, 50vw" />
+                </div>
+              </div>
+              <figcaption>
+                <span>{project.sector}</span>
+                <a href={project.image} target="_blank" rel="noopener noreferrer">
+                  Full size <ArrowIcon /><span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </figcaption>
+            </figure>
           </div>
 
           <Reveal className="case-study-meta gr-cs-meta">
@@ -168,24 +190,6 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
           </Reveal>
         </header>
 
-        <div className="gr-cs-hero-media">
-          <div className="container">
-            <div className="browser-frame">
-              <div className="browser-bar" aria-hidden="true">
-                <span>Project capture</span>
-                <span>{project.displayUrl}</span>
-              </div>
-              {/* Same name as the work-index card image, so it morphs between them. */}
-              <div
-                className="case-study-hero-image"
-                style={{ aspectRatio: projectArtworkRatio(project), viewTransitionName: `project-${project.slug}` } as CSSProperties}
-              >
-                <ProjectArtwork project={project} priority sizes="(max-width: 1040px) 100vw, 1440px" />
-              </div>
-            </div>
-          </div>
-        </div>
-
         <section className="container gr-cs-story" aria-label="Case study overview and approach">
           <Reveal className="gr-cs-story-block">
             <h2 className="eyebrow">01 / Client overview</h2>
@@ -200,6 +204,7 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
           <Reveal className="gr-cs-story-block gr-cs-story-block--approach" delay={120}>
             <p className="eyebrow">02 / Design strategy</p>
             <h2>{approachHeading}</h2>
+            {note && <p className="case-design-note">{note[1]}</p>}
             <p className="case-study-body-text">{project.solution}</p>
           </Reveal>
         </section>

@@ -462,3 +462,51 @@
 @media (prefers-reduced-motion: reduce) {
   .smallButton, .primary, .optionsToggle, .localsToggle, .soundToggle, .secondaryControls .quote, .areaNav button { transition: none; }
 }
+
+/* A continuous viewport from the header to the room selector. */
+.page:has(.experience[data-view="3d"]) { padding-top: 0; }
+.experience[data-view="3d"] { width: 100%; }
+.experience[data-view="3d"] .stage {
+  border: 0;
+  border-radius: 0;
+  scroll-margin-top: var(--header-height, 80px);
+}
+.experience[data-view="3d"] .controls { padding-inline: 0; border: 0; border-radius: 0; }
+.experience[data-view="3d"] .secondaryControls { padding-inline: var(--gutter); }
+.experience[data-view="3d"] .areaNav {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--control) var(--ink);
+}
+.experience[data-view="3d"] .areaNav button {
+  min-height: 50px;
+  flex: 1 0 auto;
+  white-space: nowrap;
+  text-align: center;
+  padding: 10px 14px;
+}
+.experience[data-view="3d"] .areaNav button:focus-visible { outline-offset: -4px; }
+.experience[data-view="3d"] .areaNav button span { margin-right: 7px; }
+.experience[data-view="3d"]:not(:fullscreen) {
+  --stage-h: max(320px, calc(100svh - var(--header-height, 80px) - 66px));
+}
+.experience[data-view="3d"]:not([data-panel="true"]) .stage {
+  height: var(--stage-h);
+  max-height: none;
+  min-height: 0;
+}
+.walkStart {
+  position: absolute;
+  pointer-events: auto;
+  z-index: 2;
+  top: 82px;
+  right: 32px;
+  min-height: 44px;
+  color: var(--paper);
+  background: color-mix(in srgb, var(--ink) 90%, transparent);
+}
+@media (max-width: 699px) {
+  .walkStart { top: 74px; right: 16px; }
+}
