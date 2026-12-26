@@ -102,3 +102,11 @@ test("American spelling is not used in project or service copy", async () => {
   for (const source of [projects, services]) assert.doesNotMatch(source, /specialized|optimized|organization\b/i);
   assert.match(projects, /specialised concrete placement/);
 });
+
+test("maintenance gives customers a support-specific enquiry without changing its form selection", () => {
+  const service = findService("website-maintenance");
+  assert.equal(service.ctaLabel, "Request Website Maintenance");
+  assert.equal(serviceContactHref(service), "/contact?service=website-maintenance");
+  assert.match(service.h1, /Maintenance Services in Sydney/);
+  assert.ok(service.proof.some(({ slug }) => slug === "fresh-stop"));
+});

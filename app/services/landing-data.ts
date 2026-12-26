@@ -164,8 +164,8 @@ export const landingPages = [
     kind: "audience",
     title: "Small Business Websites",
     h1: "Website Design for Small Businesses",
-    seoTitle: "Small Business Website Design | AB Web Studio",
-    seoDescription: "Professional websites for Australian small businesses, designed to load fast, rank on Google and win enquiries. By AB Web Studio, Sydney.",
+    seoTitle: "Small Business Website Design Sydney | AB Web Studio",
+    seoDescription: "Custom websites for Sydney small businesses, with mobile-friendly design, enquiry or booking forms and search foundations. Request a quote from AB Web Studio.",
     eyebrow: "Small business",
     intro: "Small business website design should give a busy owner a site that explains the offer clearly, loads quickly on a phone and makes it easy for the right customer to get in touch. AB Web Studio designs and builds websites for small businesses in Sydney and across Australia, from focused service sites to online catalogues.",
     sections: [
@@ -175,7 +175,7 @@ export const landingPages = [
         heading: "What a small business website needs to do",
         paragraphs: [
           "Most small business websites have four jobs. They explain what you offer in plain language, build enough trust for a stranger to contact you, give that person an easy way to do it, and help search engines understand who you serve and where.",
-          "Getting those four things right matters more than the number of pages. A clear five-page site with a strong enquiry path usually outperforms a larger site that buries the phone number and repeats the same claims on every page.",
+          "Before asking for a quote, list your main services, who they are for and how customers usually get in touch. If you already have a domain or website, include its public address and note which pages, forms or booking links you want to keep.",
         ],
       },
       {
@@ -254,10 +254,11 @@ export const landingPages = [
       { href: "/services/seo-local-visibility", label: "SEO services in Sydney" },
       { href: "/services/ecommerce-website-development", label: "Ecommerce website design" },
       { href: "/guides/website-cost-australia", label: "Website cost guide" },
+      { href: "/services/website-maintenance", label: "Support for an existing website" },
     ],
     serviceType: "Small business website design",
     areaServed: ["Sydney", "Australia"],
-    lastModified: CONTENT_DATE,
+    lastModified: "2026-12-27",
   },
   {
     slug: "web-design-parramatta",
@@ -354,7 +355,7 @@ export const landingPages = [
     title: "Web Design Penrith",
     h1: "Web Design in Penrith",
     seoTitle: "Web Design Penrith & Nepean | AB Web Studio",
-    seoDescription: "Custom website design and development for Penrith businesses. Premium, fast, search-ready sites from Sydney's AB Web Studio.",
+    seoDescription: "Web design for Penrith and Nepean businesses. Plan a mobile-friendly site around local service enquiries, bookings or visits with AB Web Studio.",
     eyebrow: "Penrith · Nepean · Blue Mountains",
     // TODO(owner): confirm whether you meet Penrith clients in person, and add any Penrith client work or
     // local details here. Until then the copy promises only what applies to all Sydney projects.
@@ -365,7 +366,7 @@ export const landingPages = [
         eyebrow: "Local context",
         heading: "Web design in Penrith for local businesses",
         paragraphs: [
-          "Penrith's economy leans on construction and trades, transport and automotive services along the M4, retail around the city centre, and visitors heading for the Nepean River and the Blue Mountains. With the Western Sydney International Airport development nearby, many local businesses are competing for attention from new residents and new projects.",
+          "If you work from a Penrith workshop as well as on-site, separate the information people need for each visit. A workshop page can explain where to find you and when to arrive; a mobile service page can explain which areas you cover and what to include in a quote request.",
           "For trade and transport businesses that usually means a mobile-first site with clear services, a visible service area and a quick quote path. For retail and hospitality, it means opening details, location information and a reason to visit, all fast enough to load on the way there.",
         ],
       },
@@ -422,12 +423,13 @@ export const landingPages = [
       { href: "/services/web-design-sydney", label: "Web design in Sydney" },
       { href: "/services/web-design-parramatta", label: "Web design in Parramatta and Western Sydney" },
       { href: "/services/web-design-for-tradies", label: "Websites for tradies" },
+      { href: "/services/small-business-website-design", label: "Websites for small businesses" },
       { href: "/services/seo-local-visibility", label: "Local SEO in Sydney" },
       { href: "/services/website-maintenance", label: "Website maintenance services" },
     ],
     serviceType: "Website design and development",
     areaServed: ["Penrith", "Western Sydney", "Sydney"],
-    lastModified: "2026-12-06",
+    lastModified: "2026-12-27",
   },
 ] as const satisfies readonly LandingDefinition[];
 
