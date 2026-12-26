@@ -55,10 +55,10 @@ export const featuredServiceIndexes = [0, 1, 2, studioServices.length - 1] as co
 
 /** Mirrors the homepage process so the Studio and the site describe delivery the same way. */
 export const studioProcess = [
-  ["Discover", "We clarify your audience, offer, goals and the actions your website needs to drive."],
-  ["Design", "We map the content, page structure and customer journey before visual design begins."],
-  ["Build", "We create, refine and develop the experience responsively, with clear review points."],
-  ["Launch", "We complete launch checks, publish with confidence and stay available as you grow."],
+  ["Discover", "We agree on who the site is for and what they need to do, from requesting a quote to placing an order."],
+  ["Design", "We map the pages and show you how a customer gets from the first screen to the next step."],
+  ["Build", "We build the pages and forms, then review them with you on mobile and desktop."],
+  ["Launch", "We check links, forms and layouts before the site goes live, then discuss ongoing support."],
 ] as const;
 
 export function contactHref(service?: ContactService) {

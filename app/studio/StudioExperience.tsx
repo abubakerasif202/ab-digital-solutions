@@ -37,10 +37,10 @@ class SceneBoundary extends Component<{ children: ReactNode; onFailure: () => vo
 const panelHeadings: Record<Area, string> = {
   development: departments.development.heading, automation: departments.automation.heading,
   marketing: departments.marketing.heading, creative: departments.creative.heading, rooftop: departments.rooftop.heading,
-  reception: "Ideas start here.",
-  gallery: "Work with purpose.",
-  services: "What we can build for you.",
-  consultation: "Tell us what you’re building.",
+  reception: "Welcome to AB Web Studio",
+  gallery: "Inside our client projects",
+  services: "Choose a service",
+  consultation: "What should your website do?",
 };
 
 export function StudioExperience({ projects, services }: { projects: StudioProject[]; services: StudioService[] }) {
@@ -453,11 +453,12 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
   const roomNumber = areaOrder.indexOf(state.area) + 1;
   const hint = state.tour
     ? `Guided tour · room ${roomNumber} of ${areaOrder.length} · about 6.5 seconds each`
-    : walking ? "WASD or arrows to move · Drag to look · Tap the floor to walk" : touch ? "Drag sideways to look around · Pinch to zoom · Swipe up or down to scroll the page" : "Drag to look around · Use the room buttons to move · The page scrolls as normal";
+    : walking ? "WASD or arrows to move · Drag to look · Tap the floor to walk" : touch ? "Drag sideways to look around · Pinch to zoom · Swipe up or down to scroll the page" : "Drag to look around · Choose a room below · Select + for details";
   const modeNote = state.mode === "failed" ? "3D is unavailable on this device. Every room, project and service is still available with the room buttons."
 
-    : active ? "No scroll lock. Escape closes room details or pauses the tour. Sound can be switched off above."
-    : "Still view: choose a room to see its details. Switch to 3D view whenever you like.";
+    : active ? "Press Escape to close room details or pause the tour. You can scroll down to browse all nine rooms."
+    : state.still ? "Still view: choose a room to see its details. Switch to 3D view whenever you like."
+    : "Enter the Studio for the 3D tour, or choose a room below to read about it.";
 
   return <section ref={experience} className={styles.experience} aria-label="Interactive virtual studio" data-conversion-area data-panel={state.panel} data-view={active ? "3d" : "still"} data-map={mapOpen}>
     <noscript><p className={styles.accessNote}>JavaScript is off. <a href="#studio-content">Explore the projects, services and contact links below.</a></p></noscript>
@@ -479,9 +480,9 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
       </div>}
       {!showEntrance && <div className={styles.stageTop}><span className={styles.edition}>AB / THE VIRTUAL STUDIO</span><Link prefetch={false} href="/" className={styles.smallButton}>Back to website <StudioArrow /></Link></div>}
       {showEntrance ? <div className={styles.entry}>
-        <p className={`${styles.kicker} folio-chapter`}>An architectural tour / Sydney</p>
+        <p className={`${styles.kicker} folio-chapter`}>AB Web Studio / Sydney</p>
         <h1>The Virtual <em>Studio</em></h1>
-        <p>{state.mode === "failed" ? "3D could not load on this device. The studio’s projects, services and enquiry links are still available." : (state.still ? "Pick a room below to see its details, or switch to the 3D view." : "Walk through nine spaces, explore client projects in the gallery, or head to the consultation lounge to plan your own.")}</p>
+        <p>{state.mode === "failed" ? "3D could not load on this device. The studio’s projects, services and enquiry links are still available." : (state.still ? "Pick a room below to see its details, or switch to the 3D view." : "Explore nine rooms in 3D. Open a client project in the gallery or visit the lounge to talk through your own website.")}</p>
         {<button ref={enterButton} type="button" className={styles.primary} onClick={() => enter(state.still)}>{state.mode === "failed" ? "Try 3D again" : state.still ? "Switch to 3D view" : "Enter the Studio"} <StudioArrow /></button>}
         <a href="#studio-content" className={styles.textLink}>Explore without 3D <span aria-hidden="true">↓</span></a>
         {/* First-visit sound choice: sound starts off unless the visitor saved "on" earlier; the toggle below the stage stays in sync.
@@ -584,9 +585,9 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
       {state.area === "services" && <ServicesPanel services={services} index={serviceIndex} onIndex={setServiceIndex} />}
       {state.area === "consultation" && <ConsultationPanel />}
       {department && <>
-        {state.area === "rooftop" && state.founder ? <><p>Abubakar Asif · Founder and lead developer</p><Link prefetch={false} href="/about" className={styles.textLink}>Meet the studio</Link></> : <p>{department.copy}</p>}
+        {state.area === "rooftop" && state.founder ? <><p>Abubakar Asif founded AB Web Studio and is its lead developer.</p><Link prefetch={false} href="/about" className={styles.textLink}>Meet the studio</Link></> : <p>{department.copy}</p>}
         <div className={styles.actions}>
-          {department.service && <Link prefetch={false} href={department.service} className={styles.textLink}>Explore the related service</Link>}
+          {department.service && <Link prefetch={false} href={department.service} className={styles.textLink}>View service details</Link>}
           {state.area === "development" && <button type="button" className={styles.smallButton} onClick={() => onSelect("gallery")}>Explore real projects</button>}
           <Link prefetch={false} href="/contact" className={styles.primary}>Start a project <StudioArrow /></Link>
         </div>

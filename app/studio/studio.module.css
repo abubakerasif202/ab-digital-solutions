@@ -516,3 +516,28 @@
 @media (max-height: 500px) {
   .experience[data-view="3d"]:not(:fullscreen) { --stage-h: max(235px, calc(100svh - var(--header-height, 80px) - 12px)); }
 }
+
+/* Keep the tour controls within reach on phones. Retain the live audio status. */
+@media (max-width: 600px) {
+  .experience .extras {
+    display: flex;
+    gap: 6px;
+    padding: 6px var(--gutter);
+    align-items: flex-start;
+  }
+  .extras .localsToggle, .extras .soundToggle { padding-inline: 10px; justify-content: center; }
+  .extras .sound { flex: 1 1 120px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+  .extras .volume input { min-width: 0; width: 100%; }
+  .sound:has(.soundToggle[aria-pressed="false"]) .volume { display: none; }
+  .sound:has(.soundToggle[aria-pressed="false"]:enabled) .soundNote {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .secondaryControls .quote { padding-inline: 10px; gap: 4px; }
+}
+.experience .secondaryControls .quote { background: var(--ruby); border-color: var(--ruby); color: var(--on-ruby); }
+.experience .secondaryControls .quote:is(:hover, :focus-visible) { text-decoration: underline; }
+.directoryItems article:last-child { grid-column: 1 / -1; }
