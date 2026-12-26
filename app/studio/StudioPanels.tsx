@@ -19,7 +19,7 @@ function ProcessList() {
 export function ReceptionPanel() {
   return <>
     <p>{siteConfig.description}</p>
-    <p>Led by founder and lead developer Abubakar Asif. Pick a room below, or take the guided tour for a quick walk through.</p>
+    <p>Meet Abubakar Asif, our founder and lead developer. Visit the gallery to see client work, or choose the automation lab to follow a booking enquiry.</p>
     <div className={styles.actions}>
       <Link prefetch={false} className={styles.primary} href="/about">Meet the studio <StudioArrow /></Link>
       <Link prefetch={false} className={styles.textLink} href="/#process">How we work</Link>
@@ -52,7 +52,7 @@ export function GalleryPanel({ projects, index, onIndex }: { projects: StudioPro
   return <>
     <p className={styles.counter} role="status" aria-live="polite">Project {index + 1} of {projects.length}<span className="sr-only">: {project.name}</span></p>
     <h3>{project.name}</h3>
-    <p><Link prefetch={false} className={styles.primary} href={`/work/${project.slug}`}>View case study <StudioArrow /></Link></p>
+    <p><Link prefetch={false} className={styles.primary} href={`/work/${project.slug}`}>Read the case study <StudioArrow /></Link></p>
     <div className={styles.previewFrame}>
       <Image key={project.slug} src={project.image} alt={project.alt} width={560} height={384} sizes="(max-width: 600px) 90vw, 360px" loading="eager" className={styles.projectImage} />
     </div>
@@ -94,14 +94,14 @@ export function ServicesPanel({ services, index, onIndex }: { services: StudioSe
     <ul>{service.benefits.map((benefit) => <li key={benefit}>{benefit}</li>)}</ul>
     <div className={styles.actions}>
       <Link prefetch={false} className={styles.primary} href={service.href}>{service.cta} <StudioArrow /></Link>
-      <Link prefetch={false} className={styles.textLink} href={contactHref(service.contactService)}>Enquire about this</Link>
+      <Link prefetch={false} className={styles.textLink} href={contactHref(service.contactService)}>Ask about this service</Link>
     </div>
   </>;
 }
 
 export function ConsultationPanel() {
   return <>
-    <p>Tell us about your business, what you already have and what you want to change. Start a project to request a quote, and we reply with a practical next step.</p>
+    <p>Should customers call, book a visit or buy online? Tell us what you sell and where people get stuck. If you have a website, include the link so we can take a look.</p>
     <div className={styles.actions}>
       <Link prefetch={false} className={styles.primary} href="/contact">Start a project <StudioArrow /></Link>
     </div>
