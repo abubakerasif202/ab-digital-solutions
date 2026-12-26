@@ -62,7 +62,7 @@ test("both enquiry forms explain the next step and carry an editable project ref
 
 test("the studio entry and mobile menu use the new wording", async () => {
   const [studio, chrome] = await Promise.all([source("app/studio/StudioExperience.tsx"), source("app/site-chrome.tsx")]);
-  assert.ok(studio.includes("Walk through nine spaces, explore client projects in the gallery, or head to the consultation lounge to plan your own."));
+  assert.ok(studio.includes("Explore nine rooms in 3D. Open a client project in the gallery or visit the lounge to talk through your own website."));
   assert.match(chrome, /aria-label=\{menuOpen \? "Close menu" : "Open menu"\}/);
 });
 
