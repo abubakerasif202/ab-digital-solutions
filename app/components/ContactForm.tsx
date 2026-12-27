@@ -9,6 +9,7 @@ import { readAttribution } from "../lib/enquiry-attribution";
 import { AUTOMATION_SERVICE, BUDGET_OPTIONS, budgetHelp, budgetNote, contactScopedServices, contactScopeNote, contactServiceKeys, contactServices, legacyServiceLabels, UNSURE_SERVICE } from "../contact-options";
 import { trackEnquiryStart, trackEnquirySuccess } from "../lib/contact-analytics";
 import type { DemoCatalogEntry } from "../demo/catalog";
+import "../styles/enquiry-details.css";
 
 type FormState = "idle" | "sending" | "success" | "error";
 
@@ -133,6 +134,8 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
     const requested = new URLSearchParams(window.location.search).get("budget");
     if (!requested || !(BUDGET_OPTIONS as readonly string[]).includes(requested)) return;
     formRef.current?.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[name="budget"]').forEach((field) => {
+      const disclosure = field.closest("details");
+      if (disclosure) disclosure.open = true;
       if (field instanceof HTMLSelectElement) field.value = requested;
       else field.checked = field.value === requested;
     });
@@ -224,6 +227,13 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
         if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
           setFieldErrors((current) => ({ ...current, [field.id]: field.validationMessage }));
         }
+        if (field instanceof HTMLElement) {
+          const disclosure = field.closest("details");
+          if (disclosure && !disclosure.open) {
+            disclosure.open = true;
+            if (field === event.currentTarget.querySelector(":invalid")) field.focus();
+          }
+        }
       }}
       onInput={(event) => {
         const field = event.target;
@@ -245,7 +255,7 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
         else if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) clearError(field.id);
       }} aria-busy={formState === "sending"}>
       <noscript>
-        <style>{`.contact-form .form-grid, .contact-form .form-chips, .contact-form .form-field, .contact-form .form-actions, .contact-form .form-note, .contact-form .form-status, .contact-form .enquiry-form-required { display: none !important; }`}</style>
+        <style>{`.contact-form .enquiry-details, .contact-form .form-grid, .contact-form .form-chips, .contact-form .form-field, .contact-form .form-actions, .contact-form .form-note, .contact-form .form-status, .contact-form .enquiry-form-required { display: none !important; }`}</style>
         <p>
           To discuss your project, email <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a> or call{" "}
           <a href={`tel:${siteConfig.phoneInternational}`}>{siteConfig.phoneDisplay}</a>.
@@ -274,14 +284,6 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
           <input id="email" name="email" type="email" autoComplete="email" maxLength={254} required aria-required="true"
             placeholder="you@business.com.au" aria-invalid={Boolean(fieldErrors.email)} aria-describedby={describedBy("email")} />
           {fieldErrors.email && <span className="field-error" id="email-error">{fieldErrors.email}</span>}
-        </div>
-        <div className="form-field">
-          <label htmlFor="phone">Phone <span className="form-optional">(optional)</span></label>
-          <input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={50} placeholder="04xx xxx xxx" />
-        </div>
-        <div className="form-field">
-          <label htmlFor="business">Business <span className="form-optional">(optional)</span></label>
-          <input id="business" name="business" type="text" autoComplete="organization" maxLength={160} placeholder="Business or website" />
         </div>
       </div>
 
@@ -321,30 +323,42 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
         {fieldErrors.services && <span className="field-error" id={SERVICES_ERROR_ID} role="alert">{fieldErrors.services}</span>}
       </fieldset>
 
-      {simplified ? (
-        <div className="form-field">
-          <label htmlFor="project-budget">Budget <span className="form-optional">(optional)</span></label>
-          <select id="project-budget" name="budget" defaultValue="" aria-describedby={BUDGET_HELP_ID}>
-            <option value="">No budget selected</option>
-            {BUDGET_OPTIONS.map((budget) => <option key={budget} value={budget}>{budget}</option>)}
-          </select>
-          <p className="form-help" id={BUDGET_HELP_ID}>{budgetHelp} {budgetNote}</p>
-        </div>
-      ) : (
-        <fieldset className="form-chips form-budget" aria-describedby={BUDGET_HELP_ID}>
-          <legend>Budget <span className="form-optional">(optional)</span></legend>
-          <p className="form-help" id={BUDGET_HELP_ID}>{budgetHelp} {budgetNote}</p>
-          <div className="form-chip-row">
-            {BUDGET_OPTIONS.map((budget) => (
-              <label className="form-chip form-chip--mono" key={budget}>
-                <input type="radio" name="budget" value={budget} />
-                <span>{budget}</span>
-              </label>
-            ))}
+      <details className="enquiry-details">
+        <summary>Add more detail (optional)</summary>
+        <div className="form-grid">
+          <div className="form-field">
+            <label htmlFor="phone">Phone <span className="form-optional">(optional)</span></label>
+            <input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={50} placeholder="04xx xxx xxx" />
           </div>
-          {showScopeNote && <p className="form-help form-scope-note" role="note">{contactScopeNote}</p>}
-        </fieldset>
-      )}
+          <div className="form-field">
+            <label htmlFor="business">Business <span className="form-optional">(optional)</span></label>
+            <input id="business" name="business" type="text" autoComplete="organization" maxLength={160} placeholder="Business or website" />
+          </div>
+        </div>
+        {simplified ? (
+          <div className="form-field">
+            <label htmlFor="project-budget">Budget <span className="form-optional">(optional)</span></label>
+            <select id="project-budget" name="budget" defaultValue="" aria-describedby={BUDGET_HELP_ID}>
+              <option value="">No budget selected</option>
+              {BUDGET_OPTIONS.map((budget) => <option key={budget} value={budget}>{budget}</option>)}
+            </select>
+          </div>
+        ) : (
+          <fieldset className="form-chips form-budget" aria-describedby={BUDGET_HELP_ID}>
+            <legend>Budget <span className="form-optional">(optional)</span></legend>
+            <div className="form-chip-row">
+              {BUDGET_OPTIONS.map((budget) => (
+                <label className="form-chip form-chip--mono" key={budget}>
+                  <input type="radio" name="budget" value={budget} />
+                  <span>{budget}</span>
+                </label>
+              ))}
+            </div>
+            {showScopeNote && <p className="form-help form-scope-note" role="note">{contactScopeNote}</p>}
+          </fieldset>
+        )}
+      </details>
+      <p className="form-help" id={BUDGET_HELP_ID}>{budgetHelp} {budgetNote}</p>
 
       <div className="form-field">
         <label htmlFor="message">Project details <span className="form-req" aria-hidden="true">*</span></label>

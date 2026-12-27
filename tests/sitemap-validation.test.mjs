@@ -29,7 +29,7 @@ test("sitemap generates complete, valid, and deduplicated entries for all canoni
   assert.ok(urls.includes(`${siteConfig.url}/privacy`));
   assert.ok(urls.includes(`${siteConfig.url}/terms`));
 
-  // Verify all 20 project routes are present
+  // Verify all published project routes are present
   for (const { slug } of projects) {
     const projectUrl = `${siteConfig.url}/work/${slug}`;
     assert.ok(urls.includes(projectUrl), `sitemap is missing project URL: ${projectUrl}`);

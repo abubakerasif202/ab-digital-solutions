@@ -4,12 +4,12 @@ const featuredHomeSlugs = [
   "milestone-renovate",
   "247-inventory-system",
   "on-call-trailers",
-  "pept-up-labs",
+  "hf-removals-adelaide",
   "wild-pest-solutions",
   "fresh-stop",
   "mrk-removals-adelaide",
 ];
-const mobileGallerySlugs = ["hf-removals-adelaide", "zq-removals", "mrk-removals-adelaide", "wild-pest-solutions", "pept-up-labs", "on-call-trailers"];
+const mobileGallerySlugs = ["hf-removals-adelaide", "zq-removals", "mrk-removals-adelaide", "wild-pest-solutions", "on-call-trailers"];
 
 test("homepage presents the studio offer, founder and selected client work", async ({ page }) => {
   await page.goto("/");

@@ -64,7 +64,9 @@ test("studio mobile exhibits have distinct portrait captures and exclude staff s
     assert.ok(!captures.has(project.mobile));
     captures.add(project.mobile);
   }
-  assert.ok(captures.size >= 18);
+  assert.deepEqual(studioProjects.filter(project => !project.mobile).map(project => project.slug),
+    ["jufaja-homes", "247-inventory-system"]);
+  assert.equal(captures.size, studioProjects.length - 2);
 });
 
 test("the founder visit stays on the terrace and clears on normal navigation", async () => {

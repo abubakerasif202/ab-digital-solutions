@@ -89,7 +89,7 @@ export const servicePages = [
     proof: [
       { slug: "adelaide-wholesale-tyres", role: "B2B Wholesale Platform" },
       { slug: "fresh-stop", role: "Grocery & Fresh Produce Online Catalogue" },
-      { slug: "pept-up-labs", role: "E-Commerce Product Catalogue" },
+      { slug: "247-inventory-system", role: "Custom Inventory, Purchasing & Sales Platform" },
     ],
     faqs: [
       {

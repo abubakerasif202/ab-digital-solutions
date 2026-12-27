@@ -36,7 +36,7 @@ test("next.config.ts redirects the apex host to www with HTTP 301", async () => 
   assert.equal(apexRule.permanent, undefined);
 });
 
-test("social proof data carries only owner-verified Google rating with no fabricated testimonials", async () => {
+test("social proof data carries the verified rating and exact Google review wording", async () => {
   const [{ socialProofData }, source, component] = await Promise.all([
     import("../app/testimonials-data.ts"),
     read("app/testimonials-data.ts"),
@@ -48,14 +48,18 @@ test("social proof data carries only owner-verified Google rating with no fabric
     profileUrl: "https://share.google/B6mp6Yy8hrsZSP6kk",
     verifiedDate: "2026-12-22",
   });
-  assert.deepEqual(socialProofData.testimonials, []);
-  assert.match(source, /TODO\(AB\)/);
+  assert.deepEqual(socialProofData.testimonials.map(({ authorName, quote, source }) =>
+    [authorName, quote, source]), [
+    ["Ahmed Naseer", "Excellent service from AB Web Studio. They were professional, responsive and easy to work with from start to finish. The website looks modern, loads smoothly and was designed exactly around what we needed. Communication was clear throughout, and they were always willing to make changes and improve the details.\nHighly recommended for anyone looking for a professional website, redesign or online business presence. Great quality work and reliable service.", "Google"],
+    ["Julian", "Very polite and friendly staff amazing services", "Google"],
+    ["UMER AFTAB", "The best in the market .Highly recomended✨", "Google"],
+  ]);
   assert.match(component, /if \(!hasSocialProof\(data\)\) return null/);
   assert.match(component, /export const ClientTestimonials = SocialProof/);
   assert.doesNotMatch(source + component, /lorem ipsum/i);
 });
 
-test("homepage featured portfolio showcases 7 distinct sectors with at most one removals project", async () => {
+test("homepage featured portfolio showcases distinct sectors plus both selected removals projects", async () => {
   const portfolio = await read("app/components/PortfolioSection.tsx");
   const featuredBlock = portfolio.match(/const featured[^=]*=\s*\[([\s\S]*?)\];/)?.[1];
   assert.ok(featuredBlock, "featured lineup not found");
@@ -67,10 +71,10 @@ test("homepage featured portfolio showcases 7 distinct sectors with at most one 
     assert.ok(project, `unknown featured project: ${slug}`);
     return project;
   });
-  const sectors = featuredProjects.map((project) => project.sector);
+  const sectors = featuredProjects.filter(project => project.slug !== "hf-removals-adelaide").map((project) => project.sector);
   assert.equal(new Set(sectors).size, sectors.length, `duplicate sectors on homepage: ${sectors.join(", ")}`);
   const removals = featuredProjects.filter((project) => project.sector === "Removals");
-  assert.ok(removals.length <= 1, "at most one removals case study should appear on the homepage");
+  assert.deepEqual(removals.map(project => project.slug), ["hf-removals-adelaide", "mrk-removals-adelaide"]);
   assert.ok(!slugs.includes("zq-removals"), "ZQ Removals preview image should stay off the homepage until replaced");
 });
 
@@ -86,7 +90,7 @@ test("service index helpers keep homepage disciplines and /services numbering al
     assert.ok(discipline, `${service.slug} must belong to a homepage discipline`);
     assert.ok(serviceDisciplines.includes(discipline));
   }
-  assert.equal(projects.length, 20);
+  assert.equal(projects.length, 19);
   assert.ok(BUDGET_OPTIONS.includes("$15,000+"));
   assert.ok(LEGACY_BUDGET_OPTIONS.includes("$8,000+"));
 });

@@ -1,3 +1,4 @@
+import { projects } from "../../app/project-data.ts";
 import { expect, test } from "@playwright/test";
 
 test("hero work anchor focuses Selected work below the sticky header", async ({ page }) => {
@@ -23,7 +24,7 @@ test("all featured work and both studio entries reach their destinations", async
     [/Milestone Renovate.*View case study/, "/work/milestone-renovate"],
     [/247 Inventory System.*View case study/, "/work/247-inventory-system"],
     [/On Call Trailers.*View case study/, "/work/on-call-trailers"],
-    [/Pept Up Labs.*View case study/, "/work/pept-up-labs"],
+    [/HF Removals Adelaide.*View case study/, "/work/hf-removals-adelaide"],
     [/Wild Pest Solutions.*View case study/, "/work/wild-pest-solutions"],
     [/Fresh Stop.*View case study/, "/work/fresh-stop"],
     [/MRK Removals Adelaide.*View case study/, "/work/mrk-removals-adelaide"],
@@ -60,7 +61,7 @@ test("the hero project stage supports switching, rapid clicks, reduced motion an
   await next.press("Space");
   await next.evaluate(button => { button.click(); button.click(); });
   await expect(link).toHaveAttribute("href", "/work/aftab-sons-transport");
-  await expect(stage.locator(".noir-bar span")).toHaveText("03 / 20");
+  await expect(stage.locator(".noir-bar span")).toHaveText(`03 / ${projects.length}`);
 
   const pause = page.getByRole("button", { name: "Pause ticker" });
   await expect(track).toHaveCSS("animation-play-state", "running");
@@ -84,9 +85,9 @@ test("manual showcase keeps the full capture width and trims only Jufaja's blank
   await expect(stage.getByRole("button")).toHaveCount(2);
   await expect(stage.locator("img")).toHaveAttribute("loading", "eager");
   const clients = page.locator(".folio-ticker-group").first().getByRole("link");
-  await expect(clients).toHaveCount(20);
+  await expect(clients).toHaveCount(projects.length);
   await expect(page.locator(".folio-ticker-group").last().locator("a:not([tabindex='-1'])")).toHaveCount(0);
-  for (let index = 0; index < 20; index++) {
+  for (let index = 0; index < projects.length; index++) {
     await expect(stage.locator("[data-stage-case-link]")).toHaveAttribute("href", await clients.nth(index).getAttribute("href"));
     const image = stage.locator("img");
     await image.evaluate(img => img.decode());
@@ -99,7 +100,7 @@ test("manual showcase keeps the full capture width and trims only Jufaja's blank
     expect(frame.ratio).toBeCloseTo(index === 0 ? 1237 / 2400 : frame.intrinsic, 2);
     await stage.getByRole("button", { name: "Next project" }).click();
   }
-  await expect(stage.locator(".noir-bar span")).toHaveText("01 / 20");
+  await expect(stage.locator(".noir-bar span")).toHaveText(`01 / ${projects.length}`);
 });
 
 test("the work presentation keeps its keyboard-operated comparison", async ({ page }) => {

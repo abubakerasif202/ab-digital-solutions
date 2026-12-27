@@ -111,10 +111,10 @@ test("structure: one h1, ordered headings, one main landmark, unique ids, skip l
 test("work: server-rendered cards, six shown first, filters, case-study links, honest status labels", async ({ page }) => {
   await open(page);
   const visible = () => page.locator(".odp-project:visible");
-  await expect(page.locator(".odp-project")).toHaveCount(20);
+  await expect(page.locator(".odp-project")).toHaveCount(19);
   await expect(visible()).toHaveCount(6);
-  await page.getByRole("button", { name: "Show all 20 projects" }).click();
-  await expect(visible()).toHaveCount(20);
+  await page.getByRole("button", { name: "Show all 19 projects" }).click();
+  await expect(visible()).toHaveCount(19);
   const chip = page.locator(".odp-chip", { hasText: "Removals" });
   await chip.click();
   await expect(visible()).toHaveCount(4);
@@ -143,7 +143,7 @@ test("without JavaScript every project is listed and the headline is visible", a
   const page = await context.newPage();
   await page.goto(PATH);
   await expect(page.locator("h1")).toBeVisible();
-  await expect(page.locator(".odp-project:visible")).toHaveCount(20);
+  await expect(page.locator(".odp-project:visible")).toHaveCount(19);
   await context.close();
 });
 

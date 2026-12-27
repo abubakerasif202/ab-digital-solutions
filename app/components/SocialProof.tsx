@@ -41,7 +41,11 @@ export function SocialProof({ id = "testimonials", data = socialProofData }: Soc
         <header className="social-proof-head">
           <div className="folio-heading">
             <p className="eyebrow folio-chapter">Client feedback</p>
-            <h2 id={headingId}>What clients <em>say.</em></h2>
+            <h2 id={headingId}>{rating && !data.testimonials.length ? (
+              <>Rated {rating.ratingValue.toFixed(1)} on <em>Google</em></>
+            ) : (
+              <>What clients <em>say.</em></>
+            )}</h2>
           </div>
 
           {rating && (
@@ -73,7 +77,7 @@ export function SocialProof({ id = "testimonials", data = socialProofData }: Soc
         </header>
 
         {data.testimonials.length > 0 && (
-          <ul className="social-proof-grid" role="list">
+          <ul className="social-proof-grid" role="list" aria-label="Google reviews" tabIndex={0}>
             {data.testimonials.map((item) => {
               const project = item.projectSlug ? findProject(item.projectSlug) : undefined;
               return (
@@ -85,8 +89,10 @@ export function SocialProof({ id = "testimonials", data = socialProofData }: Soc
                     <figcaption className="social-proof-meta">
                       <p className="social-proof-author">{item.authorName}</p>
                       <p className="social-proof-role">
-                        {item.authorRole}, {item.company}
-                        {item.source ? ` · ${item.source} review` : ""}
+                        {[
+                          [item.authorRole, item.company].filter(Boolean).join(", "),
+                          item.source && item.source + " review",
+                        ].filter(Boolean).join(" · ")}
                       </p>
                       {project && (
                         <Link className="social-proof-project" href={`/work/${project.slug}`} prefetch={false}>

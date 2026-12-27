@@ -25,18 +25,18 @@ export function SiteFooter({ currentYear, home = false }: { currentYear: number;
           <p>Independent web design and development. Sydney, Australia.</p>
         </div>
         <nav className="studio-footer-col" aria-label="Footer studio navigation">
-          <h2>Index</h2>
+          <h2>Explore</h2>
           <ul role="list">{studioLinks.map(([href, label]) => <li key={href}><Link href={href} prefetch={false}>{label}</Link></li>)}</ul>
         </nav>
         <nav className="studio-footer-col" aria-label="Footer services">
-          <h2>Practice</h2>
+          <h2>Services</h2>
           <ul role="list">
             {servicePages.map((service) => <li key={service.slug}><Link href={`/services/${service.slug}`} prefetch={false}>{service.title}</Link></li>)}
             {allLandingPages.map((page) => <li key={page.slug}><Link href={landingPath(page)} prefetch={false}>{page.title}</Link></li>)}
           </ul>
         </nav>
         <div className="studio-footer-col">
-          <h2>Correspondence</h2>
+          <h2>Contact</h2>
           <ul role="list">
             <li><a className="studio-footer-strong" href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a></li>
             <li><a href={`tel:${siteConfig.phoneInternational}`}>{siteConfig.phoneDisplay}</a></li>

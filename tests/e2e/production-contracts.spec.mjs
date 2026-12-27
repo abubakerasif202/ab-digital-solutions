@@ -32,10 +32,10 @@ test("homepage and contact use identical budget choices and preselect canonical 
   await expect(page.locator('form.enquiry-form input[name="service"]:checked')).toHaveValue("AI automation & business systems");
 });
 
-test("work index displays all 20 case-study cards, current Jufaja domain and technology badges", async ({ page }) => {
+test("work index displays all 19 case-study cards, current Jufaja domain and technology badges", async ({ page }) => {
   await page.goto("/work");
   const cards = page.locator("article.gr-wi-card");
-  await expect(cards).toHaveCount(20);
+  await expect(cards).toHaveCount(19);
   await expect(cards.first().locator(".gr-browser-bar")).toContainText("jufajaconstructions.com.au");
   await expect(cards.first().locator(".live-label")).toContainText("Live website");
   for (const index of [16, 17, 18]) {
@@ -99,11 +99,10 @@ test("phone category rail still scrolls sideways inside the viewport", async ({ 
   expect(state.scrollbar).not.toBe("auto");
 });
 
-test("case-study pagination includes project 17 to 20 before wrapping", async ({ page }) => {
+test("case-study pagination includes project 17 to 19 before wrapping", async ({ page }) => {
   for (const [slug, next] of [
     ["fresh-stop", "wild-pest-solutions"],
-    ["wild-pest-solutions", "pept-up-labs"],
-    ["pept-up-labs", "on-call-trailers"],
+    ["wild-pest-solutions", "on-call-trailers"],
     ["on-call-trailers", "mrk-removals-adelaide"],
     ["mrk-removals-adelaide", "jufaja-homes"],
   ]) {
@@ -187,7 +186,7 @@ test("all portfolio stories show their own capture and design decision", async (
   await page.goto("/work");
   const paths = await page.locator(".gr-wi-card a[href^='/work/']").evaluateAll(links =>
     Array.from(new Set(links.map(link => link.getAttribute("href")))));
-  expect(paths).toHaveLength(20);
+  expect(paths).toHaveLength(19);
   const notes = new Set();
   for (const path of paths) {
     await page.goto(path);

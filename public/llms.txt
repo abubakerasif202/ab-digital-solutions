@@ -9,7 +9,7 @@
 - Location: Sydney, NSW, Australia.
 - Service Area: Sydney and Australia-wide.
 - Website Stack: Next.js 16, React 19, TypeScript, CSS, and Vercel.
-- Selected Portfolio: 20 digital projects across grocery, fresh produce, transport, logistics, automotive, e-commerce, custom software, mobility, property, construction, removalists, and local services. See the Work index for the current project count.
+- Selected Portfolio: 19 digital projects across grocery, fresh produce, transport, logistics, automotive, e-commerce, custom software, mobility, property, construction, removalists, and local services. See the Work index for the current project count.
 
 ## Main Services & Pages
 
@@ -59,7 +59,6 @@
 
 - [Wild Pest Solutions](https://wildpestsolutions.com.au/): NSW feral animal management website for a free community service, with species-led navigation and property enquiries. Case study: https://www.abwebstudio.com.au/work/wild-pest-solutions.
 
-- [Pept Up Labs](https://peptuplabs.com.au/): Responsive laboratory research product catalogue with variant browsing and support pathways. Case study: https://www.abwebstudio.com.au/work/pept-up-labs.
 
 - [On Call Trailers](https://oncalltrailers.com.au/): Sydney trailer hire website with fleet comparison, towing guidance and direct booking pathways. Case study: https://www.abwebstudio.com.au/work/on-call-trailers.
 

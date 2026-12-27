@@ -16,8 +16,8 @@ export interface ClientTestimonial {
   /** Exact, unedited quote supplied or approved by the client. */
   quote: string;
   authorName: string;
-  authorRole: string;
-  company: string;
+  authorRole?: string;
+  company?: string;
   /** Optional canonical slug from `app/project-data.ts` to link to the case study. */
   projectSlug?: Project["slug"];
   source?: "Google" | "Direct";
@@ -38,20 +38,7 @@ export interface SocialProofData {
  * `googleRating` was verified from the owner's live Google Business Profile screenshot on 2026-12-22
  * (5.0 average from 4 Google reviews).
  *
- * TODO(AB): Add 2–3 verified, named client testimonials with client approval, e.g.:
- *
- *   testimonials: [
- *     {
- *       id: "client-slug",
- *       quote: "Exact client quote.",
- *       authorName: "Full Name",
- *       authorRole: "Director",
- *       company: "Company Name",
- *       projectSlug: "on-call-trailers",
- *       source: "Google",
- *       datePublished: "2026-12-22",
- *     },
- *   ],
+ * Review wording from owner-supplied Google Maps screenshots, 27 December 2026.
  */
 export const socialProofData: SocialProofData = {
   googleRating: {
@@ -60,5 +47,24 @@ export const socialProofData: SocialProofData = {
     profileUrl: "https://share.google/B6mp6Yy8hrsZSP6kk",
     verifiedDate: "2026-12-22",
   },
-  testimonials: [],
+  testimonials: [
+    {
+      id: "ahmed-naseer",
+      authorName: "Ahmed Naseer",
+      quote: "Excellent service from AB Web Studio. They were professional, responsive and easy to work with from start to finish. The website looks modern, loads smoothly and was designed exactly around what we needed. Communication was clear throughout, and they were always willing to make changes and improve the details.\nHighly recommended for anyone looking for a professional website, redesign or online business presence. Great quality work and reliable service.",
+      source: "Google",
+    },
+    {
+      id: "julian",
+      authorName: "Julian",
+      quote: "Very polite and friendly staff amazing services",
+      source: "Google",
+    },
+    {
+      id: "umer-aftab",
+      authorName: "UMER AFTAB",
+      quote: "The best in the market .Highly recomended✨",
+      source: "Google",
+    },
+  ],
 };

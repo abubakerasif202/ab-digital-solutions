@@ -414,3 +414,7 @@ body { background: var(--obsidian); color: var(--ivory); }
 .studio-footer-social svg { flex: none; }
 .studio-footer-profiles { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; padding: 0; list-style: none; }
 .studio-footer-profiles a { display: inline-flex; align-items: center; min-height: 44px; }
+
+@media (max-width: 480px) {
+  .studio-footer-col a[href^="mailto:"] { font-size: min(1rem, 4.6vw); white-space: nowrap; }
+}
