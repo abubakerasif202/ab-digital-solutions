@@ -272,8 +272,9 @@
 }
 
 @media (min-width: 721px) {
-  /* Override the inline capture ratio only for paired cards; contain keeps every pixel visible. */
+  /* Paired cards: keep the full width and crop only the bottom of these taller captures. */
   .home-work-card:nth-child(n+4) .home-work-image { aspect-ratio: 16 / 10 !important; }
+  .home-work-card:nth-child(n+4) .home-work-image img { object-fit: cover; object-position: top center; }
 
   .harbour-home .folio-services-heading {
     position: sticky;
