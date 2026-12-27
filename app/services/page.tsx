@@ -102,12 +102,12 @@ export default function ServicesPage() {
           <header className="service-hero gr-svc-hero">
             <div className="service-hero-copy folio-arrival">
               <p className="eyebrow folio-chapter">The practice</p>
-              <h1>Web design, e-commerce<br />&amp; <em>digital services.</em></h1>
+              <h1>Web design, <span>e-commerce</span><br />&amp; <em>digital services.</em></h1>
               <p className="content-lead">
                 Websites, online stores and custom software. Built around how your business works and what your customers need.
               </p>
               <div className="content-actions">
-                <Link className="button button-primary" href="/contact" data-magnetic>Start a Project <ArrowIcon /></Link>
+                <Link className="button button-primary" href="/contact" data-magnetic>Start a project <ArrowIcon /></Link>
                 <Link className="text-link" href="/guides/website-cost-australia">Explore pricing <ArrowIcon /></Link>
               </div>
               <a className="text-link services-automation-jump" href="#ai-automation">See an example automation workflow <ArrowIcon direction="right" /></a>
