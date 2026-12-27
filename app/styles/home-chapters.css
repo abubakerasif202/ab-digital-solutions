@@ -130,14 +130,14 @@
 .harbour-home .home-work-card-link:is(:hover, :focus-visible) h3 { color: var(--gold-bright); }
 .harbour-home .home-work-action { margin-top: 1rem; color: var(--gold); font-size: .94rem; }
 .harbour-home .home-work-card-link:is(:hover, :focus-visible) .home-work-action { color: var(--gold-bright); }
-.home-work-card:nth-child(n+4) :is(.reveal, .home-work-card-link) {
+.home-work-support :is(.reveal, .home-work-card-link) {
   display: flex;
   flex-direction: column;
   height: 100%;
 }
-.home-work-card:nth-child(n+4) .home-work-caption { flex: 1; }
-.home-work-card:nth-child(n+4) .home-work-caption > div { display: flex; flex-direction: column; }
-.harbour-home .home-work-card:nth-child(n+4) .home-work-action { margin-top: auto; }
+.home-work-support .home-work-caption { flex: 1; }
+.home-work-support .home-work-caption > div { display: flex; flex-direction: column; }
+.harbour-home .home-work-support .home-work-action { margin-top: auto; }
 
 .harbour-home .folio-disciplines details[open] summary {
   color: var(--champagne);

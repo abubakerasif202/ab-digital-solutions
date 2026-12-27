@@ -15,7 +15,7 @@ import { ArrowIcon } from "./icons";
 import { STARTER_PRICE } from "./pricing";
 import { projects } from "./project-data";
 import { heroProjects } from "./components/home/project-scenes";
-import { findService, serviceDisciplines, serviceIndexNumber, servicePages } from "./services/service-data";
+import { findService, serviceDisciplines, servicePages } from "./services/service-data";
 import { SiteHeader } from "./site-chrome";
 import { SiteFooter } from "./site-footer";
 
@@ -72,6 +72,7 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
             </div>
           </section>
 
+          <SocialProof />
           <PortfolioSection />
 
           <section id="services" className="paper folio-section folio-services-home" aria-labelledby="services-heading">
@@ -103,7 +104,6 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
                           return (
                             <li key={slug}>
                               <Link href={`/services/${slug}`} prefetch={false}>
-                                <span className="folio-index" aria-hidden="true">{serviceIndexNumber(slug)}</span>
                                 {service.title}
                                 <ArrowIcon direction="right" />
                               </Link>
@@ -121,7 +121,6 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
           <ProcessSection />
           <HomeStudioFeature />
           <StudioAbout id="about" showStudioLink eyebrow={<SectionEyebrow section="about" />} />
-          <SocialProof />
           <EnquirySection id="contact" showIndex={false} showNextSteps before={<SectionEyebrow section="contact" />}><ContactForm simplified /></EnquirySection>
         </main>
       </PageTransition>

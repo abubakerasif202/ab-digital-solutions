@@ -41,7 +41,11 @@ export function SocialProof({ id = "testimonials", data = socialProofData }: Soc
         <header className="social-proof-head">
           <div className="folio-heading">
             <p className="eyebrow folio-chapter">Client feedback</p>
-            <h2 id={headingId}>What clients <em>say.</em></h2>
+            <h2 id={headingId}>{rating && !data.testimonials.length ? (
+              <>Rated {rating.ratingValue.toFixed(1)} on <em>Google</em></>
+            ) : (
+              <>What clients <em>say.</em></>
+            )}</h2>
           </div>
 
           {rating && (
