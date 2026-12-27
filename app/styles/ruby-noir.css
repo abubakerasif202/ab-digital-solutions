@@ -1,18 +1,4 @@
-/* Scope the viewport as well as the page: route styles can survive a Next navigation. */
-html:has(.gilt-home) {
-  --noir-ink: #0A090A;
-  --noir-bright: #E32949;
-  --header-height: 84px;
-  scrollbar-color: var(--noir-bright) var(--noir-ink);
-  background: var(--noir-ink);
-}
-html:has(.gilt-home)::-webkit-scrollbar { width: 14px; }
-html:has(.gilt-home)::-webkit-scrollbar-track { background: var(--noir-ink); }
-html:has(.gilt-home)::-webkit-scrollbar-thumb {
-  background: var(--noir-bright);
-  border: 3px solid var(--noir-ink);
-  border-radius: 12px;
-}
+html:has(.gilt-home) { --header-height: 84px; }
 .gilt-home .site-header::before { background: var(--ink); }
 @media (min-width: 961px) {
   .gilt-home .site-nav { gap: 24px; }
@@ -70,6 +56,7 @@ html:has(.gilt-home)::-webkit-scrollbar-thumb {
   border-bottom: 1px solid var(--gold);
 }
 .noir-bridge {
+  overflow: clip;
   position: absolute;
   top: calc(100% - clamp(80px, 10vw, 160px) + 28px);
   left: calc(-1 * max(var(--gutter), (100vw - 1520px) / 2));
@@ -77,9 +64,9 @@ html:has(.gilt-home)::-webkit-scrollbar-thumb {
   height: clamp(132px, 14vw, 250px);
   z-index: -1;
   pointer-events: none;
-  background: url("/cinematic/sydney-ruby-v3-poster.webp") left 38% / cover;
+  background: url("/cinematic/sydney-ruby-v3-poster.webp") left 49% / cover;
   filter: grayscale(.7);
-  mask-image: linear-gradient(transparent, black 44%, transparent), linear-gradient(90deg, transparent, black 12%, black 50%, transparent);
+  mask-image: linear-gradient(transparent, black 44%, black 90%, transparent), linear-gradient(90deg, transparent, black 12%, black 74%, transparent);
   mask-composite: intersect;
 }
 
@@ -142,12 +129,12 @@ html:has(.gilt-home)::-webkit-scrollbar-thumb {
   .noir-hero .gilt-hero-intro { padding-bottom: 0; }
   .noir-hero .gilt-hero-intro h1 { font-size: clamp(2rem, 9.8vw, 4.6rem); }
   .noir-bridge {
-    position: static;
+    position: relative; top: auto; left: auto;
     margin-top: 28px;
     width: 100%;
     height: clamp(110px, 28vw, 190px);
-    background-position: center 38%;
-    mask-image: linear-gradient(transparent, black 45%, transparent), linear-gradient(90deg, transparent, black 15%, black 85%, transparent);
+    background-position: center 49%;
+    mask-image: linear-gradient(transparent, black 45%, black 90%, transparent), linear-gradient(90deg, transparent, black 15%, black 85%, transparent);
   }
 }
 @media (max-width: 550px) {

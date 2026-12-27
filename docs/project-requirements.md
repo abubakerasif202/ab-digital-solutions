@@ -20,14 +20,13 @@ record the change here.
 - Enquiries: keep validation, success and error states working. Never trigger real customer notifications
   during testing (contact tests intercept `/api/contact`; see `docs/gilt-ruby-restoration-qa.md`).
 
-## 2. Design system: Teal & Champagne, Gilt & Ruby homepage
+## 2. Design system: Ruby Noir
 
 - Owner revision, 10 December 2026 (supplied as an AI Studio export): the homepage hero drops the console
   extras (waterways map, scope estimator, build log) for a direct headline, "Custom websites, online stores and
   AI apps.", set in Bodoni Moda (loaded on the homepage only, `display: swap`). Ruby (`--ruby #B3122E`, hover
   `--ruby-hover #CC1939`, text `--on-ruby #FFF8F4`, 6.6:1 and 5.3:1) is the project CTA colour in the header,
-  hero and mobile menu; the header sits on the Gilt ink (`--gilt-ink #090808`). Everything below the hero keeps
-  the Teal & Champagne system described next. The hero headline renders at full opacity on first paint (it is
+  and throughout all public pages. The hero headline renders at full opacity on first paint (it is
   the LCP element), so it carries no arrival animation.
 
 - Owner choice, 10 December 2026, from the owner's homepage reference video: a dark "engineering console"
@@ -35,18 +34,14 @@ record the change here.
   Instrument Serif display face. Gilt & Ruby and The Sydney Folio palettes are historical references. The
   November 2026 "Harbour After Dark" Studio rebuild (branch `redesign/studio-2026`, commit `9aa436e`) remains
   rejected; do not revive it.
-- Palette: teal-black grounds (`--ink #061416`, `--ink-soft #0C2226`, `--panel #122C31`), light text
-  (`--paper #EAF2EF`, muted `--ink-muted #A8BEBA`), champagne gold for eyebrows, headings accents, numbers and
-  fine details (`--champagne #D8B77D`; homepage `--gold #C9A45C`), and electric teal for primary actions,
-  live states and the hero currents (`--teal #2BD3C6` with dark `--on-teal #03201E` text; text-on-dark
-  `--teal-text-dark #4FDDD2`). The site runs dark end to end: the `.paper` class now lifts a band one step
+- Palette (27 December 2026): Midnight ink (#0A090A), raised surfaces (#171416), ivory (#FAF6F0), muted text (#BDB5B3), champagne accents and focus (#D8B77D), ruby primary actions with light text. The site runs dark end to end: the `.paper` class now lifts a band one step
   (`--ink-soft`) instead of switching to a light page. Every text and fill pair meets WCAG AA; the pairs are
   pinned in `tests/buyer-journey.test.mjs` and `tests/source-guards.test.mjs`. Reuse the semantic tokens in
   `app/globals.css`; keep `app/folio.ts` aligned for metadata and Open Graph imagery.
 - Type: locally hosted Schibsted Grotesk (variable 400–700) for display (bold, tight tracking) and body;
   `--font-display` aliases `--font-sans` outside the homepage hero (see the owner revision above). IBM Plex Mono is loaded on the homepage
   only (not preloaded) for console details; elsewhere use the system monospace token.
-- Composition: rounded console panels (14px; 8px for controls), faint teal edges and a blueprint grid.
+- Composition: rounded console panels (14px; 8px for controls), faint champagne edges and a blueprint grid.
   Preserve the supplied gold AB mark and authentic client captures. Avoid washed-out
   colour, clutter and decorative claims: console panels show only true facts (build log lines describe the
   real stack; project cards show no invented metrics).

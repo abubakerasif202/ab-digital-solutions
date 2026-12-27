@@ -1,6 +1,6 @@
 .automation-workflow {
   padding: clamp(24px, 4.5vw, 56px);
-  border: 1px solid color-mix(in srgb, var(--teal) 24%, transparent);
+  border: 1px solid color-mix(in srgb, var(--champagne) 24%, transparent);
   border-radius: var(--radius-panel);
   background: linear-gradient(180deg, var(--panel), var(--ink));
   box-shadow: 0 24px 56px -26px rgb(0 0 0 / 65%);

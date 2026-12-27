@@ -366,6 +366,7 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
       <p className={`form-status ${formState}`} role="status" aria-live="polite">
         {(formState === "success" || formState === "error") && (
           <strong className="form-status-label">
+            <span aria-hidden="true">{formState === "success" ? "✓" : "!"}</span>{" "}
             {formState === "success" ? "Enquiry received" : "Please check your enquiry"}
           </strong>
         )}

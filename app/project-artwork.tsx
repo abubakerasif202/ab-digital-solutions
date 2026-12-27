@@ -32,6 +32,7 @@ export function ProjectArtwork({ project, sizes, priority = false, decorative = 
   return (
     <Image
       src={project.image}
+      data-trim={project.slug === "jufaja-homes" ? "bottom" : undefined}
       alt={decorative ? "" : project.alt}
       width={width}
       height={height}

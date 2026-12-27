@@ -50,16 +50,16 @@ test("direct contact values remain readable inside their rows at every layout wi
   }
 });
 
-test("editorial accents and primary actions follow the Teal & Champagne palette", async ({ page }) => {
+test("editorial accents and primary actions follow the Ruby Noir palette", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  // Every surface is dark (10 December 2026): accents are champagne, primary actions electric teal.
+  // Every surface is dark (10 December 2026): accents are champagne, primary actions ruby.
   for (const route of ["/work", "/services", "/about", "/contact"]) {
     await page.goto(route, { waitUntil: "networkidle" });
     const accent = page.locator("h1 em, h1 .accent-serif").first();
     await expect(accent).toHaveCSS("color", "rgb(216, 183, 125)");
     const button = route === "/work" ? page.locator("footer .button-primary") : page.locator("main .button-primary").first();
-    await expect(button).toHaveCSS("background-color", "rgb(43, 211, 198)");
-    await expect(button).toHaveCSS("color", "rgb(3, 32, 30)");
+    await expect(button).toHaveCSS("background-color", "rgb(179, 18, 46)");
+    await expect(button).toHaveCSS("color", "rgb(255, 248, 244)");
   }
   await page.goto("/", { waitUntil: "networkidle" });
   const heading = page.locator("#hero-heading");

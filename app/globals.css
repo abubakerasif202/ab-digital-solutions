@@ -2,26 +2,22 @@
 @source "./";
 
 :root {
-  /* "Teal & Champagne" (owner choice, 10 December 2026): teal-black grounds, electric teal for
-     primary actions, champagne gold for accents and details. Keep app/folio.ts in step. */
-  --ink: #061416;
-  --ink-soft: #0C2226;
-  --panel: #122C31;
-  --paper: #EAF2EF;
-  --paper-deep: #DAE6E2;
+  /* Ruby Noir • Midnight. Keep app/folio.ts in step for metadata and social images. */
+  --noir-bright: #E32949;
+  --gold: var(--champagne);
+  --gold-bright: var(--gold);
+  --ink: #0A090A;
+  --ink-soft: #171416;
+  --panel: #171416;
+  --paper: #FAF6F0;
+  --paper-deep: #FAF6F0;
   --champagne: #D8B77D;
-  --teal: #2BD3C6;
-  --teal-hover: #5FE2D7;
-  --teal-deep: #1BAEA2;
-  --on-teal: #03201E;
-  --teal-text-dark: #4FDDD2;
-  --teal-text-paper: #0A6963;
-  --ink-muted: #A8BEBA;
-  --paper-muted: #3D524F;
-  --rule-dark: #1D3A3F;
-  --rule-light: #C3D3CF;
-  --control-dark: #6E8F8A;
-  --control-light: #6A817D;
+  --ink-muted: #BDB5B3;
+  --paper-muted: #52464A;
+  --rule-dark: #393033;
+  --rule-light: #D8CCC9;
+  --control-dark: #887879;
+  --control-light: #786869;
   --header-height: 78px;
   --gutter: clamp(20px, 5vw, 96px);
   --column: clamp(12px, 2vw, 32px);
@@ -31,7 +27,7 @@
   --font-display: var(--font-sans);
   --font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
   --ease-lux: cubic-bezier(.22, 1, .36, 1);
-  --glow-teal: 0 0 0 1px color-mix(in srgb, var(--teal) 40%, transparent), 0 18px 48px -18px color-mix(in srgb, var(--teal) 55%, transparent);
+  --glow-gold: 0 0 0 1px color-mix(in srgb, var(--champagne) 40%, transparent), 0 18px 48px -18px color-mix(in srgb, var(--champagne) 55%, transparent);
   --ground: var(--ink);
   --surface: var(--ink-soft);
   --text: var(--paper);
@@ -39,18 +35,18 @@
   --accent: var(--champagne);
   --rule: var(--rule-dark);
   --control: var(--control-dark);
-  --solid: var(--teal);
-  --on-solid: var(--on-teal);
-  --hover-solid: var(--teal-hover);
+  --solid: var(--ruby);
+  --on-solid: var(--on-ruby);
+  --hover-solid: var(--ruby-hover);
   /* Approved Gilt & Ruby tokens for the shared header and homepage hero. */
-  --gilt-ink: #090808;
-  --gilt-surface: #141212;
-  --gilt-panel: #1C191A;
-  --gilt-paper: #F6F1E9;
-  --gilt-muted: #B6ADA0;
-  --gilt-gold: #C9A45C;
-  --gilt-gold-bright: #E6CB93;
-  --gilt-rule: rgba(201, 164, 92, 0.18);
+  --gilt-ink: var(--ink);
+  --gilt-surface: var(--ink-soft);
+  --gilt-panel: var(--panel);
+  --gilt-paper: var(--paper);
+  --gilt-muted: var(--ink-muted);
+  --gilt-gold: var(--gold);
+  --gilt-gold-bright: var(--gold);
+  --gilt-rule: var(--rule-dark);
   --radius-control: 6px;
   --radius-frame: 12px;
   --radius-panel: 20px;
@@ -68,12 +64,12 @@
   --color-tide-soft: var(--ink-soft);
   --color-vellum: var(--paper);
   --color-champagne: var(--champagne);
-  --color-teal: var(--teal);
+  --color-ruby: var(--ruby);
   --font-folio: var(--font-display), Arial, sans-serif;
   --font-reading: var(--font-sans), Arial, sans-serif;
 }
 
-/* Alternate band. Teal & Champagne runs dark end to end: a band lifts the ground one step
+/* Alternate band. Ruby Noir runs dark end to end: a band lifts the ground one step
    instead of switching to a light page, so sections keep their rhythm without a flash of white. */
 .paper {
   --ground: var(--ink-soft);
@@ -83,9 +79,9 @@
   --accent: var(--champagne);
   --rule: var(--rule-dark);
   --control: var(--control-dark);
-  --solid: var(--teal);
-  --on-solid: var(--on-teal);
-  --hover-solid: var(--teal-hover);
+  --solid: var(--ruby);
+  --on-solid: var(--on-ruby);
+  --hover-solid: var(--ruby-hover);
   color-scheme: dark;
   color: var(--text);
   background: var(--ground);
@@ -164,12 +160,6 @@ main:is(.service-page, .work-index-page, .legal-page, .gr-about, .case-study-pag
 .button-primary, .mobile-project-cta { border-color: var(--solid); background: var(--solid); color: var(--on-solid); box-shadow: 0 10px 26px -14px color-mix(in srgb, var(--solid) 75%, transparent); }
 .button-primary:is(:hover, :focus-visible), .mobile-project-cta:is(:hover, :focus-visible) { background: var(--hover-solid); border-color: var(--hover-solid); box-shadow: 0 14px 30px -12px color-mix(in srgb, var(--solid) 82%, transparent); }
 .button-ghost:is(:hover, :focus-visible), .header-project-cta:is(:hover, :focus-visible) { border-color: var(--accent); color: var(--accent); background: var(--surface); }
-/* Keep the homepage ruby action and its shadow in the same colour family. */
-.gilt-home :is(.folio-hero-actions .button-primary, .enquiry-form button[type="submit"]) {
-  --solid: var(--ruby);
-  --on-solid: var(--on-ruby);
-  --hover-solid: var(--ruby-hover);
-}
 .button:disabled { opacity: .65; }
 @media (prefers-reduced-motion: no-preference) {
   :is(.button, .header-project-cta, .mobile-project-cta):not(:disabled):active { transform: translateY(1px); }
@@ -200,7 +190,7 @@ main:is(.service-page, .work-index-page, .legal-page, .gr-about, .case-study-pag
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: rgba(6, 20, 22, 0.96);
+  background: rgba(10, 9, 10, 0.96);
   background: color-mix(in srgb, var(--ink) 96%, transparent);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
@@ -212,7 +202,7 @@ main:is(.service-page, .work-index-page, .legal-page, .gr-about, .case-study-pag
   box-shadow: 0 10px 30px rgb(0 0 0 / 45%);
 }
 .site-header[data-scrolled]::before {
-  background: rgba(6, 20, 22, 0.985);
+  background: rgba(10, 9, 10, 0.985);
   background: color-mix(in srgb, var(--ink) 98.5%, transparent);
 }
 .site-header :is(.header-project-cta, .menu-toggle) { border-radius: var(--radius-control); }
@@ -279,7 +269,7 @@ main:is(.service-page, .work-index-page, .legal-page, .gr-about, .case-study-pag
 .legal-page { padding-block: 24px var(--chapter); }
 .legal-hero { padding-block: clamp(34px, 6vw, 90px); }
 .legal-layout { display: grid; grid-template-columns: minmax(13rem, .55fr) minmax(0, 1.45fr); align-items: start; gap: 38px clamp(28px, 8vw, 140px); border-top: 1px solid var(--rule); padding-top: clamp(24px, 4vw, 64px); }
-.legal-toc { position: sticky; top: calc(var(--header-height) + 24px); padding: 20px 22px; border: 1px solid color-mix(in srgb, var(--teal) 22%, transparent); border-radius: var(--radius-frame); background: var(--ink); box-shadow: 0 18px 42px -24px rgb(0 0 0 / 55%); }
+.legal-toc { position: sticky; top: calc(var(--header-height) + 24px); padding: 20px 22px; border: 1px solid color-mix(in srgb, var(--champagne) 22%, transparent); border-radius: var(--radius-frame); background: var(--ink); box-shadow: 0 18px 42px -24px rgb(0 0 0 / 55%); }
 .legal-toc ol { margin-top: 12px; border-top: 1px solid var(--rule); }
 .legal-toc a { display: flex; min-height: 44px; align-items: center; gap: 12px; padding-block: 6px; border-bottom: 1px solid var(--rule); font-size: .91rem; transition: color 200ms var(--ease-lux); }
 .legal-toc li:last-child a { border-bottom: 0; }
@@ -354,15 +344,15 @@ main:is(.service-page, .work-index-page, .legal-page, .gr-about, .case-study-pag
   .site-header, .site-header::before, .site-nav, .site-nav > a, .site-nav > a::after, .button, .header-project-cta, .mobile-project-cta, .menu-bars i, .studio-footer-col :is(a, li > span), .legal-toc a { transition: none; }
 }
 
-/* Console surfaces: the homepage hero's rounded, teal-edged panels, carried through every page. */
+/* Console surfaces: the homepage hero's rounded, gold-edged panels, carried through every page. */
 :is(.home-work-image, .home-studio-art a, .gr-wi-media, .gr-cs-gallery-frame, .browser-frame, .gr-svc-panel, .studio-founder-portrait, .gr-about-tile-media, .service-project-image, .service-hero-visual-frame, .service-project-supporting-image, .studio-system-media, .gr-cs-next-media) {
   overflow: hidden;
   border-radius: 14px;
-  border-color: color-mix(in srgb, var(--teal) 20%, transparent);
+  border-color: color-mix(in srgb, var(--champagne) 20%, transparent);
 }
 :is(.folio-process .folio-rows > li, .studio-enquiry-form) {
   border-radius: 14px;
-  border-color: color-mix(in srgb, var(--teal) 20%, transparent);
+  border-color: color-mix(in srgb, var(--champagne) 20%, transparent);
 }
 :is(.home-work-image, .home-studio-art a, .gr-wi-media, .gr-about-tile-media, .service-project-image, .service-project-supporting-image, .studio-system-media, .gr-cs-next-media) { transition: border-color 260ms var(--ease-lux), box-shadow 260ms var(--ease-lux); }
 :is(.home-work-card-link, .gr-wi-block, .gr-about-tile):is(:hover, :focus-within) :is(.home-work-image, .gr-wi-media, .gr-about-tile-media),
@@ -371,10 +361,25 @@ main:is(.service-page, .work-index-page, .legal-page, .gr-about, .case-study-pag
 .service-project-supporting a:is(:hover, :focus-visible) .service-project-supporting-image,
 .studio-system-image:is(:hover, :focus-visible) .studio-system-media,
 .gr-cs-next-link:is(:hover, :focus-visible) .gr-cs-next-media {
-  border-color: color-mix(in srgb, var(--teal) 55%, transparent);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--teal) 22%, transparent), 0 28px 64px -28px color-mix(in srgb, var(--teal) 55%, transparent);
+  border-color: color-mix(in srgb, var(--champagne) 55%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--champagne) 22%, transparent), 0 28px 64px -28px color-mix(in srgb, var(--champagne) 55%, transparent);
 }
 :where(.form-field) :is(input, select, textarea), :where(.form-chip) { border-radius: 8px; }
 @media (prefers-reduced-motion: reduce) {
   :is(.home-work-image, .home-studio-art a, .gr-wi-media, .gr-about-tile-media, .service-project-image, .service-project-supporting-image, .studio-system-media, .gr-cs-next-media) { transition: none; }
+}
+
+html { scrollbar-color: var(--noir-bright) var(--ink); }
+html::-webkit-scrollbar { width: 14px; }
+html::-webkit-scrollbar-track { background: var(--ink); }
+html::-webkit-scrollbar-thumb {
+  background: var(--noir-bright);
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+}
+
+/* Exclude only the 113 blank source rows, without stretching the capture. */
+.gr-svc-hero .service-hero-visual-frame:has(> img[data-trim]),
+.case-study-hero-image:has(> img[data-trim]) {
+  aspect-ratio: 2400 / 1237 !important;
 }
