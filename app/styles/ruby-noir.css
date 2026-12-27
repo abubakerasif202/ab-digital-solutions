@@ -151,3 +151,28 @@ html:has(.gilt-home) { --header-height: 84px; }
   .folio-ticker--clients .folio-ticker-inner { display: block; }
   .folio-ticker-group li { white-space: normal; }
 }
+
+/* At the 49% crop the quay ends above 70%; the bottom fade begins at 90%. */
+.harbour-water {
+  position: absolute;
+  inset: 70% 0 10%;
+  container-type: inline-size;
+}
+.harbour-ferry {
+  position: absolute;
+  left: 50%;
+  bottom: 5%;
+  height: min(82%, 27px);
+  width: auto;
+  color: var(--champagne);
+  transform: translateX(-50%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .harbour-ferry { opacity: 0; }
+  .harbour-water[data-crossing] .harbour-ferry { animation: harbour-crossing 4.8s linear both; }
+}
+@keyframes harbour-crossing {
+  from { transform: translateX(calc(-50% - 36cqw)); opacity: 0; }
+  20%, 80% { opacity: .95; }
+  to { transform: translateX(calc(-50% + 36cqw)); opacity: 0; }
+}

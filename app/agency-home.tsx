@@ -7,6 +7,7 @@ import { ProcessSection } from "./components/ProcessSection";
 import { SectionEyebrow } from "./components/SectionEyebrow";
 import { SocialProof } from "./components/SocialProof";
 import { TickerToggle } from "./components/cinematic/TickerToggle";
+import { HarbourFerry } from "./components/home/HarbourFerry";
 import { HeroProjectStage } from "./components/home/FeaturedProject";
 import { PageTransition } from "./components/motion/PageTransition";
 import { EnquirySection } from "./components/studio/EnquirySection";
@@ -48,7 +49,7 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
                   <a className="button button-primary" href="#contact" data-magnetic>Start your project <ArrowIcon /></a>
                   <a className="button button-ghost" href="#work">Explore case studies <ArrowIcon direction="down-right" /></a>
                 </div>
-                <div className="noir-bridge" aria-hidden="true" />
+                <HarbourFerry />
               </div>
               <div className="folio-hero-art">
                 <HeroProjectStage items={heroProjects} />

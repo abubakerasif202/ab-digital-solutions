@@ -383,3 +383,47 @@ html::-webkit-scrollbar-thumb {
 .case-study-hero-image:has(> img[data-trim]) {
   aspect-ratio: 2400 / 1237 !important;
 }
+
+/* Static poses are the default; flight never changes document geometry. */
+.brand-lockup, .form-status.success { position: relative; }
+.brand-lockup { overflow: hidden; }
+.enquiry-plane { position: absolute; top: 12px; right: 12px; color: var(--champagne); }
+.form-status.success .form-status-label { padding-right: 28px; }
+.footer-hop { position: relative; display: flex; align-items: end; gap: 8px; color: var(--champagne); }
+.footer-hop button { display: grid; place-items: center; width: 44px; height: 44px; }
+.hop-track { position: absolute; inset: auto 0 4px 52px; pointer-events: none; }
+.hop-track svg { margin-left: auto; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .brand:is(:hover, :focus-visible) .brand-lockup::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent 36%, var(--champagne) 50%, transparent 64%);
+    animation: brand-glint 650ms ease-out both;
+  }
+  .form-status.success { overflow: clip; }
+  .enquiry-plane { animation: send-plane 900ms ease-in both; }
+  .footer-hop { overflow: clip; overflow-clip-margin: 8px; }
+  .hop-track { animation: cross-footer 2.4s linear both; }
+  .hop-track svg { margin-left: 0; animation: bound 600ms ease-in-out 4; }
+}
+@keyframes brand-glint {
+  from { transform: translateX(-75%); opacity: 0; }
+  45% { opacity: .42; }
+  to { transform: translateX(75%); opacity: 0; }
+}
+@keyframes send-plane {
+  from { transform: translate(-50px, 18px); }
+  60% { opacity: 1; }
+  to { transform: translate(30px, -36px); opacity: 0; }
+}
+@keyframes cross-footer {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(100% - 40px)); }
+}
+@keyframes bound {
+  0%, 100% { transform: translateY(0); }
+  48% { transform: translateY(-14px) rotate(-7deg); }
+}
