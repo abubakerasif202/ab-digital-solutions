@@ -77,7 +77,7 @@ export function SocialProof({ id = "testimonials", data = socialProofData }: Soc
         </header>
 
         {data.testimonials.length > 0 && (
-          <ul className="social-proof-grid" role="list">
+          <ul className="social-proof-grid" role="list" aria-label="Google reviews" tabIndex={0}>
             {data.testimonials.map((item) => {
               const project = item.projectSlug ? findProject(item.projectSlug) : undefined;
               return (
@@ -89,8 +89,10 @@ export function SocialProof({ id = "testimonials", data = socialProofData }: Soc
                     <figcaption className="social-proof-meta">
                       <p className="social-proof-author">{item.authorName}</p>
                       <p className="social-proof-role">
-                        {item.authorRole}, {item.company}
-                        {item.source ? ` · ${item.source} review` : ""}
+                        {[
+                          [item.authorRole, item.company].filter(Boolean).join(", "),
+                          item.source && item.source + " review",
+                        ].filter(Boolean).join(" · ")}
                       </p>
                       {project && (
                         <Link className="social-proof-project" href={`/work/${project.slug}`} prefetch={false}>
