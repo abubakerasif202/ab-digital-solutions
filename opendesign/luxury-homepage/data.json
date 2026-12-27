@@ -596,38 +596,6 @@
       }
     },
     {
-      "slug": "pept-up-labs",
-      "name": "Pept Up Labs",
-      "sector": "E-commerce",
-      "category": "E-Commerce · Product Catalogue",
-      "description": "A bold product catalogue for Pept Up Labs, bringing single vials, bulk collections and laboratory accessories into a clear, responsive interface.",
-      "solution": "An electric-blue and cyan palette, dark backgrounds and oversized typography establish a distinctive visual identity. Product artwork anchors the homepage, while collection navigation, strength selection and quick-view controls organise a detailed catalogue. Mobile layouts preserve the hierarchy and direct access to support. The published site identifies its products as intended for laboratory research, not human consumption or therapeutic use.",
-      "keyFeatures": [
-        "Single-vial, ten-vial bulk pack and accessory collections",
-        "Product strength selection and AUD price presentation",
-        "Quick-view product controls",
-        "Email and WhatsApp support pathways"
-      ],
-      "techStack": [
-        "React",
-        "TypeScript",
-        "Tailwind CSS",
-        "Responsive UI"
-      ],
-      "url": "https://peptuplabs.com.au/",
-      "displayUrl": "peptuplabs.com.au",
-      "statusLabel": "Live website",
-      "visitLabel": "Visit Live Website",
-      "isSoftware": false,
-      "caseStudyUrl": "https://www.abwebstudio.com.au/work/pept-up-labs",
-      "image": {
-        "src": "/site/ab-digital-premium/assets/ab-portfolio-pept-up-labs-desktop.webp",
-        "width": 2400,
-        "height": 1667,
-        "alt": "Pept Up Labs desktop homepage with electric-blue branding and product catalogue navigation"
-      }
-    },
-    {
       "slug": "on-call-trailers",
       "name": "On Call Trailers",
       "sector": "Trailer hire",

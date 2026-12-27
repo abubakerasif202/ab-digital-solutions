@@ -10,7 +10,7 @@ const featured: readonly { slug: string; category: string }[] = [
   { slug: "milestone-renovate", category: "Construction & planning" },
   { slug: "247-inventory-system", category: "Internal software" },
   { slug: "on-call-trailers", category: "Booking & fleet" },
-  { slug: "pept-up-labs", category: "E-commerce catalogue" },
+  { slug: "hf-removals-adelaide", category: "Moving rates & bookings" },
   { slug: "wild-pest-solutions", category: "Regional services" },
   { slug: "fresh-stop", category: "Grocery & wholesale" },
   { slug: "mrk-removals-adelaide", category: "Removals & quotes" },

@@ -89,6 +89,7 @@ const nextConfig: NextConfig = {
       "/site/ab-digital-premium/README.md",
     ];
     return [
+      { source: "/work/pept-up-labs", destination: "/work", permanent: false },
       ...hostRedirects,
       ...legacySitePaths.map((source) => ({
         source,

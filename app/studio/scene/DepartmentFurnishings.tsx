@@ -204,7 +204,7 @@ export function DepartmentFurnishings({ id }: { id: Workshop }) {
     <DetailBoxes pieces={displays[id]} luminous />
     {(id === "development" || id === "marketing") && rich &&
       <group position={[-1.98,1.07,-.94]} scale={[.149,.126,.15]}>
-        <DisplayImage image={screenTextureUrl(id === "development" ? "pept-up-labs" : "wild-pest-solutions",false)} dimmed={false}/>
+        <DisplayImage image={screenTextureUrl(id === "development" ? "hf-removals-adelaide" : "wild-pest-solutions",false)} dimmed={false}/>
       </group>}
     <DetailBoxes pieces={canopyLights} luminous />
     {/* Bespoke Poly Haven CC0 accents give each department its own studio character */}

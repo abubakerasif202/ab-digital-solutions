@@ -23,7 +23,7 @@ test("all featured work and both studio entries reach their destinations", async
     [/Milestone Renovate.*View case study/, "/work/milestone-renovate"],
     [/247 Inventory System.*View case study/, "/work/247-inventory-system"],
     [/On Call Trailers.*View case study/, "/work/on-call-trailers"],
-    [/Pept Up Labs.*View case study/, "/work/pept-up-labs"],
+    [/HF Removals Adelaide.*View case study/, "/work/hf-removals-adelaide"],
     [/Wild Pest Solutions.*View case study/, "/work/wild-pest-solutions"],
     [/Fresh Stop.*View case study/, "/work/fresh-stop"],
     [/MRK Removals Adelaide.*View case study/, "/work/mrk-removals-adelaide"],

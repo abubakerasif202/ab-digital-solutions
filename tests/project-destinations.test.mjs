@@ -38,7 +38,7 @@ test("destination helpers retain a graceful unavailable-site state", () => {
 
 test("Fresh Stop is the approved sixteenth project on its published custom domain", () => {
   const project = findProject("fresh-stop");
-  assert.equal(projects.length, 20);
+  assert.equal(projects.length, 19);
   assert.equal(projects[15], project);
   assert.equal(project.url, "https://www.freshstop.com.au/");
   assert.equal(project.displayUrl, "freshstop.com.au");
@@ -91,10 +91,7 @@ test("Wild Pest Solutions publishes a real screenshot gallery and NSW case study
   assert.doesNotMatch(JSON.stringify(project), /conversion uplift|award-winning|testimonial/i);
 });
 
-test("Pept Up Labs records catalogue capabilities without unverified outcomes", () => {
-  const project = findProject("pept-up-labs");
-  assert.equal(project.url, "https://peptuplabs.com.au/");
-  assert.equal(projectVisitLabel(project), "Visit Live Website");
-  assert.match(project.solution, /laboratory research/);
-  assert.doesNotMatch(project.solution, /proven efficacy|increased conversions|certified purity/i);
+test("hidden projects are absent from public lookups and destinations", () => {
+  assert.equal(findProject("pept-up-labs"), undefined);
+  assert.doesNotMatch(JSON.stringify(projects), /peptuplabs|pept-up-labs|retatrutide/i);
 });

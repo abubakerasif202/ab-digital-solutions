@@ -9,8 +9,8 @@ import { serviceContactHref, servicePages } from "../app/services/service-data.t
 
 const read = (relativePath) => readFile(new URL(relativePath, import.meta.url), "utf8");
 
-test("all 20 project records are complete and indexed in canonical order", () => {
-  assert.equal(projects.length, 20);
+test("all published project records are complete and indexed in canonical order", () => {
+  assert.equal(projects.length, 19);
   assert.equal(new Set(projects.map(({ slug }) => slug)).size, projects.length);
   assert.deepEqual(studioProjects.map(({ slug }) => slug), projects.map(({ slug }) => slug));
   for (const [index, project] of projects.entries()) {
@@ -26,11 +26,11 @@ test("all 20 project records are complete and indexed in canonical order", () =>
   }
   assert.equal(projects[0].slug, "jufaja-homes");
   assert.deepEqual(projects.slice(-3).map(({ slug }) => slug), [
-    "pept-up-labs", "on-call-trailers", "mrk-removals-adelaide",
+    "wild-pest-solutions", "on-call-trailers", "mrk-removals-adelaide",
   ]);
 });
 
-test("case study previous/next links form one complete 20-project ring", async () => {
+test("case study previous/next links form one complete published-project ring", async () => {
   const route = await read("../app/work/[slug]/page.tsx");
   assert.match(route, /projects\.findIndex\(\(p\) => p\.slug === project\.slug\)/);
   assert.match(route, /projects\[\(currentIndex \+ 1\) % projects\.length\]/);

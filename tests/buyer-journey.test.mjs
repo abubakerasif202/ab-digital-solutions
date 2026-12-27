@@ -8,11 +8,11 @@ const source = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8"
 
 test("every project can be found by a documented buyer goal", () => {
   assert.deepEqual(buyerGoals.map(({ id }) => id), ["enquiries", "bookings", "products", "operations"]);
-  assert.equal(projects.length, 20);
+  assert.equal(projects.length, 19);
   for (const project of projects) assert.ok(project.goals.length > 0, `${project.slug} has no goal`);
   const slugs = (goal) => projectsForGoal(goal).map(({ slug }) => slug).sort();
   assert.deepEqual(slugs("bookings"), ["gala-rentals", "hf-removals-adelaide", "on-call-trailers"]);
-  assert.deepEqual(slugs("products"), ["adelaide-wholesale-tyres", "fresh-stop", "pept-up-labs"]);
+  assert.deepEqual(slugs("products"), ["adelaide-wholesale-tyres", "fresh-stop"]);
   assert.deepEqual(slugs("operations"), ["247-inventory-system"]);
   assert.ok(slugs("enquiries").includes("mrk-removals-adelaide"));
   // Order enquiries and applications are never presented as payment or booking engines.

@@ -10,6 +10,7 @@ export const buyerGoals = [
 export type BuyerGoalId = (typeof buyerGoals)[number]["id"];
 
 export type Project = {
+  published?: boolean;
   slug: string;
   /** What a visitor can do with it, from the project's documented functionality. */
   goals: readonly BuyerGoalId[];
@@ -49,7 +50,7 @@ export type ProjectShot = {
   aspectRatio?: string;
 };
 
-export const projects = [
+const projectRegistry = [
   {
     slug: "jufaja-homes",
     goals: ["enquiries"],
@@ -567,6 +568,7 @@ export const projects = [
   },
   {
     slug: "pept-up-labs",
+    published: false,
     goals: ["products"],
     challenge: "Help customers navigate a detailed catalogue and compare available variants without losing sight of product and order support.",
     name: "Pept Up Labs",
@@ -667,6 +669,8 @@ export const projects = [
     techStack: ["Vite", "JSON-LD"],
   },
 ] as const satisfies readonly Project[];
+
+export const projects = projectRegistry.filter((project: Project) => project.published !== false);
 
 export const sectors: readonly string[] = Array.from(new Set(projects.map((project) => project.sector)));
 

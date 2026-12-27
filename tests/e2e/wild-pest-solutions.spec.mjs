@@ -40,21 +40,8 @@ test("portfolio filtering retains accessible project and live links", async ({ p
   expect(await page.locator("article").count()).toBeGreaterThanOrEqual(18);
 });
 
-test("Pept Up Labs metadata, gallery and responsive layouts", async ({ page }, testInfo) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  const errors = [];
-  page.on("pageerror", error => errors.push(error.message));
-  for (const width of [320, 375, 768, 1024, 1440]) {
-    await page.setViewportSize({ width, height: 1000 });
-    await page.goto("/work/pept-up-labs", { waitUntil: "networkidle" });
-    await expect(page).toHaveTitle("Pept Up Labs Case Study | AB Web Studio");
-    await expect(page.locator("h1")).toHaveText("Pept Up Labs");
-    await expect(page.getByRole("link", { name: /Visit Live Website/ }).first()).toHaveAttribute("href", "https://peptuplabs.com.au/");
-    await page.locator(".gr-cs-gallery").scrollIntoViewIfNeeded();
-    await page.waitForTimeout(1000);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    expect(await page.locator(".gr-cs-gallery img").evaluateAll(imgs => imgs.every(img => img.complete && img.naturalWidth > 0))).toBe(true);
-    await page.screenshot({ path: testInfo.outputPath(`peptup-case-study-${width}.png`), fullPage: true });
-  }
-  expect(errors).toEqual([]);
+test("hidden case study temporarily redirects to published work", async ({ request }) => {
+  const response = await request.get("/work/pept-up-labs", { maxRedirects: 0 });
+  expect(response.status()).toBe(307);
+  expect(new URL(response.headers().location, response.url()).pathname).toBe("/work");
 });

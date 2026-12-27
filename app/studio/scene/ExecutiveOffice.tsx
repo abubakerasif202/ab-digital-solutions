@@ -74,7 +74,7 @@ export function ExecutiveOffice(){
     <FixtureShadows fixtures={[[0,0,1.98,.85],[-2.55,1.35,.72,.7]]} height={.046}/>
     <RoundedBox args={[3.06,.06,1]} position={[0,.786,0]} radius={.022} smoothness={2}><WalnutMaterial /></RoundedBox>
     <primitive object={mark} position={[-2.51,2.36,-1.3]} scale={.19} />
-    {["wild-pest-solutions","pept-up-labs"].map((slug,i)=><group key={slug} position={[(i-.5)*.78,1.24,.079]} scale={.217}>
+    {["wild-pest-solutions","hf-removals-adelaide"].map((slug,i)=><group key={slug} position={[(i-.5)*.78,1.24,.079]} scale={.217}>
       <DisplayImage image={screenTextureUrl(slug,false)} dimmed={false}/>
     </group>)}
     <group position={[1,.975,.013]} scale={.12}><DisplayImage image={screenTextureUrl("wild-pest-solutions",false)} dimmed={false}/></group>

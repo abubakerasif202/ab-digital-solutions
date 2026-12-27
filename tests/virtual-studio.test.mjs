@@ -133,7 +133,7 @@ test("original small GLB is valid and studio content uses canonical destinations
   }
   assert.deepEqual(studioProjects.map((project) => project.slug), projects.map((project) => project.slug));
   assert.ok(studioProjects.some((project) => project.slug === "wild-pest-solutions"));
-  assert.ok(studioProjects.some((project) => project.slug === "pept-up-labs"));
+  assert.ok(!studioProjects.some((project) => project.slug === "pept-up-labs"));
   // Services come from the real catalogue (custom business systems has its own page); every destination is an existing route.
   const { servicePages } = await import("../app/services/service-data.ts");
   const { contactServices } = await import("../app/contact-options.ts");
