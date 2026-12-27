@@ -10,7 +10,6 @@ export const buyerGoals = [
 export type BuyerGoalId = (typeof buyerGoals)[number]["id"];
 
 export type Project = {
-  published?: boolean;
   slug: string;
   /** What a visitor can do with it, from the project's documented functionality. */
   goals: readonly BuyerGoalId[];
@@ -49,6 +48,10 @@ export type ProjectShot = {
   caption: string;
   aspectRatio?: string;
 };
+
+// Keep unpublished copy and assets in source, but out of browser bundles.
+// When republishing, also retire the temporary redirect in next.config.ts.
+const peptUpLabsPublished = false;
 
 const projectRegistry = [
   {
@@ -566,31 +569,32 @@ const projectRegistry = [
       { src: `${assetBase}/ab-portfolio-wild-pest-solutions-contact.webp`, alt: "Wild Pest Solutions property assistance enquiry page", caption: "A clear starting point for property enquiries.", aspectRatio: "1440 / 1000" },
     ],
   },
-  {
-    slug: "pept-up-labs",
-    published: false,
-    goals: ["products"],
-    challenge: "Help customers navigate a detailed catalogue and compare available variants without losing sight of product and order support.",
-    name: "Pept Up Labs",
-    category: "E-Commerce / Product Catalogue",
-    sector: "E-commerce",
-    headline: "Precision Meets a Distinctive Digital Experience.",
-    description: "A bold product catalogue for Pept Up Labs, bringing single vials, bulk collections and laboratory accessories into a clear, responsive interface.",
-    overview: "Pept Up Labs presents a catalogue of laboratory research products and accessories. The website helps visitors browse collections, compare available variants and prices in Australian dollars, and find product and order support.",
-    solution: "An electric-blue and cyan palette, dark backgrounds and oversized typography establish a distinctive visual identity. Product artwork anchors the homepage, while collection navigation, strength selection and quick-view controls organise a detailed catalogue. Mobile layouts preserve the hierarchy and direct access to support. The published site identifies its products as intended for laboratory research, not human consumption or therapeutic use.",
-    url: "https://peptuplabs.com.au/",
-    displayUrl: "peptuplabs.com.au",
-    image: `${assetBase}/ab-portfolio-pept-up-labs-desktop.webp`,
-    alt: "Pept Up Labs desktop homepage with electric-blue branding and product catalogue navigation",
-    tags: ["Catalogue Design", "Product Navigation", "Responsive UI", "Brand Experience"],
-    keyFeatures: ["Single-vial, ten-vial bulk pack and accessory collections", "Product strength selection and AUD price presentation", "Quick-view product controls", "Email and WhatsApp support pathways"],
-    techStack: ["React", "TypeScript", "Tailwind CSS", "Responsive UI"],
-    ctaLabel: "Visit Live Website",
-    seoDescription: "Explore the Pept Up Labs website project by AB Web Studio: distinctive catalogue design, responsive product navigation and a bold visual identity.",
-    gallery: [
-      { src: `${assetBase}/ab-portfolio-pept-up-labs-mobile.webp`, alt: "Pept Up Labs product catalogue homepage on mobile", caption: "The catalogue experience on a smaller screen.", aspectRatio: "390 / 844" },
-    ],
-  },
+  ...(peptUpLabsPublished ? [
+    {
+      slug: "pept-up-labs",
+      goals: ["products"],
+      challenge: "Help customers navigate a detailed catalogue and compare available variants without losing sight of product and order support.",
+      name: "Pept Up Labs",
+      category: "E-Commerce / Product Catalogue",
+      sector: "E-commerce",
+      headline: "Precision Meets a Distinctive Digital Experience.",
+      description: "A bold product catalogue for Pept Up Labs, bringing single vials, bulk collections and laboratory accessories into a clear, responsive interface.",
+      overview: "Pept Up Labs presents a catalogue of laboratory research products and accessories. The website helps visitors browse collections, compare available variants and prices in Australian dollars, and find product and order support.",
+      solution: "An electric-blue and cyan palette, dark backgrounds and oversized typography establish a distinctive visual identity. Product artwork anchors the homepage, while collection navigation, strength selection and quick-view controls organise a detailed catalogue. Mobile layouts preserve the hierarchy and direct access to support. The published site identifies its products as intended for laboratory research, not human consumption or therapeutic use.",
+      url: "https://peptuplabs.com.au/",
+      displayUrl: "peptuplabs.com.au",
+      image: `${assetBase}/ab-portfolio-pept-up-labs-desktop.webp`,
+      alt: "Pept Up Labs desktop homepage with electric-blue branding and product catalogue navigation",
+      tags: ["Catalogue Design", "Product Navigation", "Responsive UI", "Brand Experience"],
+      keyFeatures: ["Single-vial, ten-vial bulk pack and accessory collections", "Product strength selection and AUD price presentation", "Quick-view product controls", "Email and WhatsApp support pathways"],
+      techStack: ["React", "TypeScript", "Tailwind CSS", "Responsive UI"],
+      ctaLabel: "Visit Live Website",
+      seoDescription: "Explore the Pept Up Labs website project by AB Web Studio: distinctive catalogue design, responsive product navigation and a bold visual identity.",
+      gallery: [
+        { src: `${assetBase}/ab-portfolio-pept-up-labs-mobile.webp`, alt: "Pept Up Labs product catalogue homepage on mobile", caption: "The catalogue experience on a smaller screen.", aspectRatio: "390 / 844" },
+      ],
+    },
+  ] as const : []),
   {
     slug: "on-call-trailers",
     goals: ["bookings"],
@@ -670,8 +674,7 @@ const projectRegistry = [
   },
 ] as const satisfies readonly Project[];
 
-export const projects = projectRegistry.filter((project: Project) => project.published !== false);
-
+export const projects: readonly (typeof projectRegistry)[number][] = projectRegistry;
 export const sectors: readonly string[] = Array.from(new Set(projects.map((project) => project.sector)));
 
 export function findProject(slug: string): Project | undefined {
