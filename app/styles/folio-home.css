@@ -428,25 +428,57 @@
 }
 
 .home-work-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   row-gap: clamp(40px, 5vw, 76px);
   align-items: start;
 }
 
-.home-work-card:nth-child(-n+3) { grid-column: 1 / -1; }
-.home-work-card:nth-child(n+4) { grid-column: span 6; }
+.home-work-grid > ul { row-gap: inherit; }
+.home-work-grid .work-summary { display: none; }
+
+@media (max-width: 767px) {
+  .home-work-grid .home-work-row {
+    display: flex;
+    gap: var(--column);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline-end: 14%;
+    padding-block: 8px;
+  }
+  .home-work-row .home-work-support {
+    flex: 0 0 86%;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+  /* Snap to the focused card even when its leading edge is already visible. */
+  .home-work-row:has(:focus-visible) .home-work-support:not(:focus-within) { scroll-snap-align: none; }
+  .home-work-row .home-work-card-link:focus-visible { outline-offset: -3px; }
+  .home-work-grid .work-description { display: none; }
+  .home-work-grid .work-summary { display: inline; }
+
+  /* Frame the top of mobile captures and crop the desktop-only heroes to their copy. */
+  .home-work-grid .home-work-image { width: 100%; height: min(84vw, 390px); }
+  .home-work-grid .home-work-image img { object-fit: cover; object-position: left top; }
+  .home-work-grid [href="/work/247-inventory-system"] img { object-position: right center; }
+}
+
+.home-work-lead { grid-column: 1 / -1; }
+.home-work-support { grid-column: span 6; }
 .home-work-card-link { display: block; }
 .home-work-card-link:focus-visible { outline-color: var(--gold); }
-.home-work-card:nth-child(-n+3) h3 { font-size: clamp(2rem, 3vw, 3.25rem); }
+.home-work-lead h3 { font-size: clamp(2rem, 3vw, 3.25rem); }
 
 @media (min-width: 861px) {
-  .home-work-card:nth-child(-n+3) .home-work-card-link {
+  .home-work-lead .home-work-card-link {
     display: grid;
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
     align-items: center;
     gap: clamp(20px, 4vw, 68px);
   }
-  .home-work-card:nth-child(2) .home-work-card-link { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
-  .home-work-card:nth-child(2) .work-frame { order: 1; }
+  .home-work-lead:nth-child(2) .home-work-card-link { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
+  .home-work-lead:nth-child(2) .work-frame { order: 1; }
 }
 
 .home-work-image { position: relative; isolation: isolate; overflow: hidden; border: 1px solid var(--rule); background: var(--panel); }
@@ -588,8 +620,6 @@
   .gilt-stage-breakout-body {
     animation-name: gilt-subject-breakout-mobile;
   }
-  .home-work-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .home-work-grid .home-work-card { grid-column: 1; }
   .home-work-caption { padding-block: 13px; gap: 12px; }
   .home-studio-grid, .folio-services-home .folio-grid, .folio-process .folio-grid { grid-template-columns: minmax(0, 1fr); }
   .home-studio-grid > *, .folio-services-home .folio-grid > *, .folio-process .folio-grid > * { grid-column: auto; }
