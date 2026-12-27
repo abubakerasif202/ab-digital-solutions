@@ -4,6 +4,7 @@
 .studio-enquiry-copy { grid-column: 1 / 6; }
 .studio-enquiry-copy :is(h1,h2) { font-size: clamp(2.38rem, 5.15vw, 5.18rem); max-width: 12ch; }
 .studio-enquiry-form { grid-column: 7 / -1; border: 1px solid var(--rule); }
+.studio-page--contact .studio-enquiry-form.paper { border-top-color: var(--champagne); box-shadow: var(--console-shadow); }
 .studio-enquiry-copy .studio-crumbs { margin-top: -8px; }
 .studio-contact-rows { border-top: 1px solid var(--rule); margin-top: 7px; }
 .studio-contact-rows li { border-bottom: 1px solid var(--rule); }
@@ -50,7 +51,7 @@
 .form-status { font-size: .92rem; }
 .form-status:empty { margin-top: -19px; }
 .form-status:not(:empty) { border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent); border-left: 3px solid var(--accent); border-radius: var(--radius-control); background: color-mix(in srgb, var(--ground) 72%, var(--panel)); padding: 12px 16px; }
-.form-status.success { border-color: color-mix(in srgb, var(--teal) 38%, transparent); border-left-color: var(--teal); }
+.form-status.success { border-color: color-mix(in srgb, var(--champagne) 38%, transparent); border-left-color: var(--champagne); }
 .form-status.error { border-color: color-mix(in srgb, #FF8A95 45%, transparent); border-left-color: #FF8A95; background: color-mix(in srgb, #FF8A95 8%, var(--ground)); }
 .form-status-label { display: block; font-weight: 600; margin-bottom: 2px; }
 .form-spinner { width: 14px; height: 14px; border: 1px solid currentColor; border-right-color: transparent; border-radius: 50%; }

@@ -373,7 +373,7 @@ export function HeroProjectStage({ items, single = false }: HeroProjectStageProp
                 )}
               </span>
             )}
-            {openingReady && !single && (
+            {openingReady && (
               <span className="draft-lens">
                 <svg width="0" height="0" aria-hidden="true" focusable="false">
                   <filter id={`edges-${traceGradId}`} colorInterpolationFilters="sRGB">

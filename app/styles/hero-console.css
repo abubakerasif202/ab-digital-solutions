@@ -7,8 +7,8 @@
   min-height: clamp(580px, 77svh, 890px);
   padding-block: clamp(54px, 6vw, 108px);
   background:
-    radial-gradient(ellipse 64% 56% at 74% 48%, rgba(201, 164, 92, 0.085), transparent 68%),
-    radial-gradient(ellipse 46% 44% at 16% 18%, rgba(43, 211, 198, 0.055), transparent 62%),
+    radial-gradient(ellipse 64% 56% at 74% 48%, rgba(201, 164, 92, 0.14), transparent 68%),
+    radial-gradient(ellipse 46% 44% at 16% 18%, rgba(216, 183, 125, 0.075), transparent 62%),
     var(--blueprint),
     var(--ink);
   background-size: auto, auto, 36px 36px, auto;
@@ -50,7 +50,7 @@
   font: 650 min(var(--console-title), clamp(2.5rem, 4.45vw, 4.875rem))/1.06 var(--font-sans);
   text-rendering: optimizeLegibility;
   letter-spacing: -.045em;
-  color: var(--paper);
+  color: var(--gilt-paper);
   text-wrap: balance;
 }
 
@@ -62,7 +62,7 @@
 .hero-console .gilt-hero-intro .content-lead {
   max-width: 34ch;
   text-wrap: balance;
-  color: var(--paper);
+  color: var(--paper-deep);
   font-size: clamp(1rem, 1.25vw, 1.2rem);
 }
 
@@ -119,7 +119,7 @@
 
 .hero-console .gilt-stage-chrome {
   padding: 0 16px;
-  background: rgba(6, 20, 22, 0.68);
+  background: rgba(10, 9, 10, 0.68);
   border: 0;
   border-bottom: 1px solid rgba(201, 164, 92, 0.16);
   border-radius: calc(var(--radius-frame) - 1px) calc(var(--radius-frame) - 1px) 0 0;
@@ -161,7 +161,7 @@
 .hero-console .gilt-stage-domain {
   font: 400 .75rem/1.2 var(--font-mono);
   text-align: center;
-  color: #d1dfdb;
+  color: var(--paper);
 }
 
 .hero-console .gilt-stage-canvas { border-radius: 0 0 11px 11px; }
@@ -252,7 +252,7 @@
   width: 100%;
   font: 500 1rem/1.25 var(--font-sans);
   background: var(--ink-soft);
-  border: 1px solid rgba(201, 164, 92, 0.3);
+  border: 1px solid var(--control);
   border-radius: var(--radius-control);
   padding: 0 12px;
   color: var(--paper);
@@ -269,9 +269,9 @@
   display: inline-grid;
   place-items: center;
   border-radius: 50%;
-  background: rgba(10, 29, 33, 0.78);
+  background: rgba(23, 20, 22, 0.78);
   color: var(--paper);
-  border: 1px solid rgba(201, 164, 92, 0.34);
+  border: 1px solid var(--control);
   padding: 0;
   width: 44px;
   min-height: 44px;
@@ -353,97 +353,6 @@
   .folio-ticker-label { display: none; }
 }
 
-.draft-lens, .draft-print, .draft-print::after, .draft-lens input {
-  position: absolute;
-  inset: 0;
-}
-
-.draft-lens {
-  container-type: inline-size;
-  z-index: 12;
-  overflow: hidden;
-  border-radius: 0 0 11px 11px;
-}
-
-.draft-print {
-  clip-path: inset(0 calc(100% - var(--split)) 0 0);
-  background: #05262b;
-}
-
-.draft-print::after {
-  content: "";
-  background: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 20px 20px;
-}
-
-.draft-lens input {
-  margin: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: ew-resize;
-  touch-action: pan-y;
-}
-
-.draft-rule {
-  position: absolute;
-  inset-block: 0;
-  left: clamp(22px, var(--split), 100% - 22px);
-  width: 2px;
-  background: var(--gold-bright);
-  pointer-events: none;
-  display: grid;
-  place-content: center;
-}
-
-.draft-rule svg {
-
-  box-sizing: content-box;
-  padding: 9px;
-  border-radius: 50%;
-  color: var(--on-teal);
-  background: var(--gold);
-  box-shadow: 0 3px 18px #00181488;
-}
-
-.draft-lens input:focus-visible + .draft-rule svg {
-  outline: 3px solid var(--gold-bright);
-  outline-offset: 3px;
-}
-
-.hero-console [data-comparing] :is(.scene-inset, .gilt-stage-breakout, .house-photo-window) {
-  display: none;
-}
-
-.hero-console .gilt-stage[data-comparing] .gilt-stage-img--current {
-  animation: none;
-  transform: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .gilt-stage:not([data-comparing]) .draft-print {
-    animation: draft-wipe 1.65s cubic-bezier(.65, 0, .18, 1) both;
-  }
-
-  .gilt-stage:not([data-comparing]) .draft-rule {
-    animation: draft-scan 1.65s cubic-bezier(.65, 0, .18, 1) both;
-  }
-
-  .draft-rule svg { transition: transform .25s ease; }
-  .draft-lens:hover .draft-rule svg { transform: scale(1.1); }
-
-  @keyframes draft-wipe {
-    from { clip-path: inset(0 100% 0 0); }
-    58% { clip-path: inset(0 23% 0 0); }
-  }
-  @keyframes draft-scan {
-    /* Start from the resting split, without relaying out the handle per frame. */
-    from { transform: translateX(-34cqw); }
-    58% { transform: translateX(43cqw); }
-    to { transform: translateX(0); }
-  }
-}
-
 .hero-console h1 > span { display: block; }
 /* Keep the conjunction with AI apps at every width, including stacked layouts. */
 .hero-console h1 .hero-console-accent, .hero-console h1 span:last-child { display: inline; }
@@ -468,10 +377,12 @@
   width: min(67vw, 1200px);
   height: clamp(166px, 14vw, 250px);
   background:
-    linear-gradient(0deg, var(--ink), transparent 19%, transparent 76%, var(--ink)),
+    linear-gradient(0deg, var(--ink), transparent 24%, transparent 65%, var(--ink)),
     linear-gradient(90deg, transparent 49%, var(--ink) 93%),
     url("/cinematic/sydney-ruby-v3-poster.webp") left 30% / 75% auto no-repeat;
-  mask-image: linear-gradient(90deg, black 46%, transparent 75%);
+  mask-image: linear-gradient(90deg, black 46%, transparent 75%),
+    linear-gradient(transparent, black 27%, black 80%, transparent);
+  mask-composite: intersect;
   z-index: -1;
 }
 @media (max-width: 960px) {

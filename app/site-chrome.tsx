@@ -416,9 +416,9 @@ export function SiteHeader() {
             <a className="nav-phone" href={`tel:${siteConfig.phoneInternational}`} onClick={handleNavLinkClick}>{siteConfig.phoneDisplay}</a>
           </nav>
           <div className="header-actions">
-            <Link className="header-offer" href="/guides/website-cost-australia#starter-websites" prefetch={false}>
+            {pathname !== "/" && <Link className="header-offer" href="/guides/website-cost-australia#starter-websites" prefetch={false}>
               <span className="header-offer-dot" aria-hidden="true" />From {STARTER_PRICE}
-            </Link>
+            </Link>}
             <Link className="header-project-cta" href={pathname === "/" ? "#contact" : "/contact"} prefetch={false} aria-current={routeSection === "contact" ? "page" : undefined}>Start a project <ArrowIcon /></Link>
           </div>
         </div>

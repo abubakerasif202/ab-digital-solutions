@@ -99,13 +99,13 @@ test("error messages and small accent labels meet WCAG 2.1 AA contrast on dark g
   ]);
   const errorColour = enquiryCss.match(/\.field-error\s*\{[^}]*color:\s*(#[0-9a-fA-F]{6})/)?.[1];
   assert.ok(errorColour, "missing .field-error colour");
-  for (const bg of ["#061416", "#0C2226", "#122C31", "#0A1D21", "#10272B"]) {
+  for (const bg of ["#0A090A", "#171416", "#1C191A", "#211D20", "#141212"]) {
     assert.ok(contrast(errorColour, bg) >= 4.5, `${errorColour} on ${bg}`);
-    assert.ok(contrast("#E6CB93", bg) >= 4.5, `#E6CB93 on ${bg}`);
+    assert.ok(contrast("#D8B77D", bg) >= 4.5, `#D8B77D on ${bg}`);
   }
   assert.match(homeChapters, /\.harbour-home \.folio-home \.eyebrow\s*\{[^}]*color:\s*var\(--gold-bright\)/);
   assert.match(globals, /\.site-header\s*\{[^}]*z-index:\s*50;/);
-  assert.match(globals, /\.site-header::before\s*\{[^}]*background:\s*rgba\(6,\s*20,\s*22,\s*0\.96\)/);
+  assert.match(globals, /\.site-header::before\s*\{[^}]*background:\s*rgba\(10,\s*9,\s*10,\s*0\.96\)/);
   assert.match(globals, /\.site-header\[data-scrolled\]\s*\{[^}]*border-bottom-color:/);
 });
 

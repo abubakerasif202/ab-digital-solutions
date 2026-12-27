@@ -1,3 +1,4 @@
+import { FooterHop } from "./components/FooterHop";
 import Link from "next/link";
 import { ABBrandImage } from "./components/brand/ABBrandImage";
 import { ArrowIcon } from "./icons";
@@ -47,6 +48,7 @@ export function SiteFooter({ currentYear, home = false }: { currentYear: number;
           </ul>
         </div>
       </div>
+      <div className="container"><FooterHop /></div>
       <div className="container studio-footer-legal">
         <p>© {currentYear} AB Web Studio · ABN {siteConfig.abn}</p>
         <p>Designed and built by Abubakar Asif.</p>

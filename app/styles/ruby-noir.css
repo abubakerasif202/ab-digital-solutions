@@ -1,0 +1,178 @@
+html:has(.gilt-home) { --header-height: 84px; }
+.gilt-home .site-header::before { background: var(--ink); }
+@media (min-width: 961px) {
+  .gilt-home .site-nav { gap: 24px; }
+  .gilt-home .site-nav > a { font-size: .91rem; }
+}
+.gilt-home .studio-footer-col a, .gilt-home .studio-footer-legal a { min-height: 44px; }
+.gilt-home :focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+.gilt-home ::selection { background: var(--ruby); color: var(--on-ruby); }
+
+.noir-hero {
+  isolation: isolate;
+  background: radial-gradient(ellipse at 83% 45%, color-mix(in srgb, var(--ruby) 15%, transparent), transparent 55%);
+}
+.noir-hero .gilt-hero-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 4vw;
+  min-height: 76svh;
+  padding-block: clamp(60px, 7vw, 132px);
+}
+.noir-hero .gilt-hero-intro { position: relative; gap: 0; padding-bottom: clamp(80px, 10vw, 160px); }
+.noir-hero .eyebrow { display: flex; align-items: center; gap: 14px; }
+.noir-hero .eyebrow::before { content: ""; width: 36px; height: 2px; background: var(--noir-bright); }
+.noir-hero .gilt-hero-intro h1 {
+  margin: 24px 0;
+  max-width: none;
+  font-size: var(--console-heading);
+  font-weight: 650;
+  letter-spacing: -.06em;
+  line-height: 1.02;
+}
+.noir-hero h1 em {
+  display: block;
+  font: italic 480 1.04em/1.1 var(--font-bodoni), Georgia, serif;
+  letter-spacing: -.045em;
+}
+.noir-hero .content-lead { font-size: clamp(1rem, 1.2vw, 1.2rem); line-height: 1.55; }
+.noir-price {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: .875rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.noir-price:hover { color: var(--gold); }
+.noir-hero .folio-hero-actions { gap: 12px 24px; margin: 0; }
+.noir-hero .button { padding: 12px 20px; font-size: .95rem; min-height: 48px; }
+.noir-hero .folio-hero-actions .button-ghost {
+  padding-inline: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+  border-bottom: 1px solid var(--gold);
+}
+.noir-bridge {
+  overflow: clip;
+  position: absolute;
+  top: calc(100% - clamp(80px, 10vw, 160px) + 28px);
+  left: calc(-1 * max(var(--gutter), (100vw - 1520px) / 2));
+  width: 54vw;
+  height: clamp(132px, 14vw, 250px);
+  z-index: -1;
+  pointer-events: none;
+  background: url("/cinematic/sydney-ruby-v3-poster.webp") left 49% / cover;
+  filter: grayscale(.7);
+  mask-image: linear-gradient(transparent, black 44%, black 90%, transparent), linear-gradient(90deg, transparent, black 12%, black 74%, transparent);
+  mask-composite: intersect;
+}
+
+.noir-feature { min-width: 0; }
+.noir-screen {
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--gold) 33%, transparent);
+  border-radius: var(--radius-frame);
+  background: var(--panel);
+  box-shadow: 0 30px 64px -20px rgb(0 0 0 / 60%);
+}
+.noir-bar {
+  display: flex;
+  justify-content: space-between;
+  padding: 13px 18px;
+  color: var(--gold);
+  font: 500 var(--fs-label)/1.6 var(--font-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.noir-screen img { display: block; width: 100%; height: auto; }
+.noir-trim { aspect-ratio: 2400 / 1237; overflow: hidden; }
+.noir-feature figcaption {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 12px;
+  font-size: .92rem;
+}
+.noir-feature strong { flex: 1 1 10rem; font-weight: 500; overflow-wrap: anywhere; }
+.noir-feature a, .noir-controls, .noir-controls button, .folio-ticker-group a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 8px;
+}
+.noir-feature a { color: var(--gold); }
+.noir-controls button {
+  justify-content: center;
+  width: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--control);
+  background: var(--panel);
+}
+.noir-controls button:is(:hover, :focus-visible) { border-color: var(--gold); color: var(--gold); }
+.noir-feature a:hover, .folio-ticker-group a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.folio-ticker--clients .folio-ticker-inner { grid-template-columns: auto 44px minmax(0, 1fr); padding-block: 12px; }
+.folio-ticker-label { color: var(--gold); font: 500 var(--fs-label)/1.6 var(--font-mono); text-transform: uppercase; letter-spacing: .12em; }
+.folio-ticker-group a { font: 500 .95rem/1.4 var(--font-sans); }
+.folio-ticker-group a:focus-visible { outline-offset: -2px; }
+/* Let native focus scrolling reach even the names that have already moved past the edge. */
+.folio-ticker-window { overflow: clip; }
+.folio-ticker-window:has(a:focus-visible) { overflow: hidden; mask-image: none; }
+.folio-ticker-window:has(a:focus-visible) .folio-ticker-track { transform: none !important; }
+
+@media (max-width: 960px) {
+  html:has(.gilt-home) { --header-height: 72px; }
+  .noir-hero .gilt-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 36px; max-width: 680px; padding-block: 40px; min-height: auto; }
+  .noir-hero .gilt-hero-intro { padding-bottom: 0; }
+  .noir-hero .gilt-hero-intro h1 { font-size: clamp(2rem, 9.8vw, 4.6rem); }
+  .noir-bridge {
+    position: relative; top: auto; left: auto;
+    margin-top: 28px;
+    width: 100%;
+    height: clamp(110px, 28vw, 190px);
+    background-position: center 49%;
+    mask-image: linear-gradient(transparent, black 45%, black 90%, transparent), linear-gradient(90deg, transparent, black 15%, black 85%, transparent);
+  }
+}
+@media (max-width: 550px) {
+  .gilt-home { --gutter: 18px; }
+  .noir-hero .folio-hero-actions { gap: 8px 12px; }
+  .noir-hero .button { font-size: .8rem; min-height: 44px; gap: 8px; padding-block: 10px; }
+  .noir-hero .button-primary { padding-inline: 12px; }
+  .noir-feature strong { flex-basis: 100%; }
+  .noir-controls { margin-left: auto; }
+  .folio-ticker--clients .folio-ticker-inner { grid-template-columns: 44px minmax(0, 1fr); }
+  .folio-ticker-label { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .folio-ticker--clients .folio-ticker-inner { display: block; }
+  .folio-ticker-group li { white-space: normal; }
+}
+
+/* At the 49% crop the quay ends above 70%; the bottom fade begins at 90%. */
+.harbour-water {
+  position: absolute;
+  inset: 70% 0 10%;
+  container-type: inline-size;
+}
+.harbour-ferry {
+  position: absolute;
+  left: 50%;
+  bottom: 5%;
+  height: min(82%, 27px);
+  width: auto;
+  color: var(--champagne);
+  transform: translateX(-50%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .harbour-ferry { opacity: 0; }
+  .harbour-water[data-crossing] .harbour-ferry { animation: harbour-crossing 4.8s linear both; }
+}
+@keyframes harbour-crossing {
+  from { transform: translateX(calc(-50% - 36cqw)); opacity: 0; }
+  20%, 80% { opacity: .95; }
+  to { transform: translateX(calc(-50% + 36cqw)); opacity: 0; }
+}

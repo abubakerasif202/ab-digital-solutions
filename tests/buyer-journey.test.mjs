@@ -66,35 +66,39 @@ test("the studio entry and mobile menu use the new wording", async () => {
   assert.match(chrome, /aria-label=\{menuOpen \? "Close menu" : "Open menu"\}/);
 });
 
-test("Teal & Champagne homepage scope and shared palette maintain WCAG contrast", async () => {
+test("Ruby Noir homepage scope and shared palette maintain WCAG contrast", async () => {
   const { folio } = await import("../app/folio.ts");
   const [globals, home, work, enquiry] = await Promise.all(["app/globals.css", "app/styles/folio-home.css", "app/styles/folio-work.css", "app/styles/folio-enquiry.css"].map(source));
   // Owner choice, 10 December 2026. app/folio.ts mirrors the CSS tokens for metadata and social images.
-  assert.deepEqual([folio.ink, folio.inkSoft, folio.paper, folio.champagne, folio.teal], ["#061416", "#0C2226", "#EAF2EF", "#D8B77D", "#2BD3C6"]);
-  for (const [name, hex] of [["ink", folio.ink], ["ink-soft", folio.inkSoft], ["paper", folio.paper], ["champagne", folio.champagne], ["teal", folio.teal], ["on-teal", folio.onTeal], ["teal-text-paper", folio.tealTextPaper]]) {
+  assert.deepEqual([folio.ink, folio.inkSoft, folio.paper, folio.champagne, folio.ruby], ["#0A090A", "#171416", "#FAF6F0", "#D8B77D", "#B3122E"]);
+  for (const [name, hex] of [["ink", folio.ink], ["ink-soft", folio.inkSoft], ["paper", folio.paper], ["champagne", folio.champagne], ["ruby", folio.ruby], ["on-ruby", folio.onRuby], ["ruby-deep", folio.rubyDeep]]) {
     assert.ok(globals.includes(`--${name}: ${hex};`), `--${name} matches folio.ts`);
   }
-  // The homepage inherits global ink and maps legacy control accents to gold.
-  for (const [name, hex] of [["ink-soft", "#0A1D21"], ["paper", "#EAF2EF"], ["gold", "#C9A45C"], ["teal", "var(--gold)"], ["teal-text-paper", "#0A6963"], ["gold-text-paper", "#6B4B16"]]) {
-    assert.ok(home.includes(`--${name}: ${hex};`), `.gilt-home defines --${name}: ${hex}`);
+  assert.match(globals, /--ink: #0A090A;/);
+  for (const [name, hex] of [["ink", "#0A090A"], ["ink-soft", "#171416"], ["paper", "#FAF6F0"], ["ink-muted", "#BDB5B3"], ["gold", "var(--champagne)"], ["solid", "var(--ruby)"]]) {
+    assert.ok(globals.includes(`--${name}: ${hex};`), `shared --${name}: ${hex}`);
   }
   const luminance = (hex) => hex.slice(1).match(/../g).map((part) => {
     const v = parseInt(part, 16) / 255;
     return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
   }).reduce((sum, value, i) => sum + value * [.2126, .7152, .0722][i], 0);
   const ratio = (a, b) => { const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (light + .05) / (dark + .05); };
-  assert.ok(ratio("#EAF2EF", "#061416") >= 4.5, "paper on homepage ink");
-  for (const surface of ["#061416", "#0A1D21", "#10272B", "#03201E"]) {
-    for (const text of ["#A8BEBA", "#B6ADA0", "#C9A45C"]) {
+  assert.ok(ratio("#FAF6F0", "#0A090A") >= 4.5, "paper on homepage ink");
+  for (const surface of ["#0A090A", "#171416", "#211D20", "#1C191A"]) {
+    for (const text of ["#BDB5B3", "#B6ADA0", "#C9A45C"]) {
       assert.ok(ratio(text, surface) >= 4.5, text + " on " + surface);
     }
   }
-  assert.ok(ratio("#C9A45C", "#061416") >= 4.5, "gold on homepage ink");
-  assert.ok(ratio("#03201E", "#2BD3C6") >= 4.5, "dark text on the teal primary CTA");
-  assert.ok(ratio("#03201E", "#5FE2D7") >= 4.5, "dark text on the teal hover state");
-  assert.ok(ratio("#0A6963", "#EAF2EF") >= 4.5, "deep teal text on paper");
-  assert.ok(ratio("#EAF2EF", "#0A6963") >= 4.5, "paper text on the deep teal paper CTA");
-  assert.ok(ratio("#6B4B16", "#EAF2EF") >= 4.5, "gold text on paper");
+  for (const background of ["#0A090A", "#171416"]) {
+    for (const text of ["#FAF6F0", "#BDB5B3", "#D8B77D"]) {
+      assert.ok(ratio(text, background) >= 4.5, `${text} on ${background}`);
+    }
+  }
+  assert.ok(ratio("#FFF8F4", "#B3122E") >= 4.5, "light text on the ruby primary CTA");
+  assert.ok(ratio("#FFF8F4", "#CC1939") >= 4.5, "light text on the ruby hover state");
+  assert.ok(ratio("#850D22", "#FAF6F0") >= 4.5, "deep ruby text on paper");
+  assert.ok(ratio("#FAF6F0", "#850D22") >= 4.5, "paper text on the deep ruby paper CTA");
+  assert.ok(ratio("#6B4B16", "#FAF6F0") >= 4.5, "gold text on paper");
   assert.match(home, /\.folio-ticker \{[^}]*color: var\(--paper\);[^}]*background: var\(--ink-soft\);/);
   assert.match(home, /\.home-work-card-link:focus-visible \{ outline-color: var\(--gold\); \}/);
   assert.doesNotMatch([globals, home, work, enquiry].join("\n"), /--(saffron|violet|coral)\b/, "retired accent tokens stay out of the live stylesheets");

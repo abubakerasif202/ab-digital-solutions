@@ -4,7 +4,7 @@
   background:
     radial-gradient(90% 42rem at 78% 0%, rgba(179, 18, 46, 0.14), transparent 62%),
     radial-gradient(75% 36rem at 12% 14%, rgba(201, 164, 92, 0.1), transparent 58%),
-    linear-gradient(180deg, var(--gilt-ink, #090808) 0%, var(--ink, #061416) 44%, #090808 100%);
+    linear-gradient(180deg, var(--gilt-ink, #090808) 0%, var(--ink, #0A090A) 44%, #090808 100%);
   color: var(--gilt-paper, #f6f1e9);
   overflow-x: clip;
 }

@@ -51,15 +51,16 @@ test("the hero project stage supports switching, rapid clicks, reduced motion an
   await expect(hero.locator("figure")).toHaveCount(1);
   await expect(hero.getByRole("link", { name: "Explore case studies" })).toHaveAttribute("href", "#work");
 
-  const chooser = stage.getByRole("combobox", { name: "Choose project" });
-  await expect(chooser).toHaveValue("jufaja-homes");
-  await chooser.focus();
-  await page.keyboard.press("End");
-  await expect(stage.locator("[data-stage-case-link]")).toHaveAttribute("href", "/work/mrk-removals-adelaide");
-  await chooser.selectOption("maple-rentals");
-  await chooser.selectOption("jufaja-homes");
-  await chooser.selectOption("mrk-removals-adelaide");
-  await expect(stage).toHaveAttribute("data-displayed-slug", "mrk-removals-adelaide");
+  const previous = stage.getByRole("button", { name: "Previous project" });
+  const next = stage.getByRole("button", { name: "Next project" });
+  const link = stage.locator("[data-stage-case-link]");
+  await expect(link).toHaveAttribute("href", "/work/jufaja-homes");
+  await previous.press("Enter");
+  await expect(link).toHaveAttribute("href", "/work/mrk-removals-adelaide");
+  await next.press("Space");
+  await next.evaluate(button => { button.click(); button.click(); });
+  await expect(link).toHaveAttribute("href", "/work/aftab-sons-transport");
+  await expect(stage.locator(".noir-bar span")).toHaveText("03 / 20");
 
   const pause = page.getByRole("button", { name: "Pause ticker" });
   await expect(track).toHaveCSS("animation-play-state", "running");
@@ -70,24 +71,47 @@ test("the hero project stage supports switching, rapid clicks, reduced motion an
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(track).toHaveCSS("animation-name", "none");
   await expect(pause).toBeHidden();
-  await chooser.selectOption("maple-rentals");
-  await expect(stage).toHaveAttribute("data-revealing", "false");
-  await expect(stage.locator("[data-stage-project-name]")).toHaveText("Maple Rentals");
-  await expect(stage.locator("[data-stage-case-link]")).toHaveAttribute("href", "/work/maple-rentals");
+  await previous.click();
+  await expect(stage.locator("[data-stage-project-name]")).toContainText("Milestone Renovate");
+  await expect(link).toHaveAttribute("href", "/work/milestone-renovate");
+  await expect(stage.locator("img")).toHaveCSS("animation-name", "none");
 });
 
-test("blueprint reveal follows the visitor and respects reduced motion", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
+test("manual showcase keeps the full capture width and trims only Jufaja's blank footer", async ({ page }) => {
   await page.goto("/");
+  const stage = page.locator("[data-project-stage]");
+  await expect(stage.getByRole("slider")).toHaveCount(0);
+  await expect(stage.getByRole("button")).toHaveCount(2);
+  await expect(stage.locator("img")).toHaveAttribute("loading", "eager");
+  const clients = page.locator(".folio-ticker-group").first().getByRole("link");
+  await expect(clients).toHaveCount(20);
+  await expect(page.locator(".folio-ticker-group").last().locator("a:not([tabindex='-1'])")).toHaveCount(0);
+  for (let index = 0; index < 20; index++) {
+    await expect(stage.locator("[data-stage-case-link]")).toHaveAttribute("href", await clients.nth(index).getAttribute("href"));
+    const image = stage.locator("img");
+    await image.evaluate(img => img.decode());
+    const frame = await image.evaluate(img => ({
+      widthDelta: img.clientWidth - img.parentElement.clientWidth,
+      ratio: img.parentElement.clientHeight / img.parentElement.clientWidth,
+      intrinsic: img.naturalHeight / img.naturalWidth,
+    }));
+    expect(frame.widthDelta).toBe(0);
+    expect(frame.ratio).toBeCloseTo(index === 0 ? 1237 / 2400 : frame.intrinsic, 2);
+    await stage.getByRole("button", { name: "Next project" }).click();
+  }
+  await expect(stage.locator(".noir-bar span")).toHaveText("01 / 20");
+});
+
+test("the work presentation keeps its keyboard-operated comparison", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 375, height: 844 });
+  await page.goto("/work");
+  await page.locator(".scene-launch").first().click();
   const slider = page.getByRole("slider", { name: "Reveal blueprint" });
-  await expect(slider).toHaveValue("34");
-  await expect(page.locator(".draft-print")).toHaveCSS("animation-name", "none");
-  await slider.press("End");
-  await expect(slider).toHaveAttribute("aria-valuetext", "100% blueprint");
-  await slider.press("Home");
-  await expect(slider).toHaveValue("0");
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await slider.click({ position: { x: 80, y: 50 } });
-  await expect(slider).not.toHaveValue("0");
-  await expect(page.getByRole("button", { name: "Play slideshow" })).toBeVisible();
+  await expect(slider).toBeVisible();
+  await slider.press("ArrowRight");
+  await expect(slider).toHaveValue("35");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+  await expect(slider).toHaveAttribute("aria-valuetext", "35% blueprint");
+  await expect(page.locator(".draft-print")).toHaveCSS("clip-path", "inset(0px 65% 0px 0px)");
 });

@@ -71,6 +71,16 @@ for (const width of [390, 1150]) {
       await page.keyboard.press("Space");
       await expect(control).toHaveAttribute("aria-pressed", "false");
       await expect(track).toHaveCSS("animation-play-state", "paused");
+      await track.evaluate(element => { element.getAnimations()[0].currentTime = 16000; });
+      const clients = page.locator(".folio-ticker").getByRole("link");
+      for (const [index, project] of projects.entries()) {
+        await page.keyboard.press("Tab");
+        const link = clients.nth(index);
+        await expect(link).toBeFocused();
+        await expect(link).toHaveAttribute("href", `/work/${project.slug}`);
+        await expect(link).toBeInViewport();
+        await expect(track).toHaveCSS("animation-play-state", "paused");
+      }
       await page.keyboard.press("Tab");
       await expect(track).toHaveCSS("animation-play-state", "running");
     });

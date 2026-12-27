@@ -343,13 +343,13 @@ test("Folio foregrounds and filled controls use contrast-safe token pairs", asyn
     const v = parseInt(part, 16) / 255;
     return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
   }).reduce((sum, value, i) => sum + value * [.2126, .7152, .0722][i], 0);
-  for (const [foreground, background] of [[folio.paper, folio.ink], [folio.inkMuted, folio.inkSoft], [folio.champagne, folio.ink], [folio.onTeal, folio.teal], [folio.tealTextPaper, folio.paper], [folio.paper, folio.tealTextPaper]]) {
+  for (const [foreground, background] of [[folio.paper, folio.ink], [folio.inkMuted, folio.inkSoft], [folio.champagne, folio.ink], [folio.onRuby, folio.ruby], [folio.rubyDeep, folio.paper], [folio.paper, folio.rubyDeep]]) {
     const [light, dark] = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
     assert.ok((light + .05) / (dark + .05) >= 4.5, `${foreground} on ${background}`);
   }
-  // Every surface is dark, so actions fill with electric teal and carry dark text on both grounds.
-  assert.match(styles, /:root \{[\s\S]*?--solid: var\(--teal\);\s*--on-solid: var\(--on-teal\);/);
-  assert.match(styles, /\.paper \{[\s\S]*?--solid: var\(--teal\);\s*--on-solid: var\(--on-teal\);/);
+  // Every surface is dark, so actions fill with ruby and carry light text on both grounds.
+  assert.match(styles, /:root \{[\s\S]*?--solid: var\(--ruby\);\s*--on-solid: var\(--on-ruby\);/);
+  assert.match(styles, /\.paper \{[\s\S]*?--solid: var\(--ruby\);\s*--on-solid: var\(--on-ruby\);/);
   assert.match(styles, /\.button-primary,[^{]+\{[^}]*background: var\(--solid\);\s*color: var\(--on-solid\);/);
   assert.match(styles, /\.mobile-project-cta\s*\{\s*display: none/);
 });
@@ -483,11 +483,11 @@ test("typography is self-hosted so every platform gets the intended pairing", as
   assert.match(nextConfig, /"font-src 'self'/);
 });
 
-test("portfolio frames reserve intrinsic proportions or the secondary 16:10 crop", async () => {
+test("portfolio frames reserve intrinsic proportions or a dedicated work-index poster", async () => {
   for (const file of ["PortfolioSection.tsx", "WorkIndexBody.tsx", "../work/[slug]/page.tsx"]) {
     const source = await read(`../app/components/${file}`);
     if (file === "PortfolioSection.tsx") {
-      assert.ok(source.includes('aspectRatio: lead ? projectArtworkRatio(project) : "16 / 10"'));
+      assert.ok(source.includes('aspectRatio: projectArtworkRatio(project)'));
     } else if (file === "WorkIndexBody.tsx") {
       assert.match(source, /scene\?\.poster \? "5 \/ 3" : projectArtworkRatio\(project\)/);
       assert.match(source, /width=\{960\} height=\{576\}/);

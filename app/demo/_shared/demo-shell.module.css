@@ -1,5 +1,5 @@
 .frame {
-  --bar-bg: #0a0d0e;
+  --bar-bg: var(--ink);
   --bar-line: rgba(216, 183, 125, 0.28);
   min-height: 100dvh;
   display: flex;
@@ -33,7 +33,7 @@
   padding: 8px clamp(10px, 2vw, 20px);
   background: var(--bar-bg);
   border-bottom: 1px solid var(--bar-line);
-  color: #eaf2ef;
+  color: var(--paper);
   font-size: 0.8125rem;
 }
 
@@ -55,16 +55,16 @@
 
 .label { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-width: 0; }
 .label strong { font-weight: 700; letter-spacing: 0.01em; }
-.badge { color: #a8bebA; font-size: 0.75rem; }
+.badge { color: var(--ink-muted); font-size: 0.75rem; }
 
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
 .toggle {
   display: inline-flex;
   padding: 3px;
-  border: 1px solid rgba(234, 242, 239, 0.22);
+  border: 1px solid rgba(250, 246, 240, 0.22);
   border-radius: 10px;
-  background: rgba(234, 242, 239, 0.05);
+  background: rgba(250, 246, 240, 0.05);
 }
 .toggle button {
   min-height: 34px;
@@ -72,27 +72,27 @@
   border: 0;
   border-radius: 7px;
   background: transparent;
-  color: #cfdcd8;
+  color: var(--paper);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
-.toggle button[aria-pressed="true"] { background: #eaf2ef; color: #0a0d0e; }
+.toggle button[aria-pressed="true"] { background: var(--paper); color: var(--ink); }
 
 .ghost,
 .confirm button {
   min-height: 36px;
   padding: 0 12px;
-  border: 1px solid rgba(234, 242, 239, 0.28);
+  border: 1px solid rgba(250, 246, 240, 0.28);
   border-radius: 8px;
   background: transparent;
-  color: #eaf2ef;
+  color: var(--paper);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
 .ghost:hover,
-.confirm button:hover { background: rgba(234, 242, 239, 0.1); }
+.confirm button:hover { background: rgba(250, 246, 240, 0.1); }
 
 .confirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .confirm .danger { background: #b3122e; border-color: #b3122e; color: #fff8f4; }
@@ -113,7 +113,7 @@
 .build:hover { background: #cc1939; }
 
 .bar a:focus-visible,
-.bar button:focus-visible { outline: 2px solid #4fddd2; outline-offset: 2px; }
+.bar button:focus-visible { outline: 2px solid var(--champagne); outline-offset: 2px; }
 
 .live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
 

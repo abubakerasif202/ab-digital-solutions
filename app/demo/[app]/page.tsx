@@ -22,7 +22,7 @@ export default async function DemoPage({ params }: { params: Promise<{ app: stri
   return (
     <>
       <noscript>
-        <p style={{ padding: 24, color: "#fff", background: "#061416" }}>
+        <p style={{ padding: 24, color: "#fff", background: "var(--ink)" }}>
           This demonstration needs JavaScript. Return to <a href="/experience" style={{ color: "#d8b77d" }}>Experience Our Work</a>.
         </p>
       </noscript>

@@ -108,7 +108,7 @@
   padding: .75rem 2.75rem;
   border-bottom: 1px solid rgba(201, 164, 92, 0.16);
   border-radius: calc(var(--radius-frame) - 1px) calc(var(--radius-frame) - 1px) 0 0;
-  background: rgba(6, 20, 22, 0.68);
+  background: var(--ink);
   text-align: center;
   color: var(--ink-muted);
   font: .75rem/1.3 var(--font-mono);
@@ -272,6 +272,10 @@
 }
 
 @media (min-width: 721px) {
+  /* Paired cards: keep the full width and crop only the bottom of these taller captures. */
+  .home-work-card:nth-child(n+4) .home-work-image { aspect-ratio: 16 / 10 !important; }
+  .home-work-card:nth-child(n+4) .home-work-image img { object-fit: cover; object-position: top center; }
+
   .harbour-home .folio-services-heading {
     position: sticky;
     top: calc(var(--header-height) + var(--console-gap));
@@ -320,13 +324,9 @@
 @media (max-width: 720px) {
   .harbour-home .home-work-goals {
     display: grid;
-    gap: 0;
+    gap: 16px;
     padding-top: 1rem;
   }
-
-  /* Reserve the capture's intrinsic ratio on phones (preventing layout shift while
-     showing the full uncropped frame) instead of the desktop 16:10 crop. */
-  .home-work-card:nth-child(n+4) .home-work-image { aspect-ratio: var(--artwork-ratio) !important; }
 
   .harbour-home .home-work-caption { grid-template-columns: minmax(0, 1fr); }
 
@@ -346,7 +346,7 @@
   }
 }
 
-/* Registration marks and a drawn rule connect the sections to the hero lens. */
+/* Section registration marks. */
 .harbour-home .folio-chapter::before {
   content: "";
   display: inline-block;
@@ -389,4 +389,16 @@
   .harbour-home .home-work-goals a,
   .harbour-home .home-work-caption h3,
   .harbour-home .folio-discipline-body a { transition: none; }
+}
+
+@media (min-width: 1061px) {
+  .harbour-home .folio-process .folio-rows > li {
+    display: grid;
+    grid-row: span 4;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: subgrid;
+    align-items: start;
+  }
+  .harbour-home .folio-process .folio-rows > li > div { display: contents; }
+  .harbour-home .folio-process .folio-deliverable { margin-top: 0; }
 }

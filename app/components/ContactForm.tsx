@@ -366,10 +366,16 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
       <p className={`form-status ${formState}`} role="status" aria-live="polite">
         {(formState === "success" || formState === "error") && (
           <strong className="form-status-label">
+            <span aria-hidden="true">{formState === "success" ? "✓" : "!"}</span>{" "}
             {formState === "success" ? "Enquiry received" : "Please check your enquiry"}
           </strong>
         )}
         {formStatus}
+        {formState === "success" && (
+          <svg className="enquiry-plane" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M1 10 23 2 16 23 11 15 20 5 9 13Z" />
+          </svg>
+        )}
       </p>
     </form>
   );
