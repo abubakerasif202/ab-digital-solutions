@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import Link from "next/link";
 import { SectionEyebrow } from "./SectionEyebrow";
 import { Reveal } from "./motion/Reveal";
@@ -63,14 +62,11 @@ export function PortfolioSection() {
                       {lead && <span className="work-chrome" aria-hidden="true">AB / {project.titleName ?? project.name}</span>}
                       <div
                         className="home-work-image"
-                        style={{
-                          aspectRatio: lead ? projectArtworkRatio(project) : "16 / 10",
-                          "--artwork-ratio": projectArtworkRatio(project),
-                        } as CSSProperties}
+                        style={{ aspectRatio: projectArtworkRatio(project) }}
                       >
                         <ProjectArtwork project={project} sizes={lead
-                          ? "(max-width: 860px) 90vw, min(52vw, 900px)"
-                          : "(max-width: 720px) 90vw, min(44vw, 750px)"} />
+                          ? "(max-width: 550px) calc(100vw - 36px), (max-width: 860px) 90vw, min(52vw, 900px)"
+                          : "(max-width: 550px) calc(100vw - 36px), (max-width: 720px) 90vw, min(44vw, 750px)"} />
                         <span className="folio-work-open" aria-hidden="true"><ArrowIcon /></span>
                       </div>
                     </div>

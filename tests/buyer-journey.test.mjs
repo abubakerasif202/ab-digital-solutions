@@ -66,7 +66,7 @@ test("the studio entry and mobile menu use the new wording", async () => {
   assert.match(chrome, /aria-label=\{menuOpen \? "Close menu" : "Open menu"\}/);
 });
 
-test("Teal & Champagne homepage scope and shared palette maintain WCAG contrast", async () => {
+test("Ruby Noir homepage scope and shared palette maintain WCAG contrast", async () => {
   const { folio } = await import("../app/folio.ts");
   const [globals, home, work, enquiry] = await Promise.all(["app/globals.css", "app/styles/folio-home.css", "app/styles/folio-work.css", "app/styles/folio-enquiry.css"].map(source));
   // Owner choice, 10 December 2026. app/folio.ts mirrors the CSS tokens for metadata and social images.
@@ -74,8 +74,9 @@ test("Teal & Champagne homepage scope and shared palette maintain WCAG contrast"
   for (const [name, hex] of [["ink", folio.ink], ["ink-soft", folio.inkSoft], ["paper", folio.paper], ["champagne", folio.champagne], ["teal", folio.teal], ["on-teal", folio.onTeal], ["teal-text-paper", folio.tealTextPaper]]) {
     assert.ok(globals.includes(`--${name}: ${hex};`), `--${name} matches folio.ts`);
   }
-  // The homepage inherits global ink and maps legacy control accents to gold.
-  for (const [name, hex] of [["ink-soft", "#0A1D21"], ["paper", "#EAF2EF"], ["gold", "#C9A45C"], ["teal", "var(--gold)"], ["teal-text-paper", "#0A6963"], ["gold-text-paper", "#6B4B16"]]) {
+  assert.match(await source("app/styles/ruby-noir.css"), /--noir-ink: #0A090A;/);
+  // Home replaces the surface colours, not the shared metadata or other routes.
+  for (const [name, hex] of [["ink", "var(--noir-ink)"], ["ink-soft", "#171416"], ["paper", "#FAF6F0"], ["ink-muted", "#BDB5B3"], ["gold", "var(--champagne)"], ["teal", "var(--gold)"]]) {
     assert.ok(home.includes(`--${name}: ${hex};`), `.gilt-home defines --${name}: ${hex}`);
   }
   const luminance = (hex) => hex.slice(1).match(/../g).map((part) => {
@@ -89,7 +90,11 @@ test("Teal & Champagne homepage scope and shared palette maintain WCAG contrast"
       assert.ok(ratio(text, surface) >= 4.5, text + " on " + surface);
     }
   }
-  assert.ok(ratio("#C9A45C", "#061416") >= 4.5, "gold on homepage ink");
+  for (const background of ["#0A090A", "#171416"]) {
+    for (const text of ["#FAF6F0", "#BDB5B3", "#D8B77D"]) {
+      assert.ok(ratio(text, background) >= 4.5, `${text} on ${background}`);
+    }
+  }
   assert.ok(ratio("#03201E", "#2BD3C6") >= 4.5, "dark text on the teal primary CTA");
   assert.ok(ratio("#03201E", "#5FE2D7") >= 4.5, "dark text on the teal hover state");
   assert.ok(ratio("#0A6963", "#EAF2EF") >= 4.5, "deep teal text on paper");

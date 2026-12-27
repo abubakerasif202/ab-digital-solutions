@@ -64,8 +64,8 @@ test("editorial accents and primary actions follow the Teal & Champagne palette"
   await page.goto("/", { waitUntil: "networkidle" });
   const heading = page.locator("#hero-heading");
   await expect(heading).toHaveCSS("font-style", "normal");
-  // Homepage hero (owner revision, 10 December 2026): Gilt paper headline, ruby project CTA with light text.
-  await expect(heading).toHaveCSS("color", "rgb(246, 241, 233)");
+  // Homepage hero (owner revision, 10 December 2026): Ruby Noir ivory headline, ruby project CTA with light text.
+  await expect(heading).toHaveCSS("color", "rgb(250, 246, 240)");
   await expect(page.locator(".folio-hero-actions .button-primary")).toHaveCSS("background-color", "rgb(179, 18, 46)");
   await expect(page.locator(".folio-hero-actions .button-primary")).toHaveCSS("color", "rgb(255, 248, 244)");
 });

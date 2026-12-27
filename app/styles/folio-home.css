@@ -1,31 +1,34 @@
-/* Console roles are scoped to home; the shared header uses global ink. */
+/* Midnight roles are local to the homepage, including the shared header and footer. */
 .gilt-home {
-  --console-title: clamp(4rem, 5.7vw, 6rem);
-  --console-heading: clamp(2.125rem, 4.45vw, 4.5rem);
-  --grid-line: rgb(168 190 186 / 4%);
-  --blueprint: linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  --ink-soft: #0A1D21;
-  --panel: #10272B;
-  --paper: #EAF2EF;
-  --paper-deep: #DAE6E2;
-  --ink-muted: #A8BEBA;
-  --ivory-muted: #8FA7A3;
-  --paper-muted: #3D524F;
-  --champagne: var(--gold);
-  --gold: #C9A45C;
-  --gold-bright: var(--gilt-gold-bright);
-  --gold-text-paper: #6B4B16;
+  --console-heading: clamp(2.5rem, 4.95vw, 5.25rem);
+  --ink: var(--noir-ink);
+  --ink-soft: #171416;
+  --panel: var(--ink-soft);
+  --paper: #FAF6F0;
+  --paper-deep: var(--paper);
+  --ink-muted: #BDB5B3;
+  --ivory-muted: var(--ink-muted);
+  --gold: var(--champagne);
+  --gold-bright: var(--gold);
+  --gilt-gold: var(--gold);
+  --gilt-gold-bright: var(--gold);
+  --gilt-paper: var(--paper);
+  --gilt-muted: var(--ink-muted);
+  --gilt-ink: var(--ink);
+  --gilt-surface: var(--panel);
+  --gilt-rule: #393033;
   --teal: var(--gold);
-  --teal-hover: var(--gold-bright);
+  --teal-hover: var(--paper);
   --teal-deep: var(--gold);
-  --on-teal: #03201E;
-  --teal-text-dark: var(--gold-bright);
-  --teal-text-paper: #0A6963;
+  --on-teal: var(--ink);
+  --teal-text-dark: var(--gold);
   --rule-dark: var(--gilt-rule);
-  --rule-light: rgba(4, 14, 16, 0.14);
-  --control-dark: rgba(234, 242, 239, 0.34);
-  --control-light: rgba(4, 14, 16, 0.30);
+  --control-dark: #887879;
+  --blueprint: none;
+  --radius-control: 8px;
+  --radius-frame: 14px;
+  --gutter: clamp(24px, 5vw, 96px);
+  --container: min(1520px, calc(100% - 2 * var(--gutter)));
   --ground: var(--ink);
   --surface: var(--ink-soft);
   --text: var(--paper);
@@ -33,9 +36,9 @@
   --accent: var(--gold);
   --rule: var(--rule-dark);
   --control: var(--control-dark);
-  --solid: var(--teal);
-  --on-solid: var(--on-teal);
-  --hover-solid: var(--teal-hover);
+  --solid: var(--ruby);
+  --on-solid: var(--on-ruby);
+  --hover-solid: var(--ruby-hover);
   --font-mono: var(--font-ibm-mono), ui-monospace, "SFMono-Regular", Consolas, monospace;
   color: var(--text);
   background: var(--ground);
@@ -49,9 +52,9 @@
   --accent: var(--gold);
   --rule: var(--rule-dark);
   --control: var(--control-dark);
-  --solid: var(--teal);
-  --on-solid: var(--on-teal);
-  --hover-solid: var(--teal-hover);
+  --solid: var(--ruby);
+  --on-solid: var(--on-ruby);
+  --hover-solid: var(--ruby-hover);
   color: var(--text);
   background: var(--ground);
 }
@@ -450,8 +453,8 @@
 }
 
 .home-work-image { position: relative; isolation: isolate; overflow: hidden; border: 1px solid var(--rule); background: var(--panel); }
-.home-work-image img { display: block; object-fit: cover; object-position: top center; transition: scale 740ms var(--ease-lux); }
-.folio-work-open { position: absolute; right: 16px; bottom: 16px; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 999px; color: var(--paper); background: rgba(6, 20, 22, 0.9); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1px solid rgba(201, 164, 92, 0.45); box-shadow: 0 10px 24px rgb(0 0 0 / 45%); visibility: hidden; opacity: 0; translate: 0 6px; transition: opacity .35s, translate .35s var(--ease-lux), visibility .35s; }
+.home-work-image img { display: block; object-fit: contain; object-position: top center; }
+.folio-work-open { position: absolute; right: 16px; bottom: 16px; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 999px; color: var(--paper); background: var(--ink); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1px solid rgba(201, 164, 92, 0.45); box-shadow: 0 10px 24px rgb(0 0 0 / 45%); visibility: hidden; opacity: 0; translate: 0 6px; transition: opacity .35s, translate .35s var(--ease-lux), visibility .35s; }
 .home-work-caption { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; padding-top: 1.25rem; }
 .home-work-caption h3 { margin-top: 4px; }
 .home-work-outcome { color: var(--muted); font-size: .92rem; margin-top: 10px; max-width: 49ch; }
@@ -459,7 +462,6 @@
 .home-work-caption > .icon-swap { color: var(--accent); }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .home-work-card-link:is(:hover, :focus-visible) img { scale: 1.025; }
   .home-work-card-link:is(:hover, :focus-visible) .folio-work-open { visibility: visible; opacity: 1; translate: 0; }
 }
 

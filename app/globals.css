@@ -118,6 +118,19 @@ h3 { font-size: clamp(1.3rem, 2.1vw, 1.85rem); line-height: 1.15; letter-spacing
   line-height: 1.52;
   color: var(--accent);
 }
+/* Light the opening spread only; long pages return to their normal band colour. */
+main:is(.service-page, .work-index-page, .legal-page, .gr-about, .case-study-page) {
+  background-image:
+    radial-gradient(ellipse at 85% 28%, color-mix(in srgb, var(--champagne) 8%, transparent), transparent 46%),
+    linear-gradient(155deg, var(--ink) 8%, transparent 80%);
+  background-size: 100% clamp(36rem, 78svh, 58rem);
+  background-repeat: no-repeat;
+}
+
+.content-lead, .studio-about-copy p { text-wrap: pretty; }
+:is(.service-hero-visual-frame, .gr-cs-hero-media .browser-frame, .studio-about--intro .studio-founder-portrait) {
+  box-shadow: 0 24px 56px -24px rgb(0 0 0 / 65%), 0 0 0 1px var(--gilt-rule);
+}
 .folio-chapter { display: flex; align-items: center; gap: 12px; }
 .folio-chapter::before { content: ""; flex: 0 0 clamp(14px, 2.8vw, 36px); border-top: 1px solid currentColor; }
 .container, .folio-shell, .studio-shell { width: var(--container); max-width: 1520px; margin-inline: auto; }
@@ -129,7 +142,7 @@ h3 { font-size: clamp(1.3rem, 2.1vw, 1.85rem); line-height: 1.15; letter-spacing
 .content-lead { max-width: 46ch; color: var(--muted); font-size: clamp(1.02rem, 1.4vw, 1.25rem); line-height: 1.56; }
 .content-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 24px; }
 .content-breadcrumb, .studio-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; color: var(--muted); font-size: .83rem; }
-.content-breadcrumb a, .studio-crumbs a { display: inline-flex; align-items: center; min-height: 32px; text-decoration: underline; text-underline-offset: 4px; }
+.content-breadcrumb a, .studio-crumbs a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--control); }
 .content-breadcrumb a:hover, .studio-crumbs a:hover { color: var(--accent); }
 
 /* Shape and response stay consistent across links, controls and submit buttons. */
@@ -151,6 +164,12 @@ h3 { font-size: clamp(1.3rem, 2.1vw, 1.85rem); line-height: 1.15; letter-spacing
 .button-primary, .mobile-project-cta { border-color: var(--solid); background: var(--solid); color: var(--on-solid); box-shadow: 0 10px 26px -14px color-mix(in srgb, var(--solid) 75%, transparent); }
 .button-primary:is(:hover, :focus-visible), .mobile-project-cta:is(:hover, :focus-visible) { background: var(--hover-solid); border-color: var(--hover-solid); box-shadow: 0 14px 30px -12px color-mix(in srgb, var(--solid) 82%, transparent); }
 .button-ghost:is(:hover, :focus-visible), .header-project-cta:is(:hover, :focus-visible) { border-color: var(--accent); color: var(--accent); background: var(--surface); }
+/* Keep the homepage ruby action and its shadow in the same colour family. */
+.gilt-home :is(.folio-hero-actions .button-primary, .enquiry-form button[type="submit"]) {
+  --solid: var(--ruby);
+  --on-solid: var(--on-ruby);
+  --hover-solid: var(--ruby-hover);
+}
 .button:disabled { opacity: .65; }
 @media (prefers-reduced-motion: no-preference) {
   :is(.button, .header-project-cta, .mobile-project-cta):not(:disabled):active { transform: translateY(1px); }
@@ -174,7 +193,7 @@ h3 { font-size: clamp(1.3rem, 2.1vw, 1.85rem); line-height: 1.15; letter-spacing
 /* Sticky navigation takes up real layout space; only the small-screen panel is fixed. */
 .skip-link { position: fixed; z-index: 100; inset: 12px auto auto 12px; translate: 0 -180%; color: var(--ink); background: var(--paper); padding: 12px 18px; }
 .skip-link:focus { translate: 0; }
-.site-header { position: sticky; z-index: 50; top: 0; border-bottom: 1px solid transparent; transition: border-color 200ms var(--ease-lux), box-shadow 200ms var(--ease-lux); }
+.site-header { position: sticky; z-index: 50; top: 0; border-bottom: 1px solid var(--gilt-rule); transition: border-color 200ms var(--ease-lux), box-shadow 200ms var(--ease-lux); }
 /* Blur a sibling layer so the fixed mobile menu stays viewport-relative. */
 .site-header::before {
   content: "";
@@ -204,7 +223,7 @@ h3 { font-size: clamp(1.3rem, 2.1vw, 1.85rem); line-height: 1.15; letter-spacing
 .brand-wordmark { display: grid; gap: 5px; font-size: .85rem; line-height: 1; font-weight: 600; letter-spacing: .04em; color: var(--gilt-paper); }
 .brand-wordmark small { font-size: var(--fs-label); line-height: 1; text-transform: uppercase; letter-spacing: .09em; color: var(--gilt-gold-bright); }
 .site-nav { display: flex; align-items: center; gap: clamp(18px, 2.6vw, 42px); }
-.site-nav > a { min-height: 44px; display: inline-flex; align-items: center; position: relative; font-size: .85rem; white-space: nowrap; color: var(--gilt-muted); transition: color 200ms var(--ease-lux); }
+.site-nav > a { min-height: 44px; display: inline-flex; align-items: center; position: relative; font-size: .85rem; white-space: nowrap; color: var(--paper-deep); transition: color 200ms var(--ease-lux); }
 .site-nav > a:is(:hover, :focus-visible, .is-active) { color: var(--gilt-paper); }
 .site-nav > a::after { position: absolute; bottom: 5px; inset-inline: 0; content: ""; border-bottom: 1.5px solid var(--gilt-gold); transform: scaleX(0); transform-origin: left; transition: transform 220ms var(--ease-lux); }
 .site-nav > a:is(:hover, :focus-visible, .is-active)::after { transform: scaleX(1); }
@@ -299,6 +318,7 @@ h3 { font-size: clamp(1.3rem, 2.1vw, 1.85rem); line-height: 1.15; letter-spacing
   .studio-footer-col :is(a, li > span) { min-height: 44px; }
 }
 @media (max-width: 720px) {
+  html { scroll-padding-bottom: calc(64px + max(12px, env(safe-area-inset-bottom))); }
   .mobile-project-cta { display: inline-flex; position: fixed; z-index: 20; bottom: max(12px, env(safe-area-inset-bottom)); right: var(--gutter); opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity .24s, transform .24s, visibility .24s; }
   .mobile-project-cta.is-visible { opacity: 1; visibility: visible; transform: none; }
   .folio-rows > li { grid-template-columns: 30px minmax(0, 1fr); }
