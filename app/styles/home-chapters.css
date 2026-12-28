@@ -13,7 +13,7 @@
 }
 
 .site-home .studio-enquiry-form {
-  background: #FFFFFF;
+  background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-sm);
