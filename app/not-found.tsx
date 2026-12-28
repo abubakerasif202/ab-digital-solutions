@@ -15,7 +15,7 @@ export default function NotFound() {
   return (
     <>
       <SiteHeader />
-      <main className="not-found paper" id="main-content">
+      <main className="not-found band-alt" id="main-content">
         <div className="container not-found-grid">
           <div className="not-found-content">
             <p className="eyebrow folio-chapter">404 / Page not found</p>

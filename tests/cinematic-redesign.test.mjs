@@ -6,8 +6,8 @@ test("cinematic opening keeps business context and direct enquiry without a 3D l
  const home = await read("app/agency-home.tsx");
  assert.match(home, /<HeroProjectStage\b/);
  assert.match(home, /id="hero-heading"/);
- assert.match(home, /Custom websites, online stores and AI apps\./);
- assert.match(home, /Designed and built in Sydney for Australian businesses\./);
+ assert.match(home, /Websites built to generate more enquiries\./);
+ assert.match(home, /I design and build custom websites, online stores and business software for Australian businesses\./);
  assert.match(home, /href="#contact"/);
  assert.match(home, /href="#work"/);
  assert.match(home, /<ContactForm/);
@@ -27,8 +27,8 @@ test("editorial portfolio preserves the full canonical index and real case-study
 test("cinematic styles supply narrow-screen composition and reduced-motion fallbacks", async () => {
  const styles = await read("app/styles/folio-home.css");
  assert.match(styles, /prefers-reduced-motion: reduce/);
- assert.match(styles, /max-width: 720px/);
- assert.match(styles, /folio-hero/);
+ assert.match(styles, /max-width: 680px/);
+ assert.match(styles, /folio-ticker/);
  assert.doesNotMatch(styles, /scroll-snap-type:\s*y mandatory/);
 });
 test("versioned cinematic media has immutable caching separate from stable brand files", async () => {

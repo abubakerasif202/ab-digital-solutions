@@ -20,31 +20,13 @@ record the change here.
 - Enquiries: keep validation, success and error states working. Never trigger real customer notifications
   during testing (contact tests intercept `/api/contact`; see `docs/gilt-ruby-restoration-qa.md`).
 
-## 2. Design system: Ruby Noir
+## 2. Design system: Light Editorial Brand Blue (29 December 2026)
 
-- Owner revision, 10 December 2026 (supplied as an AI Studio export): the homepage hero drops the console
-  extras (waterways map, scope estimator, build log) for a direct headline, "Custom websites, online stores and
-  AI apps.", set in Bodoni Moda (loaded on the homepage only, `display: swap`). Ruby (`--ruby #B3122E`, hover
-  `--ruby-hover #CC1939`, text `--on-ruby #FFF8F4`, 6.6:1 and 5.3:1) is the project CTA colour in the header,
-  and throughout all public pages. The hero headline renders at full opacity on first paint (it is
-  the LCP element), so it carries no arrival animation.
-
-- Owner choice, 10 December 2026, from the owner's homepage reference video: a dark "engineering console"
-  look across the whole public site. It replaces the 9 December "Black Cherry & Champagne" palette and the
-  Instrument Serif display face. Gilt & Ruby and The Sydney Folio palettes are historical references. The
-  November 2026 "Harbour After Dark" Studio rebuild (branch `redesign/studio-2026`, commit `9aa436e`) remains
-  rejected; do not revive it.
-- Palette (27 December 2026): Midnight ink (#0A090A), raised surfaces (#171416), ivory (#FAF6F0), muted text (#BDB5B3), champagne accents and focus (#D8B77D), ruby primary actions with light text. The site runs dark end to end: the `.paper` class now lifts a band one step
-  (`--ink-soft`) instead of switching to a light page. Every text and fill pair meets WCAG AA; the pairs are
-  pinned in `tests/buyer-journey.test.mjs` and `tests/source-guards.test.mjs`. Reuse the semantic tokens in
-  `app/globals.css`; keep `app/folio.ts` aligned for metadata and Open Graph imagery.
-- Type: locally hosted Schibsted Grotesk (variable 400–700) for display (bold, tight tracking) and body;
-  `--font-display` aliases `--font-sans` outside the homepage hero (see the owner revision above). IBM Plex Mono is loaded on the homepage
-  only (not preloaded) for console details; elsewhere use the system monospace token.
-- Composition: rounded console panels (14px; 8px for controls), faint champagne edges and a blueprint grid.
-  Preserve the supplied gold AB mark and authentic client captures. Avoid washed-out
-  colour, clutter and decorative claims: console panels show only true facts (build log lines describe the
-  real stack; project cards show no invented metrics).
+- Owner redesign, 29 December 2026: unified light editorial design system across the public marketing site, replacing the previous dark Teal & Champagne / Gilt & Ruby / Ruby Noir palettes and dropping the homepage-only Bodoni Moda download.
+- Palette: white (`#FFFFFF`), soft neutral (`#F5F7FA`), subtle blue (`#EDF4FF`) and sparing dark contrast band (`#101828`, used for the Demos & Virtual Studio section and footer); brand blue (`--brand #1854D8`, hover `#123FA8`, active `#103584`, on-dark `#93C5FD`); headings `#111827`, body `#374151`, secondary `#526174`; decorative border `#DDE3EA`, input border `#78869A`; semantic success `#087A50`, error `#B42318`, warning `#92400E`. Reuse tokens in `app/globals.css` and keep `app/folio.ts` in step. Every text/background pair meets WCAG 2.2 AA.
+- Type: locally hosted Schibsted Grotesk (variable 400–700) for display and body (`--font-display` aliases `--font-sans`). Restrained 6–8px radiuses, subtle neutral shadows, consistent 4–120px spacing scale, max-width 1280px.
+- `/studio` scopes its own dark 3D architectural palette inside `app/studio/studio.module.css` so the immersive 3D experience stays cohesive.
+- The November 2026 "Harbour After Dark" Studio rebuild (branch `redesign/studio-2026`, commit `9aa436e`) remains rejected; do not revive it.
 
 ## 3. Homepage
 

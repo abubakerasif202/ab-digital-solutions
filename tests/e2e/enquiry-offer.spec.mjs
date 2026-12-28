@@ -26,7 +26,7 @@ for (const { route, name, selectBudget } of forms) {
     await form.getByRole("textbox", { name: "Email", exact: true }).fill("qa@example.invalid");
     await form.getByLabel("Project details").fill("Local browser test of the enquiry form. Nothing is sent.");
 
-    const send = form.getByRole("button", { name: "Send project enquiry" });
+    const send = form.getByRole("button", { name: "Request a free quote" });
     await send.click();
     await expect(form.locator("#services-error")).toHaveText("Choose at least one service, or “Not sure yet”.");
     expect(submissions).toHaveLength(0);
@@ -49,23 +49,16 @@ for (const { route, name, selectBudget } of forms) {
     await website.check();
     await automation.check();
 
-    const toggle = form.getByText("Add more detail (optional)", { exact: true });
     const phone = form.locator("#phone");
-    await expect(phone).toBeHidden();
-    await toggle.focus();
-    await toggle.press("Enter");
+    await expect(phone).toBeVisible();
     await phone.fill("0400 000 000");
     await form.locator("#business").fill("Offer QA");
     await selectBudget(form);
-    await toggle.press("Space");
-    await expect(phone).toBeHidden();
     await phone.evaluate((input) => input.setCustomValidity("Check phone"));
     await send.click();
     await expect(phone).toBeFocused();
     expect(submissions).toHaveLength(0);
     await phone.evaluate((input) => input.setCustomValidity(""));
-    await toggle.click();
-    await expect(phone).toBeHidden();
     await send.click();
     await expect(form.getByRole("status")).toContainText("Enquiry received");
     expect(submissions).toHaveLength(1);

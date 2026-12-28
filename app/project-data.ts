@@ -1,10 +1,10 @@
 import { assetBase } from "./site-config";
 
 export const buyerGoals = [
-  { id: "enquiries", label: "Get quote requests", description: "Websites that bring in calls, quote requests and enquiries." },
-  { id: "bookings", label: "Take bookings", description: "Booking links and reservation requests." },
+  { id: "enquiries", label: "Generate enquiries", description: "Websites that bring in calls, quote requests and enquiries." },
   { id: "products", label: "Sell products", description: "Catalogues and carts. Some send an order enquiry rather than taking payment." },
-  { id: "operations", label: "Run operations", description: "Staff-only software for stock, sales and records." },
+  { id: "bookings", label: "Manage bookings", description: "Booking links and reservation requests." },
+  { id: "operations", label: "Business operations", description: "Staff-only software for stock, sales and records." },
 ] as const;
 
 export type BuyerGoalId = (typeof buyerGoals)[number]["id"];
@@ -196,6 +196,11 @@ const projectRegistry = [
   {
     slug: "adelaide-wholesale-tyres",
     goals: ["products", "enquiries"],
+    buyerOutcome: {
+      problem: "Workshops, fleets and trade buyers needed to check live tyre stock, delivery tiers and pickup details before ordering.",
+      built: "We built a searchable wholesale catalogue filtered by size, application and availability, with cart-based bulk ordering and a fleet quote flow.",
+      result: "Trade buyers order stock or submit fleet and recurring supply enquiries from one responsive platform.",
+    },
     challenge: "Let workshops, fleets and trade buyers check stock, delivery terms and pickup details before they order or ask for a quote.",
     searchImplementation: "An XML sitemap and structured data for the Regency Park business address support local search for the catalogue.",
     enquiryWorkflow: "A header stock search and cart handle direct orders with no minimum order, while a separate quote request covers fleet and recurring supply.",
@@ -508,6 +513,11 @@ const projectRegistry = [
   {
     slug: "fresh-stop",
     goals: ["products", "enquiries"],
+    buyerOutcome: {
+      problem: "Rockdale and Riverwood shoppers and wholesale buyers needed an easy way to browse fresh produce and pantry lines before contacting the team.",
+      built: "We built a responsive online catalogue with indicative AUD prices, a cart-based enquiry list and email/WhatsApp delivery pathways.",
+      result: "Customers browse categories and prepare a basket enquiry or wholesale request on mobile and desktop.",
+    },
     name: "Fresh Stop",
     category: "Grocery / Fresh Produce / Online Catalogue",
     sector: "Grocery & fresh produce",

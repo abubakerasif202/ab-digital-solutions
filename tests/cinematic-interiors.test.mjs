@@ -29,7 +29,7 @@ test("service and studio compositions retain genuine evidence and warm-paper cha
     source("app/about/page.tsx"), source("app/components/ServiceIndex.tsx"),
     source("app/styles/folio-services.css"),
   ]);
-  assert.match(services, /className="[^"]*\bpaper\b/);
+  assert.match(services, /className="[^"]*\bband-white\b/);
   assert.match(detail, /serviceContactHref\(service\)/);
   assert.match(detail, /cinema-service-evidence/);
   assert.match(about, /gr-about-collage paper/);

@@ -1,90 +1,54 @@
 import Link from "next/link";
 import { SectionEyebrow } from "./SectionEyebrow";
-import { Reveal } from "./motion/Reveal";
 import { ArrowIcon } from "../icons";
 import { buyerGoals, findProject, projects, projectsForGoal } from "../project-data";
 import { ProjectArtwork, projectArtworkRatio } from "../project-artwork";
 
-const featured: readonly { slug: string; category: string; summary?: string }[] = [
-  { slug: "milestone-renovate", category: "Construction & planning", summary: "Four tools to plan a renovation." },
-  { slug: "247-inventory-system", category: "Internal software", summary: "Stock, quotes and invoices in one place." },
-  { slug: "on-call-trailers", category: "Booking & fleet", summary: "Compare trailers and book directly." },
-  { slug: "hf-removals-adelaide", category: "Moving rates & bookings" },
-  { slug: "wild-pest-solutions", category: "Regional services" },
-  { slug: "fresh-stop", category: "Grocery & wholesale" },
-  { slug: "mrk-removals-adelaide", category: "Removals & quotes" },
+const featured: readonly { slug: string; industry: string }[] = [
+  { slug: "mrk-removals-adelaide", industry: "Removals & Local Services" },
+  { slug: "fresh-stop", industry: "Grocery & Fresh Produce" },
+  { slug: "adelaide-wholesale-tyres", industry: "Wholesale E-Commerce & Automotive" },
+  { slug: "on-call-trailers", industry: "Equipment & Trailer Hire" },
+  { slug: "247-inventory-system", industry: "Custom Business Software" },
+  { slug: "milestone-renovate", industry: "Property & Construction" },
 ];
 
 export function PortfolioSection() {
-  const cards = featured.map(({ slug, category, summary }, index) => {
-    const project = findProject(slug);
-    if (!project) throw new Error(`Unknown featured project: ${slug}`);
-    const lead = index < 3;
-    const mobile = project.gallery?.find((shot) => shot.aspectRatio === "390 / 844");
-    const outcome = lead && project.buyerOutcome;
-    return (
-      <li key={slug} className={lead ? "home-work-card home-work-lead" : "home-work-card home-work-support"}>
-        <Reveal>
-          <Link className="home-work-card-link" href={`/work/${project.slug}`} prefetch={false} aria-labelledby={`selected-${slug} selected-action-${slug}`}>
-            <div className="work-frame">
-              {lead && <span className="work-chrome" aria-hidden="true">AB / {project.titleName ?? project.name}</span>}
-              <div
-                className="home-work-image"
-                style={{ aspectRatio: projectArtworkRatio(project) }}
-              >
-                <picture>
-                  {mobile && <source media="(max-width: 767px)" srcSet={mobile.src} width={390} height={844} />}
-                  <ProjectArtwork project={project} sizes={lead
-                    ? "(max-width: 550px) calc(100vw - 36px), (max-width: 860px) 90vw, min(52vw, 900px)"
-                    : "(max-width: 767px) 78vw, min(44vw, 750px)"} />
-                </picture>
-                <span className="folio-work-open" aria-hidden="true"><ArrowIcon /></span>
-              </div>
-            </div>
-            <div className="home-work-caption">
-              <div>
-                <p className="eyebrow">
-                  <span aria-hidden="true">{`${String(index + 1).padStart(2, "0")} / `}</span>
-                  {category}
-                </p>
-                <h3 id={`selected-${slug}`}>{project.titleName ?? project.name}</h3>
-                {outcome && <p className="home-work-outcome">
-                  <span className="work-description">{outcome.problem} {outcome.built} {outcome.result}</span>
-                  <span className="work-summary">{summary}</span>
-                </p>}
-                <span className="home-work-action" id={`selected-action-${slug}`}>View case study</span>
-              </div>
-              <ArrowIcon />
-            </div>
-          </Link>
-        </Reveal>
-      </li>
-    );
-  });
-
   return (
-    <section className="home-work paper folio-section" id="work" aria-labelledby="work-heading" tabIndex={-1}>
+    <section
+      className="home-work band-white folio-section"
+      id="work"
+      aria-labelledby="work-heading"
+      data-track-view="portfolio_section"
+      tabIndex={-1}
+    >
       <div className="container">
         <header className="folio-chapter-head">
           <div className="folio-heading">
             <SectionEyebrow section="work" />
-            <h2 id="work-heading">Selected <em>work.</em></h2>
-            <p className="content-lead">Websites, booking platforms, online stores and business systems.</p>
+            <h2 id="work-heading">Featured client <em>work.</em></h2>
+            <p className="content-lead">
+              Real websites, online catalogues, booking flows and business systems built for Australian businesses.
+            </p>
           </div>
-          <Link className="text-link" href="/work" prefetch={false}>Explore all {projects.length} projects <ArrowIcon /></Link>
+          <Link className="text-link" href="/work" prefetch={false}>
+            Explore all {projects.length} projects <ArrowIcon direction="right" />
+          </Link>
         </header>
 
         <nav className="home-work-goals" aria-label="Browse portfolio by goal">
-          <div className="home-work-goals-head">
-            <span className="home-work-goals-label">By goal</span>
-            <span className="home-work-goals-note">Projects can span multiple goals across all {projects.length} builds.</span>
-          </div>
           <ul role="list">
+            <li>
+              <Link href="/work" prefetch={false} className="goal-pill">
+                <span>All projects</span>
+                <small>{projects.length}</small>
+              </Link>
+            </li>
             {buyerGoals.map((goal) => {
               const count = projectsForGoal(goal.id).length;
               return (
                 <li key={goal.id}>
-                  <Link href={`/work?goal=${goal.id}`} prefetch={false}>
+                  <Link href={`/work?goal=${goal.id}`} prefetch={false} className="goal-pill">
                     <span>{goal.label}</span>
                     <small>{count}</small>
                   </Link>
@@ -94,10 +58,79 @@ export function PortfolioSection() {
           </ul>
         </nav>
 
-        <div className="home-work-grid">
-          <ul className="folio-grid" role="list" aria-label="Lead projects">{cards.slice(0, 3)}</ul>
-          <ul className="folio-grid home-work-row" role="list" aria-label="More projects">{cards.slice(3)}</ul>
-        </div>
+        <ul className="home-work-grid" role="list" aria-label="Featured client projects">
+          {featured.map(({ slug, industry }) => {
+            const project = findProject(slug);
+            if (!project) throw new Error(`Unknown featured project: ${slug}`);
+            const challenge = project.buyerOutcome?.problem ?? project.challenge ?? project.overview;
+            const built = project.buyerOutcome?.built ?? project.description;
+            const outcome = project.buyerOutcome?.result ?? project.enquiryWorkflow ?? project.keyFeatures[0];
+            const showVisit = project.destination !== "unavailable";
+
+            return (
+              <li key={slug} className="home-work-card">
+                <article className="project-card">
+                  <Link
+                    className="project-card-media"
+                    href={`/work/${project.slug}`}
+                    prefetch={false}
+                    aria-hidden="true"
+                    tabIndex={-1}
+                  >
+                    <div className="home-work-image" style={{ aspectRatio: projectArtworkRatio(project) }}>
+                      <ProjectArtwork
+                        project={project}
+                        sizes="(max-width: 720px) 92vw, (max-width: 1120px) 46vw, 400px"
+                      />
+                    </div>
+                  </Link>
+                  <div className="project-card-body">
+                    <p className="project-card-sector">{industry}</p>
+                    <h3 id={`selected-${slug}`}>
+                      <Link href={`/work/${project.slug}`} prefetch={false}>
+                        {project.titleName ?? project.name}
+                      </Link>
+                    </h3>
+                    <dl className="project-card-details">
+                      <div>
+                        <dt>Challenge</dt>
+                        <dd>{challenge}</dd>
+                      </div>
+                      <div>
+                        <dt>What was built</dt>
+                        <dd>{built}</dd>
+                      </div>
+                      <div>
+                        <dt>Delivered</dt>
+                        <dd>{outcome}</dd>
+                      </div>
+                    </dl>
+                    <div className="project-card-actions">
+                      <Link
+                        className="project-action-primary"
+                        href={`/work/${project.slug}`}
+                        prefetch={false}
+                      >
+                        View project <ArrowIcon direction="right" />
+                      </Link>
+                      {showVisit && (
+                        <a
+                          className="project-action-secondary"
+                          href={project.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Visit website <ArrowIcon />
+                          <span className="sr-only"> (opens in a new tab)</span>
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );

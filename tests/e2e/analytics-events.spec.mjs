@@ -52,7 +52,7 @@ test.describe("conversion analytics events", () => {
       await form.getByLabel("Project details").fill("Local analytics lifecycle test. Nothing is sent.");
       await form.getByRole("checkbox", { name: /^Website/ }).first().check();
       await form.getByRole("radio", { name: "Under $1,000" }).check();
-      await form.getByRole("button", { name: "Send project enquiry" }).click();
+      await form.getByRole("button", { name: "Request a free quote" }).click();
       await expect(form.getByRole("status")).toContainText("Enquiry received");
     };
     await fillAndSend();
@@ -84,7 +84,43 @@ test.describe("conversion analytics events", () => {
     await page.goto("/about", { waitUntil: "networkidle" });
     // Prevent the navigation itself: only the click event matters here.
     await page.evaluate(() => window.addEventListener("click", (event) => event.preventDefault(), { capture: true, once: true }));
-    await page.locator('a[href="/studio"]').first().click();
+    await page.locator('footer a[href="/studio"]').first().click();
     await expect.poll(() => events.find((event) => event.event_name === "cta_click")?.label).toBe("studio_entry");
+  });
+
+  test("failed enquiry emits quote_form_error without PII and preserves entered values", async ({ page }) => {
+    await page.unroute("**/api/contact");
+    await page.route("**/api/contact", async (route) => {
+      await route.fulfill({ status: 500, json: { error: "Temporary delivery error." } });
+    });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/contact", { waitUntil: "networkidle" });
+    const form = page.getByRole("form", { name: "Project enquiry" });
+    await form.getByRole("textbox", { name: "Name", exact: true }).fill("Error QA Person");
+    await form.getByRole("textbox", { name: "Email", exact: true }).fill("error-qa@example.invalid");
+    await form.getByLabel("Project details").fill("Checking data preservation on error.");
+    await form.getByRole("checkbox", { name: /^Website/ }).first().check();
+    await form.getByRole("button", { name: "Request a free quote" }).click();
+
+    await expect(form.getByRole("status")).toContainText("Temporary delivery error");
+    await expect(form.getByRole("textbox", { name: "Name", exact: true })).toHaveValue("Error QA Person");
+    await expect(form.getByRole("textbox", { name: "Email", exact: true })).toHaveValue("error-qa@example.invalid");
+    await expect(form.getByLabel("Project details")).toHaveValue("Checking data preservation on error.");
+
+    await expect.poll(() => events.filter((e) => e.event_name === "quote_form_error").length).toBe(1);
+    const serialized = JSON.stringify(events);
+    expect(serialized).not.toContain("Error QA Person");
+    expect(serialized).not.toContain("error-qa@example.invalid");
+  });
+
+  test("portfolio_view and pricing_view fire once when sections enter view", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.locator("#work h2").scrollIntoViewIfNeeded();
+    await expect.poll(() => events.some((e) => e.event_name === "portfolio_view" && e.label === "portfolio_section")).toBe(true);
+    await page.locator("#pricing h2").scrollIntoViewIfNeeded();
+    await expect.poll(() => events.some((e) => e.event_name === "pricing_view" && e.label === "pricing_section")).toBe(true);
+    await page.goto("/work/mrk-removals-adelaide", { waitUntil: "networkidle" });
+    await expect.poll(() => events.some((e) => e.event_name === "portfolio_view" && e.label === "portfolio:mrk-removals-adelaide")).toBe(true);
   });
 });

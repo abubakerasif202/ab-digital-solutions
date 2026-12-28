@@ -21,7 +21,7 @@ test("homepage exposes content directly instead of using an iframe", async () =>
 
   assert.doesNotMatch(page, /<iframe\b/i);
   assert.match(homepage, /id="hero-heading"/);
-  assert.match(homepage, /Designed and built in Sydney for Australian businesses\./);
+  assert.match(homepage, /Websites built to generate more enquiries\./);
   assert.match(homepage, /id="contact"/);
   assert.match(plate, /prefers-reduced-motion/);
   assert.match(plate, /<picture>/);
@@ -51,9 +51,8 @@ test("portfolio contains every required live project", async () => {
 });
 
 test("every project ships a real preview image and routes visitors through a case study", async () => {
-  const [projects, homepage, artwork, workPage, workIndexBody, caseStudy] = await Promise.all([
+  const [projects, artwork, workPage, workIndexBody, caseStudy] = await Promise.all([
     read("../app/project-data.ts"),
-    read("../app/agency-home.tsx"),
     read("../app/project-artwork.tsx"),
     read("../app/work/page.tsx"),
     read("../app/components/WorkIndexBody.tsx"),
@@ -83,11 +82,13 @@ test("every project ships a real preview image and routes visitors through a cas
   assert.match(portfolio, /<ProjectArtwork/);
   assert.match(exhibition, /href=\{`\/work\/\$\{active\.slug\}`\}/);
   assert.doesNotMatch(exhibition, /href=\{(?:active|project)\.url\}/);
-  assert.doesNotMatch(portfolio, /href=\{project\.url\}/);
-  assert.doesNotMatch(homepage, /href=\{project\.url\}/);
+  // Homepage and work index expose safe sibling Visit website links alongside the internal case-study link.
+  for (const [name, source] of [["PortfolioSection", portfolio], ["WorkIndexBody", workIndexBody]]) {
+    assert.match(source, /href=\{`\/work\/\$\{project\.slug\}`\}/, `${name} links to case study`);
+    assert.match(source, /href=\{project\.url\}[\s\S]{0,120}target="_blank"[\s\S]{0,120}rel="noopener noreferrer"/, `${name} opens external site safely`);
+    assert.match(source, /opens in a new tab/, `${name} announces new tab`);
+  }
   assert.doesNotMatch(workPage, /href=\{project\.url\}/);
-  assert.doesNotMatch(workIndexBody, /href=\{project\.url\}/);
-  assert.match(workIndexBody, /href=\{`\/work\/\$\{project\.slug\}`\}/);
   assert.match(caseStudy, /href=\{project\.url\}[\s\S]{0,120}target="_blank"[\s\S]{0,120}rel="noopener noreferrer"/);
   assert.match(caseStudy, /opens in a new tab/);
   assert.doesNotMatch(artwork, /project-cover/);
@@ -185,7 +186,7 @@ test("project count copy is derived from the canonical registry", async () => {
     read("../app/components/studio/StudioAbout.tsx"),
   ]);
   assert.match(homepage, /\{projects\.length\} projects/);
-  assert.match(studioAbout, /<dt>Project case studies<\/dt>\s*<dd[^>]*>\{projects\.length\}<\/dd>/);
+  assert.match(studioAbout, /<dt>Published case studies<\/dt>\s*<dd[^>]*>\{projects\.length\}<\/dd>/);
   assert.doesNotMatch(studioAbout, /<dd[^>]*>\d+<\/dd>/);
   assert.match(workIndexBody, /\{projects\.length\} projects/);
   assert.match(workIndexBody, /projectDestinationLabel\(project\)/);
@@ -215,7 +216,7 @@ test("reviewed design issues remain remediated", async () => {
   assert.match(showcase, /onFocusCapture=\{\(\) => setFocused\(true\)\}/);
   assert.match(showcase, /!event\.currentTarget\.contains\(event\.relatedTarget\)[\s\S]*?setFocused\(false\)/);
   assert.match(showcase, /setSliderPauseOverride\(true\)/);
-  assert.match(homepage, /href=\{`\/services\/\$\{slug\}`\}/);
+  assert.match(homepage, /href: "\/services\/web-design-sydney"/);
   assert.match(chrome, /<ABBrandImage decorative eager/);
   assert.match(chrome, /AB Web Studio/);
   assert.match(servicePage, /<SiteHeader/);
@@ -247,7 +248,7 @@ test("mobile navigation keeps keyboard focus within its open menu", async () => 
   assert.match(chrome, /document\.activeElement === firstLink/);
   assert.match(chrome, /firstLink\.focus\(\)/);
   assert.match(chrome, /ref=\{navRef\}/);
-  assert.match(chrome, /className=\{`mobile-project-cta\$\{ctaShown \? " is-visible" : ""\}`\}/);
+  assert.match(chrome, /className=\{`mobile-action-bar\$\{ctaShown \? " is-visible" : ""\}`\}/);
   // The bar is observer-driven (hero, conversion areas, occupied band): no scroll listeners or scrollY thresholds.
   assert.doesNotMatch(chrome, /addEventListener\("scroll", scheduleVisibilityUpdate|window\.scrollY > window\.innerHeight/);
   assert.match(chrome, /bandOccupants/);
@@ -322,7 +323,7 @@ test("premium interaction layer is wired without heavy dependencies", async () =
   assert.match(styles, /\.site-header \{[^}]*position: sticky/);
 
   assert.match(caseStudy, /case-study-meta/);
-  assert.match(caseStudy, /01 \/ Client overview/);
+  assert.match(caseStudy, /01 \/ Business challenge/);
   assert.match(caseStudy, /data-cursor="VISIT"/);
   const [serviceIndex, compositions] = await Promise.all([
     read("../app/components/ServiceIndex.tsx"),
@@ -343,15 +344,31 @@ test("Folio foregrounds and filled controls use contrast-safe token pairs", asyn
     const v = parseInt(part, 16) / 255;
     return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
   }).reduce((sum, value, i) => sum + value * [.2126, .7152, .0722][i], 0);
-  for (const [foreground, background] of [[folio.paper, folio.ink], [folio.inkMuted, folio.inkSoft], [folio.champagne, folio.ink], [folio.onRuby, folio.ruby], [folio.rubyDeep, folio.paper], [folio.paper, folio.rubyDeep]]) {
+  const pairs = [
+    [folio.heading, folio.bg],
+    [folio.body, folio.bg],
+    [folio.secondary, folio.bg],
+    [folio.brand, folio.bg],
+    [folio.brand, folio.bgAlt],
+    [folio.brand, folio.bgTint],
+    [folio.error, folio.bg],
+    [folio.success, folio.bg],
+    [folio.warning, folio.bg],
+    ["#FFFFFF", folio.brand],
+    ["#FFFFFF", folio.brandHover],
+    ["#FFFFFF", folio.brandActive],
+    [folio.darkText, folio.darkBg],
+    [folio.darkSecondary, folio.darkBg],
+    [folio.brandOnDark, folio.darkBg],
+  ];
+  for (const [foreground, background] of pairs) {
     const [light, dark] = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
     assert.ok((light + .05) / (dark + .05) >= 4.5, `${foreground} on ${background}`);
   }
-  // Every surface is dark, so actions fill with ruby and carry light text on both grounds.
-  assert.match(styles, /:root \{[\s\S]*?--solid: var\(--ruby\);\s*--on-solid: var\(--on-ruby\);/);
-  assert.match(styles, /\.paper \{[\s\S]*?--solid: var\(--ruby\);\s*--on-solid: var\(--on-ruby\);/);
+  assert.match(styles, /:root \{[\s\S]*?--solid: var\(--brand\);\s*--on-solid: #FFFFFF;/);
+  assert.match(styles, /\.paper,[\s\S]*?--solid: var\(--brand\);\s*--on-solid: #FFFFFF;/);
   assert.match(styles, /\.button-primary,[^{]+\{[^}]*background: var\(--solid\);\s*color: var\(--on-solid\);/);
-  assert.match(styles, /\.mobile-project-cta\s*\{\s*display: none/);
+  assert.match(styles, /\.mobile-action-bar\s*\{\s*display: none/);
 });
 
 test("llms.txt stays in sync with the canonical project registry", async () => {
@@ -417,6 +434,9 @@ test("contact form posts to the protected server endpoint", async () => {
   assert.doesNotMatch(contactForm, /window\.location\.assign/);
   // The optional business field must never reuse the honeypot's name, or the
   // route would silently discard every real enquiry that fills it in.
+  assert.match(contactForm, /Request a free quote/);
+  assert.doesNotMatch(contactForm, /<details className="enquiry-details"/);
+  assert.match(contactForm, /name="phone"/);
   assert.match(contactForm, /name="business"/);
   assert.equal([...contactForm.matchAll(/name="company"/g)].length, 1);
   assert.match(contactForm, /<div className="form-trap" aria-hidden="true" style=\{\{ display: "none" \}\}>/);
@@ -476,25 +496,18 @@ test("typography is self-hosted so every platform gets the intended pairing", as
   assert.match(layout, /variable: "--font-sans"/);
   assert.match(layout, /<html[^>]*className=\{sansFont\.variable\}/);
   assert.match(styles, /--font-display: var\(--font-sans\);/);
-  assert.match(styles, /body \{ font: [^;]*var\(--font-sans\)/);
+  assert.match(styles, /body\s*\{\s*font:[^;]*var\(--font-sans\)/);
   assert.match(styles, /h1, h2, h3, [^}]*var\(--font-display\)/);
   assert.match(styles, /--font-mono: ui-monospace/);
   // next/font serves files same-origin, which the CSP must continue to allow.
   assert.match(nextConfig, /"font-src 'self'/);
 });
 
-test("portfolio frames reserve intrinsic proportions or a dedicated work-index poster", async () => {
+test("portfolio frames reserve intrinsic proportions across homepage, index and case studies", async () => {
   for (const file of ["PortfolioSection.tsx", "WorkIndexBody.tsx", "../work/[slug]/page.tsx"]) {
     const source = await read(`../app/components/${file}`);
-    if (file === "PortfolioSection.tsx") {
-      assert.ok(source.includes('aspectRatio: projectArtworkRatio(project)'));
-    } else if (file === "WorkIndexBody.tsx") {
-      assert.match(source, /scene\?\.poster \? "5 \/ 3" : projectArtworkRatio\(project\)/);
-      assert.match(source, /width=\{960\} height=\{576\}/);
-    } else {
-      assert.match(source, /aspectRatio: projectArtworkRatio\(project\)/);
-    }
-    assert.match(source, /<ProjectArtwork project=\{project\}/);
+    assert.ok(source.includes("aspectRatio: projectArtworkRatio(project)"), file);
+    assert.match(source, /<ProjectArtwork[\s\S]{0,80}project=\{project\}/);
   }
   const artwork = await read("../app/project-artwork.tsx");
   assert.match(artwork, /artworkDimensions\(projectArtworkRatio\(project\)\)/);
@@ -550,7 +563,7 @@ test("below-fold artwork defers image loading and reserves space without deferri
     read("../app/styles/folio-enquiry.css"),
   ]);
   assert.match(artwork, /loading=\{priority \? undefined : "lazy"\}/);
-  assert.match(feature, /width=\{1440\} height=\{900\}[^>]*loading="lazy"/);
+  assert.match(feature, /width=\{1440\}\s+height=\{900\}[\s\S]{0,120}loading="lazy"/);
   assert.doesNotMatch(formStyles, /content-visibility:\s*auto/);
 });
 
@@ -567,14 +580,15 @@ test("anchor jumps re-align once offscreen sections have rendered", async () => 
   assert.match(settle, /passes >= 2/);
 });
 
-test("the shared layout loads one variable sans; only the homepage adds its Bodoni display face", async () => {
+test("the shared layout loads one variable sans; only the homepage adds its deferred mono face", async () => {
   const [layout, home] = await Promise.all([read("../app/layout.tsx"), read("../app/page.tsx")]);
   assert.match(layout, /schibsted-grotesk\.woff2",\s*weight: "400 700"/);
   assert.equal(layout.match(/localFont\(/g)?.length, 1);
-  // Homepage-only faces: Bodoni Moda (variable, display swap) for the hero, and the deferred mono.
-  assert.equal(home.match(/localFont\(/g)?.length, 2);
-  assert.match(home, /bodonimoda-normal-400-700\.woff2/);
+  // Homepage-only face: deferred IBM Plex Mono for indexes and counters.
+  assert.equal(home.match(/localFont\(/g)?.length, 1);
+  assert.match(home, /ibmplexmono-normal-400\.woff2/);
   assert.match(home, /display: "swap"/);
+  assert.doesNotMatch(home, /bodonimoda/i);
 });
 
 test("icons come from one tree-shaken library through named imports", async () => {
@@ -611,7 +625,7 @@ test("the studio interface inherits the shared Folio type, palette and focus sty
   assert.match(studio, /\.entry h1 \{[^}]*var\(--font-display\)/);
   assert.match(studio, /\.control[s] \{[^}]*var\(--ink-soft\)/);
   assert.match(studio, /\.stage :focus-visible,[\s\S]*?outline: 2px solid var\(--paper\)/);
-  assert.match(layer, /:focus-visible \{ outline: 2px solid var\(--accent\)/);
+  assert.match(layer, /:focus-visible\s*\{\s*outline:\s*2px solid var\(--accent\)/);
 });
 
 test("second-pass compositions: real pages, varied portfolio and case-study systems", async () => {
@@ -649,11 +663,13 @@ test("second-pass compositions: real pages, varied portfolio and case-study syst
   assert.match(compositions, /\.gr-cs--split/);
   assert.match(compositions, /\.gr-cs--system/);
 
-  // Homepage services and enquiry destinations derive from the canonical registry.
-  // Coverage of every service is asserted by "homepage service pillars cover every service page exactly once".
-  assert.match(home, /serviceDisciplines\.map\(/);
-  assert.match(home, /findService\(slug\)/);
-  assert.match(home, /href=\{`\/services\/\$\{slug\}`\}/);
+  // Homepage services link every canonical service page via business-need cards.
+  assert.match(home, /serviceNeeds\.map\(/);
+  assert.match(home, /need\.links\.map\(/);
+  const { servicePages } = await import("../app/services/service-data.ts");
+  for (const service of servicePages) {
+    assert.ok(home.includes(`/services/${service.slug}`), `homepage services missing ${service.slug}`);
+  }
 
   // Decorative motion is opt-in; layout and links never depend on it.
   assert.match(compositions, /prefers-reduced-motion: no-preference/);

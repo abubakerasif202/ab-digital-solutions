@@ -59,22 +59,23 @@ test("social proof data carries the verified rating and exact Google review word
   assert.doesNotMatch(source + component, /lorem ipsum/i);
 });
 
-test("homepage featured portfolio showcases distinct sectors plus both selected removals projects", async () => {
+test("homepage featured portfolio showcases six verified projects across distinct sectors", async () => {
   const portfolio = await read("app/components/PortfolioSection.tsx");
   const featuredBlock = portfolio.match(/const featured[^=]*=\s*\[([\s\S]*?)\];/)?.[1];
   assert.ok(featuredBlock, "featured lineup not found");
   const slugs = [...featuredBlock.matchAll(/slug:\s*"([^"]+)"/g)].map(([, slug]) => slug);
-  assert.equal(slugs.length, 7);
-  assert.equal(new Set(slugs).size, 7);
+  assert.equal(slugs.length, 6);
+  assert.equal(new Set(slugs).size, 6);
   const featuredProjects = slugs.map((slug) => {
     const project = findProject(slug);
     assert.ok(project, `unknown featured project: ${slug}`);
     return project;
   });
-  const sectors = featuredProjects.filter(project => project.slug !== "hf-removals-adelaide").map((project) => project.sector);
+  for (const required of ["mrk-removals-adelaide", "fresh-stop", "adelaide-wholesale-tyres", "on-call-trailers"]) {
+    assert.ok(slugs.includes(required), `missing priority featured project: ${required}`);
+  }
+  const sectors = featuredProjects.map((project) => project.sector);
   assert.equal(new Set(sectors).size, sectors.length, `duplicate sectors on homepage: ${sectors.join(", ")}`);
-  const removals = featuredProjects.filter((project) => project.sector === "Removals");
-  assert.deepEqual(removals.map(project => project.slug), ["hf-removals-adelaide", "mrk-removals-adelaide"]);
   assert.ok(!slugs.includes("zq-removals"), "ZQ Removals preview image should stay off the homepage until replaced");
 });
 
@@ -95,21 +96,25 @@ test("service index helpers keep homepage disciplines and /services numbering al
   assert.ok(LEGACY_BUDGET_OPTIONS.includes("$8,000+"));
 });
 
-test("error messages and small accent labels meet WCAG 2.1 AA contrast on dark grounds", async () => {
-  const [globals, homeChapters, enquiryCss] = await Promise.all([
-    read("app/globals.css"),
-    read("app/styles/home-chapters.css"),
-    read("app/styles/folio-enquiry.css"),
-  ]);
-  const errorColour = enquiryCss.match(/\.field-error\s*\{[^}]*color:\s*(#[0-9a-fA-F]{6})/)?.[1];
-  assert.ok(errorColour, "missing .field-error colour");
-  for (const bg of ["#0A090A", "#171416", "#1C191A", "#211D20", "#141212"]) {
+test("error messages, labels and accents meet WCAG 2.2 AA contrast on light and dark grounds", async () => {
+  const globals = await read("app/globals.css");
+  const token = (name) => globals.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`))?.[1];
+  const errorColour = token("error");
+  const brand = token("brand");
+  const secondary = token("secondary");
+  const darkSecondary = token("dark-secondary");
+  const brandOnDark = token("brand-on-dark");
+  assert.ok(errorColour && brand && secondary && darkSecondary && brandOnDark, "missing semantic colour tokens");
+  for (const bg of ["#FFFFFF", "#F5F7FA", "#EDF4FF"]) {
     assert.ok(contrast(errorColour, bg) >= 4.5, `${errorColour} on ${bg}`);
-    assert.ok(contrast("#D8B77D", bg) >= 4.5, `#D8B77D on ${bg}`);
+    assert.ok(contrast(brand, bg) >= 4.5, `${brand} on ${bg}`);
+    assert.ok(contrast(secondary, bg) >= 4.5, `${secondary} on ${bg}`);
   }
-  assert.match(homeChapters, /\.harbour-home \.folio-home \.eyebrow\s*\{[^}]*color:\s*var\(--gold-bright\)/);
+  for (const bg of ["#101828", "#1D2939"]) {
+    assert.ok(contrast(darkSecondary, bg) >= 4.5, `${darkSecondary} on ${bg}`);
+    assert.ok(contrast(brandOnDark, bg) >= 4.5, `${brandOnDark} on ${bg}`);
+  }
   assert.match(globals, /\.site-header\s*\{[^}]*z-index:\s*50;/);
-  assert.match(globals, /\.site-header::before\s*\{[^}]*background:\s*rgba\(10,\s*9,\s*10,\s*0\.96\)/);
   assert.match(globals, /\.site-header\[data-scrolled\]\s*\{[^}]*border-bottom-color:/);
 });
 

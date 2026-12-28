@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-// The manual stage uses the full-width portfolio capture.
-const heroImage = "/site/ab-digital-premium/assets/ab-portfolio-jufaja-homes.webp";
+// The manual stage leads with the verified MRK Removals capture.
+const heroImage = "/site/ab-digital-premium/assets/ab-portfolio-mrk-removals-adelaide.jpg";
 
 // The stage serves its sources through the Next image optimiser, so a request
 // is identified by the source path it asks for, raw or via /_next/image?url=.
@@ -27,7 +27,7 @@ test("prefetching home from a service route does not fetch its hero image", asyn
 });
 
 for (const width of [390, 1440]) {
-  test(`home loads the primary Jufaja project preview cleanly at ${width}px without 3D Studio assets`, async ({ page }) => {
+  test(`home loads the primary MRK Removals project preview cleanly at ${width}px without 3D Studio assets`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     const studioRequests = [];
     const heroRequests = [];
@@ -38,10 +38,14 @@ for (const width of [390, 1440]) {
     });
     await page.goto("/");
     await page.waitForLoadState("networkidle");
-    // Exactly one optimised candidate of the primary preview, sized for the viewport.
-    expect(heroRequests).toHaveLength(1);
-    expect(new URL(heroRequests[0]).pathname).toBe("/_next/image");
-    expect(Number(new URL(heroRequests[0]).searchParams.get("w"))).toBeLessThan(2400);
+    // Every request for the primary preview uses the Next image optimiser sized below 2400 px
+    // (the hero stage and featured portfolio card may select distinct responsive candidates at desktop widths).
+    expect(heroRequests.length).toBeGreaterThanOrEqual(1);
+    expect(heroRequests.length).toBeLessThanOrEqual(2);
+    for (const req of heroRequests) {
+      expect(new URL(req).pathname).toBe("/_next/image");
+      expect(Number(new URL(req).searchParams.get("w"))).toBeLessThan(2400);
+    }
     expect(studioRequests).toEqual([]);
   });
 }

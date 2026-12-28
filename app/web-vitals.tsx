@@ -12,7 +12,15 @@ declare global {
 }
 
 type AnalyticsPayload = {
-  event_name: "page_view" | "cta_click" | "web_vital" | "project_enquiry" | "form_start";
+  event_name:
+    | "page_view"
+    | "cta_click"
+    | "web_vital"
+    | "project_enquiry"
+    | "form_start"
+    | "quote_form_error"
+    | "portfolio_view"
+    | "pricing_view";
   path: string;
   label?: string;
   metric_name?: string;
@@ -44,11 +52,6 @@ function sendAnalytics(payload: AnalyticsPayload) {
   }
 }
 
-/**
- * The path of the navigation a metric measured. With soft-navigation reporting a metric (for example CLS) can be
- * reported after the visitor has moved to another route, so the current location would credit the wrong page.
- * Only the same-origin pathname is used, as before: no query string or fragment leaves the browser.
- */
 function measuredPath(metric: { navigationURL?: unknown }) {
   if (typeof metric.navigationURL === "string") {
     try {
@@ -61,8 +64,6 @@ function measuredPath(metric: { navigationURL?: unknown }) {
   return window.location.pathname;
 }
 
-// Module-level so its identity never changes: next/web-vitals registers every metric observer again (window
-// listeners web-vitals never removes, and duplicate reports) whenever the reporter function changes.
 function reportWebVital(metric: Parameters<Parameters<typeof useReportWebVitals>[0]>[0]) {
   if (typeof window !== "undefined" && typeof window.reportWebVitals === "function") {
     try {
@@ -90,10 +91,40 @@ export function WebVitals() {
     if (!pathname || lastPath.current === pathname) return;
     const isLanding = lastPath.current === null;
     lastPath.current = pathname;
-    // Only the landing view carries attribution: client-side navigations keep the original
-    // document.referrer and would otherwise repeat the same source on every page.
     const label = isLanding ? attributionLabel(document.referrer, window.location.search, window.location.origin) : "";
     sendAnalytics({ event_name: "page_view", path: pathname, ...(label ? { label } : {}) });
+  }, [pathname]);
+
+  // Observe key sections (portfolio_view, pricing_view) once per route mount.
+  useEffect(() => {
+    if (!pathname || !("IntersectionObserver" in window)) return;
+    const seen = new Set<string>();
+    const targets = Array.from(document.querySelectorAll<HTMLElement>("[data-track-view]"));
+    if (targets.length === 0) return;
+
+    const emit = (value: string) => {
+      if (seen.has(value)) return;
+      seen.add(value);
+      if (value === "pricing_section" || value === "pricing_guide") {
+        sendAnalytics({ event_name: "pricing_view", path: pathname, label: value });
+      } else if (value === "portfolio_section" || value === "portfolio_index" || value.startsWith("portfolio:")) {
+        sendAnalytics({ event_name: "portfolio_view", path: pathname, label: value });
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const value = (entry.target as HTMLElement).dataset.trackView;
+          if (value) emit(value);
+          observer.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.05 },
+    );
+    targets.forEach((target) => observer.observe(target));
+    return () => observer.disconnect();
   }, [pathname]);
 
   useEffect(() => {
@@ -131,8 +162,9 @@ export function WebVitals() {
     function trackEnquiryStart() {
       sendAnalytics({ event_name: "form_start", path: window.location.pathname, label: "contact_form" });
     }
-    // Demo interactions raise this window event (app/demo/_shared/demo-events.ts); sending them here keeps
-    // consent signals and the label vocabulary in one place. The label never carries visitor-entered text.
+    function trackEnquiryError() {
+      sendAnalytics({ event_name: "quote_form_error", path: window.location.pathname, label: "contact_form" });
+    }
     function trackDemoEvent(event: Event) {
       const label = (event as CustomEvent<{ label?: unknown }>).detail?.label;
       if (typeof label === "string") sendAnalytics({ event_name: "cta_click", path: window.location.pathname, label: label.slice(0, 160) });
@@ -141,11 +173,13 @@ export function WebVitals() {
     window.addEventListener("ab:demo-event", trackDemoEvent);
     window.addEventListener("ab:enquiry-success", trackEnquiry);
     window.addEventListener("ab:enquiry-start", trackEnquiryStart);
+    window.addEventListener("ab:enquiry-error", trackEnquiryError);
     return () => {
       document.removeEventListener("click", trackClick, { capture: true });
       window.removeEventListener("ab:demo-event", trackDemoEvent);
       window.removeEventListener("ab:enquiry-success", trackEnquiry);
       window.removeEventListener("ab:enquiry-start", trackEnquiryStart);
+      window.removeEventListener("ab:enquiry-error", trackEnquiryError);
     };
   }, []);
 

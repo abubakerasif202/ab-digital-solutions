@@ -45,12 +45,12 @@ test("homepage studio feature lists every live room, in studio order, without in
   assert.doesNotMatch(source, /Four spaces|four spaces/, "the teaser no longer describes four spaces");
 });
 
-test("header and mobile menu share one primary navigation with Studio between Work and Services", async () => {
+test("header and mobile menu share simplified primary nav with secondary Studio and demos", async () => {
   const chrome = await read("app/site-chrome.tsx");
   const nav = chrome.slice(chrome.indexOf('id="primary-navigation"'));
-  const order = ["/work", "/studio", "/services", "/#process", "/about", "/contact"].map((href) => nav.indexOf(`href="${href}"`));
-  assert.ok(order.every((index) => index !== -1));
-  assert.deepEqual(order, [...order].sort((a, b) => a - b), "links keep this order, so numbering and focus follow it");
+  const order = ["/work", "/services", "#pricing", "/about", "/contact", "/experience", "/studio", "/#process"].map((href) => nav.indexOf(`"${href}"`));
+  assert.ok(order.every((index) => index !== -1), `missing link in order: ${order}`);
+  assert.deepEqual(order, [...order].sort((a, b) => a - b), "links keep primary then secondary order");
   assert.match(nav, /<Link href="\/studio" prefetch=\{false\}[^>]*aria-current=\{navLinkCurrent\("studio"\)\}[^>]*>Virtual Studio<\/Link>/);
   assert.match(chrome, /pathname\.startsWith\("\/studio"\) \? "studio"/);
 });

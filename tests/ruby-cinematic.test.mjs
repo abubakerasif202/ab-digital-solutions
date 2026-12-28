@@ -9,13 +9,16 @@ test("Folio homepage keeps the founder chapter separate from the Virtual Studio"
   for (const chapter of ["folio-hero", 'id="services"', 'id="contact"']) assert.ok(home.includes(chapter));
   assert.ok(home.includes("<PortfolioSection />"));
   assert.ok(home.includes("<HeroProjectStage "));
+  assert.ok(home.includes("<HomePricingSection />"));
   assert.ok(home.includes("<ProcessSection />"));
+  assert.ok(home.includes("<HomeFaqSection />"));
   assert.ok(!home.includes("<BrandFilmSection />"));
   assert.doesNotMatch(home, /<RubyMotion|<CinematicMedia|<HarbourPlate/);
-  assert.ok(home.includes("Designed and built in Sydney for Australian businesses."));
-  assert.ok(home.indexOf("<StudioAbout ") > home.indexOf("<ProcessSection />"));
-  assert.ok(home.indexOf("<HomeStudioFeature />") < home.indexOf("<StudioAbout "));
+  assert.ok(home.includes("Websites built to generate more enquiries."));
   assert.ok(home.indexOf("<PortfolioSection />") < home.indexOf('id="services"'));
+  assert.ok(home.indexOf("<HomePricingSection />") < home.indexOf("<StudioAbout "));
+  assert.ok(home.indexOf("<StudioAbout ") < home.indexOf("<ProcessSection />"));
+  assert.ok(home.indexOf("<ProcessSection />") < home.indexOf("<HomeStudioFeature />"));
   assert.doesNotMatch(home, /cinema-film-drawer|Original AI-generated harbour study|<LogoReveal|VirtualStudioPreview|processSteps/);
 });
 
@@ -32,7 +35,7 @@ test("shared About chapter uses the supplied founder portrait", async () => {
   const about = await source("app/components/studio/StudioAbout.tsx");
   assert.match(about, /import founderPortrait from "\.\/founder-portrait\.png"/);
   assert.match(about, /src=\{founderPortrait\}/);
-  assert.match(about, /alt="Abubakar Asif in a black suit — Founder and Lead Developer at AB Web Studio, Sydney"/);
+  assert.match(about, /alt="Abubakar Asif — Founder and Lead Developer at AB Web Studio, Sydney"/);
   assert.ok((await stat(new URL("../app/components/studio/founder-portrait.png", import.meta.url))).size > 0);
 });
 

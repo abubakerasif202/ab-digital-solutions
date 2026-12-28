@@ -16,13 +16,12 @@ test("brand variants are local accessible vectors and application icons are non-
   }
 });
 
-test("homepage features seven case studies in editorial order and Work retains the full registry", async () => {
+test("homepage exposes six featured case studies prioritised for enquiries and Work retains the full registry", async () => {
   const [portfolio, work, { projects }] = await Promise.all([read("../app/components/PortfolioSection.tsx"), read("../app/components/WorkIndexBody.tsx"), import("../app/project-data.ts")]);
-  // Diverse industry showcase led by construction/planning, internal software and bookings; all published stay on /work.
   assert.deepEqual([...portfolio.matchAll(/slug: "([^"]+)"/g)].map(([, slug]) => slug),
-    ["milestone-renovate", "247-inventory-system", "on-call-trailers", "hf-removals-adelaide", "wild-pest-solutions", "fresh-stop", "mrk-removals-adelaide"]);
-  assert.ok(projects.filter((project) => project.buyerOutcome).length >= 3, "lead projects state problem, build and result");
-  for (const slug of ["milestone-renovate", "247-inventory-system", "on-call-trailers"]) {
+    ["mrk-removals-adelaide", "fresh-stop", "adelaide-wholesale-tyres", "on-call-trailers", "247-inventory-system", "milestone-renovate"]);
+  assert.ok(projects.filter((project) => project.buyerOutcome).length >= 5, "lead projects state problem, build and result");
+  for (const slug of ["mrk-removals-adelaide", "fresh-stop", "adelaide-wholesale-tyres", "on-call-trailers", "247-inventory-system", "milestone-renovate"]) {
     assert.ok(projects.find((project) => project.slug === slug)?.buyerOutcome, `${slug} has a buyerOutcome`);
   }
   assert.doesNotMatch(portfolio, /home-work-stack/, "technical stacks stay on case study pages");

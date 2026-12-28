@@ -9,8 +9,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: siteConfig.description,
     start_url: "/",
     display: "standalone",
-    background_color: folio.ink,
-    theme_color: folio.ink,
+    background_color: folio.bg,
+    theme_color: folio.brand,
     icons: [
       {
         src: "/brand/ab-luxury-mark-192.webp",

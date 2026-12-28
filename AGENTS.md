@@ -4,7 +4,7 @@ This file is the single source of truth for Claude Code and Codex (`CLAUDE.md` i
 
 ## Permanent requirements (summary)
 
-- **Design:** Ruby Noir (owner revision, 27 December 2026): Midnight grounds and champagne accents site-wide; ruby (`--ruby #B3122E`, light `--on-ruby` text) is the project CTA colour in the header, hero and mobile menu; the homepage hero uses Bodoni Moda for its headline (homepage-only face) over Schibsted Grotesk body type. Reuse the tokens in `app/globals.css` and keep `app/folio.ts` in step for non-CSS surfaces. Saffron, violet and coral accents and the Sydney Folio palette are historical; do not revive the rejected "Harbour After Dark" rebuild on `redesign/studio-2026`.
+- **Design:** Light Editorial Brand Blue (owner redesign, 29 December 2026): white (`#FFFFFF`), soft neutral (`#F5F7FA`), subtle blue (`#EDF4FF`) and sparing dark contrast band (`#101828`); brand blue (`--brand #1854D8`, hover `#123FA8`, active `#103584`) for primary actions and links; Schibsted Grotesk variable for display and body. Reuse tokens in `app/globals.css` and keep `app/folio.ts` in step. `/studio` keeps its own scoped dark 3D palette in `app/studio/studio.module.css`. Do not revive the rejected "Harbour After Dark" rebuild on `redesign/studio-2026`.
 - **Homepage:** cinematic Sydney, conversion-focused; prefer video and imagery over heavy 3D; preserve working animations, ticker and navigation.
 - **Studio (`/studio`):** must stay 100% immersive real-time 3D, with adaptive quality, accessible controls, context-loss recovery and fallbacks that never replace the primary experience.
 - **Content:** never invent business facts, reviews, statistics or prices; never change the confirmed phone, WhatsApp or email in `app/site-config.ts`; Australian English.

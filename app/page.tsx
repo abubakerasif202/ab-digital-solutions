@@ -1,14 +1,14 @@
 import "./styles/folio-home.css";
 import "./styles/home-chapters.css";
-import "./styles/ruby-noir.css";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import AgencyHome from "./agency-home";
+import { homeFaqs } from "./components/HomeFaqSection";
 import { siteConfig } from "./site-config";
 
 const homeTitle = "Web Design & Development Sydney | AB Web Studio";
 const homeDescription =
-  "AB Web Studio builds custom websites, online stores, AI apps and business software in Sydney. Fast, search-ready digital products for Australian businesses.";
+  "AB Web Studio builds custom websites, online stores and business software in Sydney. Fast, search-ready websites built to generate enquiries across Australia.";
 
 const monoFont = localFont({
   src: [
@@ -18,16 +18,6 @@ const monoFont = localFont({
   preload: false,
   display: "swap",
   variable: "--font-ibm-mono",
-});
-
-const bodoniFont = localFont({
-  src: [
-    { path: "./fonts/bodonimoda-normal-400-700.woff2", weight: "400 700", style: "normal" },
-    { path: "./fonts/bodonimoda-italic-400-700.woff2", weight: "400 700", style: "italic" },
-  ],
-  preload: true,
-  display: "swap",
-  variable: "--font-bodoni",
 });
 
 // Canonical lives on each page, not the root layout, so error and 404 pages never inherit the home page's canonical.
@@ -61,13 +51,21 @@ const homeSchema = {
       isPartOf: { "@id": `${siteConfig.url}/#website` },
       about: { "@id": `${siteConfig.url}/#organization` },
     },
+    {
+      "@type": "FAQPage",
+      mainEntity: homeFaqs.map(({ question, answer }) => ({
+        "@type": "Question",
+        name: question,
+        acceptedAnswer: { "@type": "Answer", text: answer },
+      })),
+    },
   ],
 };
 
 export default function Home() {
   return (
     <>
-      <AgencyHome currentYear={new Date().getUTCFullYear()} fontClassName={`${monoFont.variable} ${bodoniFont.variable}`} />
+      <AgencyHome currentYear={new Date().getUTCFullYear()} fontClassName={monoFont.variable} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(homeSchema).replace(/</g, "\\u003c") }}

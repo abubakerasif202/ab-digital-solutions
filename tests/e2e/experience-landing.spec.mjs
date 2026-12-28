@@ -66,7 +66,7 @@ test.describe("Experience Our Work", () => {
     await form.getByRole("textbox", { name: "Name", exact: true }).fill("Demo Visitor");
     await form.getByRole("textbox", { name: /Email/ }).fill("visitor@example.invalid");
     await form.getByRole("textbox", { name: /Project details/ }).fill("We are a three-agent agency.");
-    await form.getByRole("button", { name: /Send project enquiry/ }).click();
+    await form.getByRole("button", { name: /Request a free quote/ }).click();
     await expect(page.getByText("Enquiry received")).toBeVisible();
 
     expect(submissions).toHaveLength(1);

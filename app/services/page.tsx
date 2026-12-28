@@ -91,7 +91,7 @@ export default function ServicesPage() {
     <>
       <SiteHeader />
       <PageTransition>
-      <main className="content-page service-page gr-svc-page paper" id="main-content">
+      <main className="content-page service-page gr-svc-page band-white" id="main-content">
         <div className="container">
           <nav className="content-breadcrumb" aria-label="Breadcrumb">
             <Link href="/">Home</Link>

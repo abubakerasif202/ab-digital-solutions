@@ -9,7 +9,7 @@ const MAX_BODY_BYTES = 4_096;
 // Generous for real browsing (a page view plus up to six web vitals per page)
 // while capping what one address can write into the analytics table.
 const ANALYTICS_RATE_POLICY: RateLimitPolicy = { scope: "analytics", windowMs: 10 * 60 * 1000, maxRequests: 300, storeBackoffMs: 30_000, failOpenWhenFull: true };
-const allowedEvents = new Set(["page_view", "cta_click", "web_vital", "project_enquiry", "form_start"]);
+const allowedEvents = new Set(["page_view", "cta_click", "web_vital", "project_enquiry", "form_start", "quote_form_error", "portfolio_view", "pricing_view"]);
 const allowedMetrics = new Set(["CLS", "FCP", "FID", "INP", "LCP", "TTFB"]);
 const allowedRatings = new Set(["", "good", "needs-improvement", "poor"]);
 
@@ -109,7 +109,7 @@ export async function POST(request: NextRequest) {
   const writeEvent = async () => {
     try {
       await insertAnalyticsEvent({
-        event_name: eventName as "page_view" | "cta_click" | "web_vital" | "project_enquiry" | "form_start",
+        event_name: eventName as "page_view" | "cta_click" | "web_vital" | "project_enquiry" | "form_start" | "quote_form_error" | "portfolio_view" | "pricing_view",
         path: analyticsPath(path),
         // Anyone can post here, so only each event's own label vocabulary is stored.
         label: storedLabel(eventName, textValue(payload, "label", 160)),

@@ -3,11 +3,13 @@ import { Star } from "lucide-react";
 import { ArrowIcon } from "../icons";
 import { findProject } from "../project-data";
 import { socialProofData, type SocialProofData } from "../testimonials-data";
+import { SectionEyebrow } from "./SectionEyebrow";
 import "../styles/social-proof.css";
 
 interface SocialProofProps {
   id?: string;
   data?: SocialProofData;
+  showHomeEyebrow?: boolean;
 }
 
 export function hasSocialProof(data: SocialProofData): boolean {
@@ -24,7 +26,7 @@ export function hasSocialProof(data: SocialProofData): boolean {
  * Renders verified Google rating details and named client testimonials.
  * Returns `null` when no verified entries are populated so empty shells never ship.
  */
-export function SocialProof({ id = "testimonials", data = socialProofData }: SocialProofProps) {
+export function SocialProof({ id = "testimonials", data = socialProofData, showHomeEyebrow = false }: SocialProofProps) {
   if (!hasSocialProof(data)) return null;
 
   const rating = data.googleRating
@@ -36,16 +38,18 @@ export function SocialProof({ id = "testimonials", data = socialProofData }: Soc
   const headingId = `${id}-heading`;
 
   return (
-    <section id={id} className="social-proof paper folio-section" aria-labelledby={headingId}>
+    <section id={id} className="social-proof band-alt folio-section" aria-labelledby={headingId}>
       <div className="container">
         <header className="social-proof-head">
           <div className="folio-heading">
-            <p className="eyebrow folio-chapter">Client feedback</p>
-            <h2 id={headingId}>{rating && !data.testimonials.length ? (
-              <>Rated {rating.ratingValue.toFixed(1)} on <em>Google</em></>
-            ) : (
-              <>What clients <em>say.</em></>
-            )}</h2>
+            {showHomeEyebrow ? <SectionEyebrow section="testimonials" /> : <p className="eyebrow folio-chapter">Client reviews</p>}
+            <h2 id={headingId}>
+              {rating && !data.testimonials.length ? (
+                <>Rated {rating.ratingValue.toFixed(1)} on <em>Google</em></>
+              ) : (
+                <>What clients <em>say.</em></>
+              )}
+            </h2>
           </div>
 
           {rating && (
@@ -77,7 +81,7 @@ export function SocialProof({ id = "testimonials", data = socialProofData }: Soc
         </header>
 
         {data.testimonials.length > 0 && (
-          <ul className="social-proof-grid" role="list" aria-label="Google reviews" tabIndex={0}>
+          <ul className="social-proof-grid" role="list" aria-label="Google reviews">
             {data.testimonials.map((item) => {
               const project = item.projectSlug ? findProject(item.projectSlug) : undefined;
               return (

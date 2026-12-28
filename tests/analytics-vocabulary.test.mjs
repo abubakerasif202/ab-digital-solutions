@@ -20,6 +20,15 @@ test("portfolio labels are stored only for projects in the canonical registry", 
   assert.equal(storedLabel("cta_click", "portfolio:on-call-trailers"), "portfolio:on-call-trailers");
   assert.equal(storedLabel("cta_click", "portfolio:247-truck-tyre-services"), "portfolio:247-truck-tyre-services");
   assert.equal(storedLabel("cta_click", "portfolio:john-smith"), "");
+  assert.equal(storedLabel("portfolio_view", "portfolio_section"), "portfolio_section");
+  assert.equal(storedLabel("portfolio_view", "portfolio_index"), "portfolio_index");
+  assert.equal(storedLabel("portfolio_view", "portfolio:mrk-removals-adelaide"), "portfolio:mrk-removals-adelaide");
+  assert.equal(storedLabel("portfolio_view", "portfolio:john-smith"), "");
+  assert.equal(storedLabel("pricing_view", "pricing_section"), "pricing_section");
+  assert.equal(storedLabel("pricing_view", "pricing_guide"), "pricing_guide");
+  assert.equal(storedLabel("pricing_view", "unlisted"), "");
+  assert.equal(storedLabel("quote_form_error", "contact_form"), "contact_form");
+  assert.equal(storedLabel("quote_form_error", "Jane Doe"), "");
 });
 
 test("outbound destinations are recorded as known categories, client sites by registry slug, else 'other'", () => {

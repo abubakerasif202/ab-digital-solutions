@@ -57,7 +57,7 @@ test("portfolio index, studio and about derive projects from the registry", asyn
   assert.match(work, /projects\.length/);
   assert.match(work, /project\.sector/);
   assert.match(work, /project\.techStack\.map/);
-  assert.match(work, /View case study/);
+  assert.match(work, /View project/);
   assert.match(studio, /projects\.map/);
   assert.match(about, /projects\.length/);
   assert.match(home, /projects\.length/);
@@ -89,11 +89,12 @@ test("all seven SEO-named services use one registry across the hub and footer", 
   assert.match(hub, /servicePages\.map/);
   assert.match(footer, /servicePages\.map/);
   assert.match(layout, /servicePages\.map/);
-  for (const label of ["Work", "Virtual Studio", "Services", "Process", "About", "Contact"]) {
+  for (const label of ["Work", "Services", "Pricing", "About", "Contact", "Interactive demos", "Virtual Studio", "How it works"]) {
     assert.ok(header.includes(`>${label}</Link>`), label);
   }
-  // The Virtual Studio is a primary-nav highlight (between Work and Services) as well as a footer link.
+  // Virtual Studio and interactive demos live in the secondary navigation group and footer.
   assert.match(header, /href="\/studio"/);
+  assert.match(header, /href="\/experience"/);
   assert.doesNotMatch(header, /href="#film"/);
   assert.match(footer, /\["\/studio", "Virtual Studio"\]/);
   assert.match(footer, /socialProfiles\.map/);

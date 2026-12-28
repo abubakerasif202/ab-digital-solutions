@@ -42,7 +42,7 @@ test("work index displays all 19 case-study cards, current Jufaja domain and tec
     const card = cards.nth(index);
     await expect(card.locator(".gr-wi-heading .gr-kicker")).not.toBeEmpty();
     await expect(card.locator(".gr-wi-stack-badge").first()).not.toBeEmpty();
-    await expect(card.locator(".gr-wi-cta")).toContainText("View case study");
+    await expect(card.locator(".gr-wi-cta")).toContainText("View project");
   }
 });
 
@@ -119,9 +119,11 @@ test("global header/footer, service index and JSON-LD remain complete across rou
   ]) {
     await page.goto(route);
     const header = page.locator("nav#primary-navigation");
-    for (const href of ["/work", "/services", "/studio", "/#process", "/about", "/contact"]) {
+    for (const href of ["/work", "/services", "/about", "/contact", "/experience", "/studio", "/#process"]) {
       await expect(header.locator(`a[href="${href}"]`)).toHaveCount(1);
     }
+    const pricingHref = route === "/" ? "#pricing" : "/guides/website-cost-australia";
+    await expect(header.locator(`a[href="${pricingHref}"]`)).toHaveCount(1);
     const footerServices = page.locator('footer nav[aria-label="Footer services"] a');
     await expect(footerServices).toHaveCount(expectedFooterLinks.length);
     const footerLabels = await footerServices.allTextContents();
@@ -160,13 +162,26 @@ test("phone filters expand, retain a selection on reload and reset", async ({ pa
   for (const group of await page.locator(".work-index-filters").all()) {
     expect(await group.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBeTruthy();
   }
-  await page.getByRole("button", { name: "Take bookings" }).click();
+  await page.getByRole("button", { name: "Manage bookings" }).click();
   await expect(page).toHaveURL(/goal=bookings/);
   await page.reload();
-  await expect(page.locator(".work-filter-summary")).toContainText("Take bookings");
+  await expect(page.locator(".work-filter-summary")).toContainText("Manage bookings");
+  await page.getByRole("button", { name: "Sell products" }).click();
+  await expect(page).toHaveURL(/goal=products/);
+  await page.goBack();
+  await expect(page.locator(".work-filter-summary")).toContainText("Manage bookings");
+  await page.goForward();
+  await expect(page.locator(".work-filter-summary")).toContainText("Sell products");
   await page.getByRole("button", { name: "Clear filter" }).click();
   await expect(page.locator(".work-filter-summary")).toContainText("All work");
   await expect(page).not.toHaveURL(/goal=/);
+});
+
+test("unknown portfolio filter displays an explicit empty state with reset action", async ({ page }) => {
+  await page.goto("/work?industry=NonexistentSector");
+  await expect(page.getByRole("heading", { name: "No projects match that filter." })).toBeVisible();
+  await page.getByRole("button", { name: "Show all projects" }).click();
+  await expect(page.locator("article.gr-wi-card")).toHaveCount(19);
 });
 
 test("hero text stays within its column across breakpoints", async ({ page }) => {
@@ -177,7 +192,6 @@ test("hero text stays within its column across breakpoints", async ({ page }) =>
     const heading = page.locator("#hero-heading");
     await expect(heading).toBeVisible();
     expect(await heading.evaluate(el => el.scrollWidth <= el.clientWidth + 1), String(width)).toBeTruthy();
-    await expect(heading.locator("em")).toHaveCSS("display", "block");
   }
 });
 

@@ -1,9 +1,12 @@
+/* Verified Google reviews & testimonials — Light Editorial Design System */
+
 .social-proof {
-  border-top: 1px solid var(--rule);
+  border-block: 1px solid var(--border);
+  background: var(--bg-alt);
 }
 
 .social-proof:not(:has(.social-proof-grid)) {
-  padding-block: clamp(2.75rem, 5vw, 4.75rem);
+  padding-block: clamp(2.5rem, 4vw, 3.75rem);
 }
 
 .social-proof-head {
@@ -12,7 +15,7 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 20px var(--column);
-  margin-bottom: clamp(28px, 4vw, 52px);
+  margin-bottom: clamp(24px, 3.5vw, 40px);
 }
 
 .social-proof-head:last-child {
@@ -24,24 +27,24 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 16px;
-  padding: 14px 22px;
-  border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
-  border-radius: var(--radius-frame);
-  background: linear-gradient(135deg, var(--panel), var(--ink));
-  box-shadow: var(--console-shadow);
+  padding: 12px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg);
+  box-shadow: var(--shadow-xs);
 }
 
 .social-proof-stars {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  color: var(--gilt-gold-bright);
+  gap: 3px;
+  color: #B45309;
 }
 
 .social-proof-rating-text {
   margin: 0;
-  color: var(--text);
-  font-size: 0.92rem;
+  color: var(--heading);
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 
@@ -50,48 +53,23 @@
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  color: var(--gilt-gold-bright);
+  color: var(--brand);
   font-size: var(--fs-label);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   text-decoration: underline;
   text-underline-offset: 4px;
-  transition: color 200ms var(--ease-lux);
 }
 
-.social-proof-rating-link:is(:hover, :focus-visible) {
-  color: var(--paper);
+.social-proof-rating-link:hover {
+  color: var(--brand-hover);
 }
 
 .social-proof-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  gap: clamp(16px, 2vw, 28px);
-}
-
-@media (max-width: 767px) {
-  .social-proof-grid {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: 91%;
-    overflow-x: auto;
-    overscroll-behavior-inline: contain;
-    scroll-snap-type: x mandatory;
-    align-items: start;
-    padding-bottom: 10px;
-  }
-
-  .social-proof-grid > li { scroll-snap-align: start; }
-  .social-proof-grid:focus-visible { outline: 2px solid var(--accent); }
-}
-
-@media (min-width: 768px) {
-  .social-proof-grid:has(> li:nth-child(3):last-child) {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  }
-
-  .social-proof-grid > li:first-child:nth-last-child(3) { grid-row: span 2; }
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
 }
 
 .social-proof-card {
@@ -101,17 +79,11 @@
   gap: 20px;
   height: 100%;
   margin: 0;
-  padding: clamp(20px, 2.4vw, 32px);
-  border: 1px solid color-mix(in srgb, var(--champagne) 22%, transparent);
-  border-radius: var(--radius-frame);
-  background: linear-gradient(180deg, var(--panel), color-mix(in srgb, var(--ink) 70%, var(--panel)));
-  box-shadow: 0 18px 42px -26px rgb(0 0 0 / 55%);
-  transition: border-color 240ms var(--ease-lux), box-shadow 240ms var(--ease-lux);
-}
-
-.social-proof-card:hover {
-  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
-  box-shadow: 0 22px 48px -24px rgb(0 0 0 / 65%);
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg);
+  box-shadow: var(--shadow-xs);
 }
 
 .social-proof-quote {
@@ -121,52 +93,45 @@
 .social-proof-quote p {
   white-space: pre-line;
   margin: 0;
-  color: var(--text);
-  font-size: clamp(1rem, 1.25vw, 1.15rem);
-  line-height: 1.6;
+  color: var(--heading);
+  font-size: 1rem;
+  line-height: 1.62;
 }
 
 .social-proof-meta {
   display: grid;
-  gap: 6px;
+  gap: 4px;
   padding-top: 14px;
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--border);
 }
 
 .social-proof-author {
   margin: 0;
-  color: var(--text);
+  color: var(--heading);
   font-size: 0.95rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .social-proof-role {
   margin: 0;
-  color: var(--muted);
+  color: var(--secondary);
   font-size: var(--fs-label);
 }
 
 .social-proof-project {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-height: 44px;
-  color: var(--gilt-gold-bright);
-  font-size: 0.86rem;
+  color: var(--brand);
+  font-size: 0.875rem;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 4px;
-  transition: color 200ms var(--ease-lux);
 }
 
-.social-proof-project:is(:hover, :focus-visible) {
-  color: var(--paper);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .social-proof-rating-link,
-  .social-proof-card,
-  .social-proof-project {
-    transition: none;
+@media (max-width: 960px) {
+  .social-proof-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

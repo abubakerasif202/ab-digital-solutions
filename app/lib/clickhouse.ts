@@ -1,5 +1,5 @@
 type AnalyticsEvent = {
-  event_name: "page_view" | "cta_click" | "web_vital" | "project_enquiry" | "form_start";
+  event_name: "page_view" | "cta_click" | "web_vital" | "project_enquiry" | "form_start" | "quote_form_error" | "portfolio_view" | "pricing_view";
   path: string;
   label?: string;
   metric_name?: string;

@@ -57,7 +57,7 @@ export default function PrivacyPage() {
   return (
     <>
       <SiteHeader />
-      <main className="paper legal-page" id="main-content">
+      <main className="band-white legal-page" id="main-content">
         <div className="container content-shell">
           <nav className="content-breadcrumb" aria-label="Breadcrumb">
             <Link href="/">Home</Link>
