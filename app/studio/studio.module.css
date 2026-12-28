@@ -564,3 +564,19 @@
 .experience .secondaryControls .quote { background: var(--ruby); border-color: var(--ruby); color: var(--on-ruby); }
 .experience .secondaryControls .quote:is(:hover, :focus-visible) { text-decoration: underline; }
 .directoryItems article:last-child { grid-column: 1 / -1; }
+
+.dimmer {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: var(--paper);
+}
+
+.dimmer input {
+  accent-color: var(--accent);
+  min-height: 44px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  cursor: pointer;
+}
