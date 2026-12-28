@@ -1,19 +1,17 @@
-/* OpenDesign "Gilt & Ruby" preview theme.
+/* OpenDesign preview with shared Ruby Noir colours.
    Scoped: every rule below sits under `.odp`, so nothing here can reach the live
    homepage or any other route. Token overrides apply only inside the preview
    wrapper, which is how the shared header, footer and enquiry form pick up the
    preview palette without touching the site-wide tokens. */
 
 .odp {
-  --obsidian: #0a0a0d;
-  --surface: #17171b;
+  --obsidian: var(--ink);
+  --surface: var(--ink-soft);
   --surface-2: #211c20;
-  --ivory: #f6f0e7;
-  --ivory-muted: #c0b9b2;
-  --gilt: #c8a86b;
-  --gilt-bright: #e0be7e;
-  --ruby: #742d43;
-  --ruby-deep: #5e2336;
+  --ivory: var(--paper);
+  --ivory-muted: var(--ink-muted);
+  --gilt: var(--champagne);
+  --gilt-bright: var(--champagne);
   --ruby-mark: #a04661;
   --ruby-text: #f59aa8;
   --odp-line: #403a3b;
@@ -35,8 +33,8 @@
 
 /* Buttons and links */
 .odp .odp-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 28px; border-radius: 9999px; border: 1px solid transparent; font: 600 15px/1 var(--sans, "Schibsted Grotesk", sans-serif); cursor: pointer; text-decoration: none; transition: background 180ms, color 180ms, border-color 180ms; }
-.odp .odp-btn--primary { background: var(--gilt); color: var(--obsidian); }
-.odp .odp-btn--primary:hover { background: var(--gilt-bright); }
+.odp .odp-btn--primary { background: var(--ruby); color: var(--on-ruby); }
+.odp .odp-btn--primary:hover { background: var(--ruby-hover); }
 .odp .odp-btn--ghost { background: transparent; color: var(--ivory); border-color: #6b6264; }
 .odp .odp-btn--ghost:hover { border-color: var(--gilt); color: var(--gilt-bright); }
 .odp .odp-text-link { display: inline-block; padding: 12px 0; color: var(--gilt); border-bottom: 1px solid currentColor; text-decoration: none; }

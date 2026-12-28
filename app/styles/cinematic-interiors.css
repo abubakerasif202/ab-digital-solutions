@@ -156,7 +156,7 @@
 /* Preserve small-text contrast even at the scroll reveal's starting opacity. */
 .cinema-interior .cinema-paper :is(p, li) { color: var(--bone-muted); }
 .cinema-interior .cinema-paper :is(.eyebrow, .gr-steps-num, .gr-cs-feature-num) { color: #615951; }
-.cinema-interior .cinema-paper :is(.project-tag-pill, .tech-pill) { background: transparent; border-color: #171b1c40; color: #303634; }
+.cinema-interior .cinema-paper :is(.project-tag-pill, .tech-pill) { background: transparent; border-color: #171b1c40; color: var(--paper-muted); }
 .cinema-interior .cinema-paper :focus-visible { outline-color: #615951; }
 .cinema-service-detail .cinema-paper { padding: clamp(28px, 5vw, 70px); margin-bottom: 80px; }
 .cinema-interior .cinema-paper .studio-interface-layers li { border-color: #171b1c33; background: none; color: #171b1c; }

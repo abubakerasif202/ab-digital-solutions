@@ -671,6 +671,6 @@ body:has(.gr-contact) .site-header { background: rgba(7, 7, 8, 0.94); backdrop-f
 .form-service-option input:checked + span { border-color: var(--ink); background: var(--ink); color: var(--paper); }
 .form-service-option input:focus-visible + span { outline: 3px solid var(--gold-dark); outline-offset: 2px; }
 .contact-form[data-state="success"] { box-shadow: 18px 18px 0 var(--gold); }
-.contact-form[data-state="success"] .form-status { color: #2f5d34; font-weight: 600; }
+.contact-form[data-state="success"] .form-status { color: var(--champagne); font-weight: 600; }
 .contact-form[data-state="error"] .form-status { color: var(--red-dark); font-weight: 600; }
 .contact-form .form-status-label { display: block; margin-bottom: 4px; }
