@@ -51,21 +51,28 @@
   place-items: center;
   min-height: 44px;
   padding-inline: clamp(7px, 1vw, 14px);
-  border-bottom: 2px solid #ffffff30;
-  color: var(--gilt-paper);
+  border-bottom: 2px solid #475569;
+  color: var(--dark-secondary, #CBD5E1);
   font-size: 0.875rem;
   font-weight: 600;
   transition: border-color 200ms ease, background-color 200ms ease, color 200ms ease;
 }
 
 .controls input:checked + span {
-  border-color: var(--champagne);
-  background: #09080891;
-  color: var(--gilt-gold-bright, #e6cb93);
+  border-color: var(--brand-on-dark, #93C5FD);
+  background: var(--dark-surface, #1D2939);
+  color: #FFFFFF;
 }
 
-.controls label:hover span { background-color: #09080891; }
-.controls input:focus-visible + span { outline: 2px solid var(--champagne); outline-offset: 2px; }
+.controls label:hover span {
+  background-color: var(--dark-surface, #1D2939);
+  color: #FFFFFF;
+}
+
+.controls input:focus-visible + span {
+  outline: 2px solid var(--brand-on-dark, #93C5FD);
+  outline-offset: 2px;
+}
 
 .canvas {
   display: grid;

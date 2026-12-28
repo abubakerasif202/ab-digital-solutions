@@ -133,6 +133,9 @@ export function attributionLabel(
 // feature or completed workflow. The slug is checked against the demo catalogue when stored.
 const CTA_LABEL = /^(phone|email|whatsapp|project_cta|studio_entry|portfolio:[a-z0-9-]{1,80}|outbound:[a-z0-9.-]{1,200}|demo:(?:launch|admin|enquiry):[a-z0-9-]{1,40}|demo:(?:feature|complete):[a-z0-9-]{1,40}:[a-z0-9-]{1,40})$/;
 
+const PORTFOLIO_VIEW_LABEL = /^(?:portfolio_section|portfolio_index|portfolio:[a-z0-9-]{1,80})$/;
+const PRICING_VIEW_LABEL = /^(?:pricing_section|pricing_guide)$/;
+
 /**
  * Server-side screen for a label posted to /api/analytics. The browser already builds safe
  * labels, but anyone can post to the endpoint, so only each event's own vocabulary is stored.
@@ -143,7 +146,12 @@ export function sanitizeLabel(eventName: string, label: string, approvedCampaign
   switch (eventName) {
     case "form_start":
     case "project_enquiry":
+    case "quote_form_error":
       return value === "contact_form" ? value : "";
+    case "portfolio_view":
+      return PORTFOLIO_VIEW_LABEL.test(value) && digitCount(value.replace(/^portfolio:/, "")) <= MAX_DIGITS ? value : "";
+    case "pricing_view":
+      return PRICING_VIEW_LABEL.test(value) ? value : "";
     case "cta_click":
       return CTA_LABEL.test(value) && digitCount(value.replace(/^portfolio:/, "")) <= MAX_DIGITS ? value : "";
     case "page_view": {

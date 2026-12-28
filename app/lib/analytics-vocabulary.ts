@@ -84,6 +84,10 @@ export function storedLabel(eventName: string, label: string) {
     if (value.startsWith("outbound:")) return `outbound:${destinationCategory(value.slice("outbound:".length))}`;
     return value;
   }
+  if (eventName === "portfolio_view") {
+    if (value.startsWith("portfolio:")) return PROJECT_SLUGS.has(value.slice("portfolio:".length)) ? value : "";
+    return value === "portfolio_section" || value === "portfolio_index" ? value : "";
+  }
   if (eventName === "page_view") {
     return value
       .split("|")

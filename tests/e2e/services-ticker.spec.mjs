@@ -16,7 +16,7 @@ for (const width of [390, 1150]) {
       await expect(ticker).toBeVisible();
       // Motion begins only once the pause control has hydrated.
       await expect(ticker.locator(".folio-ticker-control[data-ready]")).toBeEnabled();
-      await expect(ticker.getByRole("listitem")).toHaveText(words);
+      await expect(ticker.locator(".folio-ticker-group").first().getByRole("listitem")).toHaveText(words);
 
       const seam = await ticker.evaluate(async (band) => {
         await document.fonts.ready;
@@ -46,7 +46,7 @@ for (const width of [390, 1150]) {
           overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         };
       });
-      expect(seam.duration).toBe(43000);
+      expect(seam.duration).toBe(45000);
       expect(seam.runningInfinitely).toBe(true);
       expect(seam.covered).toBe(true);
       expect(seam.labelsFit).toBe(true);
@@ -71,6 +71,16 @@ for (const width of [390, 1150]) {
       await page.keyboard.press("Space");
       await expect(control).toHaveAttribute("aria-pressed", "false");
       await expect(track).toHaveCSS("animation-play-state", "paused");
+      await track.evaluate(element => { element.getAnimations()[0].currentTime = 16000; });
+      const clients = page.locator(".folio-ticker").getByRole("link");
+      for (const [index, project] of projects.entries()) {
+        await page.keyboard.press("Tab");
+        const link = clients.nth(index);
+        await expect(link).toBeFocused();
+        await expect(link).toHaveAttribute("href", `/work/${project.slug}`);
+        await expect(link).toBeInViewport();
+        await expect(track).toHaveCSS("animation-play-state", "paused");
+      }
       await page.keyboard.press("Tab");
       await expect(track).toHaveCSS("animation-play-state", "running");
     });
@@ -81,7 +91,7 @@ for (const width of [390, 1150]) {
       test("keeps all labels visible while its pause control is inert", async ({ page }) => {
         await page.goto("/");
         const ticker = page.getByRole("region", { name: "Recent clients" });
-        await expect(ticker.getByRole("listitem")).toHaveText(words);
+        await expect(ticker.locator(".folio-ticker-group").first().getByRole("listitem")).toHaveText(words);
         await expect(ticker.locator(".folio-ticker-track")).toHaveCSS("animation-name", "none");
         expect(await ticker.evaluate(async band => {
           await document.fonts.ready;
@@ -103,11 +113,11 @@ for (const width of [390, 1150]) {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto("/");
       const ticker = page.getByRole("region", { name: "Recent clients" });
-      await expect(ticker.getByRole("listitem")).toHaveText(words);
+      await expect(ticker.locator(".folio-ticker-group").first().getByRole("listitem")).toHaveText(words);
       await expect(ticker.locator(".folio-ticker-track")).toHaveCSS("animation-name", "none");
       await expect(ticker.locator("[aria-hidden=true].folio-ticker-group")).toBeHidden();
       await expect(ticker.getByRole("button", { name: "Pause ticker" })).toHaveCount(0);
-      expect(await ticker.evaluate((band) => [...band.querySelectorAll("li")].filter((item) => item.getClientRects().length).every((item) => {
+      expect(await ticker.evaluate((band) => [...band.querySelectorAll(".folio-ticker-group li")].filter((item) => item.getClientRects().length).every((item) => {
         const rect = item.getBoundingClientRect();
         const strip = band.getBoundingClientRect();
         return rect.left >= strip.left && rect.right <= strip.right;

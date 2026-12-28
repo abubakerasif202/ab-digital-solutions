@@ -110,6 +110,12 @@ test("the server keeps only labels that match each event's vocabulary", () => {
   }
   assert.equal(sanitizeLabel("form_start", "contact_form"), "contact_form");
   assert.equal(sanitizeLabel("project_enquiry", "contact_form"), "contact_form");
+  assert.equal(sanitizeLabel("quote_form_error", "contact_form"), "contact_form");
+  assert.equal(sanitizeLabel("portfolio_view", "portfolio_section"), "portfolio_section");
+  assert.equal(sanitizeLabel("portfolio_view", "portfolio_index"), "portfolio_index");
+  assert.equal(sanitizeLabel("portfolio_view", "portfolio:mrk-removals-adelaide"), "portfolio:mrk-removals-adelaide");
+  assert.equal(sanitizeLabel("pricing_view", "pricing_section"), "pricing_section");
+  assert.equal(sanitizeLabel("pricing_view", "pricing_guide"), "pricing_guide");
 
   // A client posting free text directly cannot store it.
   assert.equal(sanitizeLabel("page_view", "Jane Doe 0412 345 678"), "");
@@ -119,5 +125,9 @@ test("the server keeps only labels that match each event's vocabulary", () => {
   assert.equal(sanitizeLabel("cta_click", "jane@example.com"), "");
   assert.equal(sanitizeLabel("cta_click", "portfolio:Jane Doe"), "");
   assert.equal(sanitizeLabel("form_start", "Jane Doe"), "");
+  assert.equal(sanitizeLabel("quote_form_error", "jane@example.com"), "");
+  assert.equal(sanitizeLabel("portfolio_view", "portfolio:Jane Doe"), "");
+  assert.equal(sanitizeLabel("portfolio_view", "portfolio:0412345678"), "");
+  assert.equal(sanitizeLabel("pricing_view", "free_text"), "");
   assert.equal(sanitizeLabel("web_vital", "anything"), "");
 });

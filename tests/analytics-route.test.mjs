@@ -40,6 +40,23 @@ test("form start event is accepted without form field data", async () => {
   assert.equal(writes[0].label, "contact_form");
   assert.equal(writes[0].name, undefined);
 });
+test("quote error, portfolio view and pricing view events enforce closed vocabularies and drop PII", async () => {
+  assert.equal((await POST(request({ event_name: "quote_form_error", path: "/contact", label: "contact_form", email: "private@example.com", phone: "0412345678" }))).status, 204);
+  assert.equal((await POST(request({ event_name: "portfolio_view", path: "/work/mrk-removals-adelaide", label: "portfolio:mrk-removals-adelaide" }))).status, 204);
+  assert.equal((await POST(request({ event_name: "portfolio_view", path: "/work", label: "portfolio:not-a-project" }))).status, 204);
+  assert.equal((await POST(request({ event_name: "pricing_view", path: "/", label: "pricing_section" }))).status, 204);
+  assert.deepEqual(
+    writes.map((w) => [w.event_name, w.path, w.label]),
+    [
+      ["quote_form_error", "/contact", "contact_form"],
+      ["portfolio_view", "/work/mrk-removals-adelaide", "portfolio:mrk-removals-adelaide"],
+      ["portfolio_view", "/work", ""],
+      ["pricing_view", "/", "pricing_section"],
+    ],
+  );
+  assert.equal(writes[0].email, undefined);
+  assert.equal(writes[0].phone, undefined);
+});
 test("labels posted directly to the endpoint are screened on the server", async () => {
   await POST(request({ event_name: "page_view", path: "/", label: "Jane Doe 0412 345 678" }));
   await POST(request({ event_name: "page_view", path: "/", label: "utm_source:google|utm_campaign:john_smith" }));

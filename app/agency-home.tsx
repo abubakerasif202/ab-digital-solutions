@@ -1,53 +1,168 @@
 import Link from "next/link";
+import { Phone, Star } from "lucide-react";
 import { ContactForm } from "./components/ContactForm";
-import { HomeServiceGroup } from "./components/HomeServiceGroup";
+import { HomeFaqSection } from "./components/HomeFaqSection";
+import { HomePricingSection } from "./components/HomePricingSection";
 import { HomeStudioFeature } from "./components/HomeStudioFeature";
 import { PortfolioSection } from "./components/PortfolioSection";
 import { ProcessSection } from "./components/ProcessSection";
 import { SectionEyebrow } from "./components/SectionEyebrow";
 import { SocialProof } from "./components/SocialProof";
 import { TickerToggle } from "./components/cinematic/TickerToggle";
-import { HeroProjectStage } from "./components/home/HeroProjectStage";
+import { HeroProjectStage } from "./components/home/FeaturedProject";
 import { PageTransition } from "./components/motion/PageTransition";
 import { EnquirySection } from "./components/studio/EnquirySection";
 import { StudioAbout } from "./components/studio/StudioAbout";
 import { ArrowIcon } from "./icons";
 import { STARTER_PRICE } from "./pricing";
-import { projects } from "./project-data";
-import { heroProjects } from "./components/home/project-scenes";
-import { findService, serviceDisciplines, servicePages } from "./services/service-data";
+import { projects, type Project } from "./project-data";
+import { projectArtworkRatio } from "./project-artwork";
+import { artworkDimensions } from "./artwork-dimensions";
+import { servicePages } from "./services/service-data";
 import { SiteHeader } from "./site-chrome";
+import { siteConfig } from "./site-config";
 import { SiteFooter } from "./site-footer";
+import { socialProofData } from "./testimonials-data";
 
-// The ticker names real clients from the portfolio registry, in registry order.
-const clientNames = projects.map((project) => project.name);
+// Prioritise verified commercial examples first in the hero showcase while preserving the full registry.
+const heroPriority = [
+  "mrk-removals-adelaide",
+  "fresh-stop",
+  "adelaide-wholesale-tyres",
+  "on-call-trailers",
+];
+
+const orderedHeroProjects: Project[] = [
+  ...heroPriority.flatMap((slug) => {
+    const found = projects.find((project) => project.slug === slug);
+    return found ? [found] : [];
+  }),
+  ...projects.filter((project) => !heroPriority.includes(project.slug)),
+];
+
+const heroProjects = orderedHeroProjects.map((project) => ({
+  slug: project.slug,
+  name: project.titleName ?? project.name,
+  sector: project.sector,
+  image: project.image,
+  alt: project.alt,
+  ...artworkDimensions(projectArtworkRatio(project)),
+}));
+
+const serviceNeeds = [
+  {
+    title: "Small business websites",
+    forWho: "Trades, builders, removalists and local service businesses.",
+    summary: "Mobile-first sites that clearly explain what you offer, where you work and how to call or request a quote.",
+    links: [
+      { href: "/services/small-business-website-design", label: "Small business websites" },
+      { href: "/services/web-design-for-tradies", label: "Websites for tradies" },
+    ],
+  },
+  {
+    title: "Custom website development",
+    forWho: "Businesses outgrowing rigid templates or needing stronger conversion.",
+    summary: "Custom UX, design, messaging and Next.js engineering built directly with your developer around your customer journey.",
+    links: [
+      { href: "/services/web-design-sydney", label: "Web design Sydney" },
+      { href: "/services/branding-content", label: "Branding & content" },
+    ],
+  },
+  {
+    title: "Online stores & catalogues",
+    forWho: "Wholesalers, retailers and suppliers selling products or taking trade orders.",
+    summary: "Fast searchable product catalogues, cart-based quote enquiries and online checkout built for mobile buyers.",
+    links: [{ href: "/services/ecommerce-website-development", label: "E-commerce development" }],
+  },
+  {
+    title: "Booking & hire systems",
+    forWho: "Trailer hire, rentals, transport and appointment-based businesses.",
+    summary: "Side-by-side fleet comparisons, clear pricing tables and direct booking or quote workflows tailored to each job.",
+    links: [{ href: "/contact?service=web-design-sydney", label: "Discuss a booking flow" }],
+  },
+  {
+    title: "Business software & automation",
+    forWho: "Teams juggling spreadsheets, quotes, stock control and manual admin.",
+    summary: "Role-protected dashboards, inventory systems and workflow automation with a person reviewing key approvals.",
+    links: [{ href: "/services/custom-software-business-systems", label: "AI automation & systems" }],
+  },
+  {
+    title: "SEO & digital marketing",
+    forWho: "Businesses wanting more local search visibility and measurable enquiries.",
+    summary: "Technical SEO, local suburb relevance, structured data, campaign landing pages and privacy-respecting conversion tracking.",
+    links: [
+      { href: "/services/seo-local-visibility", label: "SEO & local visibility" },
+      { href: "/services/digital-marketing", label: "Digital marketing" },
+    ],
+  },
+  {
+    title: "Website maintenance",
+    forWho: "Owners needing dependable care for an existing website or catalogue.",
+    summary: "Content updates, technical fixes, hosting support, broken-link checks and performance improvements after launch.",
+    links: [{ href: "/services/website-maintenance", label: "Website maintenance" }],
+  },
+] as const;
+
+const trustItems = [
+  "Work directly with your developer",
+  "Fixed-price written quotes",
+  `${projects.length} real client case studies`,
+  "Sydney-based, serving Australia-wide",
+] as const;
 
 export default function AgencyHome({ currentYear, fontClassName = "" }: { currentYear: number; fontClassName?: string }) {
+  const rating = socialProofData.googleRating;
+
   return (
-    <div className={`gilt-home harbour-home${fontClassName ? ` ${fontClassName}` : ""}`}>
+    <div className={`site-home${fontClassName ? ` ${fontClassName}` : ""}`}>
       <SiteHeader />
       <PageTransition>
         <main id="main-content" className="folio-home">
-          <section className="folio-hero gilt-hero hero-console folio-grain" aria-labelledby="hero-heading">
-            <div className="container gilt-hero-grid hero-console-layout">
-              <div className="folio-hero-copy gilt-hero-intro hero-console-copy">
-                <p className="eyebrow"><span><span aria-hidden="true">{"00 / "}</span>Sydney web studio</span></p>
-                <h1 id="hero-heading" aria-label="Custom websites, online stores and AI apps.">
-                  <span>Custom websites,</span> <span className="hero-console-accent"><em>online stores</em> and</span> <span>AI apps.</span>
-                </h1>
-                <p className="content-lead">Designed and built in Sydney for Australian businesses.</p>
+          {/* 1. Hero and primary enquiry CTA */}
+          <section className="folio-hero home-hero band-white" aria-labelledby="hero-heading">
+            <div className="container home-hero-grid">
+              <div className="folio-hero-copy home-hero-intro">
+                <p className="eyebrow">Sydney-based web developer · Australia-wide</p>
+                <h1 id="hero-heading">Websites built to generate more enquiries.</h1>
+                <p className="content-lead">
+                  I design and build custom websites, online stores and business software for Australian businesses. Work directly with your developer, from the first conversation to launch.
+                </p>
                 <div className="content-actions folio-hero-actions">
-                  <a className="button button-primary" href="#contact" data-magnetic>Start your project <ArrowIcon /></a>
-                  <a className="button button-ghost" href="#work">Explore case studies <ArrowIcon direction="down-right" /></a>
+                  <a className="button button-primary" href="#contact" data-magnetic>
+                    Get a free quote <ArrowIcon direction="right" />
+                  </a>
+                  <a className="button button-ghost" href="#work">
+                    Explore my work <ArrowIcon direction="down-right" />
+                  </a>
                 </div>
+                <ul className="home-hero-meta" aria-label="Key details">
+                  <li>
+                    <Link href="#pricing">Starter websites from {STARTER_PRICE}</Link>
+                  </li>
+                  {rating && (
+                    <li>
+                      <Link href="#testimonials">
+                        <Star size={14} className="home-hero-star" fill="currentColor" aria-hidden="true" />
+                        {rating.ratingValue.toFixed(1)} from {rating.reviewCount} Google reviews
+                      </Link>
+                    </li>
+                  )}
+                  <li>
+                    <a href={`tel:${siteConfig.phoneInternational}`}>
+                      <Phone size={14} aria-hidden="true" />
+                      {siteConfig.phoneDisplay}
+                    </a>
+                  </li>
+                </ul>
               </div>
-              <div className="folio-hero-art gilt-hero-stage hero-console-stage">
+              <div className="folio-hero-art">
                 <HeroProjectStage items={heroProjects} />
               </div>
             </div>
           </section>
 
-          <section className="folio-ticker folio-ticker--clients" aria-label="Recent clients">
+          {/* 2. Genuine client roster and trust signals */}
+          <section className="folio-ticker folio-ticker--clients band-alt" aria-label="Recent clients">
             <noscript><style>{`
               .folio-ticker-inner { display: block; padding-block: 10px; }
               .folio-ticker-control, .folio-ticker-group[aria-hidden="true"] { display: none; }
@@ -56,72 +171,97 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
               .folio-ticker-group { flex-wrap: wrap; row-gap: 10px; }
               .folio-ticker-group li { padding-inline: 10px; }
             `}</style></noscript>
-            <div className="container folio-ticker-inner">
-              {/* The label precedes the control: the marquee starts from `.folio-ticker-control + .folio-ticker-window`. */}
-              <p className="folio-ticker-label">Recent clients</p>
-              <TickerToggle className="folio-ticker-control" />
-              <div className="folio-ticker-window">
-                <div id="services-ticker-track" className="folio-ticker-track">
-                  {[0, 1].map(copy => (
-                    <ul className="folio-ticker-group" role="list" key={copy} aria-hidden={copy === 1 || undefined}>
-                      {clientNames.map(name => <li key={name}>{name}</li>)}
-                    </ul>
-                  ))}
+            <div className="container">
+              <div className="folio-ticker-inner">
+                <p className="folio-ticker-label">Recent clients</p>
+                <TickerToggle className="folio-ticker-control" />
+                <div className="folio-ticker-window">
+                  <div id="services-ticker-track" className="folio-ticker-track">
+                    {[0, 1].map((copy) => (
+                      <ul className="folio-ticker-group" role="list" key={copy} aria-hidden={copy === 1 || undefined}>
+                        {projects.map(({ slug, name }) => (
+                          <li key={slug}>
+                            <Link href={`/work/${slug}`} prefetch={false} tabIndex={copy === 1 ? -1 : undefined}>{name}</Link>
+                          </li>
+                        ))}
+                      </ul>
+                    ))}
+                  </div>
                 </div>
               </div>
+              <ul className="trust-strip" role="list" aria-label="Why work with AB Web Studio">
+                {trustItems.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
             </div>
           </section>
 
-          <SocialProof />
+          {/* 3. Featured client projects */}
           <PortfolioSection />
 
-          <section id="services" className="paper folio-section folio-services-home" aria-labelledby="services-heading">
-            <div className="container folio-grid">
-              <header className="folio-heading folio-services-heading">
-                <SectionEyebrow section="services" />
-                <h2 id="services-heading">What we <em>do.</em></h2>
-                <p className="content-lead">Need a new site, an online checkout or a simpler way to manage bookings? Explore the services behind each build.</p>
-                <Link className="text-link" href="/services" prefetch={false}>View all {servicePages.length} services <ArrowIcon /></Link>
-                <div className="folio-offer">
-                  <div>
-                    <p>Scope and pricing</p>
-                    <p>Starter websites for small businesses from {STARTER_PRICE}, with tailored solutions for custom websites, e-commerce and advanced business systems.</p>
-                  </div>
-                  <div className="folio-offer-links">
-                    <Link className="text-link" href="/guides/website-cost-australia#starter-websites" prefetch={false}>Pricing guide <ArrowIcon /></Link>
-                    <Link className="text-link" href="/services/small-business-website-design" prefetch={false}>Small business websites <ArrowIcon /></Link>
-                  </div>
+          {/* 4. Services by business need */}
+          <section id="services" className="home-services band-alt folio-section" aria-labelledby="services-heading">
+            <div className="container">
+              <header className="folio-chapter-head">
+                <div className="folio-heading">
+                  <SectionEyebrow section="services" />
+                  <h2 id="services-heading">Services built around <em>business needs.</em></h2>
+                  <p className="content-lead">
+                    Clear, practical services designed to bring in calls, quote requests, online orders and smoother day-to-day operations.
+                  </p>
                 </div>
+                <Link className="text-link" href="/services" prefetch={false}>
+                  View all {servicePages.length} services <ArrowIcon direction="right" />
+                </Link>
               </header>
-              <div className="folio-services-ledger">
-                <ol className="folio-disciplines" aria-label="Service disciplines">
-                  {serviceDisciplines.map((discipline, index) => (
-                    <li key={discipline.name}>
-                      <HomeServiceGroup title={discipline.name} description={discipline.description} initiallyOpen={index === 0} index={index + 1}>
-                        {discipline.services.map(slug => {
-                          const service = findService(slug);
-                          if (!service) throw new Error(`Unknown homepage service: ${slug}`);
-                          return (
-                            <li key={slug}>
-                              <Link href={`/services/${slug}`} prefetch={false}>
-                                {service.title}
-                                <ArrowIcon direction="right" />
-                              </Link>
-                            </li>
-                          );
-                        })}
-                      </HomeServiceGroup>
-                    </li>
-                  ))}
-                </ol>
-              </div>
+
+              <ul className="service-needs-grid" role="list">
+                {serviceNeeds.map((need) => (
+                  <li key={need.title} className="service-need-card">
+                    <h3>{need.title}</h3>
+                    <p className="service-need-for">For: {need.forWho}</p>
+                    <p className="service-need-summary">{need.summary}</p>
+                    <div className="service-need-links">
+                      {need.links.map((link) => (
+                        <Link key={link.href + link.label} href={link.href} prefetch={false}>
+                          {link.label} <ArrowIcon direction="right" />
+                        </Link>
+                      ))}
+                    </div>
+                  </li>
+                ))}
+              </ul>
             </div>
           </section>
 
-          <ProcessSection />
-          <HomeStudioFeature />
+          {/* 5. Transparent pricing */}
+          <HomePricingSection />
+
+          {/* 6. Meet the developer */}
           <StudioAbout id="about" showStudioLink eyebrow={<SectionEyebrow section="about" />} />
-          <EnquirySection id="contact" showIndex={false} showNextSteps before={<SectionEyebrow section="contact" />}><ContactForm simplified /></EnquirySection>
+
+          {/* 7. How the process works */}
+          <ProcessSection />
+
+          {/* 8. Genuine testimonials */}
+          <SocialProof />
+
+          {/* 9. Interactive demos and Virtual Studio (sparing dark band) */}
+          <HomeStudioFeature />
+
+          {/* 10. Frequently asked questions */}
+          <HomeFaqSection />
+
+          {/* 11. Final enquiry section */}
+          <EnquirySection
+            id="contact"
+            showIndex={false}
+            showNextSteps
+            before={<SectionEyebrow section="contact" />}
+          >
+            <ContactForm simplified />
+          </EnquirySection>
         </main>
       </PageTransition>
       <SiteFooter currentYear={currentYear} home />

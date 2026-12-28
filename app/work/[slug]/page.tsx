@@ -122,7 +122,7 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
     <>
       <SiteHeader />
       <PageTransition>
-      <main className={`content-page case-study-page paper gr-cs gr-cs--${variant}`} id="main-content">
+      <main className={`content-page case-study-page band-white gr-cs gr-cs--${variant}`} id="main-content" data-track-view={`portfolio:${project.slug}`}>
         <header className="container gr-cs-hero">
           <nav className="content-breadcrumb" aria-label="Breadcrumb">
             <Link href="/">Home</Link>
@@ -192,17 +192,13 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
 
         <section className="container gr-cs-story" aria-label="Case study overview and approach">
           <Reveal className="gr-cs-story-block">
-            <h2 className="eyebrow">01 / Client overview</h2>
-            <p className="gr-cs-statement">{project.overview}</p>
-            {project.challenge && (
-              <>
-                <h3 className="eyebrow">The brief</h3>
-                <p className="case-study-body-text">{project.challenge}</p>
-              </>
-            )}
+            <h2 className="eyebrow">01 / Business challenge</h2>
+            <p className="gr-cs-statement">{project.buyerOutcome?.problem ?? project.challenge ?? project.overview}</p>
+            <h3 className="eyebrow">Overview</h3>
+            <p className="case-study-body-text">{project.overview}</p>
           </Reveal>
           <Reveal className="gr-cs-story-block gr-cs-story-block--approach" delay={120}>
-            <p className="eyebrow">02 / Design strategy</p>
+            <p className="eyebrow">02 / What was built</p>
             <h2>{approachHeading}</h2>
             {note && <p className="case-design-note">{note[1]}</p>}
             <p className="case-study-body-text">{project.solution}</p>
@@ -212,7 +208,7 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
         <section className="gr-cs-features" aria-labelledby="features-heading">
           <div className="container gr-cs-features-grid">
             <Reveal className="gr-cs-features-head">
-              <p className="eyebrow">03 / Technical implementation</p>
+              <p className="eyebrow">03 / Delivered capability &amp; stack</p>
               <h2 id="features-heading">The work <em>in detail.</em></h2>
               <div className="gr-cs-capabilities">
                 {project.searchImplementation && (
@@ -326,19 +322,13 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
           </Link>
         </nav>
 
-        <aside className="gr-final-cta folio-section" aria-label="Start your project">
+        <aside className="gr-final-cta band-subtle folio-section" aria-label="Start your project">
           <Reveal className="container gr-final-cta-inner">
-            <p className="eyebrow">Have a project in mind?</p>
-            <h2>
-              {project.ctaHeadline ? (
-                <>{project.ctaHeadline.lead.trimEnd()} <span className="accent-serif">{project.ctaHeadline.accent.trimStart()}</span></>
-              ) : (
-                <>A project of <em>your own?</em></>
-              )}
-            </h2>
+            <p className="eyebrow">Request a free quote</p>
+            <h2>Need something similar for <em>your business?</em></h2>
             <div className="content-actions">
               <Link className="button button-primary" href={enquiryHref} data-magnetic>
-                {enquiryLabel} <ArrowIcon />
+                {enquiryLabel} <ArrowIcon direction="right" />
               </Link>
               <a className="button button-ghost" href={`tel:${siteConfig.phoneInternational}`}>
                 Call {siteConfig.phoneDisplay}

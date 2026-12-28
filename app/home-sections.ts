@@ -1,15 +1,17 @@
 /**
  * The homepage chapters, in page order. Eyebrow numbers are derived from this
  * list so they stay sequential whenever a chapter is added, moved or removed.
- * Only the main homepage sections are numbered.
  */
 export const homeSections = [
-  { id: "work", label: "Work" },
+  { id: "work", label: "Featured work" },
   { id: "services", label: "Services" },
-  { id: "process", label: "The process" },
-  { id: "virtual-studio", label: "The Virtual Studio" },
-  { id: "about", label: "About AB" },
-  { id: "contact", label: "Contact" },
+  { id: "pricing", label: "Pricing" },
+  { id: "about", label: "Meet the developer" },
+  { id: "process", label: "How it works" },
+  { id: "testimonials", label: "Client reviews" },
+  { id: "virtual-studio", label: "Demos & Virtual Studio" },
+  { id: "faq", label: "FAQ" },
+  { id: "contact", label: "Free quote" },
 ] as const;
 
 export type HomeSectionId = (typeof homeSections)[number]["id"];
@@ -20,7 +22,7 @@ export function sectionNumber(id: HomeSectionId): string {
   return String(index + 1).padStart(2, "0");
 }
 
-/** Eyebrow text for a homepage section, e.g. "03 / The possibilities". */
+/** Eyebrow text for a homepage section, e.g. "03 / Pricing". */
 export function sectionEyebrow(id: HomeSectionId): string {
   const section = homeSections.find((entry) => entry.id === id);
   return `${sectionNumber(id)} / ${section?.label ?? ""}`;

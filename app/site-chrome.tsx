@@ -1,11 +1,11 @@
 "use client";
 
+import { Phone } from "lucide-react";
 import { ABBrandImage } from "./components/brand/ABBrandImage";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowIcon } from "./icons";
-import { STARTER_PRICE } from "./pricing";
 import { siteConfig } from "./site-config";
 
 export function SiteHeader() {
@@ -17,7 +17,7 @@ export function SiteHeader() {
   const prefetchNavigation = (pathname !== "/" && pathname !== "/studio" && pathname !== "/experience") || menuOpen;
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const navRef = useRef<HTMLElement>(null);
-  const mobileCtaRef = useRef<HTMLAnchorElement>(null);
+  const mobileBarRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const originRef = useRef<HTMLDivElement>(null);
 
@@ -32,7 +32,7 @@ export function SiteHeader() {
   }, []);
 
   const topSentinelRef = useRef<HTMLDivElement>(null);
-  const ctaShown = pathname !== "/" && mobileCtaVisible && !menuOpen;
+  const ctaShown = mobileCtaVisible && !menuOpen;
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -78,7 +78,6 @@ export function SiteHeader() {
     backgroundRegions.forEach((region) => {
       region.inert = menuOpen;
     });
-    // Wait for the panel to become focusable, including visibility transitions.
     let focusFrame: number | null = null;
     const focusFirstLink = () => {
       const firstLink = navRef.current?.querySelector<HTMLElement>("a");
@@ -100,22 +99,16 @@ export function SiteHeader() {
     };
   }, [menuOpen]);
 
-  // Sticky "Start a project" bar (mobile). Entirely IntersectionObserver-driven, no scroll listeners:
-  //  - hidden until the hero (or, on routes without one, the top sentinel) has scrolled out of view
-  //  - hidden while the enquiry form, the footer or a [data-conversion-area] is on screen
-  //  - hidden whenever a link, button, heading or text block sits in the band the bar occupies
-  //  - revealed only after the band has been clear for a beat, so it never flickers over content
+  // Restrained mobile Call + Quote bar: hidden until hero passes, hidden over #contact, footer, or occupied text/controls.
   useEffect(() => {
     const mobileViewport = window.matchMedia("(max-width: 720px)");
-    const eligibleRoute = pathname !== "/" && pathname !== "/privacy";
-    const heroTarget = document.querySelector(".gr-wi-hero, .gr-cs-hero, .service-hero, .studio-about") ?? topSentinelRef.current;
-    // De-duplicated: #contact may also carry data-conversion-area, and readiness compares counts.
+    const eligibleRoute = pathname !== "/privacy" && pathname !== "/terms" && pathname !== "/contact" && pathname !== "/studio";
+    const heroTarget = document.querySelector(".folio-hero, .gr-wi-hero, .gr-cs-hero, .service-hero, .studio-about") ?? topSentinelRef.current;
     const conversionAreas = Array.from(new Set([
       document.getElementById("contact"),
       document.querySelector(".site-footer"),
       ...Array.from(document.querySelectorAll("[data-conversion-area]")),
     ].filter((element): element is Element => element !== null)));
-    // Queried lazily, once tracking starts: it matches several hundred elements on long pages.
     const BAND_SELECTOR = "#main-content :is(a[href], button, input, select, textarea, summary, h1, h2, h3, h4, p, li, dt, dd, label, figcaption)";
     const BAND_CHUNK = 80;
 
@@ -165,15 +158,14 @@ export function SiteHeader() {
       }, SHOW_DELAY_MS);
     };
 
-    // The band is the strip of viewport the bar covers: its offset from the bottom, its height and a little clearance.
     const buildBandObserver = () => {
       bandObserver?.disconnect();
       bandOccupants.clear();
       bandReady = false;
       const generation = ++bandGeneration;
-      const bar = mobileCtaRef.current;
+      const bar = mobileBarRef.current;
       const offset = bar ? parseFloat(getComputedStyle(bar).bottom) || 12 : 12;
-      const band = (bar?.offsetHeight ?? 54) + offset + 12;
+      const band = (bar?.offsetHeight ?? 60) + offset + 12;
       bandObserver = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) bandOccupants.add(entry.target);
@@ -181,7 +173,6 @@ export function SiteHeader() {
         });
         evaluate();
       }, { rootMargin: `${-Math.max(0, window.innerHeight - band)}px 0px 0px 0px`, threshold: 0 });
-      // Observe in small chunks so no single task registers every element.
       const targets = Array.from(document.querySelectorAll(BAND_SELECTOR));
       const observer = bandObserver;
       let index = 0;
@@ -251,9 +242,7 @@ export function SiteHeader() {
       buildBandObserver();
       window.addEventListener("resize", onResize, { passive: true });
     };
-    // The bar cannot show until the hero has scrolled past, so none of this is needed for first paint:
-    // wait for the page to settle, then start when the main thread is idle.
-    const START_DELAY_MS = 2500;
+    const START_DELAY_MS = 2000;
     const hasIdle = typeof window.requestIdleCallback === "function";
     let idleHandle: number | null = null;
     let startTimer: number | null = null;
@@ -290,7 +279,7 @@ export function SiteHeader() {
 
   useEffect(() => {
     if (pathname !== "/") return;
-    const sections = ["work", "services", "process", "virtual-studio", "about", "contact"]
+    const sections = ["work", "services", "pricing", "about", "contact"]
       .map((id) => document.getElementById(id))
       .filter((element): element is HTMLElement => element !== null);
     if (sections.length === 0) return;
@@ -300,7 +289,6 @@ export function SiteHeader() {
       observer?.disconnect();
       const visibleSections = new Set<string>();
       const line = Math.floor(window.innerHeight / 2);
-      // Percentage root margins resolve against width, not height.
       observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
@@ -323,9 +311,6 @@ export function SiteHeader() {
   }, [pathname]);
 
   useEffect(() => {
-    // The nav is only a modal panel up to the 960px breakpoint (see globals.css);
-    // if the viewport grows past it while open, the scroll lock and inert state
-    // must not linger on the desktop layout.
     const mobileNavViewport = window.matchMedia("(max-width: 960px)");
     const closeWhenDesktop = (event: MediaQueryListEvent) => {
       if (!event.matches) setMenuOpen(false);
@@ -337,7 +322,7 @@ export function SiteHeader() {
   const handleMenuToggle = () => {
     if (!menuOpen && pathname === "/") {
       const readingLine = window.innerHeight * 0.5;
-      const current = document.querySelectorAll<HTMLElement>("#work, #services, #process, #virtual-studio, #about, #contact");
+      const current = document.querySelectorAll<HTMLElement>("#work, #services, #pricing, #about, #contact");
       setActiveSection(Array.from(current).find((section) => {
         const { top, bottom } = section.getBoundingClientRect();
         return top <= readingLine && bottom > readingLine;
@@ -351,21 +336,20 @@ export function SiteHeader() {
     const { hash, pathname: destination } = new URL(event.currentTarget.href);
     if (pathname === "/" && destination === "/" && hash) setActiveSection(hash.slice(1));
     setMenuOpen(false);
-    // Focus sat inside the panel that is now hidden; return it to the toggle
-    // (same as Escape) instead of dropping it to <body>.
     menuButtonRef.current?.focus();
   };
-  // Real pages mark their own nav item as the current page; on the homepage
-  // the scroll-spy marks the in-page section being read instead.
+
   const routeSection = pathname.startsWith("/work") ? "work"
-    : pathname.startsWith("/experience") || pathname.startsWith("/demo") ? "experience"
     : pathname.startsWith("/services") ? "services"
-    : pathname.startsWith("/studio") ? "studio"
+    : pathname.startsWith("/guides") ? "pricing"
     : pathname.startsWith("/about") ? "about"
     : pathname.startsWith("/contact") ? "contact"
+    : pathname.startsWith("/experience") || pathname.startsWith("/demo") ? "experience"
+    : pathname.startsWith("/studio") ? "studio"
     : null;
-  const navLinkCurrent = (id: string) => (routeSection === id ? "page" : pathname === "/" && activeSection === (id === "studio" ? "virtual-studio" : id) ? "location" : undefined);
+  const navLinkCurrent = (id: string) => (routeSection === id ? "page" : pathname === "/" && activeSection === id ? "location" : undefined);
   const navLinkClass = (id: string) => (navLinkCurrent(id) ? "is-active" : undefined);
+  const quoteHref = pathname === "/" ? "#contact" : "/contact";
 
   return (
     <>
@@ -376,9 +360,9 @@ export function SiteHeader() {
           @media (max-width: 960px) {
             .site-header { position: relative; }
             .nav-wrap { flex-wrap: wrap; padding-block: 8px; }
-            .menu-toggle, .site-nav .nav-phone { display: none; }
-            .site-nav { display: flex; flex-wrap: wrap; visibility: visible; opacity: 1; position: static; order: 1; width: 100%; height: auto; padding: 0; }
-            .site-nav > a, .site-nav .nav-contact { width: auto; min-height: 44px; padding: 0; font: 500 .875rem var(--font-sans); }
+            .menu-toggle, .site-nav .nav-phone, .site-nav .nav-secondary-group { display: none; }
+            .site-nav { display: flex; flex-wrap: wrap; gap: 0 16px; visibility: visible; opacity: 1; position: static; order: 1; width: 100%; height: auto; padding: 0; border: 0; }
+            .site-nav > a { width: auto; min-height: 44px; padding: 0; border: 0; font: 500 .875rem var(--font-sans); }
           }
         `}</style></noscript>
         <div className={`container nav-wrap${pathname === "/" ? " nav-wrap--home" : ""}`}>
@@ -406,36 +390,59 @@ export function SiteHeader() {
             aria-label="Primary navigation"
           >
             <Link href="/work" prefetch={prefetchNavigation} onClick={handleNavLinkClick} className={navLinkClass("work")} aria-current={navLinkCurrent("work")}>Work</Link>
-            <Link href="/experience" prefetch={false} onClick={handleNavLinkClick} className={navLinkClass("experience")} aria-current={navLinkCurrent("experience")}>Try the demos</Link>
-            {/* Never prefetched: the studio route ships the 3D experience, which other pages should not pay for. */}
-            <Link href="/studio" prefetch={false} onClick={handleNavLinkClick} className={navLinkClass("studio")} aria-current={navLinkCurrent("studio")}>Virtual Studio</Link>
             <Link href="/services" prefetch={prefetchNavigation} onClick={handleNavLinkClick} className={navLinkClass("services")} aria-current={navLinkCurrent("services")}>Services</Link>
-            <Link href="/#process" prefetch={prefetchNavigation} onClick={handleNavLinkClick} className={navLinkClass("process")} aria-current={navLinkCurrent("process")}>Process</Link>
+            <Link href={pathname === "/" ? "#pricing" : "/guides/website-cost-australia"} prefetch={prefetchNavigation} onClick={handleNavLinkClick} className={navLinkClass("pricing")} aria-current={navLinkCurrent("pricing")}>Pricing</Link>
             <Link href="/about" prefetch={prefetchNavigation} onClick={handleNavLinkClick} className={navLinkClass("about")} aria-current={navLinkCurrent("about")}>About</Link>
-            <Link href="/contact" prefetch={prefetchNavigation} onClick={handleNavLinkClick} className={`nav-contact ${navLinkClass("contact") ?? ""}`} aria-current={navLinkCurrent("contact")}>Contact</Link>
-            <a className="nav-phone" href={`tel:${siteConfig.phoneInternational}`} onClick={handleNavLinkClick}>{siteConfig.phoneDisplay}</a>
+            <Link href="/contact" prefetch={prefetchNavigation} onClick={handleNavLinkClick} className={navLinkClass("contact")} aria-current={navLinkCurrent("contact")}>Contact</Link>
+
+            <div className="nav-secondary-group">
+              <p className="nav-secondary-label">Explore</p>
+              <Link href="/experience" prefetch={false} onClick={handleNavLinkClick} className={navLinkClass("experience")} aria-current={navLinkCurrent("experience")}>Interactive demos</Link>
+              <Link href="/studio" prefetch={false} onClick={handleNavLinkClick} className={navLinkClass("studio")} aria-current={navLinkCurrent("studio")}>Virtual Studio</Link>
+              <Link href="/#process" prefetch={prefetchNavigation} onClick={handleNavLinkClick}>How it works</Link>
+            </div>
+
+            <a className="nav-phone" href={`tel:${siteConfig.phoneInternational}`} onClick={handleNavLinkClick}>
+              <Phone size={16} aria-hidden="true" />
+              Call {siteConfig.phoneDisplay}
+            </a>
           </nav>
+
           <div className="header-actions">
-            <Link className="header-offer" href="/guides/website-cost-australia#starter-websites" prefetch={false}>
-              <span className="header-offer-dot" aria-hidden="true" />From {STARTER_PRICE}
+            <a className="header-phone" href={`tel:${siteConfig.phoneInternational}`} aria-label={`Call ${siteConfig.phoneDisplay}`}>
+              <Phone size={16} aria-hidden="true" />
+              <span>{siteConfig.phoneDisplay}</span>
+            </a>
+            <Link className="header-project-cta" href={quoteHref} prefetch={false} aria-current={routeSection === "contact" ? "page" : undefined}>
+              Start a project <ArrowIcon />
             </Link>
-            <Link className="header-project-cta" href={pathname === "/" ? "#contact" : "/contact"} prefetch={false} aria-current={routeSection === "contact" ? "page" : undefined}>Start a project <ArrowIcon /></Link>
           </div>
         </div>
       </header>
-      {/* Marks the top of the page on routes without a hero, so the bar still waits for the first screen to pass. */}
       <div ref={topSentinelRef} className="cta-sentinel" aria-hidden="true" />
-      <Link
-        ref={mobileCtaRef}
-        prefetch={prefetchNavigation}
-        className={`mobile-project-cta${ctaShown ? " is-visible" : ""}`}
-        href={pathname === "/" ? "#contact" : "/contact"}
+      <div
+        ref={mobileBarRef}
+        className={`mobile-action-bar${ctaShown ? " is-visible" : ""}`}
         inert={!ctaShown}
         aria-hidden={ctaShown ? undefined : true}
-        tabIndex={ctaShown ? undefined : -1}
       >
-        Start a project <ArrowIcon />
-      </Link>
+        <a
+          className="mobile-call-cta"
+          href={`tel:${siteConfig.phoneInternational}`}
+          tabIndex={ctaShown ? undefined : -1}
+        >
+          <Phone size={16} aria-hidden="true" />
+          Call
+        </a>
+        <Link
+          prefetch={prefetchNavigation}
+          className="mobile-project-cta"
+          href={quoteHref}
+          tabIndex={ctaShown ? undefined : -1}
+        >
+          Free quote <ArrowIcon />
+        </Link>
+      </div>
     </>
   );
 }

@@ -13,15 +13,20 @@ test("hero identity copy clears the fixed header at every layout breakpoint", as
   }
 });
 
-test("featured links expose their visible label and project name", async ({ page }) => {
+test("featured cards expose project titles and sibling View project / Visit website links", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/", { waitUntil: "networkidle" });
-  const controls = page.locator(".home-work-card").getByRole("link");
-  await expect(controls).toHaveCount(7);
-  for (const control of await controls.all()) {
-    const title = await control.locator("h3").innerText();
-    await expect(control).toHaveAccessibleName(new RegExp(title));
-    await expect(control).toHaveAccessibleName(/View case study/);
+  const cards = page.locator(".home-work-card article.project-card");
+  await expect(cards).toHaveCount(6);
+  for (const card of await cards.all()) {
+    const title = await card.locator("h3 a").innerText();
+    expect(title.trim().length).toBeGreaterThan(0);
+    await expect(card.getByRole("link", { name: "View project" })).toHaveAttribute("href", /^\/work\//);
+    const visit = card.getByRole("link", { name: /Visit website/ });
+    if (await visit.count()) {
+      await expect(visit).toHaveAttribute("target", "_blank");
+      await expect(visit).toHaveAttribute("rel", "noopener noreferrer");
+    }
   }
 });
 
@@ -50,43 +55,35 @@ test("direct contact values remain readable inside their rows at every layout wi
   }
 });
 
-test("editorial accents and primary actions follow the Teal & Champagne palette", async ({ page }) => {
+test("editorial accents and primary actions follow the Light Editorial Brand Blue palette", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  // Every surface is dark (10 December 2026): accents are champagne, primary actions electric teal.
   for (const route of ["/work", "/services", "/about", "/contact"]) {
     await page.goto(route, { waitUntil: "networkidle" });
     const accent = page.locator("h1 em, h1 .accent-serif").first();
-    await expect(accent).toHaveCSS("color", "rgb(216, 183, 125)");
+    await expect(accent).toHaveCSS("color", "rgb(24, 84, 216)");
     const button = route === "/work" ? page.locator("footer .button-primary") : page.locator("main .button-primary").first();
-    await expect(button).toHaveCSS("background-color", "rgb(43, 211, 198)");
-    await expect(button).toHaveCSS("color", "rgb(3, 32, 30)");
+    await expect(button).toHaveCSS("background-color", "rgb(24, 84, 216)");
+    await expect(button).toHaveCSS("color", "rgb(255, 255, 255)");
   }
   await page.goto("/", { waitUntil: "networkidle" });
   const heading = page.locator("#hero-heading");
   await expect(heading).toHaveCSS("font-style", "normal");
-  // Homepage hero (owner revision, 10 December 2026): Gilt paper headline, ruby project CTA with light text.
-  await expect(heading).toHaveCSS("color", "rgb(246, 241, 233)");
-  await expect(page.locator(".folio-hero-actions .button-primary")).toHaveCSS("background-color", "rgb(179, 18, 46)");
-  await expect(page.locator(".folio-hero-actions .button-primary")).toHaveCSS("color", "rgb(255, 248, 244)");
+  await expect(heading).toHaveCSS("color", "rgb(17, 24, 39)");
+  await expect(page.locator(".folio-hero-actions .button-primary")).toHaveCSS("background-color", "rgb(24, 84, 216)");
+  await expect(page.locator(".folio-hero-actions .button-primary")).toHaveCSS("color", "rgb(255, 255, 255)");
 });
 
-test("mobile service pillars expose keyboard focus and disclosure state", async ({ page }) => {
+test("mobile service cards are directly readable with keyboard-accessible links", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const reducedMotion of ["no-preference", "reduce"]) {
-    await page.emulateMedia({ reducedMotion });
-    await page.goto("/", { waitUntil: "networkidle" });
-    const toggle = page.locator("#services summary").filter({ hasText: "Business systems" });
-    const disclosure = toggle.locator("..");
-    const detail = page.locator("#services").getByRole("link", { name: /AI Automation & Business Systems/ });
-    await expect(disclosure).not.toHaveAttribute("open", "");
-    await expect(detail).toBeHidden();
-    await toggle.focus();
-    await expect(toggle).toBeFocused();
-    await expect(toggle).toHaveCSS("outline-style", "solid");
-    await page.keyboard.press("Space");
-    await expect(disclosure).toHaveAttribute("open", "");
-    await expect(detail).toBeVisible();
-  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/", { waitUntil: "networkidle" });
+  const cards = page.locator("#services .service-need-card");
+  await expect(cards).toHaveCount(7);
+  const automationLink = page.locator("#services").getByRole("link", { name: /AI automation & systems/i });
+  await expect(automationLink).toBeVisible();
+  await automationLink.focus();
+  await expect(automationLink).toBeFocused();
+  await expect(automationLink).toHaveCSS("outline-style", "solid");
 });
 
 test("studio entrance offers both paths within the first phone screen", async ({ page }) => {
@@ -117,23 +114,23 @@ for (const width of [390, 1135]) {
       await route.fulfill({ json: { ok: true } });
     });
     await page.goto("/", { waitUntil: "networkidle" });
-    await page.locator(".folio-hero-actions").getByRole("link", { name: "Start your project" }).click();
+    await page.locator(".folio-hero-actions").getByRole("link", { name: "Get a free quote" }).click();
     const form = page.locator("#contact form");
-    await expect(page.getByRole("heading", { name: "Tell us about your project." })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Ready to generate more enquiries\?/i })).toBeVisible();
     for (const label of ["Website", "Online store", "AI automation & business systems", "SEO & local visibility", "Digital marketing", "Branding & content", "Website care & support", "Not sure yet"]) {
       await expect(form.getByRole("checkbox", { name: label, exact: true }).locator("..")).toBeVisible();
     }
     await form.locator("#full-name").fill("Browser Test");
     await form.locator("#email").fill("browser@example.com");
     await form.locator("#message").fill("Local browser test of the enquiry form; do not send.");
-    await form.getByRole("button", { name: /send/i }).click();
+    await form.getByRole("button", { name: "Request a free quote" }).click();
     await expect(form.getByText("Choose at least one service, or “Not sure yet”.")).toBeVisible();
     expect(submission).toBeUndefined();
     const seo = form.getByRole("checkbox", { name: "SEO & local visibility" });
     await seo.focus();
     await page.keyboard.press("Space");
     await expect(seo).toBeChecked();
-    await form.getByRole("button", { name: /send/i }).click();
+    await form.getByRole("button", { name: "Request a free quote" }).click();
     await expect.poll(() => submission?.services).toEqual(["SEO & local visibility"]);
   });
 }

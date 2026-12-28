@@ -81,7 +81,7 @@ export default function ExperiencePage() {
     <>
       <SiteHeader />
       <PageTransition>
-        <main className={`${styles.page} paper`} id="main-content">
+        <main className={`${styles.page} band-white`} id="main-content">
           <header className={`container ${styles.hero}`}>
             <div className={styles.pitch}>
               <nav className="content-breadcrumb" aria-label="Breadcrumb">

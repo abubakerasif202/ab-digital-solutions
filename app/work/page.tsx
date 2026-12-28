@@ -66,7 +66,7 @@ export default function WorkPage() {
     <>
       <SiteHeader />
       <PageTransition>
-      <main className="work-index-page paper" id="main-content">
+      <main className="work-index-page band-white" id="main-content">
         <nav className="container content-breadcrumb work-breadcrumb" aria-label="Breadcrumb">
           <Link href="/">Home</Link>
           <span aria-hidden="true">/</span>

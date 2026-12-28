@@ -7,7 +7,7 @@ import { pricingGuideRanges } from "../app/services/landing-data.ts";
 const source = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
 test("every project can be found by a documented buyer goal", () => {
-  assert.deepEqual(buyerGoals.map(({ id }) => id), ["enquiries", "bookings", "products", "operations"]);
+  assert.deepEqual(buyerGoals.map(({ id }) => id), ["enquiries", "products", "bookings", "operations"]);
   assert.equal(projects.length, 19);
   for (const project of projects) assert.ok(project.goals.length > 0, `${project.slug} has no goal`);
   const slugs = (goal) => projectsForGoal(goal).map(({ slug }) => slug).sort();
@@ -31,18 +31,20 @@ test("MRK explains how the first screen serves a caller and a written-quote requ
   assert.match(mrk.solution, /in writing/);
 });
 
-test("homepage hero focuses on custom/store/AI CTAs while starter pricing lives in Services", async () => {
-  const [home, portfolio] = await Promise.all([source("app/agency-home.tsx"), source("app/components/PortfolioSection.tsx")]);
-  // Owner-approved homepage (10 December 2026, AI Studio revision), refined so hero CTAs stay focused on primary offers.
-  assert.ok(home.includes("Custom websites, online stores and AI apps."));
-  assert.ok(home.includes("Designed and built in Sydney for Australian businesses."));
-  assert.doesNotMatch(home, /folio-hero-offer/);
-  assert.match(home, /Starter websites for small businesses from \{STARTER_PRICE\}/);
-  assert.match(home, /href="\/guides\/website-cost-australia#starter-websites"/);
-  assert.match(home, /href="\/services\/small-business-website-design"/);
-  assert.doesNotMatch(home, /BrandIntro|<HarbourPlate/);
-  assert.ok(home.indexOf("gilt-hero-intro") < home.indexOf("<HeroProjectStage"), "intro and actions come before the project stage");
-  assert.match(await source("app/components/home/project-scenes.ts"), /projects\.map\(/);
+test("homepage hero presents conversion-focused headline, starter price link and real project stage", async () => {
+  const [home, portfolio, pricing] = await Promise.all([
+    source("app/agency-home.tsx"),
+    source("app/components/PortfolioSection.tsx"),
+    source("app/components/HomePricingSection.tsx"),
+  ]);
+  assert.ok(home.includes("Websites built to generate more enquiries."));
+  assert.ok(home.includes("I design and build custom websites, online stores and business software for Australian businesses."));
+  assert.match(home, /Starter websites from \{STARTER_PRICE\}/);
+  assert.match(home, /href="#pricing"/);
+  assert.match(home, /Get a free quote/);
+  assert.match(home, /Explore my work/);
+  assert.ok(home.indexOf("home-hero-intro") < home.indexOf("<HeroProjectStage"), "intro and actions come before the project stage");
+  assert.match(pricing, /href="\/guides\/website-cost-australia#starter-websites"/);
   assert.match(portfolio, /href=\{`\/work\?goal=\$\{goal\.id\}`\}/);
 });
 
@@ -57,52 +59,88 @@ test("the starter price anchor exists and states how scope is confirmed", async 
 test("both enquiry forms explain the next step and carry an editable project reference", async () => {
   const form = await source("app/components/ContactForm.tsx");
   assert.ok(form.includes("We’ll review your brief and suggest a next step. You’ll receive the scope and price in writing before work begins."));
+  assert.ok(form.includes("Request a free quote"));
   assert.match(form, /name="projectReference"/);
 });
 
-test("the studio entry and mobile menu use the new wording", async () => {
+test("the studio entry and mobile menu use accessible labels", async () => {
   const [studio, chrome] = await Promise.all([source("app/studio/StudioExperience.tsx"), source("app/site-chrome.tsx")]);
   assert.ok(studio.includes("Explore nine rooms in 3D. Open a client project in the gallery or visit the lounge to talk through your own website."));
   assert.match(chrome, /aria-label=\{menuOpen \? "Close menu" : "Open menu"\}/);
 });
 
-test("Teal & Champagne homepage scope and shared palette maintain WCAG contrast", async () => {
+test("Light editorial design system maintains WCAG 2.2 AA contrast across all pairs", async () => {
   const { folio } = await import("../app/folio.ts");
-  const [globals, home, work, enquiry] = await Promise.all(["app/globals.css", "app/styles/folio-home.css", "app/styles/folio-work.css", "app/styles/folio-enquiry.css"].map(source));
-  // Owner choice, 10 December 2026. app/folio.ts mirrors the CSS tokens for metadata and social images.
-  assert.deepEqual([folio.ink, folio.inkSoft, folio.paper, folio.champagne, folio.teal], ["#061416", "#0C2226", "#EAF2EF", "#D8B77D", "#2BD3C6"]);
-  for (const [name, hex] of [["ink", folio.ink], ["ink-soft", folio.inkSoft], ["paper", folio.paper], ["champagne", folio.champagne], ["teal", folio.teal], ["on-teal", folio.onTeal], ["teal-text-paper", folio.tealTextPaper]]) {
+  const [globals, home, work, enquiry] = await Promise.all([
+    "app/globals.css",
+    "app/styles/folio-home.css",
+    "app/styles/folio-work.css",
+    "app/styles/folio-enquiry.css",
+  ].map(source));
+  assert.deepEqual(
+    [folio.brand, folio.brandHover, folio.brandActive, folio.heading, folio.body, folio.secondary, folio.bg, folio.bgAlt, folio.bgTint, folio.darkBg, folio.darkSecondary],
+    ["#1854D8", "#123FA8", "#103584", "#111827", "#374151", "#526174", "#FFFFFF", "#F5F7FA", "#EDF4FF", "#101828", "#CBD5E1"],
+  );
+  for (const [name, hex] of [
+    ["brand", folio.brand],
+    ["brand-hover", folio.brandHover],
+    ["brand-active", folio.brandActive],
+    ["heading", folio.heading],
+    ["body", folio.body],
+    ["secondary", folio.secondary],
+    ["bg", folio.bg],
+    ["bg-alt", folio.bgAlt],
+    ["bg-tint", folio.bgTint],
+    ["dark-bg", folio.darkBg],
+    ["border", folio.border],
+    ["border-input", folio.inputBorder],
+    ["success", folio.success],
+    ["error", folio.error],
+    ["warning", folio.warning],
+  ]) {
     assert.ok(globals.includes(`--${name}: ${hex};`), `--${name} matches folio.ts`);
-  }
-  // The homepage inherits global ink and maps legacy control accents to gold.
-  for (const [name, hex] of [["ink-soft", "#0A1D21"], ["paper", "#EAF2EF"], ["gold", "#C9A45C"], ["teal", "var(--gold)"], ["teal-text-paper", "#0A6963"], ["gold-text-paper", "#6B4B16"]]) {
-    assert.ok(home.includes(`--${name}: ${hex};`), `.gilt-home defines --${name}: ${hex}`);
   }
   const luminance = (hex) => hex.slice(1).match(/../g).map((part) => {
     const v = parseInt(part, 16) / 255;
-    return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
-  }).reduce((sum, value, i) => sum + value * [.2126, .7152, .0722][i], 0);
-  const ratio = (a, b) => { const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (light + .05) / (dark + .05); };
-  assert.ok(ratio("#EAF2EF", "#061416") >= 4.5, "paper on homepage ink");
-  for (const surface of ["#061416", "#0A1D21", "#10272B", "#03201E"]) {
-    for (const text of ["#A8BEBA", "#B6ADA0", "#C9A45C"]) {
-      assert.ok(ratio(text, surface) >= 4.5, text + " on " + surface);
-    }
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  }).reduce((sum, value, i) => sum + value * [0.2126, 0.7152, 0.0722][i], 0);
+  const ratio = (a, b) => {
+    const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (light + 0.05) / (dark + 0.05);
+  };
+  // Text pairs (4.5:1 AA normal text)
+  const textPairs = [
+    [folio.heading, folio.bg],
+    [folio.heading, folio.bgAlt],
+    [folio.heading, folio.bgTint],
+    [folio.body, folio.bg],
+    [folio.body, folio.bgAlt],
+    [folio.body, folio.bgTint],
+    [folio.secondary, folio.bg],
+    [folio.secondary, folio.bgAlt],
+    [folio.secondary, folio.bgTint],
+    [folio.brand, folio.bg],
+    [folio.brand, folio.bgAlt],
+    [folio.brand, folio.bgTint],
+    ["#FFFFFF", folio.brand],
+    ["#FFFFFF", folio.brandHover],
+    ["#FFFFFF", folio.brandActive],
+    [folio.darkText, folio.darkBg],
+    [folio.darkSecondary, folio.darkBg],
+    [folio.darkSecondary, folio.darkSurface],
+    [folio.brandOnDark, folio.darkBg],
+    [folio.success, folio.bg],
+    [folio.error, folio.bg],
+    [folio.warning, folio.bg],
+    ["#064E3B", "#ECFDF5"],
+    ["#7F1D1D", "#FEF3F2"],
+  ];
+  for (const [fg, bg] of textPairs) {
+    assert.ok(ratio(fg, bg) >= 4.5, `${fg} on ${bg} is ${ratio(fg, bg).toFixed(2)}:1 (< 4.5:1)`);
   }
-  assert.ok(ratio("#C9A45C", "#061416") >= 4.5, "gold on homepage ink");
-  assert.ok(ratio("#03201E", "#2BD3C6") >= 4.5, "dark text on the teal primary CTA");
-  assert.ok(ratio("#03201E", "#5FE2D7") >= 4.5, "dark text on the teal hover state");
-  assert.ok(ratio("#0A6963", "#EAF2EF") >= 4.5, "deep teal text on paper");
-  assert.ok(ratio("#EAF2EF", "#0A6963") >= 4.5, "paper text on the deep teal paper CTA");
-  assert.ok(ratio("#6B4B16", "#EAF2EF") >= 4.5, "gold text on paper");
-  assert.match(home, /\.folio-ticker \{[^}]*color: var\(--paper\);[^}]*background: var\(--ink-soft\);/);
-  assert.match(home, /\.home-work-card-link:focus-visible \{ outline-color: var\(--gold\); \}/);
-  assert.doesNotMatch([globals, home, work, enquiry].join("\n"), /--(saffron|violet|coral)\b/, "retired accent tokens stay out of the live stylesheets");
-  // Owner's revision (10 December 2026): ruby returns as the project CTA colour (header, hero, mobile).
-  assert.ok(ratio("#FFF8F4", "#B3122E") >= 4.5, "light text on the ruby header CTA");
-  assert.ok(ratio("#FFF8F4", "#CC1939") >= 4.5, "light text on the ruby hover state");
-  // Every ruby fill carries the verified light text.
-  for (const block of [globals, home].join("\n").match(/\{[^{}]*background: var\(--ruby[^{}]*\}/g) ?? []) {
-    if (/\bcolor:/.test(block)) assert.match(block, /color: var\(--on-ruby/, `ruby fill pairs with --on-ruby: ${block.slice(0, 80)}`);
+  // Input border non-text contrast (3:1 AA UI component boundary)
+  for (const bg of [folio.bg, folio.bgAlt, folio.bgTint]) {
+    assert.ok(ratio(folio.inputBorder, bg) >= 3.0, `input border on ${bg} is ${ratio(folio.inputBorder, bg).toFixed(2)}:1 (< 3.0:1)`);
   }
+  assert.doesNotMatch([globals, home, work, enquiry].join("\n"), /--(saffron|violet|coral)\b/, "retired accent tokens stay out");
 });

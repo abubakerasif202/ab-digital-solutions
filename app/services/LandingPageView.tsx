@@ -104,7 +104,11 @@ export function LandingPageView({ page }: { page: LandingPage }) {
     <>
       <SiteHeader />
       <PageTransition>
-        <main className={`content-page service-page service-landing paper${isGuide ? " service-landing--guide" : ""}`} id="main-content">
+        <main
+          className={`content-page service-page service-landing band-white${isGuide ? " service-landing--guide" : ""}`}
+          id="main-content"
+          data-track-view={isGuide ? "pricing_guide" : undefined}
+        >
           <div className="container content-shell">
             <nav className="content-breadcrumb" aria-label="Breadcrumb">
               {trail.map(({ name, path }, index) => index < trail.length - 1 ? (

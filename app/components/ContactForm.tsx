@@ -7,7 +7,7 @@ import { ArrowIcon } from "../icons";
 import { siteConfig } from "../site-config";
 import { readAttribution } from "../lib/enquiry-attribution";
 import { AUTOMATION_SERVICE, BUDGET_OPTIONS, budgetHelp, budgetNote, contactScopedServices, contactScopeNote, contactServiceKeys, contactServices, legacyServiceLabels, UNSURE_SERVICE } from "../contact-options";
-import { trackEnquiryStart, trackEnquirySuccess } from "../lib/contact-analytics";
+import { trackEnquiryError, trackEnquiryStart, trackEnquirySuccess } from "../lib/contact-analytics";
 import type { DemoCatalogEntry } from "../demo/catalog";
 import "../styles/enquiry-details.css";
 
@@ -206,6 +206,7 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
       setFormState("success");
       setFormStatus("Thank you. We’ll read your enquiry and be in touch with a next step.");
     } catch (error) {
+      trackEnquiryError();
       setFormState("error");
       setFormStatus(controller.signal.aborted
         ? `We could not confirm delivery. Please email ${siteConfig.email} before resending.`
@@ -281,9 +282,20 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
         </div>
         <div className="form-field">
           <label htmlFor="email">Email <span className="form-req" aria-hidden="true">*</span></label>
-          <input id="email" name="email" type="email" autoComplete="email" maxLength={254} required aria-required="true"
+          <input id="email" name="email" type="email" inputMode="email" autoComplete="email" maxLength={254} required aria-required="true"
             placeholder="you@business.com.au" aria-invalid={Boolean(fieldErrors.email)} aria-describedby={describedBy("email")} />
           {fieldErrors.email && <span className="field-error" id="email-error">{fieldErrors.email}</span>}
+        </div>
+      </div>
+
+      <div className="form-grid">
+        <div className="form-field">
+          <label htmlFor="phone">Phone <span className="form-optional">(optional)</span></label>
+          <input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={50} placeholder="04xx xxx xxx" />
+        </div>
+        <div className="form-field">
+          <label htmlFor="business">Business <span className="form-optional">(optional)</span></label>
+          <input id="business" name="business" type="text" autoComplete="organization" maxLength={160} placeholder="Business or website" />
         </div>
       </div>
 
@@ -323,41 +335,28 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
         {fieldErrors.services && <span className="field-error" id={SERVICES_ERROR_ID} role="alert">{fieldErrors.services}</span>}
       </fieldset>
 
-      <details className="enquiry-details">
-        <summary>Add more detail (optional)</summary>
-        <div className="form-grid">
-          <div className="form-field">
-            <label htmlFor="phone">Phone <span className="form-optional">(optional)</span></label>
-            <input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={50} placeholder="04xx xxx xxx" />
-          </div>
-          <div className="form-field">
-            <label htmlFor="business">Business <span className="form-optional">(optional)</span></label>
-            <input id="business" name="business" type="text" autoComplete="organization" maxLength={160} placeholder="Business or website" />
-          </div>
+      {simplified ? (
+        <div className="form-field">
+          <label htmlFor="project-budget">Budget <span className="form-optional">(optional)</span></label>
+          <select id="project-budget" name="budget" defaultValue="" aria-describedby={BUDGET_HELP_ID}>
+            <option value="">No budget selected</option>
+            {BUDGET_OPTIONS.map((budget) => <option key={budget} value={budget}>{budget}</option>)}
+          </select>
         </div>
-        {simplified ? (
-          <div className="form-field">
-            <label htmlFor="project-budget">Budget <span className="form-optional">(optional)</span></label>
-            <select id="project-budget" name="budget" defaultValue="" aria-describedby={BUDGET_HELP_ID}>
-              <option value="">No budget selected</option>
-              {BUDGET_OPTIONS.map((budget) => <option key={budget} value={budget}>{budget}</option>)}
-            </select>
+      ) : (
+        <fieldset className="form-chips form-budget" aria-describedby={BUDGET_HELP_ID}>
+          <legend>Budget <span className="form-optional">(optional)</span></legend>
+          <div className="form-chip-row">
+            {BUDGET_OPTIONS.map((budget) => (
+              <label className="form-chip form-chip--mono" key={budget}>
+                <input type="radio" name="budget" value={budget} />
+                <span>{budget}</span>
+              </label>
+            ))}
           </div>
-        ) : (
-          <fieldset className="form-chips form-budget" aria-describedby={BUDGET_HELP_ID}>
-            <legend>Budget <span className="form-optional">(optional)</span></legend>
-            <div className="form-chip-row">
-              {BUDGET_OPTIONS.map((budget) => (
-                <label className="form-chip form-chip--mono" key={budget}>
-                  <input type="radio" name="budget" value={budget} />
-                  <span>{budget}</span>
-                </label>
-              ))}
-            </div>
-            {showScopeNote && <p className="form-help form-scope-note" role="note">{contactScopeNote}</p>}
-          </fieldset>
-        )}
-      </details>
+          {showScopeNote && <p className="form-help form-scope-note" role="note">{contactScopeNote}</p>}
+        </fieldset>
+      )}
       <p className="form-help" id={BUDGET_HELP_ID}>{budgetHelp} {budgetNote}</p>
 
       <div className="form-field">
@@ -371,7 +370,7 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
 
       <div className="form-actions">
         <button className="button button-primary" type="submit" disabled={formState === "sending"}>
-          {formState === "sending" ? <>Sending… <span className="form-spinner" aria-hidden="true" /></> : <>Send project enquiry <ArrowIcon direction="right" /></>}
+          {formState === "sending" ? <>Sending… <span className="form-spinner" aria-hidden="true" /></> : <>Request a free quote <ArrowIcon direction="right" /></>}
         </button>
         <a className="form-call" href={`tel:${siteConfig.phoneInternational}`}>Or call {siteConfig.phoneDisplay}</a>
         <p className="form-next">We’ll review your brief and suggest a next step. You’ll receive the scope and price in writing before work begins.</p>

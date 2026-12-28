@@ -11,7 +11,14 @@ test("the SSR hero delivers the primary project preview eagerly and defers secon
     read("app/agency-home.tsx"),
     read("app/components/home/HeroProjectStage.tsx"),
   ]);
+  const featured = await read("app/components/home/FeaturedProject.tsx");
   assert.match(home, /<HeroProjectStage\b/);
+  assert.match(home, /from "\.\/components\/home\/FeaturedProject"/);
+  assert.match(featured, /loading="eager"/);
+  assert.match(featured, /fetchPriority=\{index === 0 \? "high" : "auto"\}/);
+  assert.match(featured, /sizes="[^"]+vw/);
+  assert.doesNotMatch(featured, /setInterval|setTimeout|requestIdleCallback|type="range"/);
+  // Preserve responsive loading coverage for the comparison stage retained on /work.
   assert.doesNotMatch(route, /HomeHeroPreloads/);
   assert.match(stage, /fetchPriority=\{displayedProject\.slug === items\[0\]\.slug \? "high" : "auto"\}/);
   assert.doesNotMatch(stage, /requestIdleCallback/);
