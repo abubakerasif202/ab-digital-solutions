@@ -109,7 +109,10 @@
   box-shadow: 0 0 18px #67d9ff;
 }
 @media (min-width: 1024px) {
-  .site-home .process-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .site-home .process-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: var(--space-12);
+  }
   .site-home .process-step { padding: 40px 28px 0 0; }
   .site-home .process-step:nth-child(4)::before { display: none; }
   .site-home .process-step:not(:last-child)::before {
