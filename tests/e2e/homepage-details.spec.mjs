@@ -59,7 +59,7 @@ for (const width of [390, 720]) {
     await expect(cards).toHaveCount(6);
     for (const card of await cards.all()) {
       await card.scrollIntoViewIfNeeded();
-      const image = card.getByRole("img");
+      const image = card.locator(".home-work-image img");
       await expect.poll(() => image.evaluate((element) => element.naturalWidth >= element.clientWidth)).toBe(true);
       const aspectError = await image.evaluate((element) => Math.abs(element.naturalWidth / element.naturalHeight - element.clientWidth / element.clientHeight));
       expect(aspectError).toBeLessThan(0.02);

@@ -54,7 +54,7 @@ test("homepage enquiry keeps inputs after failure and accepts an undecided proje
   await expect(page).toHaveURL(/#contact$/);
   const form = page.getByRole("form", { name: "Project enquiry" });
   await expect(form.getByRole("checkbox", { checked: true })).toHaveCount(0);
-  const submit = form.getByRole("button", { name: "Send project enquiry" });
+  const submit = form.getByRole("button", { name: "Request a free quote" });
   await form.getByRole("textbox", { name: "Name", exact: true }).fill("Homepage QA");
   await form.getByRole("textbox", { name: "Email", exact: true }).fill("qa@example.invalid");
   await form.getByLabel("Project details").fill("A local QA enquiry with no live delivery.");
@@ -82,8 +82,7 @@ test("homepage enquiry keeps inputs after failure and accepts an undecided proje
 test("homepage links to the service detail and preserves enquiry preselection", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
-  await page.locator("#services summary").filter({ hasText: "Business systems" }).click();
-  await page.locator("#services").getByRole("link", { name: /AI Automation & Business Systems/ }).click();
+  await page.locator("#services").getByRole("link", { name: /AI automation & systems/ }).click();
   await expect(page).toHaveURL(/\/services\/custom-software-business-systems$/);
 
   await page.goto("/?service=seo-local-visibility#contact");

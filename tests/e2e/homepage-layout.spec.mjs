@@ -33,7 +33,7 @@ test("mobile homepage protects hero legibility, menu focus, work and contact ord
   await expect(toggle).toBeFocused();
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await toggle.press("Enter");
-  await nav.getByRole("link", { name: "Process" }).click();
+  await nav.getByRole("link", { name: "How it works" }).click();
   await expect(page).toHaveURL(/#process$/);
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
 
@@ -57,7 +57,7 @@ test("desktop exposes all service categories and keeps Process within its height
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
   const services = page.locator("#services");
-  await expect(services.locator(".service-need-card:visible")).toHaveCount(6);
+  await expect(services.locator(".service-need-card:visible")).toHaveCount(7);
   await expect(services.getByRole("link", { name: /SEO & local visibility/i })).toHaveAttribute("href", "/services/seo-local-visibility");
   await expect(services.getByRole("link", { name: /Website maintenance/i })).toHaveAttribute("href", "/services/website-maintenance");
   expect((await page.locator("#process").boundingBox()).height).toBeLessThanOrEqual(850);

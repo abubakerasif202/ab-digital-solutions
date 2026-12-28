@@ -5,7 +5,6 @@ const featuredHomeSlugs = [
   "247-inventory-system",
   "on-call-trailers",
   "adelaide-wholesale-tyres",
-
   "fresh-stop",
   "mrk-removals-adelaide",
 ];
@@ -21,8 +20,8 @@ test("homepage presents the studio offer, founder and selected client work", asy
   await expect(hero.getByRole("link", { name: "Explore my work" })).toHaveAttribute("href", "#work");
   const founder = page.locator("#about");
   await expect(founder.getByText("Abubakar Asif", { exact: true })).toBeVisible();
-  await expect(founder.getByRole("link", { name: "Meet the studio" })).toHaveAttribute("href", "/about");
-  const portrait = founder.getByRole("img", { name: "Abubakar Asif in a black suit" });
+  await expect(founder.getByRole("link", { name: "More about AB Web Studio" })).toHaveAttribute("href", "/about");
+  const portrait = founder.getByRole("img", { name: "Abubakar Asif — Founder and Lead Developer at AB Web Studio, Sydney" });
   // An instant scroll: WebKit left the page where it was for scrollIntoViewIfNeeded under smooth scrolling.
   await expect.poll(() => portrait.evaluate((image) => {
     image.scrollIntoView({ block: "center", behavior: "instant" });
