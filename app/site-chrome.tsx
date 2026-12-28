@@ -109,10 +109,10 @@ export function SiteHeader() {
       document.querySelector(".site-footer"),
       ...Array.from(document.querySelectorAll("[data-conversion-area]")),
     ].filter((element): element is Element => element !== null)));
-    const BAND_SELECTOR = "#main-content :is(a[href], button, input, select, textarea, summary, h1, h2, h3, h4, p, li, dt, dd, label, figcaption)";
+    const BAND_SELECTOR = "#main-content :is(form, input, select, textarea)";
     const BAND_CHUNK = 80;
 
-    const SHOW_DELAY_MS = 240;
+    const SHOW_DELAY_MS = 120;
     const visibleConversionAreas = new Set<Element>();
     const observedConversionAreas = new Set<Element>();
     const bandOccupants = new Set<Element>();
@@ -242,7 +242,7 @@ export function SiteHeader() {
       buildBandObserver();
       window.addEventListener("resize", onResize, { passive: true });
     };
-    const START_DELAY_MS = 2000;
+    const START_DELAY_MS = 250;
     const hasIdle = typeof window.requestIdleCallback === "function";
     let idleHandle: number | null = null;
     let startTimer: number | null = null;
@@ -414,7 +414,7 @@ export function SiteHeader() {
               <span>{siteConfig.phoneDisplay}</span>
             </a>
             <Link className="header-project-cta" href={quoteHref} prefetch={false} aria-current={routeSection === "contact" ? "page" : undefined}>
-              Start a project <ArrowIcon />
+              Get a free quote <ArrowIcon />
             </Link>
           </div>
         </div>

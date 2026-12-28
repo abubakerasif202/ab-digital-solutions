@@ -24,6 +24,7 @@ type Slide = {
 const number = (value: number) => String(value).padStart(2, "0");
 
 const slideSizes = "(max-width: 760px) 92vw, (max-width: 1024px) 680px, (max-width: 1440px) 48vw, 660px";
+const mobileSizes = "(max-width: 760px) 22vw, 180px";
 const interval = 6500;
 
 function prepareCapture(slide: Slide) {
@@ -66,7 +67,7 @@ export function HeroProjectStage({ items }: { items: readonly Slide[] }) {
   const [ready, setReady] = useState(false);
   const [resume, setResume] = useState(false);
   const capture = useRef<HTMLImageElement>(null);
-  const [previous, setPrevious] = useState<string | null>(null);
+  const [previous, setPrevious] = useState<Slide | null>(null);
   const [retry, setRetry] = useState(0);
   const running = ready && requested === null && !touching && items.length > 1 && visible && foreground && !paused && (resume || (!hovered && !focused)) && !reducedMotion;
 
@@ -123,7 +124,7 @@ export function HeroProjectStage({ items }: { items: readonly Slide[] }) {
         if (cancelled || document.hidden) return;
         deck.current.shift();
         if (loaded) {
-          setPrevious(capture.current?.currentSrc ?? null);
+          setPrevious(items[index] ?? null);
           setIndex(next);
           setRetry(0);
         } else {
@@ -146,7 +147,7 @@ export function HeroProjectStage({ items }: { items: readonly Slide[] }) {
       if (cancelled) return;
       if (loaded) {
         deck.current = deck.current.filter(value => value !== requested);
-        setPrevious(capture.current?.currentSrc ?? null);
+        setPrevious(items[index] ?? null);
         setIndex(requested);
       } else if (opening.current !== null) {
         // The server poster becomes the opening slide on a failed first decode.
@@ -206,8 +207,17 @@ export function HeroProjectStage({ items }: { items: readonly Slide[] }) {
         </div>
         <div className="stage-aperture">
           {previous !== null && !reducedMotion && (
-            <span key={previous} aria-hidden="true" className="stage-outgoing"
-              style={{backgroundImage: `url("${previous}")`}} />
+            <Image
+              key={`outgoing-${previous.slug}`}
+              className="stage-outgoing"
+              src={previous.image}
+              alt=""
+              aria-hidden="true"
+              width={previous.width}
+              height={previous.height}
+              sizes={slideSizes}
+              loading="eager"
+            />
           )}
           <div
             className={project.slug === "jufaja-homes" ? "hero-stage-media hero-stage-trim" : "hero-stage-media"}
@@ -242,14 +252,31 @@ export function HeroProjectStage({ items }: { items: readonly Slide[] }) {
               fetchPriority={index === 0 ? "high" : "auto"}
             />
             {project.scroll && running && (
-              <span key={`scroll-${project.slug}-${retry}`} className="stage-scroll" aria-hidden="true"
-                style={{ backgroundImage: `url("${project.scroll}")` }} />
+              <Image
+                key={`scroll-${project.slug}-${retry}`}
+                className="stage-scroll"
+                src={project.scroll}
+                alt=""
+                aria-hidden="true"
+                width={960}
+                height={2136}
+                sizes={slideSizes}
+                loading="eager"
+              />
             )}
           </div>
         </div>
         {project.mobile && (
-          <span key={project.slug} className="stage-phone" aria-hidden="true"
-            style={{ backgroundImage: `url("${project.mobile}")` }} />
+          <span key={project.slug} className="stage-phone" aria-hidden="true">
+            <Image
+              src={project.mobile}
+              alt=""
+              width={390}
+              height={844}
+              sizes={mobileSizes}
+              loading="eager"
+            />
+          </span>
         )}
         <span className="stage-track" aria-hidden="true">
           {running && <span key={project.slug + retry} style={{ animationDuration: interval + "ms" }} />}
