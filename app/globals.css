@@ -1345,15 +1345,15 @@ h3 {
 /* Public folio at blue hour. Standalone demos and the WebGL renderer own their palettes. */
 html:has(.site-header, main.not-found) {
   --bg: #070B20;
-  --bg-alt: #101730;
-  --bg-tint: #191e43;
+  --bg-alt: #0E1530;
+  --bg-tint: #151E42;
   --heading: #f7f4ed;
   --body: #dce1f5;
   --secondary: #b9c3e1;
   --brand: #86deff;
   --brand-hover: #c2efff;
   --brand-active: #eac478;
-  --brand-subtle: #202956;
+  --brand-subtle: #1D2954;
   --border: #364365;
   --border-input: #8897bb;
   --success: #59dfbd;
@@ -1370,7 +1370,7 @@ html:has(.site-header, main.not-found) :is(body, .band-white, .band-alt, .band-s
   --active-solid: #3132a0;
   --rule: var(--border);
 }
-html:has(.site-header, main.not-found) ::selection { background: #44369b; color: white; }
+html:has(.site-header, main.not-found) ::selection { background: #2854db; color: white; }
 html .site-header { background: #080d22e8; border-color: #859aff36; }
 html .site-header::before { background: transparent; backdrop-filter: blur(18px); }
 html .site-header[data-scrolled] {
@@ -1426,52 +1426,49 @@ html :is(.skip-link,.pricing-badge) { background: var(--solid); }
   .site-header .header-phone { display:none; }
 }
 @media (max-width:960px) {
-  .site-header .site-nav { background: radial-gradient(ellipse at 90% 10%,#28206b,transparent 60%),var(--bg); }
+  .site-header .site-nav { background: radial-gradient(ellipse at 90% 10%, #1c2a63, transparent 60%), var(--bg); }
 }
-/* Light falls from a different direction in each chapter. Text stays on a
-   dark base even when the adjacent chapter uses a brighter accent. */
+/* Stepped navy base across chapters with subtle directional lighting; gold
+   for brand details and one blue action accent throughout. */
 html .work-index-hero, .folio-home .home-work {
-  background: radial-gradient(ellipse 80% 540px at 0 0, #222d76, transparent), var(--bg);
+  background: radial-gradient(ellipse 80% 540px at 0 0, #1c2a63, transparent), var(--bg);
 }
 html .service-page, .folio-home .home-services {
-  background: radial-gradient(ellipse 85% 650px at 100% 0, #07544f, transparent), #061728;
+  background: radial-gradient(ellipse 85% 650px at 100% 0, #18275c, transparent), var(--bg-alt);
 }
 html :is(.studio-about, .gr-about-principles) {
-  background: radial-gradient(ellipse 58% 90% at 83% 42%, #62243f, transparent), #170f25;
+  background: radial-gradient(ellipse 58% 90% at 83% 42%, #1a285e, transparent), var(--bg-alt);
 }
 .folio-home .home-studio {
-  background: radial-gradient(ellipse at 80% 35%, #472282, transparent 62%), #120d31;
+  background: radial-gradient(ellipse at 80% 35%, #1c2a63, transparent 62%), var(--bg);
 }
 .folio-home .home-pricing {
-  background: linear-gradient(162deg, #141030 35%, #30183f 35.1%, #16102a 72%);
+  background: radial-gradient(ellipse 80% 560px at 50% 0, #1a275c, transparent 70%), var(--bg);
 }
 html .legal-page, .folio-home .home-faq, html main.not-found {
-  background: radial-gradient(ellipse 75% 440px at 8% 0, #15345c, transparent), var(--bg);
+  background: radial-gradient(ellipse 75% 440px at 8% 0, #172659, transparent), var(--bg-alt);
 }
 .folio-home .pricing-card {
-  --edge: #b89cff;
-  background: linear-gradient(135deg,color-mix(in srgb,var(--edge) 10%,#101730),#0d132d);
-  border-top: 2px solid var(--edge);
-  transition: transform .3s var(--ease-lux),box-shadow .3s;
+  background: linear-gradient(135deg, var(--bg-tint), var(--bg-alt));
+  border-top: 2px solid var(--border);
+  transition: transform .3s var(--ease-lux), box-shadow .3s;
 }
-.folio-home .pricing-card:nth-child(2) { --edge: #65dfff; }
-.folio-home .pricing-card:nth-child(3) { --edge: #59dfbd; }
-.folio-home .pricing-card:nth-child(4) { --edge: #ff9eaf; }
 .folio-home .pricing-grid .pricing-card--featured {
-  --edge: var(--gold);
-  border-color: var(--edge);
+  border-color: var(--gold);
+  border-top-color: var(--gold);
   box-shadow: 0 10px 40px -14px #eac47840;
 }
-.folio-home .pricing-amount { color:var(--edge); }
-.folio-home .process-num { color:var(--gold); }
+.folio-home .pricing-amount { color: var(--heading); }
+.folio-home .pricing-card--featured .pricing-amount { color: var(--gold); }
+.folio-home .process-num { color: var(--gold); }
 html .studio-enquiry {
-  background: linear-gradient(105deg,#090e29ee,#282062cd),var(--enquiry-harbour, url('/cinematic/sydney-plate-harbour-desktop.webp')) center/cover;
+  background: linear-gradient(105deg, #070b20f0, #101b42cc), var(--enquiry-harbour, url('/cinematic/sydney-plate-harbour-desktop.webp')) center/cover;
 }
 @media (max-width: 767px) {
   html .studio-enquiry { --enquiry-harbour: url('/cinematic/sydney-plate-harbour-mobile.webp'); }
 }
-html .studio-contact-rows a:is(:hover,:focus-visible) { background:var(--bg-alt); }
-html .site-footer { background:radial-gradient(ellipse at 20% 100%,#192659,transparent 72%),#070b20; }
+html .studio-contact-rows a:is(:hover,:focus-visible) { background: var(--bg-alt); }
+html .site-footer { background: radial-gradient(ellipse at 20% 100%, #192659, transparent 72%), var(--bg); }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
   .folio-home .pricing-card:hover { transform:translateY(-4px); box-shadow:var(--shadow-md); }
 }

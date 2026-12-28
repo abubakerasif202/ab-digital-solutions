@@ -137,7 +137,7 @@
 }
 
 .social-proof.band-alt {
-  background: radial-gradient(ellipse at 100% 0, #642339, transparent 62%), #1c1127;
+  background: radial-gradient(ellipse at 100% 0, #1c2a63, transparent 62%), var(--bg-alt);
 }
 .social-proof .social-proof-stars, .social-proof .social-proof-author { color: var(--gold); }
 .social-proof .social-proof-card {
