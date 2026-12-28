@@ -92,15 +92,15 @@ export function PortfolioSection() {
                       </Link>
                     </h3>
                     <dl className="project-card-details">
-                      <div>
+                      <div className="project-card-detail--extra">
                         <dt>Challenge</dt>
                         <dd>{challenge}</dd>
                       </div>
-                      <div>
+                      <div className="project-card-detail--extra">
                         <dt>What was built</dt>
                         <dd>{built}</dd>
                       </div>
-                      <div>
+                      <div className="project-card-detail--outcome">
                         <dt>Delivered</dt>
                         <dd>{outcome}</dd>
                       </div>
@@ -131,6 +131,12 @@ export function PortfolioSection() {
             );
           })}
         </ul>
+
+        <div className="home-work-more">
+          <Link className="button button-ghost" href="/work" prefetch={false}>
+            Explore all {projects.length} projects <ArrowIcon direction="right" />
+          </Link>
+        </div>
       </div>
     </section>
   );

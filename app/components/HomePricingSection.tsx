@@ -144,7 +144,7 @@ export function HomePricingSection() {
                 ))}
               </ul>
 
-              <dl className="pricing-notes">
+              <dl className="pricing-notes pricing-notes--desktop">
                 <div>
                   <dt>Not included</dt>
                   <dd>{tier.excluded}</dd>
@@ -154,6 +154,23 @@ export function HomePricingSection() {
                   <dd>{tier.ongoing}</dd>
                 </div>
               </dl>
+
+              <details className="pricing-notes-disclosure">
+                <summary>
+                  <span>Not included &amp; ongoing costs</span>
+                  <span className="faq-mark" aria-hidden="true">+</span>
+                </summary>
+                <dl className="pricing-notes">
+                  <div>
+                    <dt>Not included</dt>
+                    <dd>{tier.excluded}</dd>
+                  </div>
+                  <div>
+                    <dt>Ongoing costs</dt>
+                    <dd>{tier.ongoing}</dd>
+                  </div>
+                </dl>
+              </details>
 
               <Link
                 className={`button ${tier.featured ? "button-primary" : "button-ghost"} pricing-cta`}
