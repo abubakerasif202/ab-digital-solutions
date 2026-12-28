@@ -86,7 +86,18 @@ function attachEnvironment(scene: THREE.Scene, texture: THREE.Texture) {
   return () => { scene.environment = previous; };
 }
 
-function BaseStudioLights({ lighting }: { lighting: HarbourLight }) {
+// Keep the light count fixed across presets to avoid recompiling materials mid-tour.
+const interiorLights = {
+  harbour: { entry: "#ffd49a", gallery: "#92dbff", work: "#b19aff", rim: "#ff527f", meeting: "#ffe5bd" },
+  warm: { entry: "#ffd08a", gallery: "#ffe2b1", work: "#ffc67b", rim: "#c8173a", meeting: "#ffdca5" },
+  cool: { entry: "#e8f2ff", gallery: "#d0eeff", work: "#f0f7ff", rim: "#7ccfff", meeting: "#fff4e2" },
+} as const;
+export type InteriorLight = keyof typeof interiorLights;
+type LightSettings = { lighting: HarbourLight; interior: InteriorLight; brightness: number };
+
+function BaseStudioLights({ lighting, interior, brightness }: LightSettings) {
+  const palette = interiorLights[interior];
+  const level = brightness / 100;
   const daylight = lighting === "day";
   const golden = lighting === "golden";
   const night = lighting === "night";
@@ -95,11 +106,11 @@ function BaseStudioLights({ lighting }: { lighting: HarbourLight }) {
     <hemisphereLight args={[daylight ? "#f4f7ff" : "#ffefd9", "#24383b", night ? .21 : .36]} />
     <directionalLight position={[3,12,8]} intensity={daylight ? 2.3 : night ? .68 : 1.5} color={daylight ? "#fffaf0" : golden ? "#ffb56e" : "#ffe4bf"} />
     <directionalLight position={[-8,8,-12]} intensity={night ? .42 : golden ? .74 : .87} color="#81b1cb" />
-    <pointLight position={[-5,3.92,3.64]} intensity={daylight ? 8 : 12} distance={10} color="#ffd08a" />
-    <pointLight position={[-4.4,3.6,-2]} intensity={16} distance={6} color="#ffe2b1" />
-    <pointLight position={[5,4,-4]} intensity={20} distance={10} color="#ffc67b" />
-    <pointLight position={[5.4,3.4,-6.8]} intensity={12} distance={9.5} color="#c8173a" />
-    <pointLight position={[5.6,3.5,4.3]} intensity={daylight ? 12 : 18} distance={9} color="#ffdca5" />
+    <pointLight position={[-5,3.92,3.64]} intensity={level * (daylight ? 8 : 12)} distance={10} color={palette.entry} />
+    <pointLight position={[-4.4,3.6,-2]} intensity={level * 16} distance={6} color={palette.gallery} />
+    <pointLight position={[5,4,-4]} intensity={level * 20} distance={10} color={palette.work} />
+    <pointLight position={[5.4,3.4,-6.8]} intensity={level * 12} distance={9.5} color={palette.rim} />
+    <pointLight position={[5.6,3.5,4.3]} intensity={level * (daylight ? 12 : 18)} distance={9} color={palette.meeting} />
   </>;
 }
 
@@ -444,8 +455,8 @@ function HarbourListener({ audio }: {audio: StudioAudio}) {
   return null;
 }
 
-export default function StudioScene({ audio, lighting, state, reduced, walking, thirdPerson, walkTarget, quality, mapOpen, projects, selectedProject, visible, onReady, onFailure, onSelect, onProject, onService, onManual, onArrive, onWalkPosition }: {
-  audio: StudioAudio; lighting: HarbourLight; state: StudioState; reduced: boolean; walking: boolean; thirdPerson: boolean; walkTarget?: WalkPoint; quality: Tier | "auto"; mapOpen: boolean; projects: StudioProject[]; selectedProject: number; visible: boolean;
+export default function StudioScene({ audio, lighting, interior, brightness, state, reduced, walking, thirdPerson, walkTarget, quality, mapOpen, projects, selectedProject, visible, onReady, onFailure, onSelect, onProject, onService, onManual, onArrive, onWalkPosition }: {
+  audio: StudioAudio; lighting: HarbourLight; interior: InteriorLight; brightness: number; state: StudioState; reduced: boolean; walking: boolean; thirdPerson: boolean; walkTarget?: WalkPoint; quality: Tier | "auto"; mapOpen: boolean; projects: StudioProject[]; selectedProject: number; visible: boolean;
   onReady: () => void; onFailure: () => void; onSelect: (area: Area) => void; onProject: (index: number) => void; onService: (index: number) => void; onManual: () => void; onArrive: () => void; onWalkPosition: (x: number, z: number) => void;
 }) {
   const mobile = window.innerWidth < 700 || matchMedia("(max-width: 999px) and (max-height: 500px) and (orientation: landscape)").matches;
@@ -550,7 +561,7 @@ export default function StudioScene({ audio, lighting, state, reduced, walking, 
       <ContextGuard onFailure={onFailure} />
       {process.env.NODE_ENV === "development" && <FrameMeter />}
       <HarbourListener audio={audio} />
-      <BaseStudioLights lighting={lighting} />
+      <BaseStudioLights lighting={lighting} interior={interior} brightness={brightness} />
       <Suspense fallback={null}><Lighting onReady={onEnvironmentReady} /></Suspense>
       <DeckLights area={state.area} />
       {walking ? <WalkCamera area={state.area} outside={state.outside} thirdPerson={thirdPerson} reduced={reduced} walkTarget={walkTarget} onPosition={onWalkPosition} /> : <CameraRig state={state} reduced={reduced} mapOpen={mapOpen} visible={visible} onManual={onManual} onArrive={onArrive} onGreet={() => setGreetedShot(state.shot)} />}
@@ -575,7 +586,10 @@ export default function StudioScene({ audio, lighting, state, reduced, walking, 
           <Services onSelect={onSelect} onService={onService} />
           <Consultation onSelect={onSelect} project={projects[selectedProject]} onPresent={() => onProject(selectedProject)} />
           <Receptionist greeting={greeting} onVisit={() => onSelect("reception")} />
-          <HeadquartersDecks founder={state.founder} area={state.area} onSelect={onSelect} />
+          <HeadquartersDecks founder={state.founder} area={state.area} onSelect={onSelect} onVisit={slug => {
+            const index = projects.findIndex(project => project.slug === slug);
+            if (index >= 0) onProject(index);
+          }} />
         </WarmupStage>
         <WarmupStage name="exterior" phase={phase} onPhase={setPhase} {...preparation}><Exterior /></WarmupStage>
         <WarmupStage name="traffic" phase={phase} onPhase={setPhase} {...preparation}><Traffic /></WarmupStage>

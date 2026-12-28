@@ -9,7 +9,8 @@ test("scroll reveals avoid synchronous mount layout and retain focus and motion 
       return original.apply(this, args);
     };
   });
-  await page.goto("/", { waitUntil: "networkidle" });
+  // The homepage uses CSS timelines; case studies mount the Reveal component.
+  await page.goto("/work/mrk-removals-adelaide", { waitUntil: "networkidle" });
   const armed = page.locator('.reveal[data-reveal-state="armed"]');
   await expect(armed.first()).toBeAttached();
   expect(await page.evaluate(() => window.__revealBoundsReads)).toBe(0);

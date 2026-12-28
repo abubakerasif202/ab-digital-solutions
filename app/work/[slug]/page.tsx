@@ -1,3 +1,5 @@
+import { getDeviceShots } from "../device-shots";
+import "./case-lighting.css";
 import { designNotes } from "../design-notes";
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
@@ -15,6 +17,29 @@ import { SiteHeader } from "../../site-chrome";
 import { SiteFooter } from "../../site-footer";
 import { siteConfig } from "../../site-config";
 import { ArrowIcon } from "../../icons";
+
+// Art direction follows the project capture, not the sort position in the work index.
+const lighting: Record<string, readonly [number, "split" | "cinematic" | "system"]> = {
+  "jufaja-homes": [157, "cinematic"],
+  "milestone-renovate": [41, "split"],
+  "aftab-sons-transport": [5, "cinematic"],
+  "247-inventory-system": [355, "system"],
+  "adelaide-wholesale-tyres": [161, "split"],
+  "247-truck-tyre-services": [3, "cinematic"],
+  "maple-rentals": [49, "split"],
+  "gala-rentals": [209, "cinematic"],
+  "zq-removals": [81, "split"],
+  "decent-development": [39, "cinematic"],
+  "milestone-development": [43, "split"],
+  "4-point-concrete": [29, "cinematic"],
+  "1st-class-express": [51, "split"],
+  "hf-removals-adelaide": [348, "cinematic"],
+  "cheap-adelaide-removalist": [222, "split"],
+  "fresh-stop": [144, "split"],
+  "wild-pest-solutions": [31, "cinematic"],
+  "on-call-trailers": [211, "split"],
+  "mrk-removals-adelaide": [350, "cinematic"],
+};
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -111,10 +136,11 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
   const total = String(projects.length).padStart(2, "0");
   const note = designNotes[project.slug];
   const approachHeading = note?.[0] ?? project.headline ?? `${project.tags[0]} for ${project.name}`;
-  // Three presentations share one system so consecutive case studies never
-  // feel identical: live software gets a dark system frame, websites
-  // alternate between a cinematic full-width hero and an editorial split.
-  const variant = project.slug === "wild-pest-solutions" ? "cinematic" : softwareProject ? "system" : currentIndex % 2 === 0 ? "cinematic" : "split";
+  const [hue, variant] = lighting[project.slug] ?? [208, softwareProject ? "system" : currentIndex % 2 === 0 ? "cinematic" : "split"];
+  const { mobile, scroll } = getDeviceShots(project);
+  const related = projects.filter(item => item.slug !== project.slug && item.slug !== nextProject.slug &&
+    item.goals.some(goal => project.goals.some(current => current === goal))).slice(0, 2);
+  const nextHue = lighting[nextProject.slug]?.[0] ?? 208;
   const destinationLabel = projectDestinationLabel(project);
   const visitLabel = `${projectVisitLabel(project)} — ${project.name} (opens in a new tab)`;
 
@@ -122,7 +148,7 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
     <>
       <SiteHeader />
       <PageTransition>
-      <main className={`content-page case-study-page band-white gr-cs gr-cs--${variant}`} id="main-content" data-track-view={`portfolio:${project.slug}`}>
+      <main className={`content-page case-study-page band-white gr-cs gr-cs--${variant}`} id="main-content" style={{ "--case-hue": hue, "--next-hue": nextHue } as CSSProperties} data-track-view={`portfolio:${project.slug}`}>
         <header className="container gr-cs-hero">
           <nav className="content-breadcrumb" aria-label="Breadcrumb">
             <Link href="/">Home</Link>
@@ -165,7 +191,7 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
                   className="case-study-hero-image"
                   style={{ aspectRatio: projectArtworkRatio(project), viewTransitionName: `project-${project.slug}` } as CSSProperties}
                 >
-                  <ProjectArtwork project={project} priority sizes="(max-width: 960px) 92vw, 50vw" />
+                  <ProjectArtwork project={project} priority sizes={variant === "cinematic" ? "(max-width: 1390px) 92vw, 1280px" : "(max-width: 960px) 92vw, 50vw"} />
                 </div>
               </div>
               <figcaption>
@@ -194,16 +220,50 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
           <Reveal className="gr-cs-story-block">
             <h2 className="eyebrow">01 / Business challenge</h2>
             <p className="gr-cs-statement">{project.buyerOutcome?.problem ?? project.challenge ?? project.overview}</p>
-            <h3 className="eyebrow">Overview</h3>
-            <p className="case-study-body-text">{project.overview}</p>
+            {(project.buyerOutcome?.problem || project.challenge) && (
+              <>
+                <h3 className="eyebrow">Overview</h3>
+                <p className="case-study-body-text">{project.overview}</p>
+              </>
+            )}
           </Reveal>
           <Reveal className="gr-cs-story-block gr-cs-story-block--approach" delay={120}>
             <p className="eyebrow">02 / What was built</p>
             <h2>{approachHeading}</h2>
             {note && <p className="case-design-note">{note[1]}</p>}
             <p className="case-study-body-text">{project.solution}</p>
+            {project.buyerOutcome && (
+              <div className="case-outcome">
+                <h3 className="eyebrow">What changed</h3>
+                <p>{project.buyerOutcome.result}</p>
+              </div>
+            )}
           </Reveal>
         </section>
+
+        {(mobile || scroll) && (
+          <section className="container device-study" aria-label={`${project.name} responsive previews`}>
+            <div className="device-copy">
+              <h2>{scroll ? "Beyond the first screen." : "Staff access on mobile."}</h2>
+              <p>{scroll ? "Open the full capture to explore the page at your own pace." : "Open the phone view to see the sign-in screen in detail."}</p>
+              {scroll && <label className="device-pause"><input type="checkbox" /> Pause scrolling</label>}
+              <a href={scroll ?? mobile} className="text-link" target="_blank" rel="noopener noreferrer">
+                Open capture <ArrowIcon /><span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </div>
+            <div className="device-desk">
+              <div className="device-computer">
+                <div className="device-screen">
+                  {scroll ? <Image src={scroll} alt={`${project.name} — extended desktop homepage capture`} width={960} height={2136} sizes="(max-width: 760px) 78vw, 54vw" /> :
+                    <ProjectArtwork project={project} sizes="(max-width: 760px) 78vw, 54vw" />}
+                </div>
+              </div>
+              {mobile && <a className="device-phone" href={mobile} target="_blank" rel="noopener noreferrer">
+                <Image src={mobile} width={390} height={844} sizes="(max-width: 760px) 20vw, 160px" alt={`Open ${project.name} mobile capture (opens in a new tab)`} />
+              </a>}
+            </div>
+          </section>
+        )}
 
         <section className="gr-cs-features" aria-labelledby="features-heading">
           <div className="container gr-cs-features-grid">
@@ -259,7 +319,12 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
                     <div className="gr-cs-gallery-frame" style={{ aspectRatio: shot.aspectRatio ?? projectArtworkRatio(project) }}>
                       <Image src={shot.src} alt={shot.alt} {...artworkDimensions(shot.aspectRatio ?? projectArtworkRatio(project))} style={fillFrame} loading="lazy" sizes="(max-width: 720px) 90vw, 44vw" />
                     </div>
-                    <figcaption>{shot.caption}</figcaption>
+                    <figcaption>
+                      {shot.caption}{" "}
+                      <a href={shot.src} target="_blank" rel="noopener noreferrer">
+                        Full size <span className="sr-only">{shot.alt} (opens in a new tab)</span><ArrowIcon />
+                      </a>
+                    </figcaption>
                     </figure>
                   </Reveal>
                 </li>
@@ -297,6 +362,9 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
         </section>
 
         <nav className="container gr-cs-more" aria-label="Related pages">
+          {related.map(item => (
+            <Link key={item.slug} href={`/work/${item.slug}`} prefetch={false}><span>Related work</span>{item.name} <ArrowIcon direction="right" /></Link>
+          ))}
           {relatedService ? (
             <Link href={`/services/${relatedService.slug}`}><span>Related service</span>{relatedService.title} <ArrowIcon direction="right" /></Link>
           ) : null}

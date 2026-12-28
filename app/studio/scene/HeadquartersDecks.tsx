@@ -159,7 +159,7 @@ function LiftCabin() {
   </group>;
 }
 
-export function HeadquartersDecks({ area, onSelect, founder }: { founder?: boolean; area: Area; onSelect: (area: Area) => void }) {
+export function HeadquartersDecks({ area, onSelect, founder, onVisit }: { onVisit: (slug: string) => void; founder?: boolean; area: Area; onSelect: (area: Area) => void }) {
   const { quality } = useSceneClock();
   const rich = quality.tier !== "low";
   const upper = useRef<Group>(null), roof = useRef<Group>(null);
@@ -175,7 +175,7 @@ export function HeadquartersDecks({ area, onSelect, founder }: { founder?: boole
     </group>
     <group ref={roof} position={[0, 11.5, 0]} visible={false}>
       <Deck floor={11.5} />
-      <ExecutiveOffice />
+      <ExecutiveOffice onVisit={onVisit} />
       {/* Honed Sydney sandstone rooftop terrace paving (Poly Haven CC0 PBR) raised above deck inlay to prevent z-fighting */}
       <mesh position={[0, .022, -4.46]}>
         <boxGeometry args={[17.8, .016, 4.35]} />

@@ -51,7 +51,7 @@ for (const width of [390, 768, 1440]) {
     await enter(page); await expect(page.locator("canvas")).toHaveCount(1);
     await page.waitForTimeout(1800);
     await page.screenshot({ path: `${output}/${width}-studio.png` });
-    for (const [label, heading] of [["Reception", "Ideas start here."], ["Portfolio gallery", "Work with purpose."], ["Services atelier", "What we can build for you."], ["Consultation lounge", "Tell us what you’re building."]]) {
+    for (const [label, heading] of [["Reception", "Welcome to AB Web Studio"], ["Portfolio gallery", "Inside our client projects"], ["Services atelier", "Choose a service"], ["Consultation lounge", "What should your website do?"]]) {
       await space(page, label);
       await expect(page.locator("#studio-panel-heading")).toHaveText(heading);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -63,14 +63,14 @@ for (const width of [390, 768, 1440]) {
       }
       if (label === "Portfolio gallery") {
         await expect(page.locator("#studio-project option")).toHaveText(studioProjects.map((project) => project.name));
-        await page.locator("#studio-project").selectOption("1");
-        await expect(page.getByRole("link", { name: "View case study" })).toHaveAttribute("href", "/work/milestone-renovate");
+        await page.locator("#studio-project").selectOption({ label: studioProjects.find(project => project.slug === "milestone-renovate").name });
+        await expect(page.getByRole("link", { name: "Read the case study" })).toHaveAttribute("href", "/work/milestone-renovate");
       }
       if (label === "Services atelier") {
         await page.getByRole("button", { name: "AI Automation & Business Systems" }).click();
-        await expect(page.getByRole("link", { name: "Explore this service" })).toHaveAttribute("href", "/services/custom-software-business-systems");
+        await expect(page.locator("aside").getByRole("link", { name: "Explore this service" })).toHaveAttribute("href", "/services/custom-software-business-systems");
         await page.getByRole("button", { name: "E-commerce Website Development" }).click();
-        await expect(page.getByRole("link", { name: "Enquire about this" })).toHaveAttribute("href", "/contact?service=E-commerce%20solutions");
+        await expect(page.locator("aside").getByRole("link", { name: "Ask about this service" })).toHaveAttribute("href", "/contact?service=E-commerce%20solutions");
       }
       await page.screenshot({ path: `${output}/${width}-${label.split(" ")[0].toLowerCase()}.png` });
       await page.keyboard.press("Escape");
@@ -105,7 +105,7 @@ test("keyboard enters, skips, opens and closes without trapping focus", async ({
   const gallery = page.getByRole("navigation", { name: "Studio rooms" }).getByRole("button", { name: "Portfolio gallery" });
   await gallery.focus(); await page.keyboard.press("Enter");
   await expect(page.locator("#studio-panel-heading")).toBeFocused();
-  await page.keyboard.press("Tab"); await expect(page.getByRole("link", { name: "View case study" })).toBeFocused();
+  await page.keyboard.press("Tab"); await expect(page.getByRole("link", { name: "Read the case study" })).toBeFocused();
   await page.keyboard.press("Tab"); await expect(page.getByRole("button", { name: "Previous project" })).toBeFocused();
   await page.keyboard.press("Escape"); await expect(gallery).toBeFocused();
   await page.keyboard.press("Tab");
@@ -116,7 +116,7 @@ test("WebGL context loss preserves HTML functionality", async ({ page }) => {
   await page.goto("/studio", { waitUntil: "networkidle" }); await enter(page);
   await page.locator("canvas").evaluate((canvas) => canvas.dispatchEvent(new Event("webglcontextlost", { cancelable: true })));
   await expect(mode(page)).toHaveAttribute("data-mode", "failed"); await expect(page.locator("canvas")).toHaveCount(0);
-  await space(page, "Portfolio gallery"); await expect(page.getByRole("link", { name: "View case study" })).toBeVisible();
+  await space(page, "Portfolio gallery"); await expect(page.getByRole("link", { name: "Read the case study" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Try 3D again" })).toBeVisible();
 });
 
@@ -166,7 +166,7 @@ test("server HTML works without JavaScript; homepage preview loads no model", as
   await staticPage.screenshot({ path: `${output}/390-no-javascript.png`, fullPage: true });
   expect(await staticPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true); await context.close();
   const models = []; page.on("request", (request) => { if (/\.glb/.test(request.url())) models.push(request.url()); });
-  await page.goto("/"); await expect(page.getByRole("heading", { name: "Custom websites, online stores and AI apps." })).toBeAttached();
+  await page.goto("/"); await expect(page.getByRole("heading", { name: "Websites built to generate more enquiries." })).toBeAttached();
   await expect(page.getByRole("link", { name: "Virtual Studio", exact: true }).first()).toHaveAttribute("href", "/studio"); expect(models).toEqual([]);
 });
 
@@ -227,7 +227,7 @@ test("idle rendering stops; physical display opens its project; wheel scrolls", 
   camera.position.set(19,15,24); camera.lookAt(0,.2,0); camera.updateMatrixWorld();
   const point = new THREE.Vector3(-4.9,2.45,-4.87).project(camera);
   await page.mouse.click(bounds.x+(point.x+1)/2*bounds.width, bounds.y+(1-point.y)/2*bounds.height);
-  await expect(page.locator("#studio-panel-heading")).toHaveText("Work with purpose."); await expect(page.locator("#studio-project")).toHaveValue("1");
+  await expect(page.locator("#studio-panel-heading")).toHaveText("Inside our client projects"); await expect(page.locator("#studio-project")).toHaveValue("1");
   await page.keyboard.press("Escape"); await page.waitForTimeout(2500);
   await page.mouse.move(bounds.x+bounds.width/2, bounds.y+bounds.height/2);
   const scroll = await page.evaluate(() => scrollY); await page.mouse.wheel(0, 250);
@@ -241,7 +241,7 @@ test("guided tour visits every registered space and finishes with a genuine quot
   for (const area of areaOrder) {
     await expect(caption).toContainText(areaLabels[area], { timeout: 9000 });
   }
-  await expect(page.locator("#studio-panel-heading")).toHaveText("Tell us what you’re building.", { timeout: 9000 });
+  await expect(page.locator("#studio-panel-heading")).toHaveText("What should your website do?", { timeout: 9000 });
   await expect(page.locator("aside").getByRole("link", { name: "Start a project" })).toHaveAttribute("href", "/contact");
 });
 
@@ -254,16 +254,16 @@ test("quote journey preserves form validation, successful submission and recover
     payloads.push(route.request().postDataJSON());
     return route.fulfill({ status: response.status, contentType: "application/json", body: JSON.stringify(response.body) });
   });
-  await page.getByRole("button", { name: "Send project enquiry" }).click(); expect(payloads).toHaveLength(0);
+  await page.getByRole("button", { name: "Request a free quote" }).click(); expect(payloads).toHaveLength(0);
   await page.locator("#full-name").fill("Studio local QA");
   await page.locator("#email").fill("studio-qa@example.com");
   await page.locator("#message").fill("Local browser QA enquiry. This submission is intercepted and must not send email.");
   await page.getByRole("checkbox", { name: "Website design & development" }).check();
-  await page.getByRole("button", { name: "Send project enquiry" }).click();
+  await page.getByRole("button", { name: "Request a free quote" }).click();
   await expect(page.locator(".form-status")).toContainText("temporarily unavailable");
   await expect(page.locator("#full-name")).toHaveValue("Studio local QA");
   response = { status: 200, body: { ok: true } };
-  await page.getByRole("button", { name: "Send project enquiry" }).click();
+  await page.getByRole("button", { name: "Request a free quote" }).click();
   await expect(page.getByRole("form", { name: "Project enquiry" }).getByRole("status")).toContainText("Enquiry received");
   await expect(page.locator("#full-name")).toHaveValue("");
   expect(payloads).toHaveLength(2);
@@ -369,11 +369,11 @@ test("welcome separates exploration from tour and details open under the scene",
   // The tour may have advanced before Pause was activated. Navigate from a known room.
   await space(page, "Reception");
   await page.getByRole("button", { name: "Next room", exact: true }).click();
-  await expect(page.locator("#studio-panel-heading")).toHaveText("Work with purpose.");
+  await expect(page.locator("#studio-panel-heading")).toHaveText("Inside our client projects");
   await expect(page.locator("#studio-panel-heading")).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Previous room", exact: true }).click();
-  await expect(page.locator("#studio-panel-heading")).toHaveText("Ideas start here.");
+  await expect(page.locator("#studio-panel-heading")).toHaveText("Welcome to AB Web Studio");
 });
 
 test("initial phone landscape caps DPR and all requested layouts stay within viewport", async ({ browser }) => {
@@ -654,7 +654,7 @@ test("studio map reframes the 3D cutaway and navigates directly to a room", asyn
   await toggle.press("Enter");
   await map.getByRole("button", { name: "Portfolio gallery" }).press("Enter");
   await expect(page.locator("#studio-panel-heading")).toBeFocused();
-  await expect(page.locator("#studio-panel-heading")).toHaveText("Work with purpose.");
+  await expect(page.locator("#studio-panel-heading")).toHaveText("Inside our client projects");
   await expect(map).toBeHidden();
 });
 

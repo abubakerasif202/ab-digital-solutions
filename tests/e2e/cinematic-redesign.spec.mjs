@@ -60,7 +60,7 @@ for (const width of [320, 375, 390, 768, 1440, 1920]) {
       }), { message: `${route}: selected images decode and visible images load` }).toEqual([]);
       if (route === "/") {
         await page.locator("#work-heading").scrollIntoViewIfNeeded();
-        await expect(page.locator("#hero-heading")).toHaveText("Custom websites, online stores and AI apps.");
+        await expect(page.locator("#hero-heading")).toHaveText("Websites built to generate more enquiries.");
         const contrast = await page.locator("#work-heading").evaluate((element) => {
           const rgb = value => value.match(/[\d.]+/g).slice(0, 3).map(Number);
           const luminance = channels => channels.map(channel => {
@@ -104,11 +104,14 @@ test("the ticker supports keyboard pause and respects live reduced motion", asyn
   await expect(column).toHaveCSS("animation-play-state", "paused");
   await page.keyboard.press("Tab");
   await expect(pause).not.toBeFocused();
+  await expect(column.locator("a").first()).toBeFocused();
+  await expect(column).toHaveCSS("animation-play-state", "paused");
+  await page.locator("#work h3 a").first().focus();
   await expect(column).toHaveCSS("animation-play-state", "running");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(column).toHaveCSS("animation-name", "none");
   await expect(pause).toBeHidden();
-  await page.getByRole("link", { name: "Explore case studies", exact: true }).click();
+  await page.getByRole("link", { name: "Explore my work", exact: true }).click();
   await expect(page).toHaveURL(/#work$/);
 });
 
@@ -128,14 +131,14 @@ test("mobile menu preserves keyboard focus and homepage enquiries retain submiss
     expect(route.request().postDataJSON().services).toContain("Website design & development");
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
   });
-  await page.locator(".folio-hero").getByRole("link", { name: "Start your project" }).click();
+  await page.locator(".folio-hero").getByRole("link", { name: "Get a free quote" }).click();
   await expect(page).toHaveURL(/#contact$/);
   await expect(page.locator('input[name="service"]:checked')).toHaveCount(0);
   await page.getByRole("checkbox", { name: "Website", exact: true }).check();
   await page.getByLabel("Name").fill("Cinematic QA");
   await page.getByLabel("Email").fill("qa@example.invalid");
   await page.getByLabel(/Project details/).fill("Automated browser validation. No real email is sent.");
-  await page.getByRole("button", { name: "Send project enquiry", exact: true }).click();
+  await page.getByRole("button", { name: "Request a free quote", exact: true }).click();
   await expect(page.getByRole("status")).toContainText(/sent|thank|received/i);
   expect(submissions).toBe(1);
 });

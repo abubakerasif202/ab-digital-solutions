@@ -74,13 +74,18 @@ test("the hero project stage supports switching, rapid clicks, reduced motion an
   const previous = stage.getByRole("button", { name: "Previous project" });
   const next = stage.getByRole("button", { name: "Next project" });
   const link = stage.locator("[data-stage-case-link]");
-  await expect(link).toHaveAttribute("href", `/work/${orderedHeroProjects[0].slug}`);
+  await expect(stage).toHaveAttribute("data-settled", "true");
+  const initial = await stage.getAttribute("data-displayed-slug");
+  const start = orderedHeroProjects.findIndex(project => project.slug === initial);
+  expect(start).toBeGreaterThanOrEqual(0);
+  const at = offset => orderedHeroProjects[(start + offset + orderedHeroProjects.length) % orderedHeroProjects.length];
+  await expect(link).toHaveAttribute("href", `/work/${at(0).slug}`);
   await previous.press("Enter");
-  await expect(link).toHaveAttribute("href", `/work/${orderedHeroProjects.at(-1).slug}`);
+  await expect(link).toHaveAttribute("href", `/work/${at(-1).slug}`);
   await next.press("Space");
   await next.evaluate(button => { button.click(); button.click(); });
-  await expect(link).toHaveAttribute("href", `/work/${orderedHeroProjects[2].slug}`);
-  await expect(stage.locator(".hero-stage-count")).toHaveText(`03 / ${String(orderedHeroProjects.length).padStart(2, "0")}`);
+  await expect(link).toHaveAttribute("href", `/work/${at(2).slug}`);
+  await expect(stage.locator(".hero-stage-count")).toHaveText(`${String(orderedHeroProjects.indexOf(at(2)) + 1).padStart(2, "0")} / ${String(orderedHeroProjects.length).padStart(2, "0")}`);
 
   const pause = page.getByRole("button", { name: "Pause ticker" });
   await expect(track).toHaveCSS("animation-play-state", "running");
@@ -92,12 +97,13 @@ test("the hero project stage supports switching, rapid clicks, reduced motion an
   await expect(track).toHaveCSS("animation-name", "none");
   await expect(pause).toBeHidden();
   await previous.click();
-  await expect(stage.locator("[data-stage-project-name]")).toContainText(orderedHeroProjects[1].titleName ?? orderedHeroProjects[1].name);
-  await expect(link).toHaveAttribute("href", `/work/${orderedHeroProjects[1].slug}`);
+  await expect(stage.locator("[data-stage-project-name]")).toContainText(at(1).titleName ?? at(1).name);
+  await expect(link).toHaveAttribute("href", `/work/${at(1).slug}`);
   await expect(stage.locator("img")).toHaveCSS("animation-name", "none");
 });
 
 test("manual showcase keeps the full capture width across all 19 projects", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const stage = page.locator("[data-project-stage]");
   await expect(stage.getByRole("slider")).toHaveCount(0);
@@ -121,4 +127,100 @@ test("manual showcase keeps the full capture width across all 19 projects", asyn
     await stage.getByRole("button", { name: "Next project" }).click();
   }
   await expect(stage.locator(".hero-stage-count")).toHaveText(`01 / ${String(orderedHeroProjects.length).padStart(2, "0")}`);
+});
+
+test("hero shuffles a complete cycle without repeats, respects hover and resumes with focus", async ({ page }) => {
+  test.setTimeout(210000);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const stage = page.locator("[data-project-stage]");
+  await expect(stage).toBeInViewport();
+  const startScroll = await page.evaluate(() => window.scrollY);
+  await expect(stage).toHaveAttribute("data-settled", "true");
+  const seen = new Set();
+  const check = async () => {
+    const slug = await stage.getAttribute("data-displayed-slug");
+    const project = orderedHeroProjects.find(item => item.slug === slug);
+    expect(project).toBeDefined();
+    expect(seen.has(slug)).toBe(false);
+    seen.add(slug);
+    const count = String(orderedHeroProjects.indexOf(project) + 1).padStart(2, "0");
+    await expect(stage.locator(".hero-stage-count")).toHaveText(`${count} / ${orderedHeroProjects.length}`);
+    await expect(stage.locator("[data-stage-case-link]")).toHaveAttribute("href", `/work/${slug}`);
+    await expect(stage.locator(".hero-stage-img")).toHaveAttribute("alt", project.alt);
+    await expect(stage.locator("[data-stage-project-name]")).toContainText(project.titleName ?? project.name);
+    return slug;
+  };
+  let current = await check();
+  for (let i = 0; i < 5; i++) {
+    await expect(stage).not.toHaveAttribute("data-displayed-slug", current, { timeout: 12500 });
+    current = await check();
+  }
+  await stage.hover();
+  const paused = await stage.getAttribute("data-displayed-slug");
+  await page.waitForTimeout(7000);
+  await expect(stage).toHaveAttribute("data-displayed-slug", paused);
+  await page.mouse.move(0, 0);
+  await expect(stage).not.toHaveAttribute("data-displayed-slug", paused, { timeout: 12500 });
+  current = await check();
+  const toggle = stage.getByRole("button", { name: /slideshow/ });
+  await toggle.focus();
+  await expect(stage).toHaveAttribute("data-running", "false");
+  await toggle.press("Enter");
+  await expect(toggle).toHaveAccessibleName("Play slideshow");
+  await toggle.press("Enter");
+  await expect(toggle).toBeFocused();
+  await expect(stage).toHaveAttribute("data-running", "true");
+  while (seen.size < orderedHeroProjects.length) {
+    await expect(stage).not.toHaveAttribute("data-displayed-slug", current, { timeout: 12500 });
+    current = await check();
+  }
+  await expect(stage).not.toHaveAttribute("data-displayed-slug", current, { timeout: 12500 });
+  seen.clear();
+  await check();
+  expect(await page.evaluate(() => window.scrollY)).toBe(startScroll);
+});
+
+test("failed showcase requests retain the displayed image, title and case link and allow recovery", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const [first, second] = orderedHeroProjects;
+  const broken = url => decodeURIComponent(url.href).includes(second.image);
+  await page.route(broken, route => route.abort("failed"));
+  await page.goto("/");
+  const stage = page.locator("[data-project-stage]");
+  await expect(stage).toHaveAttribute("data-settled", "true");
+  const next = stage.getByRole("button", { name: "Next project" });
+  const failure = page.waitForEvent("requestfailed", req => broken(new URL(req.url())));
+  await next.press("ArrowRight");
+  await failure;
+  await expect(stage).toHaveAttribute("data-settled", "true");
+  await expect(stage.locator("img")).toHaveAttribute("alt", first.alt);
+  await expect(stage.locator("[data-stage-project-name]")).toContainText(first.titleName ?? first.name);
+  await expect(stage.locator("[data-stage-case-link]")).toHaveAttribute("href", `/work/${first.slug}`);
+  await page.unroute(broken);
+  await next.press("ArrowRight");
+  await expect(stage.locator("[data-stage-case-link]")).toHaveAttribute("href", `/work/${second.slug}`);
+  await expect(stage.locator("img")).toHaveAttribute("alt", second.alt);
+});
+
+test("pausing during a delayed opening keeps the poster and its link", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    // Fisher-Yates with zero draws places the second project first.
+    Math.random = () => 0;
+    const decode = HTMLImageElement.prototype.decode;
+    HTMLImageElement.prototype.decode = function () {
+      if (this.isConnected) return decode.call(this);
+      return new Promise(resolve => { window.releaseOpening = resolve; });
+    };
+  });
+  await page.goto("/");
+  await page.waitForFunction(() => typeof window.releaseOpening === "function");
+  const stage = page.locator("[data-project-stage]");
+  await stage.getByRole("button", { name: "Pause slideshow" }).click();
+  await page.evaluate(() => window.releaseOpening());
+  await expect(stage).toHaveAttribute("data-settled", "true");
+  await expect(stage).toHaveAttribute("data-displayed-slug", orderedHeroProjects[0].slug);
+  await expect(stage.locator("[data-stage-case-link]")).toHaveAttribute("href", "/work/" + orderedHeroProjects[0].slug);
 });

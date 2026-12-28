@@ -8,6 +8,7 @@ import { Component, useCallback, useEffect, useEffectEvent, useLayoutEffect, use
 import { departments, isDepartment } from "./departments";
 import { walkBounds, type WalkPoint } from "./world/sim/walk";
 import type { Tier } from "./world/sim/quality";
+import type { InteriorLight } from "./scene/StudioScene";
 import type { HarbourLight } from "./world/Landmarks";
 import { areaLabels, areaOrder, initialStudioState, studioReducer, type Area } from "./studio-state";
 import { featuredServiceIndexes, type StudioProject, type StudioService } from "./studio-data";
@@ -50,6 +51,8 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
   const [thirdPerson, setThirdPerson] = useState(false);
   const [walkRequest, setWalkRequest] = useState<{ shot: number; target: WalkPoint }>();
   const [lighting, setLighting] = useState<HarbourLight>("dusk");
+  const [interior, setInterior] = useState<InteriorLight>("harbour");
+  const [brightness, setBrightness] = useState(100);
   const [fullscreen, setFullscreen] = useState(false);
   const [screenError, setScreenError] = useState(false);
   const experience = useRef<HTMLElement>(null);
@@ -464,7 +467,7 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
     <noscript><p className={styles.accessNote}>JavaScript is off. <a href="#studio-content">Explore the projects, services and contact links below.</a></p></noscript>
     <div className={styles.stage} ref={stage} data-mode={state.mode} data-entrance={showEntrance}>
       <Image src="/studio/studio-poster.png" alt="An original cutaway studio with brass architecture, a reception monogram, project gallery and ruby meeting lounge" width={1440} height={900} sizes="(max-width: 768px) 100vw, 1440px" className={styles.poster} preload />
-      {active && <div className={styles.sceneLayer} data-ready={sceneReady} inert={!sceneReady}><SceneBoundary onFailure={onFailure}><StudioScene audio={audio} lighting={lighting} state={state} reduced={reduced} walking={walkActive} thirdPerson={thirdPerson} walkTarget={walkRequest?.shot === state.shot ? walkRequest.target : undefined} quality={quality} onWalkPosition={onWalkPosition} mapOpen={mapOpen} projects={projects} selectedProject={projectIndex} visible={visible} onReady={onReady} onFailure={onFailure} onSelect={onSelect} onProject={(index) => { selectProject(index); onSelect("gallery"); }} onService={(index) => { setServiceIndex(featuredServiceIndexes[index] ?? 0); onSelect("services"); }} onManual={onManual} onArrive={onArrive} /></SceneBoundary></div>}
+      {active && <div className={styles.sceneLayer} data-ready={sceneReady} inert={!sceneReady}><SceneBoundary onFailure={onFailure}><StudioScene audio={audio} lighting={lighting} interior={interior} brightness={brightness} state={state} reduced={reduced} walking={walkActive} thirdPerson={thirdPerson} walkTarget={walkRequest?.shot === state.shot ? walkRequest.target : undefined} quality={quality} onWalkPosition={onWalkPosition} mapOpen={mapOpen} projects={projects} selectedProject={projectIndex} visible={visible} onReady={onReady} onFailure={onFailure} onSelect={onSelect} onProject={(index) => { selectProject(index); onSelect("gallery"); }} onService={(index) => { setServiceIndex(featuredServiceIndexes[index] ?? 0); onSelect("services"); }} onManual={onManual} onArrive={onArrive} /></SceneBoundary></div>}
       {state.mode === "explore" && !state.panel && !state.animal && !state.tourActive && !state.outside &&
         !walking && !mapOpen && !optionsOpen && !localsOpen && (
           <button type="button" className={`${styles.smallButton} ${styles.walkStart}`}
@@ -558,6 +561,18 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
             <option value="day">Day</option><option value="golden">Golden hour</option>
             <option value="dusk">Blue hour</option><option value="night">Night</option>
           </select></label>
+          <label className={styles.quality}>Interior palette
+            <select value={interior} onChange={(event) => setInterior(event.target.value as InteriorLight)}>
+              <option value="harbour">Harbour glow</option>
+              <option value="warm">Warm brass</option>
+              <option value="cool">Cool daylight</option>
+            </select>
+          </label>
+          <label className={styles.dimmer}>
+            Room lights · {brightness}%
+            <input type="range" aria-label="Room light intensity" aria-valuetext={`${brightness}%`}
+              min={0} max={150} step={5} value={brightness} onChange={(event) => setBrightness(event.target.valueAsNumber)} />
+          </label>
           {typeof document !== "undefined" && document.fullscreenEnabled && <button type="button" onClick={toggleFullscreen}>{fullscreen ? "Exit fullscreen" : "Enter fullscreen"}</button>}
           {screenError && <span role="status">Fullscreen is unavailable. You can keep exploring here.</span>}
           <label className={styles.quality}>Graphics quality<select value={quality} onChange={(event) => setQuality(event.target.value as Tier | "auto")}><option value="auto">Automatic</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></label>
