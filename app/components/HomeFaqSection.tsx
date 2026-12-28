@@ -21,7 +21,7 @@ export const homeFaqs = [
   },
   {
     question: "Can you redesign my existing website or maintain it after launch?",
-    answer: "Yes. For redesigns, we review which pages, links and search equity should be kept before rebuilding. After launch, you can book ongoing website care or focused support blocks for updates, technical checks and performance fixes.",
+    answer: "Yes. For redesigns, I review which pages, links and search equity should be kept before rebuilding. After launch, you can book ongoing website care or focused support blocks for updates, technical checks and performance fixes.",
   },
   {
     question: "Are there ongoing monthly fees?",

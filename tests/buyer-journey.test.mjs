@@ -58,8 +58,8 @@ test("the starter price anchor exists and states how scope is confirmed", async 
 
 test("both enquiry forms explain the next step and carry an editable project reference", async () => {
   const form = await source("app/components/ContactForm.tsx");
-  assert.ok(form.includes("We’ll review your brief and suggest a next step. You’ll receive the scope and price in writing before work begins."));
-  assert.ok(form.includes("Request a free quote"));
+  assert.ok(form.includes("I’ll review your brief and suggest a next step. You’ll receive the scope and price in writing before work begins."));
+  assert.ok(form.includes("Get a free quote"));
   assert.match(form, /name="projectReference"/);
 });
 

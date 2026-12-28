@@ -339,7 +339,7 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
               <h2 id="live-proof-heading">{project.destination === "unavailable" ? "Project destination" : "Beyond the folio."}</h2>
               <p>
                 {project.destination === "unavailable"
-                  ? "The external project website was unavailable during our latest check. The case study above documents the delivered work."
+                  ? "The external project website was unavailable during my latest check. The case study above documents the delivered work."
                   : project.destination === "hosted-showcase"
                     ? "Explore the hosted website showcase. This address is separate from a verified client production domain."
                     : softwareProject
