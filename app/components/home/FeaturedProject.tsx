@@ -58,6 +58,7 @@ export function HeroProjectStage({ items }: { items: readonly Slide[] }) {
   const root = useRef<HTMLElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const [paused, setPaused] = useState(false);
+  const [globalPaused, setGlobalPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -69,7 +70,7 @@ export function HeroProjectStage({ items }: { items: readonly Slide[] }) {
   const capture = useRef<HTMLImageElement>(null);
   const [previous, setPrevious] = useState<Slide | null>(null);
   const [retry, setRetry] = useState(0);
-  const running = ready && requested === null && !touching && items.length > 1 && visible && foreground && !paused && (resume || (!hovered && !focused)) && !reducedMotion;
+  const running = ready && requested === null && !touching && items.length > 1 && visible && foreground && !paused && !globalPaused && (resume || (!hovered && !focused)) && !reducedMotion;
 
   function cancelOpening() {
     if (opening.current === null) return;
@@ -89,12 +90,19 @@ export function HeroProjectStage({ items }: { items: readonly Slide[] }) {
       if (document.hidden) cancelOpening();
       setForeground(!document.hidden);
     };
+    const syncGlobalPause = (event?: Event) => {
+      const custom = event as CustomEvent<{ paused?: boolean }> | undefined;
+      const isPaused = custom?.detail?.paused ?? document.documentElement.getAttribute("data-motion-paused") === "true";
+      setGlobalPaused(isPaused);
+      if (isPaused) cancelOpening();
+    };
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
     if (root.current) observer.observe(root.current);
     syncMotion();
+    syncGlobalPause();
     // The server and first client render share one eager poster. Only the
     // hydrated browser chooses a deck; never replace it during interaction.
-    if (!motion.matches && items.length > 1) {
+    if (!motion.matches && document.documentElement.getAttribute("data-motion-paused") !== "true" && items.length > 1) {
       deck.current = shuffle(items.length);
       const first = deck.current.shift()!;
       opening.current = first === 0 ? null : first;
@@ -104,10 +112,12 @@ export function HeroProjectStage({ items }: { items: readonly Slide[] }) {
     syncVisibility();
     motion.addEventListener("change", syncMotion);
     document.addEventListener("visibilitychange", syncVisibility);
+    window.addEventListener("ab-motion-pause", syncGlobalPause);
     return () => {
       observer.disconnect();
       motion.removeEventListener("change", syncMotion);
       document.removeEventListener("visibilitychange", syncVisibility);
+      window.removeEventListener("ab-motion-pause", syncGlobalPause);
     };
   }, [items.length]);
 
@@ -183,6 +193,7 @@ export function HeroProjectStage({ items }: { items: readonly Slide[] }) {
       aria-label="Featured client projects"
       aria-roledescription="carousel"
       data-project-stage
+      data-tilt
       data-running={running}
       data-settled={ready && requested === null}
       data-displayed-slug={project.slug}

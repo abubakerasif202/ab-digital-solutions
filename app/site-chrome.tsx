@@ -6,7 +6,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowIcon } from "./icons";
+import { SceneMotionController } from "./components/motion/SceneMotionController";
 import { siteConfig } from "./site-config";
+import "./styles/scenes-motion.css";
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -354,8 +356,9 @@ export function SiteHeader() {
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to content</a>
+      <SceneMotionController />
       <div ref={originRef} className="cta-sentinel" aria-hidden="true" />
-      <header className="site-header" ref={headerRef}>
+      <header className="site-header" ref={headerRef} data-mobile-bar-visible={ctaShown ? "true" : undefined}>
         <noscript><style>{`
           @media (max-width: 960px) {
             .site-header { position: relative; }
@@ -413,7 +416,14 @@ export function SiteHeader() {
               <Phone size={16} aria-hidden="true" />
               <span>{siteConfig.phoneDisplay}</span>
             </a>
-            <Link className="header-project-cta" href={quoteHref} prefetch={false} aria-current={routeSection === "contact" ? "page" : undefined}>
+            <Link
+              className="header-project-cta"
+              href={quoteHref}
+              prefetch={false}
+              aria-current={routeSection === "contact" ? "page" : undefined}
+              tabIndex={ctaShown ? -1 : undefined}
+              aria-hidden={ctaShown ? true : undefined}
+            >
               Get a free quote <ArrowIcon />
             </Link>
           </div>

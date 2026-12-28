@@ -106,6 +106,13 @@ const serviceNeeds = [
   },
 ] as const;
 
+const heroHeadline = "Websites built to generate more enquiries.";
+const heroHeadlineLines = [
+  heroHeadline.slice(0, 15),
+  heroHeadline.slice(15, 27),
+  heroHeadline.slice(27),
+] as const;
+
 const trustItems = [
   "Work directly with your developer",
   "Fixed-price written quotes",
@@ -124,11 +131,18 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
       <PageTransition>
         <main id="main-content" className="folio-home">
           {/* 1. Hero and primary enquiry CTA */}
-          <section className="folio-hero home-hero home-hero--harbour" aria-labelledby="hero-heading">
+          <section className="folio-hero home-hero home-hero--harbour" data-scene="hero" data-in-view="true" aria-labelledby="hero-heading">
+            <span className="scene-grain" aria-hidden="true" />
             <div className="container home-hero-grid">
               <div className="folio-hero-copy home-hero-intro">
                 <p className="eyebrow">Sydney-based web developer · Australia-wide</p>
-                <h1 id="hero-heading">Websites built to generate more enquiries.</h1>
+                <h1 id="hero-heading">
+                  {heroHeadlineLines.map((line, lineIndex) => (
+                    <span className="hero-headline-line" key={line}>
+                      <span className={lineIndex === 2 ? "hero-headline-accent" : undefined}>{line}</span>
+                    </span>
+                  ))}
+                </h1>
                 <p className="content-lead">
                   I design and build custom websites, online stores and business software for Australian businesses. Work directly with your developer, from the first conversation to launch.
                 </p>
