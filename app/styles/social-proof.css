@@ -151,5 +151,12 @@
 .social-proof .social-proof-quote p { font-size: clamp(1.05rem, 1.4vw, 1.22rem); }
 .social-proof .social-proof-meta { border-top: 0; }
 @media (min-width: 961px) {
-  .social-proof .social-proof-grid { grid-template-columns: 1.35fr 1fr 1fr; gap: 36px; }
+  .social-proof .social-proof-grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 24px 36px;
+    align-items: stretch;
+  }
+  .social-proof .social-proof-grid > li:first-child {
+    grid-row: span 2;
+  }
 }
