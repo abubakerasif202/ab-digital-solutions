@@ -46,6 +46,7 @@ test("compact demo controls expose enquiry and cancel reset without losing focus
     await expect(toolbar.locator('a[href*="/contact"]')).toBeVisible();
     await toolbar.getByRole("button", { name: "Reset demo" }).click();
     await toolbar.getByRole("button", { name: "Keep" }).click();
+    await expect(toolbar.getByRole("button", { name: "Reset demo" })).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(toggle).toBeFocused();
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
