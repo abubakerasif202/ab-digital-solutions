@@ -1,0 +1,70 @@
+/* A fixed aperture surrounds each uncropped capture, including shorter
+   architectural projects. Only the image changes, not the caption position. */
+.hero-stage[data-project-stage] {
+  --stage-light: #62dfff;
+  container-type: inline-size;
+}
+.hero-stage:is([data-displayed-slug*="removals"], [data-displayed-slug="fresh-stop"]) { --stage-light: #ff817a; }
+.hero-stage:is([data-displayed-slug*="milestone"], [data-displayed-slug="jufaja-homes"]) { --stage-light: #eac478; }
+.hero-stage[data-project-stage] .hero-stage-frame {
+  background: #10162f;
+  border: 1px solid #657594;
+  border-radius: 14px;
+  box-shadow: 0 22px 46px -12px #030616b0, 0 0 68px -25px color-mix(in srgb, var(--stage-light) 44%, transparent);
+}
+.hero-stage[data-project-stage] .hero-stage-bar {
+  background: linear-gradient(120deg, #2a3453, #161e37);
+  border-color: #435278;
+  color: #f3f5ff;
+}
+.hero-stage .hero-stage-dots i:first-child { background: var(--stage-light); }
+.hero-stage .stage-aperture {
+  display: grid;
+  align-items: center;
+  aspect-ratio: 1440 / 1000;
+  background: linear-gradient(120deg, #253252, #10162f);
+}
+.hero-stage .stage-track {
+  display: block;
+  height: 3px;
+  background: #33405f;
+}
+.hero-stage .stage-track span {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  background: var(--stage-light);
+}
+.hero-stage[data-project-stage] .hero-stage-caption {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 8px 0;
+}
+.hero-stage .hero-stage-meta strong {
+  flex-basis: 100%;
+  line-height: 1.35;
+  min-height: 2.7em;
+  display: flex;
+  align-items: flex-end;
+}
+.hero-stage[data-project-stage] .hero-stage-controls button {
+  color: #f7f4ed;
+  background: #17203a;
+  border-color: #7989ab;
+  border-radius: 50%;
+}
+.hero-stage[data-project-stage] .hero-stage-controls button:is(:hover, :focus-visible) {
+  background: #27375b;
+  border-color: var(--stage-light);
+  color: var(--stage-light);
+}
+@container (width < 420px) {
+  .hero-stage[data-project-stage] .hero-stage-caption { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .hero-stage .hero-stage-controls { justify-self: center; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-stage .stage-track span { animation: stage-elapsed linear both; }
+  .hero-stage .stage-aperture img[fetchpriority="auto"] { animation: stage-arrival 420ms var(--ease-lux) both; }
+}
+@keyframes stage-elapsed { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes stage-arrival { from { filter: brightness(.8); transform: translateY(3px); } to { filter: brightness(1); transform: translateY(0); } }

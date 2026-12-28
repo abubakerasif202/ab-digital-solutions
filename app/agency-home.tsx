@@ -42,6 +42,7 @@ const orderedHeroProjects: Project[] = [
 
 const heroProjects = orderedHeroProjects.map((project) => ({
   slug: project.slug,
+  liveUrl: !project.destination && project.url.startsWith("https://") ? project.url : undefined,
   name: project.titleName ?? project.name,
   sector: project.sector,
   image: project.image,
@@ -119,7 +120,7 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
       <PageTransition>
         <main id="main-content" className="folio-home">
           {/* 1. Hero and primary enquiry CTA */}
-          <section className="folio-hero home-hero band-white" aria-labelledby="hero-heading">
+          <section className="folio-hero home-hero home-hero--harbour" aria-labelledby="hero-heading">
             <div className="container home-hero-grid">
               <div className="folio-hero-copy home-hero-intro">
                 <p className="eyebrow">Sydney-based web developer · Australia-wide</p>
@@ -134,6 +135,7 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
                   <a className="button button-ghost" href="#work">
                     Explore my work <ArrowIcon direction="down-right" />
                   </a>
+                  <Link className="text-link" href="/studio" prefetch={false}>Enter Virtual Studio <ArrowIcon /></Link>
                 </div>
                 <ul className="home-hero-meta" aria-label="Key details">
                   <li>

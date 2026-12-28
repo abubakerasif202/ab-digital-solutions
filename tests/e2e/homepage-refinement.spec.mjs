@@ -98,6 +98,7 @@ test("the hero project stage supports switching, rapid clicks, reduced motion an
 });
 
 test("manual showcase keeps the full capture width across all 19 projects", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const stage = page.locator("[data-project-stage]");
   await expect(stage.getByRole("slider")).toHaveCount(0);
@@ -121,4 +122,25 @@ test("manual showcase keeps the full capture width across all 19 projects", asyn
     await stage.getByRole("button", { name: "Next project" }).click();
   }
   await expect(stage.locator(".hero-stage-count")).toHaveText(`01 / ${String(orderedHeroProjects.length).padStart(2, "0")}`);
+});
+
+test("hero rotates through three projects and pauses while the pointer is over the stage", async ({ page }) => {
+  test.setTimeout(55000);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const stage = page.locator("[data-project-stage]");
+  await expect(stage).toBeInViewport();
+  const startScroll = await page.evaluate(() => window.scrollY);
+  for (const project of orderedHeroProjects.slice(0, 4)) {
+    await expect(stage).toHaveAttribute("data-displayed-slug", project.slug, { timeout: 12500 });
+    await expect(stage.locator("[data-stage-case-link]")).toHaveAttribute("href", `/work/${project.slug}`);
+  }
+  await stage.hover();
+  const paused = await stage.getAttribute("data-displayed-slug");
+  await page.waitForTimeout(7000);
+  await expect(stage).toHaveAttribute("data-displayed-slug", paused);
+  await page.mouse.move(0, 0);
+  await expect(stage).toHaveAttribute("data-displayed-slug", orderedHeroProjects[4].slug, { timeout: 12500 });
+  expect(await page.evaluate(() => window.scrollY)).toBe(startScroll);
 });
