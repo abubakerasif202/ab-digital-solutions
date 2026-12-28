@@ -1,12 +1,15 @@
 import { SectionEyebrow } from "./SectionEyebrow";
 import { serviceDelivery } from "../services/service-data";
 
-const steps = serviceDelivery["web-design-sydney"].steps;
-const deliverables = [
-  "A brief covering your audience, goals and what the site needs to do.",
-  "A sitemap, page plan and visual direction for the key pages.",
-  "A responsive build reviewed across phones, tablets and desktops.",
-  "Launch checks, handover and optional ongoing support.",
+const [brief, structure, build, launch] = serviceDelivery["web-design-sydney"].steps;
+const steps = [
+  [...brief, "A brief covering your audience and goals."],
+  [...structure, "A sitemap and page plan."],
+  ["Set the visual direction", "Choose type, colours and imagery that fit your business.", "A design direction for the key pages."],
+  [...build, "A working website for review."],
+  ["Check each screen size", "Check the layout and controls on phones, tablets and desktops.", "A responsive build with layout fixes applied."],
+  [...launch, "Your published website."],
+  ["Hand over the site", "Walk through the finished site and discuss any ongoing support you need.", "A handover and options for support."],
 ] as const;
 
 export function ProcessSection() {
@@ -18,19 +21,19 @@ export function ProcessSection() {
             <SectionEyebrow section="process" />
             <h2 id="process-heading">How the process <em>works.</em></h2>
             <p className="content-lead">
-              A straightforward four-step process so you know what happens next and what you receive at each stage.
+              A straightforward seven-step process, from the first brief to handover.
             </p>
           </div>
         </header>
         <ol className="process-grid" role="list">
-          {steps.map(([name, description], index) => (
+          {steps.map(([name, description, deliverable], index) => (
             <li key={name} className="process-step">
               <span className="process-num" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
               <h3>{name}</h3>
               <p>{description}</p>
               <p className="folio-deliverable">
                 <span className="process-deliv-label">You receive</span>
-                {deliverables[index]}
+                {deliverable}
               </p>
             </li>
           ))}

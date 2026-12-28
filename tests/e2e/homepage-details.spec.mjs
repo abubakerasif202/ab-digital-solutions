@@ -44,20 +44,19 @@ test.describe("static homepage header", () => {
     await page.goto("/#services");
     const services = page.locator("#services");
     await expect(services.getByRole("button")).toHaveCount(0);
-    await services.locator("summary").filter({ hasText: "Marketing & visibility" }).click();
-    await services.locator("summary").filter({ hasText: "Ongoing support" }).click();
-    await expect(services.getByRole("link", { name: /SEO & Local Visibility/ })).toBeVisible();
-    await expect(services.getByRole("link", { name: /Website Maintenance & Support/ })).toBeVisible();
+    for (const slug of ["web-design-sydney", "branding-content", "ecommerce-website-development", "custom-software-business-systems", "seo-local-visibility", "digital-marketing", "website-maintenance"]) {
+      await expect(services.locator(`a[href="/services/${slug}"]`)).toBeVisible();
+    }
   });
 });
 
 for (const width of [390, 720]) {
-  test(`seven case-study cards show sharp unfiltered captures at ${width}px`, async ({ page }) => {
+  test(`six case-study cards show sharp unfiltered captures at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     const cards = page.locator("#work .home-work-card");
-    await expect(cards).toHaveCount(7);
+    await expect(cards).toHaveCount(6);
     for (const card of await cards.all()) {
       await card.scrollIntoViewIfNeeded();
       const image = card.getByRole("img");

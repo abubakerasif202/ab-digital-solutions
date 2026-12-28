@@ -1,3 +1,4 @@
+import { getDeviceShots } from "../device-shots";
 import "./case-lighting.css";
 import { designNotes } from "../design-notes";
 import type { CSSProperties } from "react";
@@ -136,6 +137,9 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
   const note = designNotes[project.slug];
   const approachHeading = note?.[0] ?? project.headline ?? `${project.tags[0]} for ${project.name}`;
   const [hue, variant] = lighting[project.slug] ?? [208, softwareProject ? "system" : currentIndex % 2 === 0 ? "cinematic" : "split"];
+  const { mobile, scroll } = getDeviceShots(project);
+  const related = projects.filter(item => item.slug !== project.slug && item.slug !== nextProject.slug &&
+    item.goals.some(goal => project.goals.some(current => current === goal))).slice(0, 2);
   const nextHue = lighting[nextProject.slug]?.[0] ?? 208;
   const destinationLabel = projectDestinationLabel(project);
   const visitLabel = `${projectVisitLabel(project)} — ${project.name} (opens in a new tab)`;
@@ -216,8 +220,12 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
           <Reveal className="gr-cs-story-block">
             <h2 className="eyebrow">01 / Business challenge</h2>
             <p className="gr-cs-statement">{project.buyerOutcome?.problem ?? project.challenge ?? project.overview}</p>
-            <h3 className="eyebrow">Overview</h3>
-            <p className="case-study-body-text">{project.overview}</p>
+            {(project.buyerOutcome?.problem || project.challenge) && (
+              <>
+                <h3 className="eyebrow">Overview</h3>
+                <p className="case-study-body-text">{project.overview}</p>
+              </>
+            )}
           </Reveal>
           <Reveal className="gr-cs-story-block gr-cs-story-block--approach" delay={120}>
             <p className="eyebrow">02 / What was built</p>
@@ -232,6 +240,30 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
             )}
           </Reveal>
         </section>
+
+        {(mobile || scroll) && (
+          <section className="container device-study" aria-label={`${project.name} responsive previews`}>
+            <div className="device-copy">
+              <h2>{scroll ? "Beyond the first screen." : "Staff access on mobile."}</h2>
+              <p>{scroll ? "Open the full capture to explore the page at your own pace." : "Open the phone view to see the sign-in screen in detail."}</p>
+              {scroll && <label className="device-pause"><input type="checkbox" /> Pause scrolling</label>}
+              <a href={scroll ?? mobile} className="text-link" target="_blank" rel="noopener noreferrer">
+                Open capture <ArrowIcon /><span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </div>
+            <div className="device-desk">
+              <div className="device-computer">
+                <div className="device-screen">
+                  {scroll ? <Image src={scroll} alt={`${project.name} — extended desktop homepage capture`} width={960} height={2136} sizes="(max-width: 760px) 78vw, 54vw" /> :
+                    <ProjectArtwork project={project} sizes="(max-width: 760px) 78vw, 54vw" />}
+                </div>
+              </div>
+              {mobile && <a className="device-phone" href={mobile} target="_blank" rel="noopener noreferrer">
+                <Image src={mobile} width={390} height={844} sizes="(max-width: 760px) 20vw, 160px" alt={`Open ${project.name} mobile capture (opens in a new tab)`} />
+              </a>}
+            </div>
+          </section>
+        )}
 
         <section className="gr-cs-features" aria-labelledby="features-heading">
           <div className="container gr-cs-features-grid">
@@ -330,6 +362,9 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
         </section>
 
         <nav className="container gr-cs-more" aria-label="Related pages">
+          {related.map(item => (
+            <Link key={item.slug} href={`/work/${item.slug}`} prefetch={false}><span>Related work</span>{item.name} <ArrowIcon direction="right" /></Link>
+          ))}
           {relatedService ? (
             <Link href={`/services/${relatedService.slug}`}><span>Related service</span>{relatedService.title} <ArrowIcon direction="right" /></Link>
           ) : null}

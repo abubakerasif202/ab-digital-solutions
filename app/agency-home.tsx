@@ -1,3 +1,4 @@
+import { getDeviceShots } from "./work/device-shots";
 import Link from "next/link";
 import { Phone, Star } from "lucide-react";
 import { ContactForm } from "./components/ContactForm";
@@ -42,6 +43,7 @@ const orderedHeroProjects: Project[] = [
 
 const heroProjects = orderedHeroProjects.map((project) => ({
   slug: project.slug,
+  ...getDeviceShots(project),
   liveUrl: !project.destination && project.url.startsWith("https://") ? project.url : undefined,
   name: project.titleName ?? project.name,
   sector: project.sector,
@@ -116,6 +118,8 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
 
   return (
     <div className={`site-home${fontClassName ? ` ${fontClassName}` : ""}`}>
+      <link rel="preload" as="image" href="/cinematic/sydney-plate-harbour-mobile.webp" media="(max-width: 767px)" fetchPriority="high" />
+      <link rel="preload" as="image" href="/cinematic/sydney-plate-harbour-desktop.webp" media="(min-width: 768px)" fetchPriority="high" />
       <SiteHeader />
       <PageTransition>
         <main id="main-content" className="folio-home">

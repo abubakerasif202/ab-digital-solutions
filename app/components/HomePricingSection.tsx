@@ -122,7 +122,7 @@ export function HomePricingSection() {
 
         <div className="pricing-grid" role="list" aria-label="Indicative project pricing tiers">
           {tiers.map((tier) => (
-            <article
+            <div
               key={tier.id}
               role="listitem"
               className={`pricing-card${tier.featured ? " pricing-card--featured" : ""}`}
@@ -162,7 +162,7 @@ export function HomePricingSection() {
               >
                 {tier.ctaLabel} <ArrowIcon direction="right" />
               </Link>
-            </article>
+            </div>
           ))}
         </div>
 

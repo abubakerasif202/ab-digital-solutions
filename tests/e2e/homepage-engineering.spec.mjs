@@ -13,9 +13,9 @@ for (const [width, height] of [[320, 844], [360, 844], [390, 844], [768, 960], [
     await page.evaluate(() => document.fonts.ready);
     const hero = page.locator(".folio-hero");
     const work = page.locator("#work");
-    await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Custom websites, online stores and AI apps.");
-    await expect(work.locator(".home-work-card")).toHaveCount(7);
-    await expect(page.locator("#process ol > li")).toHaveCount(4);
+    await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Websites built to generate more enquiries.");
+    await expect(work.locator(".home-work-card")).toHaveCount(6);
+    await expect(page.locator("#process ol > li")).toHaveCount(7);
     const initial = await hero.evaluate(element => {
       const rect = selector => element.querySelector(selector).getBoundingClientRect();
       const copy = rect(".folio-hero-copy");
@@ -29,7 +29,7 @@ for (const [width, height] of [[320, 844], [360, 844], [390, 844], [768, 960], [
     });
     expect(initial).toEqual({ width, copyVisible: true, actionsFit: true });
     const shots = process.env.AB_HOME_SCREENSHOTS;
-    await expect.poll(() => hero.locator(".gilt-stage-img--current").evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+    await expect.poll(() => hero.locator(".hero-stage-img").evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
     if (shots) await page.screenshot({ path: join(shots, `after-hero-${width}.png`), animations: "disabled" });
 
     const before = await work.locator(".home-work-image").evaluateAll(images => images.map(img => img.clientHeight));
@@ -50,7 +50,7 @@ for (const [width, height] of [[320, 844], [360, 844], [390, 844], [768, 960], [
 
 test("homepage enquiry keeps inputs after failure and accepts an undecided project without a budget", async ({ page }) => {
   await page.goto("/");
-  await page.locator(".folio-hero").getByRole("link", { name: "Start your project" }).click();
+  await page.locator(".folio-hero").getByRole("link", { name: "Get a free quote" }).click();
   await expect(page).toHaveURL(/#contact$/);
   const form = page.getByRole("form", { name: "Project enquiry" });
   await expect(form.getByRole("checkbox", { checked: true })).toHaveCount(0);

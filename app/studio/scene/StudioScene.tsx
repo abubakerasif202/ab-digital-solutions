@@ -586,7 +586,10 @@ export default function StudioScene({ audio, lighting, interior, brightness, sta
           <Services onSelect={onSelect} onService={onService} />
           <Consultation onSelect={onSelect} project={projects[selectedProject]} onPresent={() => onProject(selectedProject)} />
           <Receptionist greeting={greeting} onVisit={() => onSelect("reception")} />
-          <HeadquartersDecks founder={state.founder} area={state.area} onSelect={onSelect} />
+          <HeadquartersDecks founder={state.founder} area={state.area} onSelect={onSelect} onVisit={slug => {
+            const index = projects.findIndex(project => project.slug === slug);
+            if (index >= 0) onProject(index);
+          }} />
         </WarmupStage>
         <WarmupStage name="exterior" phase={phase} onPhase={setPhase} {...preparation}><Exterior /></WarmupStage>
         <WarmupStage name="traffic" phase={phase} onPhase={setPhase} {...preparation}><Traffic /></WarmupStage>

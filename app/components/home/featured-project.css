@@ -68,3 +68,69 @@
 }
 @keyframes stage-elapsed { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes stage-arrival { from { filter: brightness(.8); transform: translateY(3px); } to { filter: brightness(1); transform: translateY(0); } }
+
+/* Machined frame, with the phone outside the screen's clipping context. */
+.hero-stage[data-project-stage] .hero-stage-frame {
+  position: relative;
+  overflow: visible;
+  isolation: isolate;
+  margin: 0 5% 22px 0;
+  padding: 5px;
+  border-color: #95a2ba;
+  background: linear-gradient(154deg,#99a4b6,#303544 14%,#080d20 62%,#555f7c);
+  transition: box-shadow .6s;
+}
+.hero-stage .hero-stage-frame::after {
+  content: "";
+  position: absolute;
+  inset: 100% -3% auto;
+  height: 10px;
+  background: linear-gradient(#cdd4e4,#78849a 32%,#39405b 75%,#090d21);
+  border-radius: 2px 2px 30% 30% / 2px 2px 100% 100%;
+  box-shadow: 0 10px 24px #0009;
+}
+.hero-stage .hero-stage-bar { border-radius: 9px 9px 0 0; }
+.hero-stage .stage-aperture, .hero-stage .hero-stage-media { position:relative; overflow:hidden; }
+.hero-stage .stage-phone {
+  pointer-events:none;
+  position:absolute;
+  z-index:3;
+  right:-6%;
+  bottom:-3%;
+  width:22%;
+  aspect-ratio:390/844;
+  background: #101624 center top / cover no-repeat;
+  border:clamp(3px, .85cqw, 6px) solid #090b13;
+  outline:1px solid #b2bdd5;
+  border-radius: 3.2cqw;
+  box-shadow:-7px 12px 24px #02081899;
+  transform:rotate(3deg);
+}
+.hero-stage .stage-phone::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  background:linear-gradient(127deg,#fff3,transparent 34%,transparent 75%,#ffffff19);
+}
+.stage-scroll,.stage-outgoing { position:absolute; inset:0; pointer-events:none; background:transparent center top / 100% auto no-repeat; }
+.stage-outgoing { z-index:2; background-position:center; animation:stage-depart .45s ease-out both; }
+.stage-scroll {
+  bottom: auto;
+  aspect-ratio: 960 / 2136;
+  animation: stage-tour 6.35s var(--ease-lux) both;
+}
+@keyframes stage-depart { to { opacity:0; transform:perspective(900px) rotateY(-4deg) scale(.98); } }
+@keyframes stage-tour {
+  0%,14%,100% { opacity:0; transform:translateY(0); }
+  22% { opacity:1; transform:translateY(0); }
+  80%,90% { opacity:1; transform:translateY(-55%); }
+  96% { opacity:0; transform:translateY(-55%); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .stage-scroll,.stage-outgoing { display:none; animation:none; }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .hero-stage .stage-phone { transition:transform .4s var(--ease-lux); }
+  .hero-stage:hover .stage-phone { transform:translate(4%,-3%) rotate(1deg); }
+}

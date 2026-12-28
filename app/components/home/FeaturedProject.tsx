@@ -10,6 +10,8 @@ import "./featured-project.css";
 
 type Slide = {
   liveUrl?: string;
+  mobile?: string;
+  scroll?: string;
   slug: string;
   name: string;
   sector: string;
@@ -30,12 +32,27 @@ function prepareCapture(slide: Slide) {
   candidate.sizes = slideSizes;
   if (props.srcSet) candidate.srcset = props.srcSet;
   candidate.src = props.src;
-  return candidate.decode().then(() => true, () => false);
+  return new Promise<boolean>(resolve => {
+    const timeout = window.setTimeout(() => resolve(false), 5500);
+    void candidate.decode().then(() => resolve(true), () => resolve(false))
+      .finally(() => window.clearTimeout(timeout));
+  });
+}
+
+function shuffle(count: number, previous?: number) {
+  const deck = Array.from({ length: count }, (_, i) => i);
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  if (count > 1 && deck[0] === previous) [deck[0], deck[1]] = [deck[1], deck[0]];
+  return deck;
 }
 
 export function HeroProjectStage({ items }: { items: readonly Slide[] }) {
   const [index, setIndex] = useState(0);
   const [requested, setRequested] = useState<number | null>(null);
+  const opening = useRef<number | null>(null);
   const [touching, setTouching] = useState(false);
   const root = useRef<HTMLElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -45,16 +62,44 @@ export function HeroProjectStage({ items }: { items: readonly Slide[] }) {
   const [visible, setVisible] = useState(false);
   const [foreground, setForeground] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(true);
+  const deck = useRef<number[]>([]);
+  const [ready, setReady] = useState(false);
+  const [resume, setResume] = useState(false);
+  const capture = useRef<HTMLImageElement>(null);
+  const [previous, setPrevious] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
-  const running = requested === null && !touching && items.length > 1 && visible && foreground && !paused && !hovered && !focused && !reducedMotion;
+  const running = ready && requested === null && !touching && items.length > 1 && visible && foreground && !paused && (resume || (!hovered && !focused)) && !reducedMotion;
+
+  function cancelOpening() {
+    if (opening.current === null) return;
+    // Keep the poster as slide one and return the unshown slide to the deck.
+    deck.current = [opening.current, ...deck.current.filter(value => value !== 0)];
+    opening.current = null;
+    setRequested(null);
+  }
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const syncMotion = () => setReducedMotion(motion.matches);
-    const syncVisibility = () => setForeground(!document.hidden);
+    const syncMotion = () => {
+      setReducedMotion(motion.matches);
+      if (motion.matches) cancelOpening();
+    };
+    const syncVisibility = () => {
+      if (document.hidden) cancelOpening();
+      setForeground(!document.hidden);
+    };
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
     if (root.current) observer.observe(root.current);
     syncMotion();
+    // The server and first client render share one eager poster. Only the
+    // hydrated browser chooses a deck; never replace it during interaction.
+    if (!motion.matches && items.length > 1) {
+      deck.current = shuffle(items.length);
+      const first = deck.current.shift()!;
+      opening.current = first === 0 ? null : first;
+      setRequested(first === 0 ? null : first);
+    }
+    setReady(true);
     syncVisibility();
     motion.addEventListener("change", syncMotion);
     document.addEventListener("visibilitychange", syncVisibility);
@@ -63,19 +108,22 @@ export function HeroProjectStage({ items }: { items: readonly Slide[] }) {
       motion.removeEventListener("change", syncMotion);
       document.removeEventListener("visibilitychange", syncVisibility);
     };
-  }, []);
+  }, [items.length]);
 
   useEffect(() => {
     if (!running) return;
     // Retain the current slide and its link until the next capture is decoded.
-    const next = (index + 1 + (retry % (items.length - 1))) % items.length;
+    if (!deck.current.length) deck.current = shuffle(items.length, index);
+    const next = deck.current[0];
     const slide = items[next];
     const ready = prepareCapture(slide);
     let cancelled = false;
     const timer = window.setTimeout(() => {
       void ready.then((loaded) => {
         if (cancelled || document.hidden) return;
+        deck.current.shift();
         if (loaded) {
+          setPrevious(capture.current?.currentSrc ?? null);
           setIndex(next);
           setRetry(0);
         } else {
@@ -96,18 +144,35 @@ export function HeroProjectStage({ items }: { items: readonly Slide[] }) {
     let cancelled = false;
     void prepareCapture(items[requested]).then(loaded => {
       if (cancelled) return;
-      if (loaded) setIndex(requested);
+      if (loaded) {
+        deck.current = deck.current.filter(value => value !== requested);
+        setPrevious(capture.current?.currentSrc ?? null);
+        setIndex(requested);
+      } else if (opening.current !== null) {
+        // The server poster becomes the opening slide on a failed first decode.
+        deck.current = deck.current.filter(value => value !== index);
+      }
+      opening.current = null;
       setRequested(null);
     });
     return () => { cancelled = true; };
-  }, [items, requested]);
+  }, [items, requested, index]);
+
+  useEffect(() => {
+    if (previous === null) return;
+    const timer = window.setTimeout(() => setPrevious(null), 500);
+    return () => window.clearTimeout(timer);
+  }, [previous, index]);
 
   const project = items[index];
   if (!project) return null;
 
   function move(step: number) {
+    setResume(false);
     setRetry(0);
-    setRequested(current => ((current ?? index) + step + items.length) % items.length);
+    const fromPoster = opening.current !== null;
+    opening.current = null;
+    setRequested(current => ((fromPoster ? index : current ?? index) + step + items.length) % items.length);
   }
 
   return (
@@ -118,10 +183,11 @@ export function HeroProjectStage({ items }: { items: readonly Slide[] }) {
       aria-roledescription="carousel"
       data-project-stage
       data-running={running}
+      data-settled={ready && requested === null}
       data-displayed-slug={project.slug}
-      onPointerEnter={event => { if (event.pointerType === "mouse") setHovered(true); }}
+      onPointerEnter={event => { if (event.pointerType === "mouse") { cancelOpening(); setHovered(true); setResume(false); } }}
       onPointerLeave={() => setHovered(false)}
-      onFocusCapture={() => setFocused(true)}
+      onFocusCapture={() => { cancelOpening(); setFocused(true); setResume(false); }}
       onBlurCapture={event => {
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
       }}
@@ -139,11 +205,16 @@ export function HeroProjectStage({ items }: { items: readonly Slide[] }) {
           <span className="hero-stage-count">{number(index + 1)} / {number(items.length)}</span>
         </div>
         <div className="stage-aperture">
+          {previous !== null && !reducedMotion && (
+            <span key={previous} aria-hidden="true" className="stage-outgoing"
+              style={{backgroundImage: `url("${previous}")`}} />
+          )}
           <div
             className={project.slug === "jufaja-homes" ? "hero-stage-media hero-stage-trim" : "hero-stage-media"}
             style={{ touchAction: "pan-y pinch-zoom" }}
             onPointerDown={event => {
               if (event.pointerType === "touch" && event.isPrimary) {
+                cancelOpening();
                 setTouching(true);
                 touch.current = { x: event.clientX, y: event.clientY };
               }
@@ -160,6 +231,7 @@ export function HeroProjectStage({ items }: { items: readonly Slide[] }) {
           >
             <Image
               key={project.slug}
+              ref={capture}
               className="hero-stage-img"
               src={project.image}
               alt={project.alt}
@@ -169,8 +241,16 @@ export function HeroProjectStage({ items }: { items: readonly Slide[] }) {
               loading="eager"
               fetchPriority={index === 0 ? "high" : "auto"}
             />
+            {project.scroll && running && (
+              <span key={`scroll-${project.slug}-${retry}`} className="stage-scroll" aria-hidden="true"
+                style={{ backgroundImage: `url("${project.scroll}")` }} />
+            )}
           </div>
         </div>
+        {project.mobile && (
+          <span key={project.slug} className="stage-phone" aria-hidden="true"
+            style={{ backgroundImage: `url("${project.mobile}")` }} />
+        )}
         <span className="stage-track" aria-hidden="true">
           {running && <span key={project.slug + retry} style={{ animationDuration: interval + "ms" }} />}
         </span>
@@ -194,7 +274,7 @@ export function HeroProjectStage({ items }: { items: readonly Slide[] }) {
             <ChevronLeft size={18} aria-hidden="true" />
           </button>
           {!reducedMotion && items.length > 1 && (
-            <button type="button" aria-label={paused ? "Play slideshow" : "Pause slideshow"} onClick={() => setPaused(value => !value)}>
+            <button type="button" aria-label={paused ? "Play slideshow" : "Pause slideshow"} onClick={() => { cancelOpening(); setResume(paused); setPaused(!paused); }}>
               {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
             </button>
           )}
