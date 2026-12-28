@@ -398,20 +398,21 @@ h3 {
   box-shadow: var(--shadow-xs);
 }
 
-.button-primary:is(:hover, :focus-visible),
-.header-project-cta:is(:hover, :focus-visible),
-.mobile-project-cta:is(:hover, :focus-visible) {
+.button-primary:is(:hover, :focus-visible):not(:disabled),
+.header-project-cta:is(:hover, :focus-visible):not(:disabled),
+.mobile-project-cta:is(:hover, :focus-visible):not(:disabled) {
   background: var(--hover-solid);
   border-color: var(--hover-solid);
   color: var(--on-solid);
   box-shadow: var(--shadow-sm);
 }
 
-.button-primary:active,
-.header-project-cta:active,
-.mobile-project-cta:active {
+.button-primary:active:not(:disabled),
+.header-project-cta:active:not(:disabled),
+.mobile-project-cta:active:not(:disabled) {
   background: var(--active-solid);
   border-color: var(--active-solid);
+  color: var(--on-solid);
 }
 
 .button-ghost {
@@ -438,8 +439,12 @@ h3 {
   color: #FFFFFF;
 }
 
-.button:disabled {
+.button:disabled,
+.button-primary:disabled,
+.header-project-cta:disabled,
+.mobile-project-cta:disabled {
   opacity: 0.6;
+  box-shadow: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1242,9 +1247,9 @@ h3 {
   .mobile-project-cta {
     display: inline-flex;
     width: 100%;
-    border: 1px solid var(--brand);
-    background: var(--brand);
-    color: #FFFFFF;
+    border: 1px solid var(--solid);
+    background: var(--solid);
+    color: var(--on-solid);
     box-shadow: none;
   }
 
@@ -1351,6 +1356,7 @@ html:has(.site-header, main.not-found) {
   --brand-subtle: #202956;
   --border: #364365;
   --border-input: #8897bb;
+  --success: #59dfbd;
   --error: #ff9fAD;
   --warning: #ffd58d;
   --gold: #eac478;
@@ -1409,11 +1415,7 @@ html .site-header[data-scrolled] {
   @keyframes menu-line { from { transform: translateY(6px); opacity: .45; } }
 }
 html :is(.menu-toggle,.mobile-action-bar,.mobile-call-cta) { background: var(--bg-alt); }
-html :is(.skip-link,.pricing-badge,.mobile-project-cta) { background: var(--solid); }
-html .site-header .header-project-cta, .folio-home .button-primary {
-  background-image: linear-gradient(108deg,#174ada,#6535d9);
-  box-shadow: 0 8px 30px #313bd943;
-}
+html :is(.skip-link,.pricing-badge) { background: var(--solid); }
 @media (min-width:961px) {
   .site-header .site-nav .nav-secondary-group { display: contents; }
   .site-header .nav-secondary-group > :not([href="/studio"]) { display: none; }
