@@ -361,7 +361,7 @@
   padding: 7px 12px;
   border-radius: var(--radius-control);
   border: 1px solid var(--border);
-  background: #FFFFFF;
+  background: var(--bg);
   color: var(--heading);
   box-shadow: var(--shadow-xs);
 }

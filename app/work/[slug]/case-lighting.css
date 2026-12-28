@@ -1,0 +1,73 @@
+.case-study-page.gr-cs {
+  --case-light: hsl(var(--case-hue) 78% 76%);
+  --case-line: hsl(var(--case-hue) 64% 68% / .4);
+  background:
+    radial-gradient(ellipse at 82% 18rem, hsl(var(--case-hue) 82% 42% / .22), transparent 48rem),
+    var(--bg);
+}
+
+.gr-cs .gr-cs-hero-media .browser-frame,
+.gr-cs .gr-cs-gallery-frame {
+  border-color: var(--case-line);
+  box-shadow: 0 24px 64px -28px #030614de, 0 8px 68px -24px hsl(var(--case-hue) 85% 53% / .25);
+}
+
+.gr-cs .gr-cs-hero-media .browser-bar {
+  background: #10162d;
+  color: #d4dff9;
+  border-color: var(--case-line);
+}
+
+.gr-cs .gr-cs-hero-media .browser-bar::before {
+  background: var(--case-light);
+  box-shadow: 12px 0 #8290b3, 24px 0 #556386;
+}
+
+.gr-cs .gr-cs-hero .folio-chapter,
+.gr-cs .gr-cs-feature-num,
+.gr-cs .case-outcome .eyebrow { color: var(--case-light); }
+
+.gr-cs .case-design-note { border-color: var(--case-light); }
+
+.gr-cs .case-outcome {
+  display: grid;
+  gap: 10px;
+  border-top: 1px solid var(--case-line);
+  padding-top: 12px;
+  margin-top: 12px;
+  color: var(--body);
+}
+
+.gr-cs .gr-cs-gallery figcaption a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: #91e8ff;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.gr-cs .gr-cs-next {
+  background:
+    radial-gradient(ellipse at 75% 92%, hsl(var(--next-hue) 75% 48% / .23), transparent 65%),
+    var(--bg-alt);
+}
+
+@media (min-width: 961px) {
+  .gr-cs.gr-cs--cinematic .gr-cs-hero-copy {
+    max-width: none;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    column-gap: var(--column);
+    align-items: start;
+  }
+
+  .gr-cs.gr-cs--cinematic .gr-cs-hero-copy .eyebrow { grid-column: 1 / -1; }
+  .gr-cs.gr-cs--cinematic .gr-cs-hero-copy h1 { grid-row: 2 / 4; }
+  .gr-cs.gr-cs--cinematic .gr-cs-hero-copy .content-actions { grid-column: 2; }
+  .gr-cs.gr-cs--system .gr-cs-hero-media {
+    background-image: radial-gradient(circle, var(--case-line) 1px, transparent 1px);
+    background-size: 16px 16px;
+    padding: 32px;
+  }
+}

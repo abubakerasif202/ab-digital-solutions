@@ -1336,3 +1336,85 @@ h3 {
 :where(.form-chip) {
   border-radius: var(--radius-control);
 }
+
+/* Public folio at blue hour. Standalone demos and the WebGL renderer own their palettes. */
+html:has(.site-header) {
+  --bg: #070B20;
+  --bg-alt: #101730;
+  --bg-tint: #191e43;
+  --heading: #f7f4ed;
+  --body: #dce1f5;
+  --secondary: #b9c3e1;
+  --brand: #86deff;
+  --brand-hover: #c2efff;
+  --brand-active: #eac478;
+  --brand-subtle: #202956;
+  --border: #364365;
+  --border-input: #8897bb;
+  --error: #ff9fAD;
+  --warning: #ffd58d;
+  --gold: #eac478;
+  --shadow-md: 0 24px 56px -20px #010416ba;
+  color-scheme: dark;
+}
+html:has(.site-header) :is(body, .band-white, .band-alt, .band-subtle, .band-dark, .site-footer) {
+  color-scheme: dark;
+  --solid: #2854db;
+  --hover-solid: #354bd1;
+  --active-solid: #3132a0;
+  --rule: var(--border);
+}
+html:has(.site-header) ::selection { background: #44369b; color: white; }
+html .site-header { background: #080d22e8; border-color: #859aff36; }
+html .site-header::before { background: transparent; backdrop-filter: blur(18px); }
+html .site-header[data-scrolled] { border-color: #596ca0; }
+html :is(.menu-toggle,.mobile-action-bar,.mobile-call-cta) { background: var(--bg-alt); }
+html :is(.skip-link,.pricing-badge,.mobile-project-cta) { background: var(--solid); }
+html .site-header .header-project-cta, .folio-home .button-primary {
+  background-image: linear-gradient(108deg,#174ada,#6535d9);
+  box-shadow: 0 8px 30px #313bd943;
+}
+@media (min-width:961px) {
+  .site-header .site-nav .nav-secondary-group { display: contents; }
+  .site-header .nav-secondary-group > :not([href="/studio"]) { display: none; }
+  .site-header .nav-secondary-group a { color: var(--gold); white-space: nowrap; }
+  .site-header .site-nav { gap: clamp(14px,1.6vw,28px); }
+}
+@media (min-width:961px) and (max-width:1240px) {
+  .site-header .header-phone { display:none; }
+}
+@media (max-width:960px) {
+  .site-header .site-nav { background: radial-gradient(ellipse at 90% 10%,#28206b,transparent 60%),var(--bg); }
+}
+.folio-home .home-services, .folio-home .home-pricing {
+  background-image: radial-gradient(ellipse at 0 0,#37267770,transparent 60%),radial-gradient(ellipse at 100% 100%,#07586d55,transparent 52%);
+}
+.folio-home .service-need-card, .folio-home .pricing-card {
+  --edge: #b89cff;
+  background: linear-gradient(135deg,color-mix(in srgb,var(--edge) 10%,#101730),#0d132d);
+  border-top: 2px solid var(--edge);
+  transition: transform .3s var(--ease-lux),box-shadow .3s;
+}
+.folio-home :is(.service-need-card,.pricing-card):nth-child(2) { --edge:#65dfff; }
+.folio-home :is(.service-need-card,.pricing-card):nth-child(3) { --edge:#59dfbd; }
+.folio-home .service-need-card:nth-child(4) { --edge:#ff919c; }
+.folio-home .service-need-card:nth-child(5), .folio-home .pricing-card--featured { --edge:var(--gold); }
+.folio-home .pricing-amount, .folio-home .service-need-card h3 { color:var(--edge); }
+.folio-home .process-num { color:var(--gold); }
+.folio-home .process-step { border-block-start: 1px solid #7265ca; }
+html .studio-enquiry {
+  background: linear-gradient(105deg,#090e29ee,#282062cd),url('/cinematic/sydney-plate-harbour.webp') center/cover;
+}
+html .studio-contact-rows a:is(:hover,:focus-visible) { background:var(--bg-alt); }
+html .site-footer { background:radial-gradient(ellipse at 20% 100%,#192659,transparent 72%),#070b20; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .folio-home :is(.service-need-card,.pricing-card):hover { transform:translateY(-4px); box-shadow:var(--shadow-md); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .home-hero--harbour .home-hero-intro h1 { animation: harbour-arrival .55s var(--ease-lux); }
+  @keyframes harbour-arrival { from { clip-path:inset(0 0 13%); transform:translateY(8px); } to { clip-path:inset(0); transform:none; } }
+  @supports (animation-timeline:view()) {
+    .folio-process .process-step { animation: harbour-path linear both; animation-timeline:view(); animation-range:entry 10% cover 40%; }
+    @keyframes harbour-path { to { border-color:#79deff; box-shadow:inset 0 20px 28px -32px #00d9ff; } }
+  }
+}

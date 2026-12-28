@@ -1,3 +1,4 @@
+import "./case-lighting.css";
 import { designNotes } from "../design-notes";
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
@@ -15,6 +16,29 @@ import { SiteHeader } from "../../site-chrome";
 import { SiteFooter } from "../../site-footer";
 import { siteConfig } from "../../site-config";
 import { ArrowIcon } from "../../icons";
+
+// Art direction follows the project capture, not the sort position in the work index.
+const lighting: Record<string, readonly [number, "split" | "cinematic" | "system"]> = {
+  "jufaja-homes": [157, "cinematic"],
+  "milestone-renovate": [41, "split"],
+  "aftab-sons-transport": [5, "cinematic"],
+  "247-inventory-system": [355, "system"],
+  "adelaide-wholesale-tyres": [161, "split"],
+  "247-truck-tyre-services": [3, "cinematic"],
+  "maple-rentals": [49, "split"],
+  "gala-rentals": [209, "cinematic"],
+  "zq-removals": [81, "split"],
+  "decent-development": [39, "cinematic"],
+  "milestone-development": [43, "split"],
+  "4-point-concrete": [29, "cinematic"],
+  "1st-class-express": [51, "split"],
+  "hf-removals-adelaide": [348, "cinematic"],
+  "cheap-adelaide-removalist": [222, "split"],
+  "fresh-stop": [144, "split"],
+  "wild-pest-solutions": [31, "cinematic"],
+  "on-call-trailers": [211, "split"],
+  "mrk-removals-adelaide": [350, "cinematic"],
+};
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -111,10 +135,8 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
   const total = String(projects.length).padStart(2, "0");
   const note = designNotes[project.slug];
   const approachHeading = note?.[0] ?? project.headline ?? `${project.tags[0]} for ${project.name}`;
-  // Three presentations share one system so consecutive case studies never
-  // feel identical: live software gets a dark system frame, websites
-  // alternate between a cinematic full-width hero and an editorial split.
-  const variant = project.slug === "wild-pest-solutions" ? "cinematic" : softwareProject ? "system" : currentIndex % 2 === 0 ? "cinematic" : "split";
+  const [hue, variant] = lighting[project.slug] ?? [208, softwareProject ? "system" : currentIndex % 2 === 0 ? "cinematic" : "split"];
+  const nextHue = lighting[nextProject.slug]?.[0] ?? 208;
   const destinationLabel = projectDestinationLabel(project);
   const visitLabel = `${projectVisitLabel(project)} — ${project.name} (opens in a new tab)`;
 
@@ -122,7 +144,7 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
     <>
       <SiteHeader />
       <PageTransition>
-      <main className={`content-page case-study-page band-white gr-cs gr-cs--${variant}`} id="main-content" data-track-view={`portfolio:${project.slug}`}>
+      <main className={`content-page case-study-page band-white gr-cs gr-cs--${variant}`} id="main-content" style={{ "--case-hue": hue, "--next-hue": nextHue } as CSSProperties} data-track-view={`portfolio:${project.slug}`}>
         <header className="container gr-cs-hero">
           <nav className="content-breadcrumb" aria-label="Breadcrumb">
             <Link href="/">Home</Link>
@@ -165,7 +187,7 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
                   className="case-study-hero-image"
                   style={{ aspectRatio: projectArtworkRatio(project), viewTransitionName: `project-${project.slug}` } as CSSProperties}
                 >
-                  <ProjectArtwork project={project} priority sizes="(max-width: 960px) 92vw, 50vw" />
+                  <ProjectArtwork project={project} priority sizes={variant === "cinematic" ? "(max-width: 1390px) 92vw, 1280px" : "(max-width: 960px) 92vw, 50vw"} />
                 </div>
               </div>
               <figcaption>
@@ -202,6 +224,12 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
             <h2>{approachHeading}</h2>
             {note && <p className="case-design-note">{note[1]}</p>}
             <p className="case-study-body-text">{project.solution}</p>
+            {project.buyerOutcome && (
+              <div className="case-outcome">
+                <h3 className="eyebrow">What changed</h3>
+                <p>{project.buyerOutcome.result}</p>
+              </div>
+            )}
           </Reveal>
         </section>
 
@@ -259,7 +287,12 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
                     <div className="gr-cs-gallery-frame" style={{ aspectRatio: shot.aspectRatio ?? projectArtworkRatio(project) }}>
                       <Image src={shot.src} alt={shot.alt} {...artworkDimensions(shot.aspectRatio ?? projectArtworkRatio(project))} style={fillFrame} loading="lazy" sizes="(max-width: 720px) 90vw, 44vw" />
                     </div>
-                    <figcaption>{shot.caption}</figcaption>
+                    <figcaption>
+                      {shot.caption}{" "}
+                      <a href={shot.src} target="_blank" rel="noopener noreferrer">
+                        Full size <span className="sr-only">{shot.alt} (opens in a new tab)</span><ArrowIcon />
+                      </a>
+                    </figcaption>
                     </figure>
                   </Reveal>
                 </li>

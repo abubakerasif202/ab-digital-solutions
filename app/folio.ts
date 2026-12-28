@@ -1,5 +1,6 @@
 /** Colours also used by metadata and the renderer, where CSS is unavailable. Mirrors app/globals.css. */
 export const folio = {
+  midnight: "#070B20",
   brand: "#1854D8",
   brandHover: "#123FA8",
   brandActive: "#103584",
