@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { SectionEyebrow } from "./SectionEyebrow";
 import { ArrowIcon } from "../icons";
@@ -18,15 +19,17 @@ export function PortfolioSection() {
     <section
       className="home-work band-white folio-section"
       id="work"
+      data-scene="work"
       aria-labelledby="work-heading"
       data-track-view="portfolio_section"
       tabIndex={-1}
     >
+      <span className="scene-grain" aria-hidden="true" />
       <div className="container">
         <header className="folio-chapter-head">
           <div className="folio-heading">
             <SectionEyebrow section="work" />
-            <h2 id="work-heading">Featured client <em>work.</em></h2>
+            <h2 id="work-heading" data-animate="heading">Featured client <em>work.</em></h2>
             <p className="content-lead">
               Real websites, online catalogues, booking flows and business systems built for Australian businesses.
             </p>
@@ -59,7 +62,7 @@ export function PortfolioSection() {
         </nav>
 
         <ul className="home-work-grid" role="list" aria-label="Featured client projects">
-          {featured.map(({ slug, industry }) => {
+          {featured.map(({ slug, industry }, index) => {
             const project = findProject(slug);
             if (!project) throw new Error(`Unknown featured project: ${slug}`);
             const challenge = project.buyerOutcome?.problem ?? project.challenge ?? project.overview;
@@ -69,7 +72,13 @@ export function PortfolioSection() {
 
             return (
               <li key={slug} className="home-work-card">
-                <article className="project-card">
+                <article
+                  className="project-card"
+                  data-tilt
+                  data-scene-item="work-card"
+                  data-animate="work-card"
+                  style={{ "--stagger": index } as CSSProperties}
+                >
                   <Link
                     className="project-card-media"
                     href={`/work/${project.slug}`}
@@ -92,15 +101,15 @@ export function PortfolioSection() {
                       </Link>
                     </h3>
                     <dl className="project-card-details">
-                      <div>
+                      <div className="project-card-detail--extra">
                         <dt>Challenge</dt>
                         <dd>{challenge}</dd>
                       </div>
-                      <div>
+                      <div className="project-card-detail--extra">
                         <dt>What was built</dt>
                         <dd>{built}</dd>
                       </div>
-                      <div>
+                      <div className="project-card-detail--outcome">
                         <dt>Delivered</dt>
                         <dd>{outcome}</dd>
                       </div>
@@ -131,6 +140,12 @@ export function PortfolioSection() {
             );
           })}
         </ul>
+
+        <div className="home-work-more">
+          <Link className="button button-ghost" href="/work" prefetch={false}>
+            Explore all {projects.length} projects <ArrowIcon direction="right" />
+          </Link>
+        </div>
       </div>
     </section>
   );

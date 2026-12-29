@@ -6,7 +6,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowIcon } from "./icons";
+import { SceneMotionController } from "./components/motion/SceneMotionController";
 import { siteConfig } from "./site-config";
+import "./styles/scenes-motion.css";
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -109,10 +111,10 @@ export function SiteHeader() {
       document.querySelector(".site-footer"),
       ...Array.from(document.querySelectorAll("[data-conversion-area]")),
     ].filter((element): element is Element => element !== null)));
-    const BAND_SELECTOR = "#main-content :is(a[href], button, input, select, textarea, summary, h1, h2, h3, h4, p, li, dt, dd, label, figcaption)";
+    const BAND_SELECTOR = "#main-content :is(form, input, select, textarea)";
     const BAND_CHUNK = 80;
 
-    const SHOW_DELAY_MS = 240;
+    const SHOW_DELAY_MS = 120;
     const visibleConversionAreas = new Set<Element>();
     const observedConversionAreas = new Set<Element>();
     const bandOccupants = new Set<Element>();
@@ -163,9 +165,9 @@ export function SiteHeader() {
       bandOccupants.clear();
       bandReady = false;
       const generation = ++bandGeneration;
-      const bar = mobileBarRef.current;
-      const offset = bar ? parseFloat(getComputedStyle(bar).bottom) || 12 : 12;
-      const band = (bar?.offsetHeight ?? 60) + offset + 12;
+      // Avoid forced synchronous reflow (getComputedStyle/offsetHeight) during first scroll:
+      // the mobile bar is 60px tall + 12px bottom inset + 12px safety buffer = 84px.
+      const band = 84;
       bandObserver = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) bandOccupants.add(entry.target);
@@ -242,7 +244,7 @@ export function SiteHeader() {
       buildBandObserver();
       window.addEventListener("resize", onResize, { passive: true });
     };
-    const START_DELAY_MS = 2000;
+    const START_DELAY_MS = 250;
     const hasIdle = typeof window.requestIdleCallback === "function";
     let idleHandle: number | null = null;
     let startTimer: number | null = null;
@@ -279,6 +281,9 @@ export function SiteHeader() {
 
   useEffect(() => {
     if (pathname !== "/") return;
+    // Mobile nav drawer is hidden until opened (and handleMenuToggle computes the active section on open),
+    // so skip continuous section-tracking React re-renders during mobile scrolling.
+    const desktopNav = window.matchMedia("(min-width: 961px)");
     const sections = ["work", "services", "pricing", "about", "contact"]
       .map((id) => document.getElementById(id))
       .filter((element): element is HTMLElement => element !== null);
@@ -287,6 +292,7 @@ export function SiteHeader() {
     let observer: IntersectionObserver | undefined;
     const trackReadingLine = () => {
       observer?.disconnect();
+      if (!desktopNav.matches) return;
       const visibleSections = new Set<string>();
       const line = Math.floor(window.innerHeight / 2);
       observer = new IntersectionObserver(
@@ -295,16 +301,19 @@ export function SiteHeader() {
             if (entry.isIntersecting) visibleSections.add(entry.target.id);
             else visibleSections.delete(entry.target.id);
           });
-          setActiveSection(sections.find((section) => visibleSections.has(section.id))?.id ?? null);
+          const next = sections.find((section) => visibleSections.has(section.id))?.id ?? null;
+          setActiveSection((prev) => (prev === next ? prev : next));
         },
         { rootMargin: `${-line}px 0px ${line - window.innerHeight + 2}px 0px`, threshold: 0 },
       );
       sections.forEach((section) => observer?.observe(section));
     };
     trackReadingLine();
+    desktopNav.addEventListener("change", trackReadingLine);
     window.addEventListener("resize", trackReadingLine, { passive: true });
     return () => {
       observer?.disconnect();
+      desktopNav.removeEventListener("change", trackReadingLine);
       window.removeEventListener("resize", trackReadingLine);
       setActiveSection(null);
     };
@@ -354,8 +363,9 @@ export function SiteHeader() {
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to content</a>
+      <SceneMotionController />
       <div ref={originRef} className="cta-sentinel" aria-hidden="true" />
-      <header className="site-header" ref={headerRef}>
+      <header className="site-header" ref={headerRef} data-mobile-bar-visible={ctaShown ? "true" : undefined}>
         <noscript><style>{`
           @media (max-width: 960px) {
             .site-header { position: relative; }
@@ -413,8 +423,15 @@ export function SiteHeader() {
               <Phone size={16} aria-hidden="true" />
               <span>{siteConfig.phoneDisplay}</span>
             </a>
-            <Link className="header-project-cta" href={quoteHref} prefetch={false} aria-current={routeSection === "contact" ? "page" : undefined}>
-              Start a project <ArrowIcon />
+            <Link
+              className="header-project-cta"
+              href={quoteHref}
+              prefetch={false}
+              aria-current={routeSection === "contact" ? "page" : undefined}
+              tabIndex={ctaShown ? -1 : undefined}
+              aria-hidden={ctaShown ? true : undefined}
+            >
+              Get a free quote <ArrowIcon />
             </Link>
           </div>
         </div>
@@ -440,7 +457,7 @@ export function SiteHeader() {
           href={quoteHref}
           tabIndex={ctaShown ? undefined : -1}
         >
-          Free quote <ArrowIcon />
+          Get a free quote <ArrowIcon />
         </Link>
       </div>
     </>

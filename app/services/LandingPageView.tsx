@@ -107,6 +107,7 @@ export function LandingPageView({ page }: { page: LandingPage }) {
         <main
           className={`content-page service-page service-landing band-white${isGuide ? " service-landing--guide" : ""}`}
           id="main-content"
+          data-scene="services"
           data-track-view={isGuide ? "pricing_guide" : undefined}
         >
           <div className="container content-shell">

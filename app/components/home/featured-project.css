@@ -1,11 +1,10 @@
 /* A fixed aperture surrounds each uncropped capture, including shorter
    architectural projects. Only the image changes, not the caption position. */
 .hero-stage[data-project-stage] {
-  --stage-light: #62dfff;
+  --stage-light: var(--brand, #86deff);
   container-type: inline-size;
 }
-.hero-stage:is([data-displayed-slug*="removals"], [data-displayed-slug="fresh-stop"]) { --stage-light: #ff817a; }
-.hero-stage:is([data-displayed-slug*="milestone"], [data-displayed-slug="jufaja-homes"]) { --stage-light: #eac478; }
+.hero-stage:is([data-displayed-slug*="milestone"], [data-displayed-slug="jufaja-homes"]) { --stage-light: var(--gold, #eac478); }
 .hero-stage[data-project-stage] .hero-stage-frame {
   background: #10162f;
   border: 1px solid #657594;
@@ -99,24 +98,34 @@
   bottom:-3%;
   width:22%;
   aspect-ratio:390/844;
-  background: #101624 center top / cover no-repeat;
+  overflow:hidden;
+  background:#101624;
   border:clamp(3px, .85cqw, 6px) solid #090b13;
   outline:1px solid #b2bdd5;
   border-radius: 3.2cqw;
   box-shadow:-7px 12px 24px #02081899;
   transform:rotate(3deg);
 }
+.hero-stage .stage-phone img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center top;
+}
 .hero-stage .stage-phone::before {
   content:"";
   position:absolute;
+  z-index:1;
   inset:0;
   border-radius:inherit;
   background:linear-gradient(127deg,#fff3,transparent 34%,transparent 75%,#ffffff19);
 }
-.stage-scroll,.stage-outgoing { position:absolute; inset:0; pointer-events:none; background:transparent center top / 100% auto no-repeat; }
-.stage-outgoing { z-index:2; background-position:center; animation:stage-depart .45s ease-out both; }
+.stage-scroll,.stage-outgoing { position:absolute; inset:0; width:100%; pointer-events:none; display:block; }
+.stage-outgoing { z-index:2; height:100%; object-fit:contain; animation:stage-depart .45s ease-out both; }
 .stage-scroll {
   bottom: auto;
+  height: auto;
   aspect-ratio: 960 / 2136;
   animation: stage-tour 6.35s var(--ease-lux) both;
 }

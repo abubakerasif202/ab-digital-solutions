@@ -398,20 +398,21 @@ h3 {
   box-shadow: var(--shadow-xs);
 }
 
-.button-primary:is(:hover, :focus-visible),
-.header-project-cta:is(:hover, :focus-visible),
-.mobile-project-cta:is(:hover, :focus-visible) {
+.button-primary:is(:hover, :focus-visible):not(:disabled),
+.header-project-cta:is(:hover, :focus-visible):not(:disabled),
+.mobile-project-cta:is(:hover, :focus-visible):not(:disabled) {
   background: var(--hover-solid);
   border-color: var(--hover-solid);
   color: var(--on-solid);
   box-shadow: var(--shadow-sm);
 }
 
-.button-primary:active,
-.header-project-cta:active,
-.mobile-project-cta:active {
+.button-primary:active:not(:disabled),
+.header-project-cta:active:not(:disabled),
+.mobile-project-cta:active:not(:disabled) {
   background: var(--active-solid);
   border-color: var(--active-solid);
+  color: var(--on-solid);
 }
 
 .button-ghost {
@@ -438,8 +439,12 @@ h3 {
   color: #FFFFFF;
 }
 
-.button:disabled {
+.button:disabled,
+.button-primary:disabled,
+.header-project-cta:disabled,
+.mobile-project-cta:disabled {
   opacity: 0.6;
+  box-shadow: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1197,7 +1202,7 @@ h3 {
 
   .mobile-action-bar {
     display: grid;
-    grid-template-columns: 1fr 1.4fr;
+    grid-template-columns: auto minmax(0, 1fr);
     gap: 8px;
     position: fixed;
     z-index: 40;
@@ -1223,14 +1228,27 @@ h3 {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 7px;
     min-height: 44px;
     padding: 8px 12px;
     border-radius: var(--radius-control);
-    font-size: 0.9375rem;
+    font-size: 0.9rem;
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
+  }
+
+  @media (max-width: 375px) {
+    .mobile-action-bar {
+      padding: 6px;
+      gap: 6px;
+    }
+
+    .mobile-action-bar a {
+      padding: 8px 10px;
+      gap: 5px;
+      font-size: 0.875rem;
+    }
   }
 
   .mobile-call-cta {
@@ -1242,9 +1260,9 @@ h3 {
   .mobile-project-cta {
     display: inline-flex;
     width: 100%;
-    border: 1px solid var(--brand);
-    background: var(--brand);
-    color: #FFFFFF;
+    border: 1px solid var(--solid);
+    background: var(--solid);
+    color: var(--on-solid);
     box-shadow: none;
   }
 
@@ -1337,36 +1355,10 @@ h3 {
   border-radius: var(--radius-control);
 }
 
-/* Public folio at blue hour. Standalone demos and the WebGL renderer own their palettes. */
-html:has(.site-header, main.not-found) {
-  --bg: #070B20;
-  --bg-alt: #101730;
-  --bg-tint: #191e43;
-  --heading: #f7f4ed;
-  --body: #dce1f5;
-  --secondary: #b9c3e1;
-  --brand: #86deff;
-  --brand-hover: #c2efff;
-  --brand-active: #eac478;
-  --brand-subtle: #202956;
-  --border: #364365;
-  --border-input: #8897bb;
-  --error: #ff9fAD;
-  --warning: #ffd58d;
-  --gold: #eac478;
-  --shadow-md: 0 24px 56px -20px #010416ba;
-  color-scheme: dark;
-}
-html:has(.site-header, main.not-found) :is(body, .band-white, .band-alt, .band-subtle, .band-dark, .site-footer) {
-  color-scheme: dark;
-  --solid: #2854db;
-  --hover-solid: #354bd1;
-  --active-solid: #3132a0;
-  --rule: var(--border);
-}
-html:has(.site-header, main.not-found) ::selection { background: #44369b; color: white; }
-html .site-header { background: #080d22e8; border-color: #859aff36; }
-html .site-header::before { background: transparent; backdrop-filter: blur(18px); }
+/* Public folio tokens live in app/styles/scenes-motion.css (loaded via SiteHeader)
+   so standalone demos keep their own palettes without a root :has() invalidation. */
+html .site-header { background: rgba(8, 13, 34, 0.95); border-color: rgba(234, 196, 120, 0.22); }
+html .site-header::before { background: transparent; }
 html .site-header[data-scrolled] {
   border-color: #596ca0;
   box-shadow: 0 12px 38px -14px #00082db0;
@@ -1380,7 +1372,6 @@ html .site-header[data-scrolled] {
   }
   html .site-header::before { border-radius: inherit; }
   .site-header .nav-wrap { width: min(1280px, calc(100% - 32px)); }
-  .site-header[data-scrolled] .nav-wrap { min-height: 64px; }
 }
 .site-nav .nav-secondary-group a[href="/studio"] {
   text-decoration-color: var(--gold);
@@ -1390,14 +1381,12 @@ html .site-header[data-scrolled] {
   text-decoration-line: underline;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .site-header .nav-wrap { transition: min-height .28s var(--ease-lux); }
   .site-header .brand-monogram-image, .site-footer .brand:hover .brand-monogram-image {
-    animation: gilded-mark 1.1s var(--ease-lux) both;
+    animation: gilded-mark 0.45s var(--ease-lux) both;
   }
   @keyframes gilded-mark {
-    0% { transform: scale(.94); }
-    40% { filter: brightness(1.58) drop-shadow(0 0 7px #eac47866); }
-    100% { transform: none; filter: none; }
+    0% { transform: scale(.96); opacity: 0.85; }
+    100% { transform: none; opacity: 1; }
   }
 }
 @media (max-width: 960px) and (prefers-reduced-motion: no-preference) {
@@ -1409,11 +1398,7 @@ html .site-header[data-scrolled] {
   @keyframes menu-line { from { transform: translateY(6px); opacity: .45; } }
 }
 html :is(.menu-toggle,.mobile-action-bar,.mobile-call-cta) { background: var(--bg-alt); }
-html :is(.skip-link,.pricing-badge,.mobile-project-cta) { background: var(--solid); }
-html .site-header .header-project-cta, .folio-home .button-primary {
-  background-image: linear-gradient(108deg,#174ada,#6535d9);
-  box-shadow: 0 8px 30px #313bd943;
-}
+html :is(.skip-link,.pricing-badge) { background: var(--solid); }
 @media (min-width:961px) {
   .site-header .site-nav .nav-secondary-group { display: contents; }
   .site-header .nav-secondary-group > :not([href="/studio"]) { display: none; }
@@ -1424,57 +1409,49 @@ html .site-header .header-project-cta, .folio-home .button-primary {
   .site-header .header-phone { display:none; }
 }
 @media (max-width:960px) {
-  .site-header .site-nav { background: radial-gradient(ellipse at 90% 10%,#28206b,transparent 60%),var(--bg); }
+  .site-header .site-nav { background: radial-gradient(ellipse at 90% 10%, #1c2a63, transparent 60%), var(--bg); }
 }
-/* Light falls from a different direction in each chapter. Text stays on a
-   dark base even when the adjacent chapter uses a brighter accent. */
+/* Stepped navy base across chapters with subtle directional lighting; gold
+   for brand details and one blue action accent throughout. */
 html .work-index-hero, .folio-home .home-work {
-  background: radial-gradient(ellipse 80% 540px at 0 0, #222d76, transparent), var(--bg);
+  background: radial-gradient(ellipse 80% 540px at 0 0, #1c2a63, transparent), var(--bg);
 }
 html .service-page, .folio-home .home-services {
-  background: radial-gradient(ellipse 85% 650px at 100% 0, #07544f, transparent), #061728;
+  background: radial-gradient(ellipse 85% 650px at 100% 0, #18275c, transparent), var(--bg-alt);
 }
 html :is(.studio-about, .gr-about-principles) {
-  background: radial-gradient(ellipse 58% 90% at 83% 42%, #62243f, transparent), #170f25;
+  background: radial-gradient(ellipse 58% 90% at 83% 42%, #1a285e, transparent), var(--bg-alt);
 }
 .folio-home .home-studio {
-  background: radial-gradient(ellipse at 80% 35%, #472282, transparent 62%), #120d31;
+  background: radial-gradient(ellipse at 80% 35%, #1c2a63, transparent 62%), var(--bg);
 }
 .folio-home .home-pricing {
-  background: linear-gradient(162deg, #141030 35%, #30183f 35.1%, #16102a 72%);
+  background: radial-gradient(ellipse 80% 560px at 50% 0, #1a275c, transparent 70%), var(--bg);
 }
 html .legal-page, .folio-home .home-faq, html main.not-found {
-  background: radial-gradient(ellipse 75% 440px at 8% 0, #15345c, transparent), var(--bg);
+  background: radial-gradient(ellipse 75% 440px at 8% 0, #172659, transparent), var(--bg-alt);
 }
 .folio-home .pricing-card {
-  --edge: #b89cff;
-  background: linear-gradient(135deg,color-mix(in srgb,var(--edge) 10%,#101730),#0d132d);
-  border-top: 2px solid var(--edge);
-  transition: transform .3s var(--ease-lux),box-shadow .3s;
+  background: linear-gradient(135deg, var(--bg-tint), var(--bg-alt));
+  border-top: 2px solid var(--border);
+  transition: transform .3s var(--ease-lux), box-shadow .3s;
 }
-.folio-home .pricing-card:nth-child(2) { --edge: #65dfff; }
-.folio-home .pricing-card:nth-child(3) { --edge: #59dfbd; }
-.folio-home .pricing-card:nth-child(4) { --edge: #ff9eaf; }
 .folio-home .pricing-grid .pricing-card--featured {
-  --edge: var(--gold);
-  border-color: var(--edge);
+  border-color: var(--gold);
+  border-top-color: var(--gold);
   box-shadow: 0 10px 40px -14px #eac47840;
 }
-.folio-home .pricing-amount { color:var(--edge); }
-.folio-home .process-num { color:var(--gold); }
+.folio-home .pricing-amount { color: var(--heading); }
+.folio-home .pricing-card--featured .pricing-amount { color: var(--gold); }
+.folio-home .process-num { color: var(--gold); }
 html .studio-enquiry {
-  background: linear-gradient(105deg,#090e29ee,#282062cd),var(--enquiry-harbour, url('/cinematic/sydney-plate-harbour-desktop.webp')) center/cover;
+  background: linear-gradient(105deg, #070b20f0, #101b42cc), var(--enquiry-harbour, url('/cinematic/sydney-plate-harbour-desktop.webp')) center/cover;
 }
 @media (max-width: 767px) {
   html .studio-enquiry { --enquiry-harbour: url('/cinematic/sydney-plate-harbour-mobile.webp'); }
 }
-html .studio-contact-rows a:is(:hover,:focus-visible) { background:var(--bg-alt); }
-html .site-footer { background:radial-gradient(ellipse at 20% 100%,#192659,transparent 72%),#070b20; }
+html .studio-contact-rows a:is(:hover,:focus-visible) { background: var(--bg-alt); }
+html .site-footer { background: radial-gradient(ellipse at 20% 100%, #192659, transparent 72%), var(--bg); }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
   .folio-home .pricing-card:hover { transform:translateY(-4px); box-shadow:var(--shadow-md); }
-}
-@media (prefers-reduced-motion:no-preference) {
-  .home-hero--harbour .home-hero-intro h1 { animation: harbour-arrival .55s var(--ease-lux); }
-  @keyframes harbour-arrival { from { clip-path:inset(0 0 13%); transform:translateY(8px); } to { clip-path:inset(0); transform:none; } }
-
 }

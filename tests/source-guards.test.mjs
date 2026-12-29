@@ -434,7 +434,7 @@ test("contact form posts to the protected server endpoint", async () => {
   assert.doesNotMatch(contactForm, /window\.location\.assign/);
   // The optional business field must never reuse the honeypot's name, or the
   // route would silently discard every real enquiry that fills it in.
-  assert.match(contactForm, /Request a free quote/);
+  assert.match(contactForm, /Get a free quote/);
   assert.doesNotMatch(contactForm, /<details className="enquiry-details"/);
   assert.match(contactForm, /name="phone"/);
   assert.match(contactForm, /name="business"/);

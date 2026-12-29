@@ -665,11 +665,12 @@
 }
 
 .pricing-amount {
-  font-size: 1.5rem;
+  font-size: clamp(1.25rem, 1.65vw, 1.5rem);
   font-weight: 700;
   line-height: 1.2;
   color: var(--heading);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: proportional-nums;
+  white-space: nowrap;
 }
 
 .pricing-sub {
@@ -722,6 +723,48 @@
   color: var(--heading);
 }
 
+.pricing-notes-disclosure {
+  display: none;
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+}
+
+.pricing-card--featured .pricing-notes-disclosure {
+  border-top-color: #C7D7F5;
+}
+
+.pricing-notes-disclosure summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding-block: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--heading);
+  list-style: none;
+}
+
+.pricing-notes-disclosure summary::-webkit-details-marker {
+  display: none;
+}
+
+.pricing-notes-disclosure summary:hover {
+  color: var(--brand);
+}
+
+.pricing-notes-disclosure[open] .faq-mark {
+  transform: rotate(45deg);
+}
+
+.pricing-notes-disclosure .pricing-notes {
+  border-top: 0;
+  padding-top: 4px;
+  padding-bottom: 6px;
+  margin-top: 0;
+}
+
 .pricing-cta {
   width: 100%;
   margin-top: 6px;
@@ -770,7 +813,7 @@
 .pricing-addons strong {
   font-size: 0.875rem;
   color: var(--brand);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: proportional-nums;
 }
 
 /* 7. Process -------------------------------------------------------------- */
@@ -997,6 +1040,7 @@
 /* Responsive -------------------------------------------------------------- */
 @media (max-width: 1120px) {
   .pricing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pricing-amount { font-size: 1.5rem; }
   .pricing-addons ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .process-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .trust-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1012,6 +1056,79 @@
   .home-work-grid,
   .service-needs-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.mobile-details-disclosure {
+  display: none;
+  border-top: 1px solid var(--border);
+}
+
+.mobile-details-disclosure summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding-block: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--heading);
+  list-style: none;
+}
+
+.mobile-details-disclosure summary::-webkit-details-marker {
+  display: none;
+}
+
+.mobile-details-disclosure summary:hover {
+  color: var(--brand);
+}
+
+.mobile-details-disclosure[open] .faq-mark {
+  transform: rotate(45deg);
+}
+
+.process-step-body {
+  display: contents;
+}
+
+.process-step-disclosure-body {
+  display: grid;
+  gap: 10px;
+  padding-bottom: 6px;
+}
+
+@media (max-width: 767.98px) {
+  .home-work-card:nth-child(n + 4) {
+    display: none;
+  }
+  .project-card-detail--extra,
+  .project-card-detail--outcome dt {
+    display: none;
+  }
+  .project-card-details {
+    margin-block: 2px 6px;
+  }
+  .home-work-more {
+    margin-top: var(--space-6);
+  }
+  .home-work-more .button {
+    width: 100%;
+  }
+  .pricing-notes--desktop,
+  .mobile-details--desktop {
+    display: none;
+  }
+  .pricing-notes-disclosure,
+  .mobile-details-disclosure {
+    display: block;
+  }
+}
+
+@media (min-width: 768px) {
+  .home-work-more {
+    display: none;
   }
 }
 
@@ -1084,7 +1201,7 @@
   --harbour-mist: #d5dcf5;
   --harbour-gold: #eac478;
   background:
-    linear-gradient(100deg, #070b20 3%, #0d1230d9 36%, #14183a38 84%),
+    linear-gradient(100deg, #070b20 5%, #0a0f2be6 42%, #11163866 86%),
     url("/cinematic/sydney-plate-harbour-desktop.webp") center 62% / cover,
     var(--harbour-ink);
 }
@@ -1092,18 +1209,23 @@
 .home-hero--harbour .home-hero-intro :is(h1, .button-ghost) { color: var(--harbour-ivory); }
 .home-hero--harbour .home-hero-intro .content-lead { color: var(--harbour-mist); }
 .home-hero--harbour .home-hero-intro :is(.eyebrow, .home-hero-star) { color: var(--harbour-gold); }
-.home-hero--harbour .home-hero-meta a,
 .home-hero--harbour .home-hero-intro .button-ghost {
   color: var(--harbour-ivory);
   background: #101734;
   border-color: #7888b2;
+}
+.home-hero--harbour .home-hero-meta a {
+  color: var(--harbour-ivory);
+  background: transparent;
+  text-decoration-color: #8897bb;
+  text-shadow: 0 1px 10px rgba(7, 11, 32, 0.92);
 }
 .home-hero--harbour .home-hero-intro a:focus-visible { outline-color: var(--harbour-gold); }
 
 @media (max-width: 767px) {
   .folio-home .home-hero--harbour {
     background-image:
-      linear-gradient(165deg, #070b20 10%, #101537ce 34%, #181d4759 66%),
+      linear-gradient(175deg, #070b20 12%, #0a102ce6 46%, #0c1230c4 74%, #070b20e6 100%),
       url("/cinematic/sydney-plate-harbour-mobile.webp");
   }
 }
@@ -1112,23 +1234,4 @@
 .home-hero--harbour .hero-stage-meta a { color: #b8cdff; }
 .home-hero--harbour :is(.hero-stage-meta, .home-hero-meta) a:hover {
   text-decoration-color: var(--harbour-gold);
-}
-
-/* Keep reflected light behind the copy and out of the compositing path when still. */
-@media (prefers-reduced-motion: no-preference) {
-  .home-hero--harbour::after {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    pointer-events: none;
-    inset: 68% -4% 0;
-    background: radial-gradient(ellipse at 72% 80%, #55dcff38, transparent 32%),
-      radial-gradient(ellipse at 41% 90%, #ffad6933, transparent 21%);
-    mask-image: repeating-linear-gradient(177deg, #000 0 1px, transparent 3px 7px);
-    animation: harbour-reflection 4.5s ease-in-out 1 both;
-  }
-  @keyframes harbour-reflection {
-    from { transform: translateX(-2%); opacity: .35; }
-    to { transform: translateX(2%); opacity: .85; }
-  }
 }

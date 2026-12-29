@@ -3,7 +3,7 @@ import type { StudioAudio } from "../audio/studio-audio";
 import { FrameMeter } from "./FrameMeter";
 
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
-import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, useTexture } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
@@ -93,19 +93,26 @@ const interiorLights = {
   cool: { entry: "#e8f2ff", gallery: "#d0eeff", work: "#f0f7ff", rim: "#7ccfff", meeting: "#fff4e2" },
 } as const;
 export type InteriorLight = keyof typeof interiorLights;
-type LightSettings = { lighting: HarbourLight; interior: InteriorLight; brightness: number };
+type LightSettings = { lighting: HarbourLight; interior: InteriorLight; brightness: number; envFallback?: boolean };
 
-function BaseStudioLights({ lighting, interior, brightness }: LightSettings) {
+let cachedEnvBuffer: ArrayBuffer | null = null;
+
+function BaseStudioLights({ lighting, interior, brightness, envFallback = false }: LightSettings) {
   const palette = interiorLights[interior];
   const level = brightness / 100;
   const daylight = lighting === "day";
   const golden = lighting === "golden";
   const night = lighting === "night";
+  // When the HDR reflection map is unavailable (e.g. intercepted with HTTP 204),
+  // gently lift the existing room fill lights so materials stay legible with zero extra light count.
+  const ambientBoost = envFallback ? .34 : 0;
+  const hemiBoost = envFallback ? .45 : 0;
+  const dirScale = envFallback ? 1.35 : 1;
   return <>
-    <ambientLight intensity={daylight ? .48 : night ? .13 : .24} color="#93a8bb" />
-    <hemisphereLight args={[daylight ? "#f4f7ff" : "#ffefd9", "#24383b", night ? .21 : .36]} />
-    <directionalLight position={[3,12,8]} intensity={daylight ? 2.3 : night ? .68 : 1.5} color={daylight ? "#fffaf0" : golden ? "#ffb56e" : "#ffe4bf"} />
-    <directionalLight position={[-8,8,-12]} intensity={night ? .42 : golden ? .74 : .87} color="#81b1cb" />
+    <ambientLight intensity={(daylight ? .48 : night ? .13 : .24) + ambientBoost} color="#93a8bb" />
+    <hemisphereLight args={[daylight ? "#f4f7ff" : "#ffefd9", "#24383b", (night ? .21 : .36) + hemiBoost]} />
+    <directionalLight position={[3,12,8]} intensity={(daylight ? 2.3 : night ? .68 : 1.5) * dirScale} color={daylight ? "#fffaf0" : golden ? "#ffb56e" : "#ffe4bf"} />
+    <directionalLight position={[-8,8,-12]} intensity={(night ? .42 : golden ? .74 : .87) * dirScale} color="#81b1cb" />
     <pointLight position={[-5,3.92,3.64]} intensity={level * (daylight ? 8 : 12)} distance={10} color={palette.entry} />
     <pointLight position={[-4.4,3.6,-2]} intensity={level * 16} distance={6} color={palette.gallery} />
     <pointLight position={[5,4,-4]} intensity={level * 20} distance={10} color={palette.work} />
@@ -114,21 +121,52 @@ function BaseStudioLights({ lighting, interior, brightness }: LightSettings) {
   </>;
 }
 
-function Lighting({ onReady }: { onReady: () => void }) {
-  const { gl, scene, invalidate } = useThree();
-  const buffer = useLoader(THREE.FileLoader, environmentUrl, (loader) => loader.setResponseType("arraybuffer"));
-  const texture = useMemo(() => {
-    if (!(buffer instanceof ArrayBuffer)) throw new Error("Invalid Studio environment response");
-    return createStudioEnvironment(buffer);
-  }, [buffer]);
+function Lighting({ onReady, onFallback }: { onReady: () => void; onFallback: (fallback: boolean) => void }) {
+  const { scene, invalidate } = useThree();
   useEffect(() => {
-    const start = performance.now();
-    const detach = attachEnvironment(scene, texture);
-    performance.measure("studio:attachEnvironment",{start});
-    onReady();
-    invalidate();
-    return () => { detach(); texture.dispose(); };
-  }, [gl, scene, texture, invalidate, onReady]);
+    const controller = new AbortController();
+    let cancelled = false;
+    let detach: (() => void) | null = null;
+    let texture: THREE.DataTexture | null = null;
+
+    const applyFallback = () => {
+      if (cancelled) return;
+      onFallback(true);
+      onReady();
+      invalidate();
+    };
+
+    const load = async () => {
+      try {
+        let buffer = cachedEnvBuffer;
+        if (!buffer) {
+          const response = await fetch(environmentUrl, { signal: controller.signal, credentials: "same-origin" });
+          if (!response.ok || response.status !== 200) return applyFallback();
+          buffer = await response.arrayBuffer();
+          if (buffer.byteLength === 0) return applyFallback();
+          cachedEnvBuffer = buffer;
+        }
+        if (cancelled) return;
+        const start = performance.now();
+        texture = createStudioEnvironment(buffer);
+        detach = attachEnvironment(scene, texture);
+        performance.measure("studio:attachEnvironment", { start });
+        onFallback(false);
+        onReady();
+        invalidate();
+      } catch {
+        applyFallback();
+      }
+    };
+
+    void load();
+    return () => {
+      cancelled = true;
+      controller.abort();
+      detach?.();
+      texture?.dispose();
+    };
+  }, [scene, invalidate, onReady, onFallback]);
   return null;
 }
 
@@ -468,6 +506,7 @@ export default function StudioScene({ audio, lighting, interior, brightness, sta
   const [greetedShot, setGreetedShot] = useState(-1);
   const [phase, setPhase] = useState<StudioPhase>("core");
   const [environmentReady, setEnvironmentReady] = useState(false);
+  const [envFallback, setEnvFallback] = useState(false);
   const [software, setSoftware] = useState(false);
   const softwareContext = useRef<WebGL2RenderingContext | null>(null);
   const reportedReady = useRef(false);
@@ -533,7 +572,7 @@ export default function StudioScene({ audio, lighting, interior, brightness, sta
   // Reset the two sampling windows after priming. Shader stalls are not steady-state frames.
   const warmed = phase === "done";
   const downgrade = useCallback(() => { if (warmed && quality === "auto") setAutoTier(stepDownTier); }, [quality, warmed, setAutoTier]);
-  return <div ref={viewport} className="ab-spatial-canvas" data-warmup={phase} data-walking={walking} data-quality={tier} style={{ position: "absolute", inset: 0, zIndex: 0 }}>
+  return <div ref={viewport} className="ab-spatial-canvas" data-warmup={phase} data-walking={walking} data-quality={tier} data-env-fallback={envFallback ? "true" : undefined} style={{ position: "absolute", inset: 0, zIndex: 0 }}>
     <style>{`.ab-spatial-hotspot{display:flex;align-items:center;gap:8px;white-space:nowrap;min-height:44px;padding:6px 13px 6px 7px;border:1px solid #c4a56f88;background:#101619e8;color:#f1e2c2;font:11px var(--font-sans),sans-serif;cursor:pointer;box-shadow:0 4px 16px #0005}.ab-spatial-hotspot span{display:grid;place-items:center;width:25px;height:25px;border:1px solid #d4b67888;border-radius:50%;color:#e9cc96;font-size:17px}.ab-spatial-hotspot:hover{background:#3a3020;border-color:#efd49c}.ab-spatial-canvas canvas{touch-action:pan-y!important}.ab-spatial-canvas[data-walking=true] canvas{touch-action:none!important}`}</style>
     <div ref={portal} style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 1 }} />
     <Canvas frameloop={visible ? "demand" : "never"} dpr={pixelRatio} camera={{ position: initialPose.position, fov: initialPose.fov, near: .1, far: 560 }} gl={{ antialias: false, powerPreference: mobile ? "low-power" : "high-performance", alpha: false }} fallback={<p>3D unavailable. Explore the studio using the space buttons below.</p>} onCreated={({ gl, scene }) => {
@@ -561,8 +600,8 @@ export default function StudioScene({ audio, lighting, interior, brightness, sta
       <ContextGuard onFailure={onFailure} />
       {process.env.NODE_ENV === "development" && <FrameMeter />}
       <HarbourListener audio={audio} />
-      <BaseStudioLights lighting={lighting} interior={interior} brightness={brightness} />
-      <Suspense fallback={null}><Lighting onReady={onEnvironmentReady} /></Suspense>
+      <BaseStudioLights lighting={lighting} interior={interior} brightness={brightness} envFallback={envFallback} />
+      <Lighting onReady={onEnvironmentReady} onFallback={setEnvFallback} />
       <DeckLights area={state.area} />
       {walking ? <WalkCamera area={state.area} outside={state.outside} thirdPerson={thirdPerson} reduced={reduced} walkTarget={walkTarget} onPosition={onWalkPosition} /> : <CameraRig state={state} reduced={reduced} mapOpen={mapOpen} visible={visible} onManual={onManual} onArrive={onArrive} onGreet={() => setGreetedShot(state.shot)} />}
       <HotspotPortalContext.Provider value={portal}>
@@ -632,7 +671,7 @@ function ContextGuard({ onFailure }: { onFailure: () => void }) {
 }
 
 export function resetStudioResources(projects: StudioProject[]) {
-  useLoader.clear(THREE.FileLoader, environmentUrl);
+  cachedEnvBuffer = null;
   useStudioModel.clear(monogramUrl);
   useTexture.clear(MATERIAL_TEXTURE_URLS);
   for (const url of [...Object.values(studioTextureUrls),...floorMaps]) useTexture.clear(url);

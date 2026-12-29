@@ -80,7 +80,7 @@ export default function AboutPage() {
 
         <StudioAbout headingAs="h1" />
 
-        <section className="gr-about-collage paper folio-section" aria-labelledby="collage-heading">
+        <section className="gr-about-collage paper folio-section" data-scene="work" aria-labelledby="collage-heading">
           <div className="container">
             <div className="gr-about-collage-head" data-reveal>
               <p className="eyebrow folio-chapter">Selected studio projects</p>
@@ -100,7 +100,7 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section className="container gr-about-approach folio-section" aria-labelledby="approach-heading">
+        <section className="container gr-about-approach folio-section" data-scene="process" aria-labelledby="approach-heading">
           <div className="gr-section-head">
             <p className="eyebrow folio-chapter"><span><span aria-hidden="true">{"02 / "}</span>Approach</span></p>
             <h2 id="approach-heading">Under <em>one roof.</em></h2>
@@ -116,7 +116,7 @@ export default function AboutPage() {
           </ol>
         </section>
 
-        <section className="gr-about-principles paper folio-section" aria-labelledby="principles-heading">
+        <section className="gr-about-principles paper folio-section" data-scene="about" aria-labelledby="principles-heading">
           <div className="container">
             <div className="gr-section-head">
               <p className="eyebrow folio-chapter"><span><span aria-hidden="true">{"03 / "}</span>Principles</span></p>

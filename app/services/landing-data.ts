@@ -148,7 +148,7 @@ export const landingPages = [
       },
     ],
     contactService: "web-design-sydney",
-    ctaLabel: "Get a Quote",
+    ctaLabel: "Get a free quote",
     related: [
       { href: "/services/web-design-sydney", label: "Web design in Sydney" },
       { href: "/services/seo-local-visibility", label: "Local and technical SEO" },
@@ -248,7 +248,7 @@ export const landingPages = [
       },
     ],
     contactService: "web-design-sydney",
-    ctaLabel: "Start a Project",
+    ctaLabel: "Get a free quote",
     related: [
       { href: "/services/web-design-sydney", label: "Web design in Sydney" },
       { href: "/services/seo-local-visibility", label: "SEO services in Sydney" },
@@ -331,7 +331,7 @@ export const landingPages = [
       },
     ],
     contactService: "web-design-sydney",
-    ctaLabel: "Start a Project",
+    ctaLabel: "Get a free quote",
     related: [
       { href: "/services/web-design-sydney", label: "Web design in Sydney" },
       { href: "/services/web-design-penrith", label: "Web design in Penrith" },
@@ -418,7 +418,7 @@ export const landingPages = [
       },
     ],
     contactService: "web-design-sydney",
-    ctaLabel: "Start a Project",
+    ctaLabel: "Get a free quote",
     related: [
       { href: "/services/web-design-sydney", label: "Web design in Sydney" },
       { href: "/services/web-design-parramatta", label: "Web design in Parramatta and Western Sydney" },

@@ -24,6 +24,7 @@ type Slide = {
 const number = (value: number) => String(value).padStart(2, "0");
 
 const slideSizes = "(max-width: 760px) 92vw, (max-width: 1024px) 680px, (max-width: 1440px) 48vw, 660px";
+const mobileSizes = "(max-width: 760px) 22vw, 180px";
 const interval = 6500;
 
 function prepareCapture(slide: Slide) {
@@ -57,6 +58,7 @@ export function HeroProjectStage({ items }: { items: readonly Slide[] }) {
   const root = useRef<HTMLElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const [paused, setPaused] = useState(false);
+  const [globalPaused, setGlobalPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -66,9 +68,10 @@ export function HeroProjectStage({ items }: { items: readonly Slide[] }) {
   const [ready, setReady] = useState(false);
   const [resume, setResume] = useState(false);
   const capture = useRef<HTMLImageElement>(null);
-  const [previous, setPrevious] = useState<string | null>(null);
+  const [previous, setPrevious] = useState<Slide | null>(null);
   const [retry, setRetry] = useState(0);
-  const running = ready && requested === null && !touching && items.length > 1 && visible && foreground && !paused && (resume || (!hovered && !focused)) && !reducedMotion;
+  const [scrollTourReady, setScrollTourReady] = useState(false);
+  const running = ready && requested === null && !touching && items.length > 1 && visible && foreground && !paused && !globalPaused && (resume || (!hovered && !focused)) && !reducedMotion;
 
   function cancelOpening() {
     if (opening.current === null) return;
@@ -88,42 +91,58 @@ export function HeroProjectStage({ items }: { items: readonly Slide[] }) {
       if (document.hidden) cancelOpening();
       setForeground(!document.hidden);
     };
+    const syncGlobalPause = (event?: Event) => {
+      const custom = event as CustomEvent<{ paused?: boolean }> | undefined;
+      const isPaused = custom?.detail?.paused ?? document.documentElement.getAttribute("data-motion-paused") === "true";
+      setGlobalPaused(isPaused);
+      if (isPaused) cancelOpening();
+    };
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
     if (root.current) observer.observe(root.current);
-    syncMotion();
-    // The server and first client render share one eager poster. Only the
-    // hydrated browser chooses a deck; never replace it during interaction.
-    if (!motion.matches && items.length > 1) {
-      deck.current = shuffle(items.length);
-      const first = deck.current.shift()!;
-      opening.current = first === 0 ? null : first;
-      setRequested(first === 0 ? null : first);
+    const readyFrame = window.requestAnimationFrame(() => {
+      syncMotion();
+      syncGlobalPause();
+      syncVisibility();
+      setReady(true);
+    });
+    // Keep the eager SSR poster as the opening slide so first paint and first scroll
+    // never stall downloading and decoding a second hero capture immediately on mount.
+    // Shuffle the remaining slides into the deck for autoplay.
+    if (!motion.matches && document.documentElement.getAttribute("data-motion-paused") !== "true" && items.length > 1) {
+      deck.current = shuffle(items.length, 0).filter((value) => value !== 0);
     }
-    setReady(true);
-    syncVisibility();
     motion.addEventListener("change", syncMotion);
     document.addEventListener("visibilitychange", syncVisibility);
+    window.addEventListener("ab-motion-pause", syncGlobalPause);
     return () => {
+      window.cancelAnimationFrame(readyFrame);
       observer.disconnect();
       motion.removeEventListener("change", syncMotion);
       document.removeEventListener("visibilitychange", syncVisibility);
+      window.removeEventListener("ab-motion-pause", syncGlobalPause);
     };
   }, [items.length]);
 
   useEffect(() => {
     if (!running) return;
     // Retain the current slide and its link until the next capture is decoded.
+    // Delay preloading the next slide until shortly before the swap so first scroll
+    // never stalls decoding an off-screen slide capture.
     if (!deck.current.length) deck.current = shuffle(items.length, index);
     const next = deck.current[0];
     const slide = items[next];
-    const ready = prepareCapture(slide);
     let cancelled = false;
+    let ready: Promise<boolean> | null = null;
+    const preloadTimer = window.setTimeout(() => {
+      if (!cancelled && !document.hidden) ready = prepareCapture(slide);
+    }, Math.max(2400, interval - 1800));
     const timer = window.setTimeout(() => {
-      void ready.then((loaded) => {
+      const pending = ready ?? prepareCapture(slide);
+      void pending.then((loaded) => {
         if (cancelled || document.hidden) return;
         deck.current.shift();
         if (loaded) {
-          setPrevious(capture.current?.currentSrc ?? null);
+          setPrevious(items[index] ?? null);
           setIndex(next);
           setRetry(0);
         } else {
@@ -133,6 +152,7 @@ export function HeroProjectStage({ items }: { items: readonly Slide[] }) {
     }, interval);
     return () => {
       cancelled = true;
+      window.clearTimeout(preloadTimer);
       window.clearTimeout(timer);
     };
   }, [index, items, retry, running]);
@@ -146,7 +166,7 @@ export function HeroProjectStage({ items }: { items: readonly Slide[] }) {
       if (cancelled) return;
       if (loaded) {
         deck.current = deck.current.filter(value => value !== requested);
-        setPrevious(capture.current?.currentSrc ?? null);
+        setPrevious(items[index] ?? null);
         setIndex(requested);
       } else if (opening.current !== null) {
         // The server poster becomes the opening slide on a failed first decode.
@@ -157,6 +177,12 @@ export function HeroProjectStage({ items }: { items: readonly Slide[] }) {
     });
     return () => { cancelled = true; };
   }, [items, requested, index]);
+
+  useEffect(() => {
+    if (!running) return;
+    const timer = window.setTimeout(() => setScrollTourReady(true), 2600);
+    return () => window.clearTimeout(timer);
+  }, [running, index]);
 
   useEffect(() => {
     if (previous === null) return;
@@ -182,6 +208,7 @@ export function HeroProjectStage({ items }: { items: readonly Slide[] }) {
       aria-label="Featured client projects"
       aria-roledescription="carousel"
       data-project-stage
+      data-tilt
       data-running={running}
       data-settled={ready && requested === null}
       data-displayed-slug={project.slug}
@@ -206,8 +233,17 @@ export function HeroProjectStage({ items }: { items: readonly Slide[] }) {
         </div>
         <div className="stage-aperture">
           {previous !== null && !reducedMotion && (
-            <span key={previous} aria-hidden="true" className="stage-outgoing"
-              style={{backgroundImage: `url("${previous}")`}} />
+            <Image
+              key={`outgoing-${previous.slug}`}
+              className="stage-outgoing"
+              src={previous.image}
+              alt=""
+              aria-hidden="true"
+              width={previous.width}
+              height={previous.height}
+              sizes={slideSizes}
+              loading="eager"
+            />
           )}
           <div
             className={project.slug === "jufaja-homes" ? "hero-stage-media hero-stage-trim" : "hero-stage-media"}
@@ -241,15 +277,34 @@ export function HeroProjectStage({ items }: { items: readonly Slide[] }) {
               loading="eager"
               fetchPriority={index === 0 ? "high" : "auto"}
             />
-            {project.scroll && running && (
-              <span key={`scroll-${project.slug}-${retry}`} className="stage-scroll" aria-hidden="true"
-                style={{ backgroundImage: `url("${project.scroll}")` }} />
+            {project.scroll && running && scrollTourReady && (
+              <Image
+                key={`scroll-${project.slug}-${retry}`}
+                className="stage-scroll"
+                src={project.scroll}
+                alt=""
+                aria-hidden="true"
+                width={960}
+                height={2136}
+                sizes={slideSizes}
+                loading="lazy"
+                decoding="async"
+              />
             )}
           </div>
         </div>
         {project.mobile && (
-          <span key={project.slug} className="stage-phone" aria-hidden="true"
-            style={{ backgroundImage: `url("${project.mobile}")` }} />
+          <span key={project.slug} className="stage-phone" aria-hidden="true">
+            <Image
+              src={project.mobile}
+              alt=""
+              width={390}
+              height={844}
+              sizes={mobileSizes}
+              loading="lazy"
+              decoding="async"
+            />
+          </span>
         )}
         <span className="stage-track" aria-hidden="true">
           {running && <span key={project.slug + retry} style={{ animationDuration: interval + "ms" }} />}

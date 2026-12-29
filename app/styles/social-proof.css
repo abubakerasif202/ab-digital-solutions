@@ -137,7 +137,7 @@
 }
 
 .social-proof.band-alt {
-  background: radial-gradient(ellipse at 100% 0, #642339, transparent 62%), #1c1127;
+  background: radial-gradient(ellipse at 100% 0, #1c2a63, transparent 62%), var(--bg-alt);
 }
 .social-proof .social-proof-stars, .social-proof .social-proof-author { color: var(--gold); }
 .social-proof .social-proof-card {
@@ -151,5 +151,12 @@
 .social-proof .social-proof-quote p { font-size: clamp(1.05rem, 1.4vw, 1.22rem); }
 .social-proof .social-proof-meta { border-top: 0; }
 @media (min-width: 961px) {
-  .social-proof .social-proof-grid { grid-template-columns: 1.35fr 1fr 1fr; gap: 36px; }
+  .social-proof .social-proof-grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 24px 36px;
+    align-items: stretch;
+  }
+  .social-proof .social-proof-grid > li:first-child {
+    grid-row: span 2;
+  }
 }

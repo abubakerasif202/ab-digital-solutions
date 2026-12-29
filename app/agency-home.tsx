@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { getDeviceShots } from "./work/device-shots";
 import Link from "next/link";
 import { Phone, Star } from "lucide-react";
@@ -106,6 +107,13 @@ const serviceNeeds = [
   },
 ] as const;
 
+const heroHeadline = "Websites built to generate more enquiries.";
+const heroHeadlineLines = [
+  heroHeadline.slice(0, 15),
+  heroHeadline.slice(15, 27),
+  heroHeadline.slice(27),
+] as const;
+
 const trustItems = [
   "Work directly with your developer",
   "Fixed-price written quotes",
@@ -124,11 +132,18 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
       <PageTransition>
         <main id="main-content" className="folio-home">
           {/* 1. Hero and primary enquiry CTA */}
-          <section className="folio-hero home-hero home-hero--harbour" aria-labelledby="hero-heading">
+          <section className="folio-hero home-hero home-hero--harbour" data-scene="hero" data-in-view="true" aria-labelledby="hero-heading">
+            <span className="scene-grain" aria-hidden="true" />
             <div className="container home-hero-grid">
               <div className="folio-hero-copy home-hero-intro">
                 <p className="eyebrow">Sydney-based web developer · Australia-wide</p>
-                <h1 id="hero-heading">Websites built to generate more enquiries.</h1>
+                <h1 id="hero-heading">
+                  {heroHeadlineLines.map((line, lineIndex) => (
+                    <span className="hero-headline-line" key={line}>
+                      <span className={lineIndex === 2 ? "hero-headline-accent" : undefined}>{line}</span>
+                    </span>
+                  ))}
+                </h1>
                 <p className="content-lead">
                   I design and build custom websites, online stores and business software for Australian businesses. Work directly with your developer, from the first conversation to launch.
                 </p>
@@ -168,7 +183,7 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
           </section>
 
           {/* 2. Genuine client roster and trust signals */}
-          <section className="folio-ticker folio-ticker--clients band-alt" aria-label="Recent clients">
+          <section className="folio-ticker folio-ticker--clients band-alt" data-scene="ticker" aria-label="Recent clients">
             <noscript><style>{`
               .folio-ticker-inner { display: block; padding-block: 10px; }
               .folio-ticker-control, .folio-ticker-group[aria-hidden="true"] { display: none; }
@@ -207,12 +222,12 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
           <PortfolioSection />
 
           {/* 4. Services by business need */}
-          <section id="services" className="home-services band-alt folio-section" aria-labelledby="services-heading">
+          <section id="services" data-scene="services" className="home-services band-alt folio-section" aria-labelledby="services-heading">
             <div className="container">
               <header className="folio-chapter-head">
                 <div className="folio-heading">
                   <SectionEyebrow section="services" />
-                  <h2 id="services-heading">Services built around <em>business needs.</em></h2>
+                  <h2 id="services-heading" data-animate="heading">Services built around <em>business needs.</em></h2>
                   <p className="content-lead">
                     Clear, practical services designed to bring in calls, quote requests, online orders and smoother day-to-day operations.
                   </p>
@@ -223,11 +238,23 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
               </header>
 
               <ul className="service-needs-grid" role="list">
-                {serviceNeeds.map((need) => (
-                  <li key={need.title} className="service-need-card">
+                {serviceNeeds.map((need, index) => (
+                  <li
+                    key={need.title}
+                    className="service-need-card"
+                    data-animate="service-row"
+                    style={{ "--stagger": index } as CSSProperties}
+                  >
                     <h3>{need.title}</h3>
                     <p className="service-need-for">For: {need.forWho}</p>
-                    <p className="service-need-summary">{need.summary}</p>
+                    <p className="service-need-summary mobile-details--desktop">{need.summary}</p>
+                    <details className="mobile-details-disclosure service-need-disclosure">
+                      <summary>
+                        <span>Details</span>
+                        <span className="faq-mark" aria-hidden="true">+</span>
+                      </summary>
+                      <p className="service-need-summary">{need.summary}</p>
+                    </details>
                     <div className="service-need-links">
                       {need.links.map((link) => (
                         <Link key={link.href + link.label} href={link.href} prefetch={false}>
@@ -251,7 +278,7 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
           <ProcessSection />
 
           {/* 8. Genuine testimonials */}
-          <SocialProof />
+          <SocialProof showHomeEyebrow />
 
           {/* 9. Interactive demos and Virtual Studio (sparing dark band) */}
           <HomeStudioFeature />

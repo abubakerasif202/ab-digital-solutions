@@ -66,7 +66,7 @@ try {
   const header = Buffer.alloc(16);
   header.write("ABENV001"); header.writeUInt32LE(baked.metadata.width, 8); header.writeUInt32LE(baked.metadata.height, 12);
   const bytes = Buffer.concat([header, Buffer.from(baked.base64, "base64")]);
-  const path = "public/studio/room-environment.bin";
+  const path = "public/studio/room-environment.envdata";
   await writeFile(path, bytes);
   await writeFile("docs/studio-environment.json", JSON.stringify({ ...baked.metadata, source: "Three RoomEnvironment; PMREM.fromScene(room, .04, .1, 100, {size:128})", path, bytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex"), browser: browser.version() }, null, 2));
   console.log(JSON.stringify(baked.metadata), bytes.length);

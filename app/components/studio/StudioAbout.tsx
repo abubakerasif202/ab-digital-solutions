@@ -20,12 +20,13 @@ export function StudioAbout({ id, eyebrow, headingAs: Heading = "h2", showStudio
     <section
       className={`studio-about folio-section ${standalone ? "studio-about--intro band-white" : "band-alt"}`}
       id={id}
+      data-scene="about"
       aria-labelledby="about-heading"
     >
       <div className="container studio-split">
         <div className="studio-about-copy folio-heading">
           {eyebrow ?? <p className="eyebrow folio-chapter">Meet the developer</p>}
-          <Heading id="about-heading">
+          <Heading id="about-heading" data-animate={standalone ? undefined : "heading"}>
             {standalone ? <>Independent Sydney <em>web studio.</em></> : <>Work directly with <em>your developer.</em></>}
           </Heading>
           <div className="studio-founder-name">
@@ -70,7 +71,7 @@ export function StudioAbout({ id, eyebrow, headingAs: Heading = "h2", showStudio
           )}
         </div>
         <div className="studio-about-plate-wrap">
-          <figure className="studio-about-plate">
+          <figure className="studio-about-plate" data-animate={standalone ? undefined : "portrait"}>
             <div className="studio-founder-portrait">
               <Image
                 src={founderPortrait}

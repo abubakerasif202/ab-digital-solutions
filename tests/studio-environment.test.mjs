@@ -4,8 +4,17 @@ import { readFile } from "node:fs/promises";
 import { CubeUVReflectionMapping, HalfFloatType, LinearFilter, LinearSRGBColorSpace } from "three";
 import { createStudioEnvironment } from "../app/studio/scene/environment.ts";
 
-const bytes = await readFile(new URL("../public/studio/room-environment.bin", import.meta.url));
+import { STUDIO_ASSET_REV, environmentUrl } from "../app/studio/studio-assets.ts";
+
+const bytes = await readFile(new URL("../public/studio/room-environment.envdata", import.meta.url));
 const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+test("environment asset uses a download-manager-safe .envdata extension and rewrite", async () => {
+  assert.equal(environmentUrl, `/studio/${STUDIO_ASSET_REV}/room-environment.envdata`);
+  assert.doesNotMatch(environmentUrl, /\.bin$/);
+  const config = await readFile(new URL("../next.config.ts", import.meta.url), "utf8");
+  assert.match(config, /room-environment\.envdata/);
+  assert.doesNotMatch(config, /room-environment\.bin/);
+});
 test("baked original RoomEnvironment preserves HDR CubeUV pixels and sampling", () => {
   const texture = createStudioEnvironment(buffer);
   assert.equal(texture.image.width, 384); assert.equal(texture.image.height, 512);
