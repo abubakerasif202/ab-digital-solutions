@@ -255,7 +255,8 @@ test("mobile navigation keeps keyboard focus within its open menu", async () => 
   assert.match(chrome, /inert=\{!ctaShown\}/);
   assert.match(chrome, /const pathname = usePathname\(\)/);
   assert.match(chrome, /const visibleConversionAreas = new Set<Element>\(\)/);
-  assert.equal(chrome.match(/getBoundingClientRect/g)?.length, 1, "only the menu-open snapshot reads section geometry");
+  assert.equal(chrome.match(/getBoundingClientRect/g)?.length, 2, "only the menu-open snapshot reads trigger and section geometry");
+  assert.equal(chrome.slice(chrome.indexOf("const handleMenuToggle"), chrome.indexOf("const handleNavLinkClick")).match(/getBoundingClientRect/g)?.length, 2);
   assert.match(chrome, /\}, \[pathname\]\);/);
 });
 
@@ -304,7 +305,7 @@ test("premium interaction layer is wired without heavy dependencies", async () =
   ]);
 
   assert.match(homepage, /id="hero-heading"/);
-  assert.match(homepage, /className="button button-ghost" href="#work"/);
+  assert.match(homepage, /className="text-link" href="#work"/);
   assert.match(homepage, /<HeroProjectStage\b/);
   assert.doesNotMatch(homepage, /<RubyMotion|data-ruby-depth/);
   assert.doesNotMatch(homepage, /className="ruby-project-cta"[^>]*data-ruby-magnet/);

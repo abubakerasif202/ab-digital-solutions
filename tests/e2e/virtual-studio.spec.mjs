@@ -92,7 +92,7 @@ for (const width of [390, 768, 1440]) {
     await expect(page.locator("#studio-panel-heading")).toBeFocused();
     await space(page, "Consultation lounge");
     await page.locator("aside").getByRole("link", { name: "Start a project" }).click();
-    await expect(page).toHaveURL(/\/contact$/); await expect(page.locator("form")).toBeVisible();
+    await expect(page).toHaveURL(/\/contact#project-enquiry$/); await expect(page.locator("form")).toBeVisible();
     expect(errors).toEqual([]);
   });
 }
@@ -154,7 +154,7 @@ test("model load failure recovers even after Skip Intro", async ({ page }) => {
   await page.getByRole("button", { name: "Enter the Studio" }).click();
   const skip = page.getByRole("button", { name: "Skip intro" }); if (await skip.isVisible()) await page.keyboard.press("Escape");
   await expect(mode(page)).toHaveAttribute("data-mode", "failed", { timeout: 25000 });
-  await space(page, "Consultation lounge"); await expect(page.locator("aside").getByRole("link", { name: "Start a project" })).toHaveAttribute("href", "/contact");
+  await space(page, "Consultation lounge"); await expect(page.locator("aside").getByRole("link", { name: "Start a project" })).toHaveAttribute("href", "/contact#project-enquiry");
 });
 
 test("server HTML works without JavaScript; homepage preview loads no model", async ({ browser, page }) => {
@@ -242,7 +242,7 @@ test("guided tour visits every registered space and finishes with a genuine quot
     await expect(caption).toContainText(areaLabels[area], { timeout: 9000 });
   }
   await expect(page.locator("#studio-panel-heading")).toHaveText("What should your website do?", { timeout: 9000 });
-  await expect(page.locator("aside").getByRole("link", { name: "Start a project" })).toHaveAttribute("href", "/contact");
+  await expect(page.locator("aside").getByRole("link", { name: "Start a project" })).toHaveAttribute("href", "/contact#project-enquiry");
 });
 
 test("quote journey preserves form validation, successful submission and recoverable errors", async ({ page }) => {
@@ -254,16 +254,16 @@ test("quote journey preserves form validation, successful submission and recover
     payloads.push(route.request().postDataJSON());
     return route.fulfill({ status: response.status, contentType: "application/json", body: JSON.stringify(response.body) });
   });
-  await page.getByRole("button", { name: "Request a free quote" }).click(); expect(payloads).toHaveLength(0);
+  await page.getByRole("button", { name: "Get a free quote" }).click(); expect(payloads).toHaveLength(0);
   await page.locator("#full-name").fill("Studio local QA");
   await page.locator("#email").fill("studio-qa@example.com");
   await page.locator("#message").fill("Local browser QA enquiry. This submission is intercepted and must not send email.");
   await page.getByRole("checkbox", { name: "Website design & development" }).check();
-  await page.getByRole("button", { name: "Request a free quote" }).click();
+  await page.getByRole("button", { name: "Get a free quote" }).click();
   await expect(page.locator(".form-status")).toContainText("temporarily unavailable");
   await expect(page.locator("#full-name")).toHaveValue("Studio local QA");
   response = { status: 200, body: { ok: true } };
-  await page.getByRole("button", { name: "Request a free quote" }).click();
+  await page.getByRole("button", { name: "Get a free quote" }).click();
   await expect(page.getByRole("form", { name: "Project enquiry" }).getByRole("status")).toContainText("Enquiry received");
   await expect(page.locator("#full-name")).toHaveValue("");
   expect(payloads).toHaveLength(2);

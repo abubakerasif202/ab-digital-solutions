@@ -52,7 +52,7 @@ test.describe("conversion analytics events", () => {
       await form.getByLabel("Project details").fill("Local analytics lifecycle test. Nothing is sent.");
       await form.getByRole("checkbox", { name: /^Website/ }).first().check();
       await form.getByRole("radio", { name: "Under $1,000" }).check();
-      await form.getByRole("button", { name: "Request a free quote" }).click();
+      await form.getByRole("button", { name: "Get a free quote" }).click();
       await expect(form.getByRole("status")).toContainText("Enquiry received");
     };
     await fillAndSend();
@@ -100,7 +100,7 @@ test.describe("conversion analytics events", () => {
     await form.getByRole("textbox", { name: "Email", exact: true }).fill("error-qa@example.invalid");
     await form.getByLabel("Project details").fill("Checking data preservation on error.");
     await form.getByRole("checkbox", { name: /^Website/ }).first().check();
-    await form.getByRole("button", { name: "Request a free quote" }).click();
+    await form.getByRole("button", { name: "Get a free quote" }).click();
 
     await expect(form.getByRole("status")).toContainText("Temporary delivery error");
     await expect(form.getByRole("textbox", { name: "Name", exact: true })).toHaveValue("Error QA Person");

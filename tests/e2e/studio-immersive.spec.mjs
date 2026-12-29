@@ -95,7 +95,7 @@ test("mobile: reduced motion stays in 3D and the walk map responds to movement",
   await nav.getByRole("button", { name: "Rooftop terrace" }).click();
   await expect(page.getByRole("heading", { name: "A view across Sydney Harbour", level: 2 })).toBeVisible();
   await expect(page.getByRole("button", { name: "Explore Services", exact: true })).toHaveCount(0);
-  await expect(page.locator("aside").getByRole("link", { name: "Start a project" })).toHaveAttribute("href", "/contact");
+  await expect(page.locator("aside").getByRole("link", { name: "Start a project" })).toHaveAttribute("href", "/contact#project-enquiry");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: evidence + "/390-roof.png" });
   await page.getByRole("button", { name: "View options" }).click();

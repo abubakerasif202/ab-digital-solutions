@@ -123,14 +123,14 @@ for (const width of [390, 1135]) {
     await form.locator("#full-name").fill("Browser Test");
     await form.locator("#email").fill("browser@example.com");
     await form.locator("#message").fill("Local browser test of the enquiry form; do not send.");
-    await form.getByRole("button", { name: "Request a free quote" }).click();
+    await form.getByRole("button", { name: "Get a free quote" }).click();
     await expect(form.getByText("Choose at least one service, or “Not sure yet”.")).toBeVisible();
     expect(submission).toBeUndefined();
     const seo = form.getByRole("checkbox", { name: "SEO & local visibility" });
     await seo.focus();
     await page.keyboard.press("Space");
     await expect(seo).toBeChecked();
-    await form.getByRole("button", { name: "Request a free quote" }).click();
+    await form.getByRole("button", { name: "Get a free quote" }).click();
     await expect.poll(() => submission?.services).toEqual(["SEO & local visibility"]);
   });
 }
