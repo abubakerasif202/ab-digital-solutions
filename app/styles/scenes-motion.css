@@ -192,7 +192,9 @@
 }
 
 /* Rich gold-to-ruby metallic accent on headings & gold chapter eyebrows (static paint — 0fps overhead) */
-[data-scene] :is(h1, h2) em {
+[data-scene] h1 em { color: var(--brand); }
+
+[data-scene] h2 em {
   background: linear-gradient(108deg, #F5D99B 0%, #EAC478 54%, #E0284F 100%);
   -webkit-background-clip: text;
   background-clip: text;

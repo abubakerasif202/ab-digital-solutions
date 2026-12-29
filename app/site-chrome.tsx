@@ -86,9 +86,10 @@ export function SiteHeader() {
       if (event.shiftKey && document.activeElement === firstItem) {
         event.preventDefault();
         lastItem.focus();
-      } else if (!event.shiftKey && document.activeElement === lastItem) {
+      } else if ((event.shiftKey && document.activeElement === navItems[0]) ||
+                 (!event.shiftKey && document.activeElement === lastItem)) {
         event.preventDefault();
-        firstItem.focus();
+        firstItem.focus({ preventScroll: true });
       }
     };
 
@@ -113,7 +114,7 @@ export function SiteHeader() {
       const firstLink = navRef.current?.querySelector<HTMLElement>("a");
       if (!firstLink) return;
       if (window.getComputedStyle(firstLink).visibility === "visible") {
-        firstLink.focus();
+        firstLink.focus({ preventScroll: true });
         if (document.activeElement === firstLink) return;
       }
       focusFrame = window.requestAnimationFrame(focusFirstLink);

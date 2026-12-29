@@ -25,7 +25,7 @@ type Slide = {
 
 const number = (value: number) => String(value).padStart(2, "0");
 
-const slideSizes = "(max-width: 960px) 88vw, (max-width: 1440px) 46vw, 600px";
+const slideSizes = "(max-width: 960px) 92vw, (max-width: 1440px) 46vw, 600px";
 const mobileSizes = "(max-width: 960px) 20vw, 140px";
 const interval = 6500;
 let arrived = false;

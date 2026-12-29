@@ -242,11 +242,11 @@ test("mobile navigation keeps keyboard focus within its open menu", async () => 
   assert.match(chrome, /event\.key !== "Tab" \|\| !menuOpen \|\| !navRef\.current/);
   assert.match(chrome, /const focusableItems = \[menuButtonRef\.current, \.\.\.navItems\]\.filter/);
   assert.match(chrome, /event\.preventDefault\(\);\s*lastItem\.focus\(\)/);
-  assert.match(chrome, /event\.preventDefault\(\);\s*firstItem\.focus\(\)/);
+  assert.match(chrome, /event\.preventDefault\(\);\s*firstItem\.focus\(\{ preventScroll: true \}\)/);
   assert.match(chrome, /let focusFrame: number \| null = null/);
   assert.match(chrome, /window\.getComputedStyle\(firstLink\)\.visibility === "visible"/);
   assert.match(chrome, /document\.activeElement === firstLink/);
-  assert.match(chrome, /firstLink\.focus\(\)/);
+  assert.match(chrome, /firstLink\.focus\(\{ preventScroll: true \}\)/);
   assert.match(chrome, /ref=\{navRef\}/);
   assert.match(chrome, /className=\{`mobile-action-bar\$\{ctaShown \? " is-visible" : ""\}`\}/);
   // The bar is observer-driven (hero, conversion areas, occupied band): no scroll listeners or scrollY thresholds.
