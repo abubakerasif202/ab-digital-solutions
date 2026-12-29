@@ -63,7 +63,7 @@ const nextConfig: NextConfig = {
     // Versioned URLs are the cache key. The files stay at their stable public paths.
     return [
       { source: `/studio/${STUDIO_ASSET_REV}/ab-monogram.glb`, destination: "/studio/ab-monogram.glb" },
-      { source: `/studio/${STUDIO_ASSET_REV}/room-environment.bin`, destination: "/studio/room-environment.bin" },
+      { source: `/studio/${STUDIO_ASSET_REV}/room-environment.envdata`, destination: "/studio/room-environment.envdata" },
       { source: `/studio/${STUDIO_ASSET_REV}/screens/:file`, destination: "/studio/screens/:file" },
       { source: `/studio/${STUDIO_ASSET_REV}/models/:file`, destination: "/studio/models/:file" },
       { source: `/studio/${STUDIO_ASSET_REV}/textures/:file`, destination: "/studio/textures/:file" },
@@ -118,6 +118,14 @@ const nextConfig: NextConfig = {
         // Only the versioned studio URLs. The poster and unversioned files keep short caching.
         source: `/studio/${STUDIO_ASSET_REV}/:path*`,
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        // Serve baked lighting data inline with a custom MIME type so download managers never hijack it.
+        source: `/studio/${STUDIO_ASSET_REV}/room-environment.envdata`,
+        headers: [
+          { key: "Content-Type", value: "application/x-ab-envdata" },
+          { key: "Content-Disposition", value: "inline" },
+        ],
       },
       {
         // Cinematic filenames are versioned; never replace bytes under an existing URL.
