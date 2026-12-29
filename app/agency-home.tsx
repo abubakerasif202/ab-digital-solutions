@@ -241,7 +241,14 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
                   <li key={need.title} className="service-need-card">
                     <h3>{need.title}</h3>
                     <p className="service-need-for">For: {need.forWho}</p>
-                    <p className="service-need-summary">{need.summary}</p>
+                    <p className="service-need-summary mobile-details--desktop">{need.summary}</p>
+                    <details className="mobile-details-disclosure service-need-disclosure">
+                      <summary>
+                        <span>Details</span>
+                        <span className="faq-mark" aria-hidden="true">+</span>
+                      </summary>
+                      <p className="service-need-summary">{need.summary}</p>
+                    </details>
                     <div className="service-need-links">
                       {need.links.map((link) => (
                         <Link key={link.href + link.label} href={link.href} prefetch={false}>

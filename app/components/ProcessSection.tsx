@@ -30,11 +30,26 @@ export function ProcessSection() {
             <li key={name} className="process-step">
               <span className="process-num" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
               <h3>{name}</h3>
-              <p>{description}</p>
-              <p className="folio-deliverable">
-                <span className="process-deliv-label">You receive</span>
-                {deliverable}
-              </p>
+              <div className="process-step-body mobile-details--desktop">
+                <p>{description}</p>
+                <p className="folio-deliverable">
+                  <span className="process-deliv-label">You receive</span>
+                  {deliverable}
+                </p>
+              </div>
+              <details className="mobile-details-disclosure process-step-disclosure">
+                <summary>
+                  <span>Step details &amp; deliverable</span>
+                  <span className="faq-mark" aria-hidden="true">+</span>
+                </summary>
+                <div className="process-step-disclosure-body">
+                  <p>{description}</p>
+                  <p className="folio-deliverable">
+                    <span className="process-deliv-label">You receive</span>
+                    {deliverable}
+                  </p>
+                </div>
+              </details>
             </li>
           ))}
         </ol>

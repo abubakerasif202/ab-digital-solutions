@@ -1202,7 +1202,7 @@ h3 {
 
   .mobile-action-bar {
     display: grid;
-    grid-template-columns: 1fr 1.4fr;
+    grid-template-columns: auto minmax(0, 1fr);
     gap: 8px;
     position: fixed;
     z-index: 40;
@@ -1228,14 +1228,27 @@ h3 {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 7px;
     min-height: 44px;
     padding: 8px 12px;
     border-radius: var(--radius-control);
-    font-size: 0.9375rem;
+    font-size: 0.9rem;
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
+  }
+
+  @media (max-width: 375px) {
+    .mobile-action-bar {
+      padding: 6px;
+      gap: 6px;
+    }
+
+    .mobile-action-bar a {
+      padding: 8px 10px;
+      gap: 5px;
+      font-size: 0.875rem;
+    }
   }
 
   .mobile-call-cta {

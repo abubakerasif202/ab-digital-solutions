@@ -1059,6 +1059,46 @@
   }
 }
 
+.mobile-details-disclosure {
+  display: none;
+  border-top: 1px solid var(--border);
+}
+
+.mobile-details-disclosure summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding-block: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--heading);
+  list-style: none;
+}
+
+.mobile-details-disclosure summary::-webkit-details-marker {
+  display: none;
+}
+
+.mobile-details-disclosure summary:hover {
+  color: var(--brand);
+}
+
+.mobile-details-disclosure[open] .faq-mark {
+  transform: rotate(45deg);
+}
+
+.process-step-body {
+  display: contents;
+}
+
+.process-step-disclosure-body {
+  display: grid;
+  gap: 10px;
+  padding-bottom: 6px;
+}
+
 @media (max-width: 767.98px) {
   .home-work-card:nth-child(n + 4) {
     display: none;
@@ -1076,10 +1116,12 @@
   .home-work-more .button {
     width: 100%;
   }
-  .pricing-notes--desktop {
+  .pricing-notes--desktop,
+  .mobile-details--desktop {
     display: none;
   }
-  .pricing-notes-disclosure {
+  .pricing-notes-disclosure,
+  .mobile-details-disclosure {
     display: block;
   }
 }

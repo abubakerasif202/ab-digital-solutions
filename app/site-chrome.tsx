@@ -457,7 +457,7 @@ export function SiteHeader() {
           href={quoteHref}
           tabIndex={ctaShown ? undefined : -1}
         >
-          Free quote <ArrowIcon />
+          Get a free quote <ArrowIcon />
         </Link>
       </div>
     </>
