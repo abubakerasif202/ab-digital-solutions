@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { projects } from "../../app/project-data.ts";
+import { getDeviceShots } from "../../app/work/device-shots.ts";
 
 const heroPriority = [
   "mrk-removals-adelaide",
@@ -88,6 +89,7 @@ test("the hero project stage supports switching, rapid clicks, reduced motion an
   await expect(stage.locator(".hero-stage-count")).toHaveText(`${String(orderedHeroProjects.indexOf(at(2)) + 1).padStart(2, "0")} / ${String(orderedHeroProjects.length).padStart(2, "0")}`);
 
   const pause = page.getByRole("button", { name: "Pause ticker" });
+  await pause.scrollIntoViewIfNeeded();
   await expect(track).toHaveCSS("animation-play-state", "running");
   await pause.click();
   await expect(pause).toHaveAttribute("aria-pressed", "true");
@@ -121,7 +123,7 @@ test("manual showcase keeps the full capture width across all 19 projects", asyn
     if (project.slug === "jufaja-homes") await expect(phone).toHaveCount(0);
     else {
       await phone.evaluate(img => img.decode());
-      expect(await phone.evaluate(img => decodeURIComponent(img.currentSrc))).toContain(`${project.slug}-mobile.webp`);
+      expect(await phone.evaluate(img => decodeURIComponent(img.currentSrc))).toContain(getDeviceShots(project).mobile);
     }
     expect(await controlsOffset()).toBeCloseTo(controlsY, 0);
     const image = stage.locator(".hero-stage-img");
@@ -142,6 +144,14 @@ test("hero shuffles a complete cycle without repeats, respects hover and resumes
   test.setTimeout(210000);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 900 });
+  // Deterministic Fisher-Yates draws without accelerating the 6.5s presentation.
+  await page.addInitScript(() => {
+    let seed = 104;
+    Math.random = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+  });
   await page.goto("/");
   const stage = page.locator("[data-project-stage]");
   await expect(stage).toBeInViewport();
@@ -263,11 +273,3 @@ test("pausing during a delayed opening keeps the poster and its link", async ({ 
   await expect(stage).toHaveAttribute("data-displayed-slug", orderedHeroProjects[0].slug);
   await expect(stage.locator("[data-stage-case-link]")).toHaveAttribute("href", "/work/" + orderedHeroProjects[0].slug);
 });
-  // Deterministic Fisher-Yates draws without accelerating the 6.5s presentation.
-  await page.addInitScript(() => {
-    let seed = 104;
-    Math.random = () => {
-      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-      return seed / 4294967296;
-    };
-  });

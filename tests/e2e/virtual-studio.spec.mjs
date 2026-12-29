@@ -5,7 +5,6 @@ import sharp from "sharp";
 import { areaLabels, areaOrder } from "../../app/studio/studio-state.ts";
 import { studioProjects } from "../../app/studio/studio-data.ts";
 // Exercise WebGL in full Chromium, including its production compositor.
-test.use({ channel: "chromium" });
 const output = process.env.QA_OUT || "qa/virtual-studio";
 test.beforeAll(() => {
   if (!["localhost", "127.0.0.1"].includes(new URL(process.env.QA_BASE_URL || "http://127.0.0.1:3100").hostname)) {
@@ -170,7 +169,8 @@ test("server HTML works without JavaScript; homepage preview loads no model", as
   await expect(page.getByRole("link", { name: "Virtual Studio", exact: true }).first()).toHaveAttribute("href", "/studio"); expect(models).toEqual([]);
 });
 
-test("touch orbit changes view and vertical swipe scrolls the page", async ({ browser }) => {
+test("touch orbit changes view and vertical swipe scrolls the page", async ({ browser, browserName }) => {
+  test.skip(browserName !== "chromium", "Synthetic touch gestures require Chromium DevTools Protocol.");
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   const page = await context.newPage(); await intercept(page); await page.goto("/studio", { waitUntil: "networkidle" });
   await page.getByRole("button", { name: "Enter the Studio" }).tap();
@@ -376,8 +376,8 @@ test("welcome separates exploration from tour and details open under the scene",
   await expect(page.locator("#studio-panel-heading")).toHaveText("Welcome to AB Web Studio");
 });
 
-test("initial phone landscape caps DPR and all requested layouts stay within viewport", async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+test("initial phone landscape caps DPR and all requested layouts stay within viewport", async ({ browser, browserName }) => {
+  const context = await browser.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, isMobile: browserName !== "firefox", hasTouch: true });
   const page = await context.newPage(); await intercept(page);
   await page.goto("/studio"); await enter(page);
   await expect.poll(() => page.locator("canvas").evaluate(canvas => canvas.width / canvas.clientWidth)).toBeLessThanOrEqual(1.76);

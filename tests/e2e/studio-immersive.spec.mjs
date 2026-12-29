@@ -2,7 +2,6 @@ import { test, expect } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 
 const evidence = process.env.QA_OUT || "qa/immersive-sydney";
-test.use({ channel: "chromium" });
 test.beforeEach(async ({ page, baseURL }) => {
   if (!baseURL || !["localhost", "127.0.0.1"].includes(new URL(baseURL).hostname)) throw new Error("Studio QA must run locally.");
   await mkdir(evidence, { recursive: true });

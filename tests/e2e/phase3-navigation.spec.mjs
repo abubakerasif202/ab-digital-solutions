@@ -42,6 +42,8 @@ test("the menu preserves reading position and releases locks on all dismissal pa
   await page.goto("/");
   const toggle = page.locator(".menu-toggle");
   await page.locator("#services").evaluate(node => node.scrollIntoView({ behavior: "instant" }));
+  // Focus the already visible sticky control without Playwright centring its layout box.
+  await toggle.evaluate(button => button.focus({ preventScroll: true }));
   const y = await page.evaluate(() => scrollY);
   const closed = async () => {
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -50,7 +52,7 @@ test("the menu preserves reading position and releases locks on all dismissal pa
     await expect(page.locator(".site-nav")).toHaveAttribute("inert", "");
     await expect(page.locator("body")).not.toHaveClass(/nav-open/);
   };
-  await toggle.press("Enter");
+  await page.keyboard.press("Enter");
   await expect(page.locator(".site-nav a").first()).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   await expect(toggle).toBeFocused();

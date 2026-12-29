@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { captureAnalytics, followPrimaryLink } from "./analytics-capture.mjs";
 
 // First-party analytics wiring. Run against a local production server (QA_BASE_URL). Every
 // /api/analytics and /api/contact request is intercepted, so nothing is stored or sent.
@@ -6,12 +7,7 @@ test.describe("conversion analytics events", () => {
   let events;
 
   test.beforeEach(async ({ page }) => {
-    events = [];
-    await page.route("**/api/analytics", async (route) => {
-      const body = route.request().postData();
-      if (body) events.push(JSON.parse(body));
-      await route.fulfill({ status: 204 });
-    });
+    ({ events } = await captureAnalytics(page));
     await page.route("**/api/contact", () => {
       throw new Error("A contact request was sent during analytics QA");
     });
@@ -73,7 +69,7 @@ test.describe("conversion analytics events", () => {
     // Campaign names are stored only when approved in APPROVED_CAMPAIGNS (empty by default).
     expect(events.find((event) => event.event_name === "page_view").label).toBe("utm_source:newsletter|utm_medium:email|utm_campaign:unlisted");
 
-    await page.locator('a[href="/services"]').first().click();
+    await followPrimaryLink(page, "Services");
     await page.waitForURL("**/services");
     await expect.poll(() => events.filter((event) => event.event_name === "page_view").length).toBe(2);
     expect(events.filter((event) => event.event_name === "page_view")[1].label).toBeUndefined();

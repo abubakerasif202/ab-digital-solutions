@@ -67,13 +67,27 @@ for (const width of [320, 375, 390, 768, 1440, 1920]) {
             const value = channel / 255;
             return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
           }).reduce((total, value, index) => total + value * [0.2126, 0.7152, 0.0722][index], 0);
+          // A clipped gradient paints the glyphs even when color is transparent.
+          // Check every opaque foreground stop against every scene stop, not
+          // just the inherited body background behind the gradient layers.
+          const stops = value => (value.match(/rgb\([^)]+\)/g) ?? []).map(rgb).map(luminance);
           let ancestor = element;
-          while (ancestor && getComputedStyle(ancestor).backgroundColor === "rgba(0, 0, 0, 0)") ancestor = ancestor.parentElement;
-          const background = luminance(rgb(getComputedStyle(ancestor || document.body).backgroundColor));
-          return Math.min(...[element, ...element.querySelectorAll("em")].map(text => {
-            const foreground = luminance(rgb(getComputedStyle(text).color));
-            return (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05);
-          }));
+          let backgrounds = [];
+          while (ancestor && !backgrounds.length) {
+            const style = getComputedStyle(ancestor);
+            backgrounds = stops(style.backgroundImage + " " + style.backgroundColor);
+            ancestor = ancestor.parentElement;
+          }
+          const foregrounds = [element, ...element.querySelectorAll("em")].flatMap(text => {
+            const style = getComputedStyle(text);
+            const values = stops(style.backgroundClip === "text" ? style.backgroundImage : style.color);
+            if (!values.length) throw new Error("No visible heading paint: " + text.textContent);
+            return values;
+          });
+          if (!backgrounds.length) throw new Error("No opaque scene background");
+          return Math.min(...foregrounds.flatMap(foreground => backgrounds.map(background =>
+            (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05)
+          )));
         });
         expect(contrast, "Selected work heading contrast").toBeGreaterThanOrEqual(3);
         await mkdir(evidence, { recursive: true });
@@ -90,6 +104,7 @@ test("the ticker supports keyboard pause and respects live reduced motion", asyn
   await page.goto("/");
   const column = page.locator(".folio-ticker-track");
   const pause = page.getByRole("button", { name: "Pause ticker" });
+  await pause.scrollIntoViewIfNeeded();
   await expect(column).toHaveCSS("animation-play-state", "running");
   await expect(column).toHaveCSS("animation-name", "folio-marquee");
   await pause.focus();
@@ -107,6 +122,7 @@ test("the ticker supports keyboard pause and respects live reduced motion", asyn
   await expect(column.locator("a").first()).toBeFocused();
   await expect(column).toHaveCSS("animation-play-state", "paused");
   await page.locator("#work h3 a").first().focus();
+  await pause.scrollIntoViewIfNeeded();
   await expect(column).toHaveCSS("animation-play-state", "running");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(column).toHaveCSS("animation-name", "none");
