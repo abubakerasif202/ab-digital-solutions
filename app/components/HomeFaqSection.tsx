@@ -40,7 +40,7 @@ export function HomeFaqSection() {
             Straight answers about pricing, timelines, ownership and working together.
           </p>
           <p className="home-faq-more">
-            Have another question? <Link href="#contact">Ask in a free quote</Link> or read the{" "}
+            Have another question? <Link href="#project-enquiry">Ask in a free quote</Link> or read the{" "}
             <Link href="/guides/website-cost-australia" prefetch={false}>website cost guide</Link>.
           </p>
         </header>

@@ -179,7 +179,7 @@ export function HomePricingSection() {
 
               <Link
                 className={`button ${tier.featured ? "button-primary" : "button-ghost"} pricing-cta`}
-                href={tier.ctaHref}
+                href={`${tier.ctaHref}#project-enquiry`}
                 prefetch={false}
               >
                 {tier.ctaLabel} <ArrowIcon direction="right" />

@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { getDeviceShots } from "./work/device-shots";
 import Link from "next/link";
-import { Phone, Star } from "lucide-react";
+import { CalendarDays, ChartNoAxesCombined, CodeXml, PanelsTopLeft, Phone, Settings, ShoppingBag, Star, Workflow } from "lucide-react";
 import { ContactForm } from "./components/ContactForm";
 import { HomeFaqSection } from "./components/HomeFaqSection";
 import { HomePricingSection } from "./components/HomePricingSection";
@@ -45,6 +45,7 @@ const orderedHeroProjects: Project[] = [
 const heroProjects = orderedHeroProjects.map((project) => ({
   slug: project.slug,
   ...getDeviceShots(project),
+  goal: project.goals[0],
   liveUrl: !project.destination && project.url.startsWith("https://") ? project.url : undefined,
   name: project.titleName ?? project.name,
   sector: project.sector,
@@ -55,6 +56,7 @@ const heroProjects = orderedHeroProjects.map((project) => ({
 
 const serviceNeeds = [
   {
+    icon: PanelsTopLeft,
     title: "Small business websites",
     forWho: "Trades, builders, removalists and local service businesses.",
     summary: "Mobile-first sites that clearly explain what you offer, where you work and how to call or request a quote.",
@@ -64,6 +66,7 @@ const serviceNeeds = [
     ],
   },
   {
+    icon: CodeXml,
     title: "Custom website development",
     forWho: "Businesses outgrowing rigid templates or needing stronger conversion.",
     summary: "Custom UX, design, messaging and Next.js engineering built directly with your developer around your customer journey.",
@@ -73,24 +76,28 @@ const serviceNeeds = [
     ],
   },
   {
+    icon: ShoppingBag,
     title: "Online stores & catalogues",
     forWho: "Wholesalers, retailers and suppliers selling products or taking trade orders.",
     summary: "Fast searchable product catalogues, cart-based quote enquiries and online checkout built for mobile buyers.",
     links: [{ href: "/services/ecommerce-website-development", label: "E-commerce development" }],
   },
   {
+    icon: CalendarDays,
     title: "Booking & hire systems",
     forWho: "Trailer hire, rentals, transport and appointment-based businesses.",
     summary: "Side-by-side fleet comparisons, clear pricing tables and direct booking or quote workflows tailored to each job.",
-    links: [{ href: "/contact?service=web-design-sydney", label: "Discuss a booking flow" }],
+    links: [{ href: "/contact?service=web-design-sydney#project-enquiry", label: "Discuss a booking flow" }],
   },
   {
+    icon: Workflow,
     title: "Business software & automation",
     forWho: "Teams juggling spreadsheets, quotes, stock control and manual admin.",
     summary: "Role-protected dashboards, inventory systems and workflow automation with a person reviewing key approvals.",
     links: [{ href: "/services/custom-software-business-systems", label: "AI automation & systems" }],
   },
   {
+    icon: ChartNoAxesCombined,
     title: "SEO & digital marketing",
     forWho: "Businesses wanting more local search visibility and measurable enquiries.",
     summary: "Technical SEO, local suburb relevance, structured data, campaign landing pages and privacy-respecting conversion tracking.",
@@ -100,6 +107,7 @@ const serviceNeeds = [
     ],
   },
   {
+    icon: Settings,
     title: "Website maintenance",
     forWho: "Owners needing dependable care for an existing website or catalogue.",
     summary: "Content updates, technical fixes, hosting support, broken-link checks and performance improvements after launch.",
@@ -108,11 +116,7 @@ const serviceNeeds = [
 ] as const;
 
 const heroHeadline = "Websites built to generate more enquiries.";
-const heroHeadlineLines = [
-  heroHeadline.slice(0, 15),
-  heroHeadline.slice(15, 27),
-  heroHeadline.slice(27),
-] as const;
+
 
 const trustItems = [
   "Work directly with your developer",
@@ -126,59 +130,52 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
 
   return (
     <div className={`site-home${fontClassName ? ` ${fontClassName}` : ""}`}>
-      <link rel="preload" as="image" href="/cinematic/sydney-plate-harbour-mobile.webp" media="(max-width: 767px)" fetchPriority="high" />
-      <link rel="preload" as="image" href="/cinematic/sydney-plate-harbour-desktop.webp" media="(min-width: 768px)" fetchPriority="high" />
+      <link rel="preload" as="image" href="/cinematic/sydney-plate-harbour-mobile.webp" media="(max-width: 960px)" fetchPriority="high" />
+      <link rel="preload" as="image" href="/cinematic/sydney-plate-harbour-desktop.webp" media="(min-width: 961px)" fetchPriority="high" />
       <SiteHeader />
       <PageTransition>
         <main id="main-content" className="folio-home">
           {/* 1. Hero and primary enquiry CTA */}
           <section className="folio-hero home-hero home-hero--harbour" data-scene="hero" data-in-view="true" aria-labelledby="hero-heading">
-            <span className="scene-grain" aria-hidden="true" />
             <div className="container home-hero-grid">
               <div className="folio-hero-copy home-hero-intro">
-                <p className="eyebrow">Sydney-based web developer · Australia-wide</p>
-                <h1 id="hero-heading">
-                  {heroHeadlineLines.map((line, lineIndex) => (
-                    <span className="hero-headline-line" key={line}>
-                      <span className={lineIndex === 2 ? "hero-headline-accent" : undefined}>{line}</span>
-                    </span>
-                  ))}
-                </h1>
+                <p className="eyebrow">Sydney · Australia-wide</p>
+                <h1 id="hero-heading">{heroHeadline}</h1>
                 <p className="content-lead">
-                  I design and build custom websites, online stores and business software for Australian businesses. Work directly with your developer, from the first conversation to launch.
+                  I design and build custom websites, online stores and business software for Australian businesses.
                 </p>
                 <div className="content-actions folio-hero-actions">
-                  <a className="button button-primary" href="#contact" data-magnetic>
-                    Get a free quote <ArrowIcon direction="right" />
+                  <a className="button button-primary" href="#project-enquiry" data-magnetic>
+                    <span>Get a free quote <ArrowIcon direction="right" /></span>
                   </a>
-                  <a className="button button-ghost" href="#work">
+                  <a className="text-link" href="#work">
                     Explore my work <ArrowIcon direction="down-right" />
                   </a>
-                  <Link className="text-link" href="/studio" prefetch={false}>Enter Virtual Studio <ArrowIcon /></Link>
                 </div>
-                <ul className="home-hero-meta" aria-label="Key details">
-                  <li>
-                    <Link href="#pricing">Starter websites from {STARTER_PRICE}</Link>
-                  </li>
-                  {rating && (
-                    <li>
-                      <Link href="#testimonials">
-                        <Star size={14} className="home-hero-star" fill="currentColor" aria-hidden="true" />
-                        {rating.ratingValue.toFixed(1)} from {rating.reviewCount} Google reviews
-                      </Link>
-                    </li>
-                  )}
-                  <li>
-                    <a href={`tel:${siteConfig.phoneInternational}`}>
-                      <Phone size={14} aria-hidden="true" />
-                      {siteConfig.phoneDisplay}
-                    </a>
-                  </li>
-                </ul>
               </div>
               <div className="folio-hero-art">
                 <HeroProjectStage items={heroProjects} />
               </div>
+              <ul className="home-hero-meta" aria-label="Key details">
+                <li><Link href="/studio" prefetch={false}>Enter Virtual Studio <ArrowIcon /></Link></li>
+                <li>
+                  <Link href="#pricing">Starter websites from {STARTER_PRICE}</Link>
+                </li>
+                {rating && (
+                  <li>
+                    <Link href="#testimonials">
+                      <Star size={14} className="home-hero-star" fill="currentColor" aria-hidden="true" />
+                      {rating.ratingValue.toFixed(1)} from {rating.reviewCount} Google reviews
+                    </Link>
+                  </li>
+                )}
+                <li>
+                  <a href={`tel:${siteConfig.phoneInternational}`}>
+                    <Phone size={14} aria-hidden="true" />
+                    {siteConfig.phoneDisplay}
+                  </a>
+                </li>
+              </ul>
             </div>
           </section>
 
@@ -245,6 +242,7 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
                     data-animate="service-row"
                     style={{ "--stagger": index } as CSSProperties}
                   >
+                    <need.icon className="service-illustration" aria-hidden="true" />
                     <h3>{need.title}</h3>
                     <p className="service-need-for">For: {need.forWho}</p>
                     <p className="service-need-summary mobile-details--desktop">{need.summary}</p>

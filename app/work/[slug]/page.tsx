@@ -170,12 +170,11 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cursor="VISIT"
-                  data-magnetic
                   aria-label={visitLabel}
                 >
                   {projectVisitLabel(project)} <ArrowIcon />
                 </a>
-                <Link className="text-link" href={enquiryHref} data-magnetic>
+                <Link className="text-link" href={enquiryHref}>
                   {enquiryLabel} <ArrowIcon />
                 </Link>
               </div>
@@ -353,7 +352,6 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
               target="_blank"
               rel="noopener noreferrer"
               data-cursor="VISIT"
-              data-magnetic
               aria-label={visitLabel}
             >
               {projectVisitLabel(project)} <ArrowIcon />
@@ -395,7 +393,7 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
             <p className="eyebrow">Request a free quote</p>
             <h2>Need something similar for <em>your business?</em></h2>
             <div className="content-actions">
-              <Link className="button button-primary" href={enquiryHref} data-magnetic>
+              <Link className="button button-primary" href={enquiryHref}>
                 {enquiryLabel} <ArrowIcon direction="right" />
               </Link>
               <a className="button button-ghost" href={`tel:${siteConfig.phoneInternational}`}>

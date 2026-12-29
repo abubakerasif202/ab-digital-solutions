@@ -1200,34 +1200,81 @@
   --harbour-ivory: #f7f4ed;
   --harbour-mist: #d5dcf5;
   --harbour-gold: #eac478;
+  --harbour-duration: 860ms;
+  border-bottom: 0;
   background:
-    linear-gradient(100deg, #070b20 5%, #0a0f2be6 42%, #11163866 86%),
-    url("/cinematic/sydney-plate-harbour-desktop.webp") center 62% / cover,
+    linear-gradient(0deg, #070a1d 0%, #070a1d99 18%, transparent 42%),
+    linear-gradient(96deg, #06091afc 2%, #090f2ee8 23%, #090f2ea6 34%, transparent 52%),
+    radial-gradient(ellipse 3% 28% at 47% 63%, #4ecfff59, transparent),
+    radial-gradient(ellipse 4% 30% at 43% 63%, #fb456f59, transparent),
+    linear-gradient(166deg, #06091a 8%, #3322aa40 33%, transparent 61%),
+    url("/cinematic/sydney-plate-harbour-desktop.webp") center top / 100% auto no-repeat,
     var(--harbour-ink);
 }
 
-.home-hero--harbour .home-hero-intro :is(h1, .button-ghost) { color: var(--harbour-ivory); }
-.home-hero--harbour .home-hero-intro .content-lead { color: var(--harbour-mist); }
-.home-hero--harbour .home-hero-intro :is(.eyebrow, .home-hero-star) { color: var(--harbour-gold); }
-.home-hero--harbour .home-hero-intro .button-ghost {
-  color: var(--harbour-ivory);
-  background: #101734;
-  border-color: #7888b2;
+.home-hero-grid {
+  grid-template-areas: "intro art" "meta art";
+  row-gap: 20px;
 }
-.home-hero--harbour .home-hero-meta a {
-  color: var(--harbour-ivory);
-  background: transparent;
-  text-decoration-color: #8897bb;
-  text-shadow: 0 1px 10px rgba(7, 11, 32, 0.92);
-}
-.home-hero--harbour .home-hero-intro a:focus-visible { outline-color: var(--harbour-gold); }
 
-@media (max-width: 767px) {
+.home-hero-intro { grid-area: intro; align-self: end; }
+.folio-hero-art { grid-area: art; position: relative; }
+.home-hero-meta { grid-area: meta; align-self: start; }
+.home-hero--harbour .home-hero-intro h1 {
+  font-size: clamp(2.5rem, 4.6vw, 4.8rem);
+  line-height: 1.03;
+  max-width: 15ch;
+  letter-spacing: -.048em;
+  color: var(--harbour-ivory);
+}
+.home-hero--harbour .home-hero-intro .content-lead {
+  max-width: 42ch;
+  color: var(--harbour-mist);
+  text-shadow: 0 1px 8px #030611;
+}
+.home-hero--harbour :is(.eyebrow, .home-hero-star) { color: var(--harbour-gold); }
+.home-hero--harbour .folio-hero-actions { gap: 8px 22px; }
+.home-hero--harbour .folio-hero-actions .text-link { color: var(--harbour-ivory); }
+.home-hero--harbour .home-hero-meta a {
+  min-height: 44px;
+  color: var(--harbour-ivory);
+  text-decoration-color: #8897bb;
+  text-shadow: 0 1px 10px #070b20;
+}
+.home-hero--harbour a:focus-visible { outline-color: var(--harbour-gold); }
+
+/* Anchor the crop to the device so larger text pushes the bridge down too. */
+@media (max-width: 960px) {
   .folio-home .home-hero--harbour {
-    background-image:
-      linear-gradient(175deg, #070b20 12%, #0a102ce6 46%, #0c1230c4 74%, #070b20e6 100%),
-      url("/cinematic/sydney-plate-harbour-mobile.webp");
+    padding-block: 24px;
+    background: linear-gradient(#06091a, #131940 28%, #131940 45%, #070a1d 60%);
   }
+  .home-hero-grid { grid-template-areas: "intro" "art" "meta"; row-gap: 16px; }
+  .folio-hero-art { margin-top: 32vw; }
+  .folio-hero-art::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -39vw;
+    left: calc(-1 * var(--gutter));
+    width: 100vw;
+    height: 72vw;
+    background:
+      linear-gradient(0deg, #070a1d, transparent 40%, transparent 80%, #131940),
+      linear-gradient(115deg, #094d9d50, transparent 44%, #bb174134),
+      url("/cinematic/sydney-plate-harbour-mobile.webp") 20% top / cover;
+  }
+  .home-hero-intro { gap: 12px; }
+  .home-hero--harbour .home-hero-intro h1 { font-size: clamp(2.15rem, 11vw, 3.75rem); }
+  .home-hero--harbour .folio-hero-actions { gap: 8px 14px; margin-top: 2px; }
+  .home-hero--harbour .button-primary { padding-inline: 14px; }
+  .home-hero--harbour .home-hero-intro .content-lead { line-height: 1.48; }
+}
+
+@media (max-width: 380px) {
+  .home-hero--harbour .folio-hero-actions :is(.button, .text-link) { font-size: .875rem; }
+  .home-hero--harbour .folio-hero-actions .button-primary { padding-inline: 10px; }
+  .home-hero--harbour .folio-hero-actions svg { display: none; }
 }
 
 .home-hero--harbour .hero-stage-meta strong { color: var(--harbour-ivory); }

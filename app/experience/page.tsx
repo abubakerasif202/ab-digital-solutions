@@ -141,7 +141,7 @@ export default function ExperiencePage() {
               These demos show fictional businesses. Tell us what your customers need and which tasks take your team the most time.
               </p>
             <div className={styles.actions}>
-              <Link className={`button ${styles.rubyBtn}`} href="/contact" prefetch={false}>Start a project <ArrowIcon direction="right" /></Link>
+              <Link className={`button ${styles.rubyBtn}`} href="/contact#project-enquiry" prefetch={false}>Start a project <ArrowIcon direction="right" /></Link>
               <Link className={`button ${styles.goldGhostBtn}`} href="/work" prefetch={false}>See client work</Link>
             </div>
           </section>
