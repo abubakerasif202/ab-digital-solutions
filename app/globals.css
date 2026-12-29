@@ -1312,6 +1312,7 @@ h3 {
 }
 
 @media (max-width: 340px) {
+  .site-header .nav-wrap { width: calc(100% - 16px); gap: 4px; }
   .nav-wrap .brand-wordmark { max-width: 4.25rem; font-size: .8125rem; }
   .nav-wrap .brand-lockup { gap: 4px; }
   .nav-wrap .brand-monogram-image { width: 28px; }

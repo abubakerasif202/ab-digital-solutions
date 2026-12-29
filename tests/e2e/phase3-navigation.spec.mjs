@@ -9,6 +9,9 @@ for (const [width, height] of [[320, 690], [390, 844]]) {
     await page.goto("/?utm_source=qa");
     await expect.poll(() => events.some(event => event.event_name === "page_view")).toBe(true);
     let clicks = 0;
+    const menu = await page.locator(".menu-toggle").boundingBox();
+    const quote = await page.locator(".header-project-cta").boundingBox();
+    expect(Math.abs(menu.y - quote.y)).toBeLessThan(3);
     for (const selector of [".header-project-cta", ".nav-quote", ".mobile-project-cta", ".folio-hero-actions a[href='#project-enquiry']"]) {
       await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
       if (selector === ".mobile-project-cta") {
@@ -29,6 +32,9 @@ for (const [width, height] of [[320, 690], [390, 844]]) {
       }
       await page.keyboard.press("Tab");
       await expect(page.locator("#full-name")).toBeFocused();
+      // Dismiss the input before starting a separate journey. WebKit otherwise
+      // scrolls it back into view while the next sticky control is appearing.
+      await page.locator("#full-name").blur();
       clicks++;
       await expect.poll(() => events.filter(event => event.label === "project_cta").length).toBe(clicks);
     }
