@@ -215,6 +215,8 @@ function CameraRig({ state, mapOpen, reduced, visible, onManual, onArrive, onGre
   const portrait = matchMedia("(orientation: portrait)").matches;
   const baseFov = cameraFieldOfView(mobile, portrait);
   const moving = useRef(true);
+  const galleryMove = useRef(false);
+  const galleryShot = useRef<number | null>(null);
   const targetPosition = useRef(new THREE.Vector3());
   const targetLook = useRef(new THREE.Vector3());
   const startPosition = useRef(new THREE.Vector3());
@@ -235,7 +237,7 @@ function CameraRig({ state, mapOpen, reduced, visible, onManual, onArrive, onGre
   const limit = (free: boolean) => {
     const c = controls.current;
     if (!c) return;
-    c.minDistance = free ? 0 : state.animal ? 1.2 : mobile ? 2.5 : 5;
+    c.minDistance = free ? 0 : state.animal ? 1.2 : mobile || state.area === "gallery" ? 2.5 : 5;
     c.maxDistance = free ? 1e4 : 48;
     c.minPolarAngle = free ? 0 : .3;
     c.maxPolarAngle = free ? Math.PI : mobile ? 1.8 : Math.PI / 2.08;
@@ -262,6 +264,8 @@ function CameraRig({ state, mapOpen, reduced, visible, onManual, onArrive, onGre
         : { position: [x, floor + (mobile ? 2 : 2.32), z + 3.65], target: [x, floor + 1.6, z - 1.55] };
     } else shot = (mobile ? mobileShots : shots)[area];
     if (area === "rooftop" && state.founder) shot = { position: [-4.95,13.07,mobile ? 7.6 : 6.4], target: [-6.5,12.73,.85] };
+    const exhibit = area === "gallery" && !state.animal && !state.outside && !mapping && state.mode === "explore";
+    if (exhibit) shot = { position: [-4.9, 2.42, -.55], target: [-4.9, 2.42, -4.8] };
     if (mapping) shot = narrowMap ? portraitMapShot : mapShot;
     if (state.mode === "loading" && !state.resume && !reduced) { const first = arrivalPose(0, mobile && portrait, baseFov); shot = { position: first.position, target: first.target }; }
     else if (state.outside) shot = mobile ? mobileEntranceShot : entranceShot;
@@ -274,6 +278,11 @@ function CameraRig({ state, mapOpen, reduced, visible, onManual, onArrive, onGre
       startLens.current.set(view?.enabled ? view.offsetX / view.fullWidth : 0, view?.enabled ? view.offsetY / view.fullHeight : 0);
       // Frame the room beside the desktop panel. On mobile the details sit below the scene, so no offset is needed.
       targetLens.current.set(panelFrameOffset(size.width, state.panel, matchMedia("(max-width: 899px), (max-height: 500px) and (orientation: landscape)").matches), 0);
+    }
+    if (exhibit) {
+      // Fit the full monitor in the space left beside the panel, even at tablet aspect ratios.
+      const availableAspect = size.width * (1 - 2 * targetLens.current.x) / size.height;
+      targetFov.current = THREE.MathUtils.radToDeg(2 * Math.atan(Math.max(1.82, 2.13 / availableAspect) / 4.12));
     }
     targetPosition.current.set(...shot.position);
     targetLook.current.set(...shot.target);
@@ -290,6 +299,17 @@ function CameraRig({ state, mapOpen, reduced, visible, onManual, onArrive, onGre
     toTrack.current = lift ? deckTrack(lift[1], targetPosition.current, toLevel) : null;
     doorway.current = waypoint ? new THREE.Vector3(...waypoint) : null;
     startLook.current.copy(controls.current?.target ?? new THREE.Vector3());
+    // Cut to the clear gallery threshold rather than gliding through the reception
+    // screen or crossing floors. Resize, closing the sheet and swapping projects
+    // only reframe the monitor; they must not replay the approach.
+    galleryMove.current = exhibit && state.panel && galleryShot.current !== state.shot && !reduced;
+    galleryShot.current = exhibit ? state.shot : null;
+    if (galleryMove.current) {
+      startPosition.current.set(-5.38, 1.58, .87);
+      startLook.current.set(-4.9, 2.03, -4.8);
+      startFov.current = Math.max(60, targetFov.current);
+      startLens.current.copy(targetLens.current);
+    }
     started.current = performance.now();
     moving.current = true;
     invalidate();
@@ -346,11 +366,14 @@ function CameraRig({ state, mapOpen, reduced, visible, onManual, onArrive, onGre
     if (state.manual || !moving.current) return;
     limit(true);
     // Wall-clock progress keeps a cinematic move bounded on slower GPUs too.
-    const progress = reduced ? 1 : Math.min(1, (performance.now() - started.current) / (lifts.current ? 2900 : doorway.current ? 2150 : fromTrack.current ? 2450 : 1700));
+    const progress = reduced ? 1 : Math.min(1, (performance.now() - started.current) / (galleryMove.current ? 1280 : lifts.current ? 2900 : doorway.current ? 2150 : fromTrack.current ? 2450 : 1700));
     const eased = cameraProgress(progress);
     const door = doorway.current;
     const lift = lifts.current;
-    if (lift) {
+    if (galleryMove.current) {
+      camera.position.lerpVectors(startPosition.current, targetPosition.current, eased);
+      camera.position.setX(camera.position.x + .31 * Math.sin(eased * Math.PI));
+    } else if (lift) {
       if (progress < .32) moveCameraAlong(camera.position, startPosition.current, lift[0], progress / .32, fromTrack.current);
       else if (progress < .68) camera.position.lerpVectors(lift[0], lift[1], cameraProgress((progress - .32) / .36));
       else moveCameraAlong(camera.position, lift[1], targetPosition.current, (progress - .68) / .32, toTrack.current);
@@ -620,8 +643,8 @@ export default function StudioScene({ audio, lighting, interior, brightness, sta
         </WarmupStage>
         <WarmupStage name="interior" phase={phase} onPhase={setPhase} {...preparation}>
           {(phase === "core" || phase === "interior") && <GalleryWarmup projects={projects} selected={selectedProject} />}
-          <Reception animate={animate} onSelect={onSelect} />
-          <Gallery projects={projects} selected={selectedProject} crisp={crispScreens} onSelect={onSelect} onProject={onProject} />
+          <Reception animate={animate} reveal={animate && state.mode === "intro"} onSelect={onSelect} />
+          <Gallery reveal={state.panel && !state.manual && !reduced && warmed} projects={projects} selected={selectedProject} crisp={crispScreens} onSelect={onSelect} onProject={onProject} />
           <Services onSelect={onSelect} onService={onService} />
           <Consultation onSelect={onSelect} project={projects[selectedProject]} onPresent={() => onProject(selectedProject)} />
           <Receptionist greeting={greeting} onVisit={() => onSelect("reception")} />

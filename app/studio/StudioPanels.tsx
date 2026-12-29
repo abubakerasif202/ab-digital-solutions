@@ -52,12 +52,8 @@ export function GalleryPanel({ projects, index, onIndex }: { projects: StudioPro
   return <>
     <p className={styles.counter} role="status" aria-live="polite">Project {index + 1} of {projects.length}<span className="sr-only">: {project.name}</span></p>
     <h3>{project.name}</h3>
-    <p><Link prefetch={false} className={styles.primary} href={`/work/${project.slug}`}>Read the case study <StudioArrow /></Link></p>
-    <div className={styles.previewFrame}>
-      <Image key={project.slug} src={project.image} alt={project.alt} width={560} height={384} sizes="(max-width: 600px) 90vw, 360px" loading="eager" className={styles.projectImage} />
-    </div>
     <p className={styles.kicker}>{project.sector} · {project.destinationLabel}</p>
-    <p>{project.description}</p>
+    <p><Link prefetch={false} className={styles.primary} href={`/work/${project.slug}`}>Read the case study <StudioArrow /></Link></p>
     <div className={styles.stepper}>
       <button type="button" onClick={() => step(-1)} aria-label="Previous project">← Previous</button>
       <button type="button" onClick={() => step(1)} aria-label="Next project">Next →</button>
@@ -71,6 +67,10 @@ export function GalleryPanel({ projects, index, onIndex }: { projects: StudioPro
     </ul>
     <label className={styles.fieldLabel} htmlFor="studio-project">Jump to a project</label>
     <select id="studio-project" value={index} onChange={(event) => onIndex(Number(event.target.value))}>{projects.map((entry, position) => <option value={position} key={entry.slug}>{entry.name}</option>)}</select>
+    <div className={styles.previewFrame}>
+      <Image key={project.slug} src={project.image} alt={project.alt} width={560} height={384} sizes="(max-width: 600px) 90vw, 360px" loading="eager" className={styles.projectImage} />
+    </div>
+    <p>{project.description}</p>
     <p>{project.tags.join(" · ")}</p>
     {project.visit && <a className={styles.textLink} href={project.visit.href} target="_blank" rel="noopener noreferrer">{project.visit.label}<span className="sr-only"> (opens in a new tab)</span> <StudioArrow /></a>}
     {project.gallery.length > 0 && <details key={project.slug} className={styles.projectViews}>
@@ -103,7 +103,7 @@ export function ConsultationPanel() {
   return <>
     <p>Should customers call, book a visit or buy online? Tell us what you sell and where people get stuck. If you have a website, include the link so we can take a look.</p>
     <div className={styles.actions}>
-      <Link prefetch={false} className={styles.primary} href="/contact">Start a project <StudioArrow /></Link>
+      <Link prefetch={false} className={styles.primary} href="/contact#project-enquiry">Start a project <StudioArrow /></Link>
     </div>
     <div className={styles.contactRow}>
       <a href={`tel:${siteConfig.phoneInternational}`}>Call {siteConfig.phoneDisplay}</a>

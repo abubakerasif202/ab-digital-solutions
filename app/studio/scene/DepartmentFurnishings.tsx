@@ -1,5 +1,6 @@
 import { FloorBounce } from "./Interiors";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
+import { CanvasTexture, SRGBColorSpace } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { DisplayImage } from "./Spaces";
@@ -223,6 +224,41 @@ function Upholstery({ id }: { id: Workshop }) {
   return <mesh geometry={geometry}><VelvetMaterial color={workshopFinishes[id].chair}/></mesh>;
 }
 
+// Static editor texture: no per-frame uploads. The instanced colour bands
+// behind it remain the low-tier and unavailable-context fallback.
+function DevelopmentScreen() {
+  const texture = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 256;
+    canvas.height = 416;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.fillStyle = "#101c32";
+    ctx.fillRect(0, 0, 256, 416);
+    ctx.font = "15px monospace";
+    const lines = [
+      "// harbour.ts", "", "const tide = (t) =>", "  Math.sin(t / 2);", "",
+      "function skyline(t) {", "  const water = tide(t);", "  return {", "    colour: 'indigo',",
+      "    reflection: water,", "    light: 'gold'", "  };", "}", "", "skyline(0);",
+    ];
+    lines.forEach((line, i) => {
+      ctx.fillStyle = "#91a5bc";
+      ctx.fillText(String(i + 1).padStart(2, "0"), 4, 24 + i * 25);
+      ctx.fillStyle = ["#72e1e0", "#ffbca4", "#e7ebff", "#d7acff"][i % 4];
+      ctx.fillText(line, 30, 24 + i * 25);
+    });
+    const map = new CanvasTexture(canvas);
+    map.colorSpace = SRGBColorSpace;
+    return map;
+  }, []);
+  useEffect(() => () => texture?.dispose(), [texture]);
+  if (!texture) return null;
+  return <mesh position={[-2.58,1.17,-.923]}>
+    <planeGeometry args={[.31,.5]} />
+    <meshBasicMaterial map={texture} toneMapped={false} />
+  </mesh>;
+}
+
 export function DepartmentFurnishings({ id }: { id: Workshop }) {
   const { quality } = useSceneClock();
   const rich = quality.tier !== "low";
@@ -239,6 +275,7 @@ export function DepartmentFurnishings({ id }: { id: Workshop }) {
     <DetailBoxes pieces={benches[id]} metalness={.18} roughness={.56} />
     <DetailBoxes pieces={equipment[id]} metalness={.22} roughness={.42} />
     <DetailBoxes pieces={displays[id]} luminous />
+    {id === "development" && rich && <DevelopmentScreen />}
     {(id === "development" || id === "marketing") && rich &&
       <group position={[-1.98,1.07,-.943]} scale={[.149,.126,.15]}>
         <DisplayImage image={screenTextureUrl(id === "development" ? "hf-removals-adelaide" : "wild-pest-solutions",false)} dimmed={false}/>
