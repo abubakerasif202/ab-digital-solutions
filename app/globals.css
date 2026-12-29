@@ -1342,37 +1342,10 @@ h3 {
   border-radius: var(--radius-control);
 }
 
-/* Public folio at blue hour. Standalone demos and the WebGL renderer own their palettes. */
-html:has(.site-header, main.not-found) {
-  --bg: #070B20;
-  --bg-alt: #0E1530;
-  --bg-tint: #151E42;
-  --heading: #f7f4ed;
-  --body: #dce1f5;
-  --secondary: #b9c3e1;
-  --brand: #86deff;
-  --brand-hover: #c2efff;
-  --brand-active: #eac478;
-  --brand-subtle: #1D2954;
-  --border: #364365;
-  --border-input: #8897bb;
-  --success: #59dfbd;
-  --error: #ff9fAD;
-  --warning: #ffd58d;
-  --gold: #eac478;
-  --shadow-md: 0 24px 56px -20px #010416ba;
-  color-scheme: dark;
-}
-html:has(.site-header, main.not-found) :is(body, .band-white, .band-alt, .band-subtle, .band-dark, .site-footer) {
-  color-scheme: dark;
-  --solid: #2854db;
-  --hover-solid: #354bd1;
-  --active-solid: #3132a0;
-  --rule: var(--border);
-}
-html:has(.site-header, main.not-found) ::selection { background: #2854db; color: white; }
-html .site-header { background: #080d22e8; border-color: #859aff36; }
-html .site-header::before { background: transparent; backdrop-filter: blur(18px); }
+/* Public folio tokens live in app/styles/scenes-motion.css (loaded via SiteHeader)
+   so standalone demos keep their own palettes without a root :has() invalidation. */
+html .site-header { background: rgba(8, 13, 34, 0.95); border-color: rgba(234, 196, 120, 0.22); }
+html .site-header::before { background: transparent; }
 html .site-header[data-scrolled] {
   border-color: #596ca0;
   box-shadow: 0 12px 38px -14px #00082db0;
@@ -1386,7 +1359,6 @@ html .site-header[data-scrolled] {
   }
   html .site-header::before { border-radius: inherit; }
   .site-header .nav-wrap { width: min(1280px, calc(100% - 32px)); }
-  .site-header[data-scrolled] .nav-wrap { min-height: 64px; }
 }
 .site-nav .nav-secondary-group a[href="/studio"] {
   text-decoration-color: var(--gold);
@@ -1396,14 +1368,12 @@ html .site-header[data-scrolled] {
   text-decoration-line: underline;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .site-header .nav-wrap { transition: min-height .28s var(--ease-lux); }
   .site-header .brand-monogram-image, .site-footer .brand:hover .brand-monogram-image {
-    animation: gilded-mark 1.1s var(--ease-lux) both;
+    animation: gilded-mark 0.45s var(--ease-lux) both;
   }
   @keyframes gilded-mark {
-    0% { transform: scale(.94); }
-    40% { filter: brightness(1.58) drop-shadow(0 0 7px #eac47866); }
-    100% { transform: none; filter: none; }
+    0% { transform: scale(.96); opacity: 0.85; }
+    100% { transform: none; opacity: 1; }
   }
 }
 @media (max-width: 960px) and (prefers-reduced-motion: no-preference) {
@@ -1471,9 +1441,4 @@ html .studio-contact-rows a:is(:hover,:focus-visible) { background: var(--bg-alt
 html .site-footer { background: radial-gradient(ellipse at 20% 100%, #192659, transparent 72%), var(--bg); }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
   .folio-home .pricing-card:hover { transform:translateY(-4px); box-shadow:var(--shadow-md); }
-}
-@media (prefers-reduced-motion:no-preference) {
-  .home-hero--harbour .home-hero-intro h1 { animation: harbour-arrival .55s var(--ease-lux); }
-  @keyframes harbour-arrival { from { clip-path:inset(0 0 13%); transform:translateY(8px); } to { clip-path:inset(0); transform:none; } }
-
 }

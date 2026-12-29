@@ -165,9 +165,9 @@ export function SiteHeader() {
       bandOccupants.clear();
       bandReady = false;
       const generation = ++bandGeneration;
-      const bar = mobileBarRef.current;
-      const offset = bar ? parseFloat(getComputedStyle(bar).bottom) || 12 : 12;
-      const band = (bar?.offsetHeight ?? 60) + offset + 12;
+      // Avoid forced synchronous reflow (getComputedStyle/offsetHeight) during first scroll:
+      // the mobile bar is 60px tall + 12px bottom inset + 12px safety buffer = 84px.
+      const band = 84;
       bandObserver = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) bandOccupants.add(entry.target);
@@ -281,6 +281,9 @@ export function SiteHeader() {
 
   useEffect(() => {
     if (pathname !== "/") return;
+    // Mobile nav drawer is hidden until opened (and handleMenuToggle computes the active section on open),
+    // so skip continuous section-tracking React re-renders during mobile scrolling.
+    const desktopNav = window.matchMedia("(min-width: 961px)");
     const sections = ["work", "services", "pricing", "about", "contact"]
       .map((id) => document.getElementById(id))
       .filter((element): element is HTMLElement => element !== null);
@@ -289,6 +292,7 @@ export function SiteHeader() {
     let observer: IntersectionObserver | undefined;
     const trackReadingLine = () => {
       observer?.disconnect();
+      if (!desktopNav.matches) return;
       const visibleSections = new Set<string>();
       const line = Math.floor(window.innerHeight / 2);
       observer = new IntersectionObserver(
@@ -297,16 +301,19 @@ export function SiteHeader() {
             if (entry.isIntersecting) visibleSections.add(entry.target.id);
             else visibleSections.delete(entry.target.id);
           });
-          setActiveSection(sections.find((section) => visibleSections.has(section.id))?.id ?? null);
+          const next = sections.find((section) => visibleSections.has(section.id))?.id ?? null;
+          setActiveSection((prev) => (prev === next ? prev : next));
         },
         { rootMargin: `${-line}px 0px ${line - window.innerHeight + 2}px 0px`, threshold: 0 },
       );
       sections.forEach((section) => observer?.observe(section));
     };
     trackReadingLine();
+    desktopNav.addEventListener("change", trackReadingLine);
     window.addEventListener("resize", trackReadingLine, { passive: true });
     return () => {
       observer?.disconnect();
+      desktopNav.removeEventListener("change", trackReadingLine);
       window.removeEventListener("resize", trackReadingLine);
       setActiveSection(null);
     };

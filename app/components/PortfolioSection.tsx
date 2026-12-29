@@ -75,6 +75,7 @@ export function PortfolioSection() {
                 <article
                   className="project-card"
                   data-tilt
+                  data-scene-item="work-card"
                   data-animate="work-card"
                   style={{ "--stagger": index } as CSSProperties}
                 >

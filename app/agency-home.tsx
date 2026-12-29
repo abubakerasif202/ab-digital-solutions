@@ -182,7 +182,7 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
           </section>
 
           {/* 2. Genuine client roster and trust signals */}
-          <section className="folio-ticker folio-ticker--clients band-alt" aria-label="Recent clients">
+          <section className="folio-ticker folio-ticker--clients band-alt" data-scene="ticker" aria-label="Recent clients">
             <noscript><style>{`
               .folio-ticker-inner { display: block; padding-block: 10px; }
               .folio-ticker-control, .folio-ticker-group[aria-hidden="true"] { display: none; }

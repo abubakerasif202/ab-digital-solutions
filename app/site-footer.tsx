@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ABBrandImage } from "./components/brand/ABBrandImage";
+import { MotionPauseButton } from "./components/motion/SceneMotionController";
 import { ArrowIcon } from "./icons";
 import { allLandingPages, landingPath } from "./services/landing-data";
 import { servicePages } from "./services/service-data";
@@ -50,7 +51,7 @@ export function SiteFooter({ currentYear, home = false }: { currentYear: number;
       <div className="container studio-footer-legal">
         <p>© {currentYear} AB Web Studio · ABN {siteConfig.abn}</p>
         <p>Designed and built by Abubakar Asif.</p>
-        <p className="studio-footer-legal-links"><Link href="/privacy" prefetch={false}>Privacy</Link><Link href="/terms" prefetch={false}>Terms</Link><a href="#top">Back to top <ArrowIcon direction="up" /></a></p>
+        <p className="studio-footer-legal-links"><MotionPauseButton /><Link href="/privacy" prefetch={false}>Privacy</Link><Link href="/terms" prefetch={false}>Terms</Link><a href="#top">Back to top <ArrowIcon direction="up" /></a></p>
       </div>
     </footer>
   );

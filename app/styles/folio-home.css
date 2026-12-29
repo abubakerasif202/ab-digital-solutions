@@ -1193,22 +1193,3 @@
 .home-hero--harbour :is(.hero-stage-meta, .home-hero-meta) a:hover {
   text-decoration-color: var(--harbour-gold);
 }
-
-/* Keep reflected light behind the copy and out of the compositing path when still. */
-@media (prefers-reduced-motion: no-preference) {
-  .home-hero--harbour::after {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    pointer-events: none;
-    inset: 68% -4% 0;
-    background: radial-gradient(ellipse at 72% 80%, #55dcff38, transparent 32%),
-      radial-gradient(ellipse at 41% 90%, #ffad6933, transparent 21%);
-    mask-image: repeating-linear-gradient(177deg, #000 0 1px, transparent 3px 7px);
-    animation: harbour-reflection 4.5s ease-in-out 1 both;
-  }
-  @keyframes harbour-reflection {
-    from { transform: translateX(-2%); opacity: .35; }
-    to { transform: translateX(2%); opacity: .85; }
-  }
-}
