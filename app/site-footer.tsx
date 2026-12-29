@@ -1,3 +1,4 @@
+import "./styles/harbour-footer.css";
 import Link from "next/link";
 import { ABBrandImage } from "./components/brand/ABBrandImage";
 import { MotionPauseButton } from "./components/motion/SceneMotionController";
@@ -15,9 +16,15 @@ const whatsappHref = `https://wa.me/${siteConfig.phoneInternational.replace("+",
 export function SiteFooter({ currentYear, home = false }: { currentYear: number; home?: boolean }) {
   return (
     <footer className="site-footer folio-grain">
+      <div className="harbour-signature" aria-hidden="true">
+        <svg viewBox="0 0 1200 100" preserveAspectRatio="none">
+          <path d="M0 98 Q600 -94 1200 98" fill="none" stroke="currentColor" />
+        </svg>
+        <span>AB</span> <span>Web</span> <span>Studio</span>
+      </div>
       {!home && <div className="container footer-invitation">
         <div><p className="eyebrow folio-chapter">A conversation</p><h2>Have something <em>in mind?</em></h2></div>
-        <Link className="button button-primary" href="/contact" prefetch={false} data-magnetic>Start a project <ArrowIcon /></Link>
+        <Link className="button button-primary" href="/contact#project-enquiry" prefetch={false}>Start a project <ArrowIcon /></Link>
       </div>}
       <div className="container studio-footer-main">
         <div className="studio-footer-brand">

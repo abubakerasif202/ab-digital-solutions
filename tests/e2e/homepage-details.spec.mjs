@@ -5,17 +5,17 @@ test("home header keeps the wordmark, menu and project link inside a 320px viewp
   await page.goto("/");
   const header = page.getByRole("banner");
   const menu = header.getByRole("button", { name: "Open menu" });
-  const projectLink = header.getByRole("link", { name: "Start a project" });
+  const projectLink = header.getByRole("link", { name: "Get a free quote" });
   await expect(menu).toBeVisible();
-  await expect(projectLink).toHaveAttribute("href", "#contact");
+  await expect(projectLink).toHaveAttribute("href", "#project-enquiry");
   expect(await header.evaluate(async element => {
     await document.fonts.ready;
     const wordmark = element.querySelector(".brand-lockup").getBoundingClientRect();
     const menu = element.querySelector(".menu-toggle").getBoundingClientRect();
     const project = element.querySelector(".header-project-cta").getBoundingClientRect();
     const row = element.querySelector(".nav-wrap--home").getBoundingClientRect();
-    return wordmark.left >= row.left && wordmark.right <= menu.left && menu.right <= project.left
-      && project.right <= row.right && menu.width >= 44 && menu.height >= 44 && project.height >= 44;
+    return wordmark.left >= row.left && wordmark.right <= project.left && project.right <= menu.left
+      && menu.right <= row.right && menu.width >= 44 && menu.height >= 44 && project.height >= 44;
   })).toBe(true);
 });
 
@@ -26,7 +26,7 @@ test.describe("static homepage header", () => {
     await page.goto("/");
     const header = page.getByRole("banner");
     const nav = header.getByRole("navigation", { name: "Primary navigation" });
-    await expect(nav.getByRole("link", { name: "Work" })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Work", exact: true })).toBeVisible();
     await expect(header.getByRole("button", { name: "Open menu" })).toHaveCount(0);
     expect(await header.evaluate(element => {
       const nav = element.querySelector(".site-nav").getBoundingClientRect();

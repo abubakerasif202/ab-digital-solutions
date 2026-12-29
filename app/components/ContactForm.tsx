@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
 import { ArrowIcon } from "../icons";
@@ -47,7 +47,7 @@ function keepUnsureExclusive(form: HTMLFormElement, changed: HTMLInputElement) {
 }
 
 export function ContactForm({ titleAs: Title = "h3", simplified = false }: ContactFormProps) {
-  const titleId = useId();
+  const titleId = "project-enquiry";
   const sendingRef = useRef(false);
   const startedRef = useRef(false);
   // One identifier per submission attempt, reused when the visitor retries after a
@@ -119,9 +119,7 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
       if (input.checked && label?.hidden) label.hidden = false;
     });
     syncScopeNote();
-    // Draw the eye to the preselected choice; motion is skipped for visitors who prefer reduced motion.
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    formRef.current?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+    // AnchorSettle positions the heading; centring this long form hides Name on phones.
     const chips = formRef.current?.querySelector(".form-services");
     chips?.classList.add("is-preselected");
     const timer = window.setTimeout(() => chips?.classList.remove("is-preselected"), 2400);
@@ -269,7 +267,7 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
       </div>
 
       <div className="enquiry-form-head">
-        <div><p className="eyebrow folio-chapter">The brief</p><Title id={titleId} className="enquiry-form-title">Project enquiry</Title></div>
+        <div><p className="eyebrow folio-chapter">The brief</p><Title id={titleId} tabIndex={-1} className="enquiry-form-title">Project enquiry</Title></div>
         <p className="enquiry-form-required"><span aria-hidden="true">*</span> Required</p>
       </div>
 

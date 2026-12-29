@@ -5,7 +5,6 @@ import sharp from "sharp";
 import { areaLabels, areaOrder } from "../../app/studio/studio-state.ts";
 import { studioProjects } from "../../app/studio/studio-data.ts";
 // Exercise WebGL in full Chromium, including its production compositor.
-test.use({ channel: "chromium" });
 const output = process.env.QA_OUT || "qa/virtual-studio";
 test.beforeAll(() => {
   if (!["localhost", "127.0.0.1"].includes(new URL(process.env.QA_BASE_URL || "http://127.0.0.1:3100").hostname)) {
@@ -92,7 +91,7 @@ for (const width of [390, 768, 1440]) {
     await expect(page.locator("#studio-panel-heading")).toBeFocused();
     await space(page, "Consultation lounge");
     await page.locator("aside").getByRole("link", { name: "Start a project" }).click();
-    await expect(page).toHaveURL(/\/contact$/); await expect(page.locator("form")).toBeVisible();
+    await expect(page).toHaveURL(/\/contact#project-enquiry$/); await expect(page.locator("form")).toBeVisible();
     expect(errors).toEqual([]);
   });
 }
@@ -154,7 +153,7 @@ test("model load failure recovers even after Skip Intro", async ({ page }) => {
   await page.getByRole("button", { name: "Enter the Studio" }).click();
   const skip = page.getByRole("button", { name: "Skip intro" }); if (await skip.isVisible()) await page.keyboard.press("Escape");
   await expect(mode(page)).toHaveAttribute("data-mode", "failed", { timeout: 25000 });
-  await space(page, "Consultation lounge"); await expect(page.locator("aside").getByRole("link", { name: "Start a project" })).toHaveAttribute("href", "/contact");
+  await space(page, "Consultation lounge"); await expect(page.locator("aside").getByRole("link", { name: "Start a project" })).toHaveAttribute("href", "/contact#project-enquiry");
 });
 
 test("server HTML works without JavaScript; homepage preview loads no model", async ({ browser, page }) => {
@@ -170,7 +169,8 @@ test("server HTML works without JavaScript; homepage preview loads no model", as
   await expect(page.getByRole("link", { name: "Virtual Studio", exact: true }).first()).toHaveAttribute("href", "/studio"); expect(models).toEqual([]);
 });
 
-test("touch orbit changes view and vertical swipe scrolls the page", async ({ browser }) => {
+test("touch orbit changes view and vertical swipe scrolls the page", async ({ browser, browserName }) => {
+  test.skip(browserName !== "chromium", "Synthetic touch gestures require Chromium DevTools Protocol.");
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   const page = await context.newPage(); await intercept(page); await page.goto("/studio", { waitUntil: "networkidle" });
   await page.getByRole("button", { name: "Enter the Studio" }).tap();
@@ -242,7 +242,7 @@ test("guided tour visits every registered space and finishes with a genuine quot
     await expect(caption).toContainText(areaLabels[area], { timeout: 9000 });
   }
   await expect(page.locator("#studio-panel-heading")).toHaveText("What should your website do?", { timeout: 9000 });
-  await expect(page.locator("aside").getByRole("link", { name: "Start a project" })).toHaveAttribute("href", "/contact");
+  await expect(page.locator("aside").getByRole("link", { name: "Start a project" })).toHaveAttribute("href", "/contact#project-enquiry");
 });
 
 test("quote journey preserves form validation, successful submission and recoverable errors", async ({ page }) => {
@@ -254,16 +254,16 @@ test("quote journey preserves form validation, successful submission and recover
     payloads.push(route.request().postDataJSON());
     return route.fulfill({ status: response.status, contentType: "application/json", body: JSON.stringify(response.body) });
   });
-  await page.getByRole("button", { name: "Request a free quote" }).click(); expect(payloads).toHaveLength(0);
+  await page.getByRole("button", { name: "Get a free quote" }).click(); expect(payloads).toHaveLength(0);
   await page.locator("#full-name").fill("Studio local QA");
   await page.locator("#email").fill("studio-qa@example.com");
   await page.locator("#message").fill("Local browser QA enquiry. This submission is intercepted and must not send email.");
   await page.getByRole("checkbox", { name: "Website design & development" }).check();
-  await page.getByRole("button", { name: "Request a free quote" }).click();
+  await page.getByRole("button", { name: "Get a free quote" }).click();
   await expect(page.locator(".form-status")).toContainText("temporarily unavailable");
   await expect(page.locator("#full-name")).toHaveValue("Studio local QA");
   response = { status: 200, body: { ok: true } };
-  await page.getByRole("button", { name: "Request a free quote" }).click();
+  await page.getByRole("button", { name: "Get a free quote" }).click();
   await expect(page.getByRole("form", { name: "Project enquiry" }).getByRole("status")).toContainText("Enquiry received");
   await expect(page.locator("#full-name")).toHaveValue("");
   expect(payloads).toHaveLength(2);
@@ -376,8 +376,8 @@ test("welcome separates exploration from tour and details open under the scene",
   await expect(page.locator("#studio-panel-heading")).toHaveText("Welcome to AB Web Studio");
 });
 
-test("initial phone landscape caps DPR and all requested layouts stay within viewport", async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+test("initial phone landscape caps DPR and all requested layouts stay within viewport", async ({ browser, browserName }) => {
+  const context = await browser.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, isMobile: browserName !== "firefox", hasTouch: true });
   const page = await context.newPage(); await intercept(page);
   await page.goto("/studio"); await enter(page);
   await expect.poll(() => page.locator("canvas").evaluate(canvas => canvas.width / canvas.clientWidth)).toBeLessThanOrEqual(1.76);

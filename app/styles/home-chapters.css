@@ -106,7 +106,7 @@
 @media (min-width: 1024px) {
   .site-home .process-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    row-gap: var(--space-12);
+    row-gap: var(--space-6);
   }
   .site-home .process-step { padding: 40px 28px 0 0; }
   .site-home .process-step:nth-child(4)::before { display: none; }

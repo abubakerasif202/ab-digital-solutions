@@ -4,7 +4,23 @@
   --stage-light: var(--brand, #86deff);
   container-type: inline-size;
 }
-.hero-stage:is([data-displayed-slug*="milestone"], [data-displayed-slug="jufaja-homes"]) { --stage-light: var(--gold, #eac478); }
+.hero-stage[data-goal="products"] { --stage-light: #65f6da; }
+.hero-stage[data-goal="operations"] { --stage-light: #baaeff; }
+.hero-stage[data-goal="bookings"] { --stage-light: #ffa08b; }
+.hero-stage[data-project-stage] .stage-id { white-space: nowrap; }
+.hero-stage[data-project-stage] .hero-stage-frame::before {
+  content: "";
+  position: absolute;
+  inset: 96% -4% auto;
+  height: 14%;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 48% 16% at center 26%, #000c, transparent),
+    radial-gradient(ellipse closest-side, color-mix(in srgb, var(--stage-light) 40%, transparent), transparent);
+}
+.hero-stage[data-project-stage]:not(:has(.stage-phone:not([hidden]))) .hero-stage-frame {
+  margin-inline: 2.5%;
+}
 .hero-stage[data-project-stage] .hero-stage-frame {
   background: #10162f;
   border: 1px solid #657594;
@@ -25,14 +41,16 @@
 }
 .hero-stage .stage-track {
   display: block;
-  height: 3px;
-  background: #33405f;
+  width: 100%;
+  height: 9px;
+  stroke: #746441;
+  fill: none;
 }
-.hero-stage .stage-track span {
-  display: block;
-  height: 100%;
-  transform-origin: left;
-  background: var(--stage-light);
+.hero-stage .stage-track path + path {
+  stroke: var(--gold);
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  animation: stage-elapsed linear both;
 }
 .hero-stage[data-project-stage] .hero-stage-caption {
   display: grid;
@@ -61,12 +79,7 @@
   .hero-stage[data-project-stage] .hero-stage-caption { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .hero-stage .hero-stage-controls { justify-self: center; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .hero-stage .stage-track span { animation: stage-elapsed linear both; }
-  .hero-stage .stage-aperture img[fetchpriority="auto"] { animation: stage-arrival 420ms var(--ease-lux) both; }
-}
-@keyframes stage-elapsed { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes stage-arrival { from { filter: brightness(.8); transform: translateY(3px); } to { filter: brightness(1); transform: translateY(0); } }
+@keyframes stage-elapsed { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
 /* Machined frame, with the phone outside the screen's clipping context. */
 .hero-stage[data-project-stage] .hero-stage-frame {
@@ -77,7 +90,7 @@
   padding: 5px;
   border-color: #95a2ba;
   background: linear-gradient(154deg,#99a4b6,#303544 14%,#080d20 62%,#555f7c);
-  transition: box-shadow .6s;
+
 }
 .hero-stage .hero-stage-frame::after {
   content: "";
@@ -122,18 +135,22 @@
   background:linear-gradient(127deg,#fff3,transparent 34%,transparent 75%,#ffffff19);
 }
 .stage-scroll,.stage-outgoing { position:absolute; inset:0; width:100%; pointer-events:none; display:block; }
+.hero-stage[data-motion="false"] .stage-outgoing { display:none; animation:none; }
 .stage-outgoing { z-index:2; height:100%; object-fit:contain; animation:stage-depart .45s ease-out both; }
 .stage-scroll {
   bottom: auto;
   height: auto;
   aspect-ratio: 960 / 2136;
-  animation: stage-tour 6.35s var(--ease-lux) both;
+  opacity: 0;
+}
+.stage-scroll[data-loaded] {
+  animation: stage-tour 4.75s var(--ease-lux) both;
 }
 @keyframes stage-depart { to { opacity:0; transform:perspective(900px) rotateY(-4deg) scale(.98); } }
 @keyframes stage-tour {
   0%,14%,100% { opacity:0; transform:translateY(0); }
   22% { opacity:1; transform:translateY(0); }
-  80%,90% { opacity:1; transform:translateY(-55%); }
+  68%,90% { opacity:1; transform:translateY(-55%); }
   96% { opacity:0; transform:translateY(-55%); }
 }
 @media (prefers-reduced-motion:reduce) {
@@ -141,5 +158,5 @@
 }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
   .hero-stage .stage-phone { transition:transform .4s var(--ease-lux); }
-  .hero-stage:hover .stage-phone { transform:translate(4%,-3%) rotate(1deg); }
+  .hero-stage[data-motion="true"]:hover .stage-phone { transform:translate(4%,-3%) rotate(1deg); }
 }

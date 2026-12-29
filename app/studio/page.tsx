@@ -50,7 +50,7 @@ export default function StudioPage() {
       <StudioExperience projects={studioProjects} services={studioServices} />
       <section id="studio-content" tabIndex={-1} className={`${styles.directorySurface} paper`} aria-labelledby="directory-title">
         <div className={`${styles.directory} container`}>
-        <div className={styles.directoryIntro}><p className={`${styles.kicker} folio-chapter`}>The studio directory</p><h2 id="directory-title">Projects and services</h2><p>Browse all nine rooms at your own pace. Open a case study, compare services or tell our Sydney team what you need.</p><Link href="/contact" className="button button-primary">Start a project <StudioArrow /></Link></div>
+        <div className={styles.directoryIntro}><p className={`${styles.kicker} folio-chapter`}>The studio directory</p><h2 id="directory-title">Projects and services</h2><p>Browse all nine rooms at your own pace. Open a case study, compare services or tell our Sydney team what you need.</p><Link href="/contact#project-enquiry" className="button button-primary">Start a project <StudioArrow /></Link></div>
         <div className={styles.directoryItems}>
           <article><p className={styles.kicker}>01 / Reception</p><h3>Meet the founder</h3><p>Abubakar Asif leads our independent Sydney studio. We design websites, online shops and tools for the teams that run them.</p><Link href="/about">Meet the studio <StudioArrow /></Link></article>
           <article><p className={styles.kicker}>02 / Portfolio gallery</p><h3>Explore the portfolio</h3><p>Choose from {studioProjects.length} case studies. Each explains the brief and shows what we built, with links to live sites or showcases where available.</p><details><summary>Browse the projects</summary><ul>{studioProjects.map((project) => <li key={project.slug}><Link href={`/work/${project.slug}`}>{project.name}</Link></li>)}</ul></details><Link href="/work">View all work <StudioArrow /></Link></article>
@@ -65,7 +65,7 @@ export default function StudioPage() {
               <Link href={room.service ?? "/contact"}>{room.service ? "Explore this service" : "Contact the studio"} <StudioArrow /></Link>
             </article>;
           })}
-          <article><p className={styles.kicker}>09 / Consultation lounge</p><h3>Plan your project</h3><p>Send your current website if you have one, the change you need and any deadline. Here’s how we take it from there.</p><ol className={styles.process} aria-label="How a project runs">{studioProcess.map(([title, text], index) => <li key={title}><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><strong>{title}</strong><em>{text}</em></li>)}</ol><Link href="/contact">Start a project <StudioArrow /></Link></article>
+          <article><p className={styles.kicker}>09 / Consultation lounge</p><h3>Plan your project</h3><p>Send your current website if you have one, the change you need and any deadline. Here’s how we take it from there.</p><ol className={styles.process} aria-label="How a project runs">{studioProcess.map(([title, text], index) => <li key={title}><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><strong>{title}</strong><em>{text}</em></li>)}</ol><Link href="/contact#project-enquiry">Start a project <StudioArrow /></Link></article>
         </div>
         </div>
       </section>

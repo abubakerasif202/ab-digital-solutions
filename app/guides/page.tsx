@@ -104,7 +104,7 @@ export default function GuidesPage() {
               <h2 id="guides-cta-heading">Bring us <em>your brief.</em></h2>
               <p>Tell us what your business needs the website or system to do and we will reply with a practical next step.</p>
               <div className="content-actions">
-                <Link className="button button-primary" href="/contact">Start a project <ArrowIcon /></Link>
+                <Link className="button button-primary" href="/contact#project-enquiry">Start a project <ArrowIcon /></Link>
                 <Link className="button button-ghost" href="/services">Explore services</Link>
               </div>
             </section>

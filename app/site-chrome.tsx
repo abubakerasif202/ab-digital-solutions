@@ -4,7 +4,8 @@ import { Phone } from "lucide-react";
 import { ABBrandImage } from "./components/brand/ABBrandImage";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { ArrowIcon } from "./icons";
 import { SceneMotionController } from "./components/motion/SceneMotionController";
 import { siteConfig } from "./site-config";
@@ -37,10 +38,34 @@ export function SiteHeader() {
   const ctaShown = mobileCtaVisible && !menuOpen;
 
   useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const root = document.documentElement;
+    const observer = new ResizeObserver(([entry]) => {
+      root.style.setProperty("--sticky-height", `${entry.borderBoxSize[0].blockSize}px`);
+    });
+    observer.observe(header);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--sticky-height");
+    };
+  }, []);
+
+  const closeMenu = useCallback(() => {
+    setMenuOpen(false);
+    menuButtonRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    // Set after hydration so the no-script second row stays usable.
+    nav.inert = !menuOpen;
+    if (!menuOpen) return;
+    nav.scrollTop = 0;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape" && menuOpen) {
-        setMenuOpen(false);
-        menuButtonRef.current?.focus();
+        closeMenu();
         return;
       }
 
@@ -61,45 +86,51 @@ export function SiteHeader() {
       if (event.shiftKey && document.activeElement === firstItem) {
         event.preventDefault();
         lastItem.focus();
-      } else if (!event.shiftKey && document.activeElement === lastItem) {
+      } else if ((event.shiftKey && document.activeElement === navItems[0]) ||
+                 (!event.shiftKey && document.activeElement === lastItem)) {
         event.preventDefault();
-        firstItem.focus();
+        firstItem.focus({ preventScroll: true });
       }
     };
 
     const backgroundRegions = [
       document.querySelector(".skip-link"),
       document.querySelector(".brand"),
-      document.querySelector(".header-project-cta"),
+      document.querySelector(".header-actions"),
+      document.querySelector(".nav-shortcuts"),
       document.getElementById("main-content"),
       document.querySelector(".site-footer"),
-    ].filter((element): element is HTMLElement => element !== null);
+    ].filter((element): element is HTMLElement => element instanceof HTMLElement && !element.inert);
 
+    window.addEventListener("resize", closeMenu);
+    window.addEventListener("popstate", closeMenu);
     document.addEventListener("keydown", onKeyDown);
-    document.body.classList.toggle("nav-open", menuOpen);
+    document.body.classList.add("nav-open");
     backgroundRegions.forEach((region) => {
-      region.inert = menuOpen;
+      region.inert = true;
     });
     let focusFrame: number | null = null;
     const focusFirstLink = () => {
       const firstLink = navRef.current?.querySelector<HTMLElement>("a");
       if (!firstLink) return;
       if (window.getComputedStyle(firstLink).visibility === "visible") {
-        firstLink.focus();
+        firstLink.focus({ preventScroll: true });
         if (document.activeElement === firstLink) return;
       }
       focusFrame = window.requestAnimationFrame(focusFirstLink);
     };
-    if (menuOpen) focusFrame = window.requestAnimationFrame(focusFirstLink);
+    focusFrame = window.requestAnimationFrame(focusFirstLink);
     return () => {
       if (focusFrame !== null) window.cancelAnimationFrame(focusFrame);
+      window.removeEventListener("resize", closeMenu);
+      window.removeEventListener("popstate", closeMenu);
       document.removeEventListener("keydown", onKeyDown);
       document.body.classList.remove("nav-open");
       backgroundRegions.forEach((region) => {
         region.inert = false;
       });
     };
-  }, [menuOpen]);
+  }, [menuOpen, closeMenu]);
 
   // Restrained mobile Call + Quote bar: hidden until hero passes, hidden over #contact, footer, or occupied text/controls.
   useEffect(() => {
@@ -319,17 +350,14 @@ export function SiteHeader() {
     };
   }, [pathname]);
 
-  useEffect(() => {
-    const mobileNavViewport = window.matchMedia("(max-width: 960px)");
-    const closeWhenDesktop = (event: MediaQueryListEvent) => {
-      if (!event.matches) setMenuOpen(false);
-    };
-    mobileNavViewport.addEventListener("change", closeWhenDesktop);
-    return () => mobileNavViewport.removeEventListener("change", closeWhenDesktop);
-  }, []);
-
   const handleMenuToggle = () => {
-    if (!menuOpen && pathname === "/") {
+    if (menuOpen) return closeMenu();
+    const button = menuButtonRef.current;
+    const nav = navRef.current;
+    if (!button || !nav) return;
+    const bounds = button.getBoundingClientRect();
+    const right = document.documentElement.clientWidth - bounds.right;
+    if (pathname === "/") {
       const readingLine = window.innerHeight * 0.5;
       const current = document.querySelectorAll<HTMLElement>("#work, #services, #pricing, #about, #contact");
       setActiveSection(Array.from(current).find((section) => {
@@ -337,15 +365,20 @@ export function SiteHeader() {
         return top <= readingLine && bottom > readingLine;
       })?.id ?? null);
     }
-    setMenuOpen(!menuOpen);
+    // One click-time snapshot, never a scroll or animation-frame measurement.
+    nav.style.setProperty("--menu-top", `${bounds.top}px`);
+    nav.style.setProperty("--menu-right", `${right}px`);
+    nav.style.setProperty("--pill-width", `${bounds.width}px`);
+    nav.style.setProperty("--pill-height", `${bounds.height}px`);
+    setMenuOpen(true);
   };
 
   const handleNavLinkClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
     if (!menuOpen) return;
     const { hash, pathname: destination } = new URL(event.currentTarget.href);
     if (pathname === "/" && destination === "/" && hash) setActiveSection(hash.slice(1));
-    setMenuOpen(false);
-    menuButtonRef.current?.focus();
+    // Unlock scrolling and remove inert before the router handles the fragment.
+    flushSync(closeMenu);
   };
 
   const routeSection = pathname.startsWith("/work") ? "work"
@@ -358,7 +391,7 @@ export function SiteHeader() {
     : null;
   const navLinkCurrent = (id: string) => (routeSection === id ? "page" : pathname === "/" && activeSection === id ? "location" : undefined);
   const navLinkClass = (id: string) => (navLinkCurrent(id) ? "is-active" : undefined);
-  const quoteHref = pathname === "/" ? "#contact" : "/contact";
+  const quoteHref = pathname === "/" || pathname === "/contact" ? "#project-enquiry" : "/contact#project-enquiry";
 
   return (
     <>
@@ -367,56 +400,73 @@ export function SiteHeader() {
       <div ref={originRef} className="cta-sentinel" aria-hidden="true" />
       <header className="site-header" ref={headerRef} data-mobile-bar-visible={ctaShown ? "true" : undefined}>
         <noscript><style>{`
-          @media (max-width: 960px) {
-            .site-header { position: relative; }
-            .nav-wrap { flex-wrap: wrap; padding-block: 8px; }
-            .menu-toggle, .site-nav .nav-phone, .site-nav .nav-secondary-group { display: none; }
-            .site-nav { display: flex; flex-wrap: wrap; gap: 0 16px; visibility: visible; opacity: 1; position: static; order: 1; width: 100%; height: auto; padding: 0; border: 0; }
-            .site-nav > a { width: auto; min-height: 44px; padding: 0; border: 0; font: 500 .875rem var(--font-sans); }
-          }
+          .site-header { position: relative; }
+          .site-header .nav-wrap { flex-wrap: wrap; padding-block: 8px; }
+          .site-header .menu-toggle, .site-header .nav-shortcuts, .site-header .menu-backdrop { display: none; }
+          .site-header .menu-shell { display: contents; }
+          .site-header .site-nav { display: flex; flex-wrap: wrap; gap: 0 16px; visibility: visible; opacity: 1; position: static; order: 4; width: 100%; max-height: none; padding: 0; border: 0; outline: 0; box-shadow: none; background: none; clip-path: none; pointer-events: auto; }
+          .site-header .site-nav > a, .site-header .site-nav .nav-secondary-group a { width: auto; min-height: 44px; padding: 0; border: 0; font: 500 .875rem var(--font-sans); }
+          .site-header .site-nav .nav-secondary-group { display: contents; }
+          .site-header .site-nav :is(.nav-secondary-label, .nav-phone, .nav-quote), .site-header .site-nav::before { display: none; }
         `}</style></noscript>
         <div className={`container nav-wrap${pathname === "/" ? " nav-wrap--home" : ""}`}>
           <Link prefetch={prefetchNavigation} className="brand" href="/" aria-label="AB Web Studio home">
             <ABBrandImage decorative eager />
           </Link>
 
-          <button
-            ref={menuButtonRef}
-            className="menu-toggle"
-            type="button"
-            aria-expanded={menuOpen}
-            aria-controls="primary-navigation"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            onClick={handleMenuToggle}
+          <div className="nav-shortcuts">
+            <Link href="/work" prefetch={prefetchNavigation} aria-current={navLinkCurrent("work")}>Work</Link>
+            <Link href="/studio" prefetch={false} aria-current={navLinkCurrent("studio")}>Virtual Studio</Link>
+          </div>
+
+          <div
+            className="menu-shell"
+            role={menuOpen ? "dialog" : undefined}
+            aria-modal={menuOpen || undefined}
+            aria-label={menuOpen ? "Site menu" : undefined}
           >
-            <span className="menu-label" aria-hidden="true">{menuOpen ? "Close" : "Menu"}</span>
-            <span className="menu-bars" aria-hidden="true"><i /><i /></span>
-          </button>
+            <div className="menu-backdrop" aria-hidden="true" onClick={closeMenu} />
+            <button
+              ref={menuButtonRef}
+              className="menu-toggle"
+              type="button"
+              aria-expanded={menuOpen}
+              aria-controls="primary-navigation"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              onClick={handleMenuToggle}
+            >
+              <span className="menu-label" aria-hidden="true">{menuOpen ? "Close" : "Menu"}</span>
+              <span className="menu-bars" aria-hidden="true"><i /><i /></span>
+            </button>
 
-          <nav
-            ref={navRef}
-            id="primary-navigation"
-            className={`site-nav${menuOpen ? " is-open" : ""}`}
-            aria-label="Primary navigation"
-          >
-            <Link href="/work" prefetch={prefetchNavigation} onClick={handleNavLinkClick} className={navLinkClass("work")} aria-current={navLinkCurrent("work")}>Work</Link>
-            <Link href="/services" prefetch={prefetchNavigation} onClick={handleNavLinkClick} className={navLinkClass("services")} aria-current={navLinkCurrent("services")}>Services</Link>
-            <Link href={pathname === "/" ? "#pricing" : "/guides/website-cost-australia"} prefetch={prefetchNavigation} onClick={handleNavLinkClick} className={navLinkClass("pricing")} aria-current={navLinkCurrent("pricing")}>Pricing</Link>
-            <Link href="/about" prefetch={prefetchNavigation} onClick={handleNavLinkClick} className={navLinkClass("about")} aria-current={navLinkCurrent("about")}>About</Link>
-            <Link href="/contact" prefetch={prefetchNavigation} onClick={handleNavLinkClick} className={navLinkClass("contact")} aria-current={navLinkCurrent("contact")}>Contact</Link>
+            <nav
+              ref={navRef}
+              id="primary-navigation"
+              className={`site-nav${menuOpen ? " is-open" : ""}`}
+              aria-label="Primary navigation"
+            >
+              <Link href="/work" prefetch={prefetchNavigation} onClick={handleNavLinkClick} className={navLinkClass("work")} aria-current={navLinkCurrent("work")}>Work</Link>
+              <Link href="/services" prefetch={prefetchNavigation} onClick={handleNavLinkClick} className={navLinkClass("services")} aria-current={navLinkCurrent("services")}>Services</Link>
+              <Link href={pathname === "/" ? "#pricing" : "/guides/website-cost-australia"} prefetch={prefetchNavigation} onClick={handleNavLinkClick} className={navLinkClass("pricing")} aria-current={navLinkCurrent("pricing")}>Pricing</Link>
+              <Link href="/about" prefetch={prefetchNavigation} onClick={handleNavLinkClick} className={navLinkClass("about")} aria-current={navLinkCurrent("about")}>About</Link>
+              <Link href="/contact" prefetch={prefetchNavigation} onClick={handleNavLinkClick} className={navLinkClass("contact")} aria-current={navLinkCurrent("contact")}>Contact</Link>
 
-            <div className="nav-secondary-group">
-              <p className="nav-secondary-label">Explore</p>
-              <Link href="/experience" prefetch={false} onClick={handleNavLinkClick} className={navLinkClass("experience")} aria-current={navLinkCurrent("experience")}>Interactive demos</Link>
-              <Link href="/studio" prefetch={false} onClick={handleNavLinkClick} className={navLinkClass("studio")} aria-current={navLinkCurrent("studio")}>Virtual Studio</Link>
-              <Link href="/#process" prefetch={prefetchNavigation} onClick={handleNavLinkClick}>How it works</Link>
-            </div>
+              <div className="nav-secondary-group">
+                <p className="nav-secondary-label">Explore</p>
+                <Link href="/experience" prefetch={false} onClick={handleNavLinkClick} className={navLinkClass("experience")} aria-current={navLinkCurrent("experience")}>Interactive demos</Link>
+                <Link href="/studio" prefetch={false} onClick={handleNavLinkClick} className={navLinkClass("studio")} aria-current={navLinkCurrent("studio")}>Virtual Studio</Link>
+                <Link href="/#process" prefetch={prefetchNavigation} onClick={handleNavLinkClick}>How it works</Link>
+              </div>
 
-            <a className="nav-phone" href={`tel:${siteConfig.phoneInternational}`} onClick={handleNavLinkClick}>
-              <Phone size={16} aria-hidden="true" />
-              Call {siteConfig.phoneDisplay}
-            </a>
-          </nav>
+              <Link href={quoteHref} prefetch={false} onClick={handleNavLinkClick} className="nav-quote">
+                Get a free quote <ArrowIcon />
+              </Link>
+              <a className="nav-phone" href={`tel:${siteConfig.phoneInternational}`} onClick={handleNavLinkClick}>
+                <Phone size={16} aria-hidden="true" />
+                Call {siteConfig.phoneDisplay}
+              </a>
+            </nav>
+          </div>
 
           <div className="header-actions">
             <a className="header-phone" href={`tel:${siteConfig.phoneInternational}`} aria-label={`Call ${siteConfig.phoneDisplay}`}>

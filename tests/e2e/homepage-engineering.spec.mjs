@@ -51,10 +51,10 @@ for (const [width, height] of [[320, 844], [360, 844], [390, 844], [768, 960], [
 test("homepage enquiry keeps inputs after failure and accepts an undecided project without a budget", async ({ page }) => {
   await page.goto("/");
   await page.locator(".folio-hero").getByRole("link", { name: "Get a free quote" }).click();
-  await expect(page).toHaveURL(/#contact$/);
+  await expect(page).toHaveURL(/#project-enquiry$/);
   const form = page.getByRole("form", { name: "Project enquiry" });
   await expect(form.getByRole("checkbox", { checked: true })).toHaveCount(0);
-  const submit = form.getByRole("button", { name: "Request a free quote" });
+  const submit = form.getByRole("button", { name: "Get a free quote" });
   await form.getByRole("textbox", { name: "Name", exact: true }).fill("Homepage QA");
   await form.getByRole("textbox", { name: "Email", exact: true }).fill("qa@example.invalid");
   await form.getByLabel("Project details").fill("A local QA enquiry with no live delivery.");

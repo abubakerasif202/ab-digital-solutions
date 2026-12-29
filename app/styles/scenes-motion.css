@@ -192,7 +192,9 @@
 }
 
 /* Rich gold-to-ruby metallic accent on headings & gold chapter eyebrows (static paint — 0fps overhead) */
-[data-scene] :is(h1, h2) em {
+[data-scene] h1 em { color: var(--brand); }
+
+[data-scene] h2 em {
   background: linear-gradient(108deg, #F5D99B 0%, #EAC478 54%, #E0284F 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -263,135 +265,43 @@ html .service-page[data-scene="services"] :is(.studio-interface-layers, .service
   to { transform: skewX(-18deg) translateX(460%); }
 }
 
-/* 7. SCENE 1 — HERO: Sydney Harbour Night with Moving Ruby & Gold Light --- */
-.folio-home .home-hero--harbour[data-scene="hero"] {
-  border-bottom: 0;
-  background:
-    linear-gradient(to top, #070A1D 0%, rgba(7, 10, 29, 0) 110px),
-    linear-gradient(102deg, #06091A 6%, rgba(12, 10, 32, 0.88) 44%, rgba(36, 9, 28, 0.44) 84%),
-    url("/cinematic/sydney-plate-harbour-desktop.webp") center 62% / cover,
-    var(--scene-hero-base);
-}
-
-@media (max-width: 767px) {
-  .folio-home .home-hero--harbour[data-scene="hero"] {
-    background:
-      linear-gradient(to top, #070A1D 0%, rgba(7, 10, 29, 0) 96px),
-      linear-gradient(175deg, #06091A 12%, rgba(14, 10, 32, 0.88) 48%, rgba(42, 10, 30, 0.72) 76%, #070A1D 100%),
-      url("/cinematic/sydney-plate-harbour-mobile.webp") center 36% / cover,
-      var(--scene-hero-base);
-  }
-}
-
-/* Combined ruby & gold harbour light layer at z-index: 2 (no overlap compositing) */
-.folio-home .home-hero--harbour[data-scene="hero"]::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 52% 48% at 24% 34%, rgba(200, 23, 63, 0.24), transparent 68%),
-    radial-gradient(ellipse 48% 46% at 76% 68%, rgba(234, 196, 120, 0.16), transparent 66%);
-}
-
+/* 7. One harbour arrival per visit, independent of the slide and tab. */
 @media (prefers-reduced-motion: no-preference) {
-  .folio-home .home-hero--harbour[data-scene="hero"][data-in-view="true"]::before {
-    animation: harbour-light-drift 16s ease-in-out 0.9s infinite alternate;
+  .home-hero--harbour[data-arrival] .hero-stage-frame {
+    animation: harbour-rise var(--harbour-duration) var(--ease-lux);
   }
-}
-
-@keyframes harbour-light-drift {
-  0% { transform: translate3d(-2%, -1%, 0); opacity: 0.82; }
-  100% { transform: translate3d(2%, 1.5%, 0); opacity: 1; }
-}
-
-/* Hero Headline line-by-line cinematic reveal (immediately readable & clickable) */
-.hero-headline-line {
-  display: block;
-  overflow: hidden;
-  padding-bottom: 0.06em;
-  margin-bottom: -0.06em;
-}
-
-.hero-headline-line > span {
-  display: inline-block;
-}
-
-.hero-headline-accent {
-  background: linear-gradient(108deg, #F7F4ED 0%, #EAC478 58%, #F7F4ED 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .home-hero--harbour .home-hero-intro h1 {
-    animation: none;
+  .home-hero--harbour[data-arrival] .folio-hero-art::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    left: -37%;
+    top: 10%;
+    width: 43%;
+    height: 32%;
+    z-index: -1;
+    opacity: 0;
+    background: radial-gradient(ellipse at 30% 40%, #21d6ff8c, transparent 49%),
+      radial-gradient(ellipse at 70% 60%, #e0284f94, transparent 52%);
+    animation: harbour-glint var(--harbour-duration) var(--ease-lux);
   }
-
-  .hero-headline-line > span {
-    animation: hero-line-rise 680ms var(--ease-lux) both;
-  }
-
-  .hero-headline-line:nth-child(2) > span {
-    animation-delay: 100ms;
-  }
-
-  .hero-headline-line:nth-child(3) > span {
-    animation-delay: 200ms;
-  }
-}
-
-@keyframes hero-line-rise {
-  from { transform: translate3d(0, 72%, 0); }
-  to { transform: translate3d(0, 0, 0); }
-}
-
-@media (max-width: 767px) {
-  .hero-stage[data-project-stage] .hero-stage-frame {
-    box-shadow: 0 12px 24px -10px rgba(3, 5, 18, 0.72);
-  }
-}
-
-/* Laptop & Phone Float with Depth + Pointer Follow (runs strictly in view) */
-.hero-stage[data-project-stage] .hero-stage-frame {
-  box-shadow:
-    0 18px 36px -14px rgba(3, 5, 18, 0.76),
-    0 0 28px -12px rgba(200, 23, 63, 0.34);
-  transition: transform 280ms var(--ease-lux);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  [data-scene="hero"][data-in-view="true"] .hero-stage[data-project-stage] .hero-stage-frame {
-    animation: stage-laptop-float 7.5s ease-in-out 0.85s infinite;
-  }
-
-  [data-scene="hero"][data-in-view="true"] .hero-stage[data-project-stage] .stage-phone {
-    animation: stage-phone-float 6.5s ease-in-out 0.95s infinite;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    [data-scene="hero"] .hero-stage[data-project-stage]:hover .hero-stage-frame {
-      animation-play-state: paused;
-      transform: perspective(1200px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translate3d(0, -4px, 0);
-    }
-
-    [data-scene="hero"] .hero-stage[data-project-stage]:hover .stage-phone {
-      animation-play-state: paused;
-      transform: translate3d(calc(var(--magnet-x, 0px) * 1.8 + 4%), calc(var(--magnet-y, 0px) * 1.8 - 3%), 0) rotate(1.5deg);
+  @media (max-width: 960px) {
+    .home-hero--harbour[data-arrival] .folio-hero-art::after {
+      top: -24vw;
+      left: 29%;
+      height: 24vw;
     }
   }
 }
 
-@keyframes stage-laptop-float {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(0, -6px, 0); }
+@keyframes harbour-rise {
+  from { transform: translateY(12px); }
+  to { transform: translateY(0); }
 }
 
-@keyframes stage-phone-float {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(3deg); }
-  50% { transform: translate3d(0, -9px, 0) rotate(2deg); }
+@keyframes harbour-glint {
+  0% { opacity: 0; transform: translate(-60%, -25%); }
+  45% { opacity: .8; }
+  100% { opacity: 0; transform: translate(42%, 35%); }
 }
 
 /* Seamless ticker band linking Hero into Work; pauses marquee off-screen.

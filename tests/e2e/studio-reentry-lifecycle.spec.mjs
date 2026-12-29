@@ -4,7 +4,7 @@ import { monogramUrl } from "../../app/studio/studio-assets.ts";
 // Leaving the Studio must release its renderer. Each visit creates a new WebGLRenderer; a renderer that stays
 // reachable keeps its WebGL2 context, its canvas and the whole removed Studio DOM subtree (Phase 4, T2).
 // Measured from the heap through DevTools, with no page hooks, so the test itself retains nothing.
-test.use({ channel: "chromium" });
+test.skip(({ browserName }) => browserName !== "chromium", "Heap snapshots require Chromium DevTools Protocol.");
 test.beforeEach(async ({ page, baseURL }) => {
   if (!baseURL || !["localhost", "127.0.0.1"].includes(new URL(baseURL).hostname)) throw new Error("Studio QA must run locally.");
   await page.route("**/api/analytics", (route) => route.fulfill({ status: 204 }));

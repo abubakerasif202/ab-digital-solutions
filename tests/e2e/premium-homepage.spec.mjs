@@ -16,7 +16,7 @@ test("homepage presents the studio offer, founder and selected client work", asy
   await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Websites built to generate more enquiries.");
   await expect(hero.getByText("Starter websites from $500 AUD", { exact: true })).toHaveAttribute("href", "#pricing");
   await expect(page.locator("#services").getByText("Clear, practical services designed to bring in calls, quote requests, online orders and smoother day-to-day operations.", { exact: true })).toBeVisible();
-  await expect(hero.getByRole("link", { name: "Get a free quote" })).toHaveAttribute("href", "#contact");
+  await expect(hero.getByRole("link", { name: "Get a free quote" })).toHaveAttribute("href", "#project-enquiry");
   await expect(hero.getByRole("link", { name: "Explore my work" })).toHaveAttribute("href", "#work");
   const founder = page.locator("#about");
   await expect(founder.getByText("Abubakar Asif", { exact: true })).toBeVisible();

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { projects } from "../../app/project-data.ts";
+import { getDeviceShots } from "../../app/work/device-shots.ts";
 
 const heroPriority = [
   "mrk-removals-adelaide",
@@ -88,6 +89,7 @@ test("the hero project stage supports switching, rapid clicks, reduced motion an
   await expect(stage.locator(".hero-stage-count")).toHaveText(`${String(orderedHeroProjects.indexOf(at(2)) + 1).padStart(2, "0")} / ${String(orderedHeroProjects.length).padStart(2, "0")}`);
 
   const pause = page.getByRole("button", { name: "Pause ticker" });
+  await pause.scrollIntoViewIfNeeded();
   await expect(track).toHaveCSS("animation-play-state", "running");
   await pause.click();
   await expect(pause).toHaveAttribute("aria-pressed", "true");
@@ -99,7 +101,7 @@ test("the hero project stage supports switching, rapid clicks, reduced motion an
   await previous.click();
   await expect(stage.locator("[data-stage-project-name]")).toContainText(at(1).titleName ?? at(1).name);
   await expect(link).toHaveAttribute("href", `/work/${at(1).slug}`);
-  await expect(stage.locator("img")).toHaveCSS("animation-name", "none");
+  await expect(stage.locator(".hero-stage-img")).toHaveCSS("animation-name", "none");
 });
 
 test("manual showcase keeps the full capture width across all 19 projects", async ({ page }) => {
@@ -108,14 +110,23 @@ test("manual showcase keeps the full capture width across all 19 projects", asyn
   const stage = page.locator("[data-project-stage]");
   await expect(stage.getByRole("slider")).toHaveCount(0);
   await expect(stage.getByRole("button")).toHaveCount(2);
-  await expect(stage.locator("img")).toHaveAttribute("loading", "eager");
+  await expect(stage.locator(".hero-stage-img")).toHaveAttribute("loading", "eager");
   const clients = page.locator(".folio-ticker-group").first().getByRole("link");
   await expect(clients).toHaveCount(orderedHeroProjects.length);
   await expect(page.locator(".folio-ticker-group").last().locator("a:not([tabindex='-1'])")).toHaveCount(0);
+  const controlsOffset = () => stage.evaluate(s => s.querySelector(".hero-stage-controls").getBoundingClientRect().top - s.getBoundingClientRect().top);
+  const controlsY = await controlsOffset();
   for (let index = 0; index < orderedHeroProjects.length; index++) {
     const project = orderedHeroProjects[index];
     await expect(stage.locator("[data-stage-case-link]")).toHaveAttribute("href", `/work/${project.slug}`);
-    const image = stage.locator("img");
+    const phone = stage.locator(".stage-phone img");
+    if (project.slug === "jufaja-homes") await expect(phone).toHaveCount(0);
+    else {
+      await phone.evaluate(img => img.decode());
+      expect(await phone.evaluate(img => decodeURIComponent(img.currentSrc))).toContain(getDeviceShots(project).mobile);
+    }
+    expect(await controlsOffset()).toBeCloseTo(controlsY, 0);
+    const image = stage.locator(".hero-stage-img");
     await image.evaluate(img => img.decode());
     const frame = await image.evaluate(img => ({
       widthDelta: img.clientWidth - img.parentElement.clientWidth,
@@ -133,6 +144,14 @@ test("hero shuffles a complete cycle without repeats, respects hover and resumes
   test.setTimeout(210000);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 900 });
+  // Deterministic Fisher-Yates draws without accelerating the 6.5s presentation.
+  await page.addInitScript(() => {
+    let seed = 104;
+    Math.random = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+  });
   await page.goto("/");
   const stage = page.locator("[data-project-stage]");
   await expect(stage).toBeInViewport();
@@ -182,6 +201,36 @@ test("hero shuffles a complete cycle without repeats, respects hover and resumes
   expect(await page.evaluate(() => window.scrollY)).toBe(startScroll);
 });
 
+test("phone stage is visible on arrival, supports swipe and stops on pause or loss of visibility", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const stage = page.locator("[data-project-stage]");
+  await expect(stage).toHaveAttribute("data-running", "true");
+  expect(844 - (await stage.boundingBox()).y).toBeGreaterThanOrEqual(220);
+  const media = stage.locator(".hero-stage-media");
+  const touch = { pointerType: "touch", isPrimary: true, clientY: 625 };
+  await media.dispatchEvent("pointerdown", { ...touch, clientX: 300 });
+  await media.dispatchEvent("pointerup", { ...touch, clientX: 80 });
+  await expect(stage).toHaveAttribute("data-displayed-slug", orderedHeroProjects[1].slug);
+  await expect(stage.getByRole("status")).toContainText("Project 2");
+  for (const paused of [true, false]) {
+    await page.evaluate(value => window.dispatchEvent(new CustomEvent("ab-motion-pause", { detail: { paused: value } })), paused);
+    await expect(stage).toHaveAttribute("data-running", String(!paused));
+  }
+  for (const hidden of [true, false]) {
+    await page.evaluate(value => {
+      Object.defineProperty(document, "hidden", { configurable: true, value });
+      document.dispatchEvent(new Event("visibilitychange"));
+    }, hidden);
+    await expect(stage).toHaveAttribute("data-running", String(!hidden));
+  }
+  await page.locator("#services").evaluate(el => el.scrollIntoView({ behavior: "instant" }));
+  await expect(stage).toHaveAttribute("data-running", "false");
+  await expect(stage.locator(".stage-scroll")).toHaveCount(0);
+});
+
 test("failed showcase requests retain the displayed image, title and case link and allow recovery", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const [first, second] = orderedHeroProjects;
@@ -195,13 +244,13 @@ test("failed showcase requests retain the displayed image, title and case link a
   await next.press("ArrowRight");
   await failure;
   await expect(stage).toHaveAttribute("data-settled", "true");
-  await expect(stage.locator("img")).toHaveAttribute("alt", first.alt);
+  await expect(stage.locator(".hero-stage-img")).toHaveAttribute("alt", first.alt);
   await expect(stage.locator("[data-stage-project-name]")).toContainText(first.titleName ?? first.name);
   await expect(stage.locator("[data-stage-case-link]")).toHaveAttribute("href", `/work/${first.slug}`);
   await page.unroute(broken);
   await next.press("ArrowRight");
   await expect(stage.locator("[data-stage-case-link]")).toHaveAttribute("href", `/work/${second.slug}`);
-  await expect(stage.locator("img")).toHaveAttribute("alt", second.alt);
+  await expect(stage.locator(".hero-stage-img")).toHaveAttribute("alt", second.alt);
 });
 
 test("pausing during a delayed opening keeps the poster and its link", async ({ page }) => {
