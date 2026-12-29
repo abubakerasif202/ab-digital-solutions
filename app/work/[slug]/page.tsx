@@ -148,7 +148,7 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
     <>
       <SiteHeader />
       <PageTransition>
-      <main className={`content-page case-study-page band-white gr-cs gr-cs--${variant}`} id="main-content" style={{ "--case-hue": hue, "--next-hue": nextHue } as CSSProperties} data-track-view={`portfolio:${project.slug}`}>
+      <main className={`content-page case-study-page band-white gr-cs gr-cs--${variant}`} id="main-content" data-scene="case-study" style={{ "--case-hue": hue, "--next-hue": nextHue } as CSSProperties} data-track-view={`portfolio:${project.slug}`}>
         <header className="container gr-cs-hero">
           <nav className="content-breadcrumb" aria-label="Breadcrumb">
             <Link href="/">Home</Link>

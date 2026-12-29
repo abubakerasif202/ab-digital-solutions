@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { getDeviceShots } from "./work/device-shots";
 import Link from "next/link";
 import { Phone, Star } from "lucide-react";
@@ -221,12 +222,12 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
           <PortfolioSection />
 
           {/* 4. Services by business need */}
-          <section id="services" className="home-services band-alt folio-section" aria-labelledby="services-heading">
+          <section id="services" data-scene="services" className="home-services band-alt folio-section" aria-labelledby="services-heading">
             <div className="container">
               <header className="folio-chapter-head">
                 <div className="folio-heading">
                   <SectionEyebrow section="services" />
-                  <h2 id="services-heading">Services built around <em>business needs.</em></h2>
+                  <h2 id="services-heading" data-animate="heading">Services built around <em>business needs.</em></h2>
                   <p className="content-lead">
                     Clear, practical services designed to bring in calls, quote requests, online orders and smoother day-to-day operations.
                   </p>
@@ -237,8 +238,13 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
               </header>
 
               <ul className="service-needs-grid" role="list">
-                {serviceNeeds.map((need) => (
-                  <li key={need.title} className="service-need-card">
+                {serviceNeeds.map((need, index) => (
+                  <li
+                    key={need.title}
+                    className="service-need-card"
+                    data-animate="service-row"
+                    style={{ "--stagger": index } as CSSProperties}
+                  >
                     <h3>{need.title}</h3>
                     <p className="service-need-for">For: {need.forWho}</p>
                     <p className="service-need-summary mobile-details--desktop">{need.summary}</p>

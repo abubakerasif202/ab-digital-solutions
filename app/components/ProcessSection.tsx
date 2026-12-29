@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { SectionEyebrow } from "./SectionEyebrow";
 import { serviceDelivery } from "../services/service-data";
 
@@ -14,12 +15,12 @@ const steps = [
 
 export function ProcessSection() {
   return (
-    <section className="folio-process band-white folio-section" id="process" aria-labelledby="process-heading">
+    <section className="folio-process band-white folio-section" id="process" data-scene="process" aria-labelledby="process-heading">
       <div className="container">
         <header className="folio-chapter-head">
           <div className="folio-heading">
             <SectionEyebrow section="process" />
-            <h2 id="process-heading">How the process <em>works.</em></h2>
+            <h2 id="process-heading" data-animate="heading">How the process <em>works.</em></h2>
             <p className="content-lead">
               A straightforward seven-step process, from the first brief to handover.
             </p>
@@ -27,7 +28,12 @@ export function ProcessSection() {
         </header>
         <ol className="process-grid" role="list">
           {steps.map(([name, description, deliverable], index) => (
-            <li key={name} className="process-step">
+            <li
+              key={name}
+              className="process-step"
+              data-animate="process-step"
+              style={{ "--stagger": index } as CSSProperties}
+            >
               <span className="process-num" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
               <h3>{name}</h3>
               <div className="process-step-body mobile-details--desktop">
