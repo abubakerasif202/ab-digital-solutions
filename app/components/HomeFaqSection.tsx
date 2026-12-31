@@ -21,7 +21,7 @@ export const homeFaqs = [
   },
   {
     question: "Can you redesign my existing website or maintain it after launch?",
-    answer: "Yes. For redesigns, we review which pages, links and search equity should be kept before rebuilding. After launch, you can book ongoing website care or focused support blocks for updates, technical checks and performance fixes.",
+    answer: "Yes. For redesigns, I review which pages, links and search equity should be kept before rebuilding. After launch, you can book ongoing website care or focused support blocks for updates, technical checks and performance fixes.",
   },
   {
     question: "Are there ongoing monthly fees?",
@@ -31,16 +31,16 @@ export const homeFaqs = [
 
 export function HomeFaqSection() {
   return (
-    <section id="faq" className="home-faq band-white folio-section" aria-labelledby="faq-heading">
+    <section id="faq" data-scene="faq" className="home-faq band-white folio-section" aria-labelledby="faq-heading">
       <div className="container home-faq-grid">
         <header className="folio-heading home-faq-head">
           <SectionEyebrow section="faq" />
-          <h2 id="faq-heading">Frequently asked <em>questions.</em></h2>
+          <h2 id="faq-heading" data-animate="heading">Frequently asked <em>questions.</em></h2>
           <p className="content-lead">
             Straight answers about pricing, timelines, ownership and working together.
           </p>
           <p className="home-faq-more">
-            Have another question? <Link href="#contact">Ask in a free quote</Link> or read the{" "}
+            Have another question? <Link href="#project-enquiry">Ask in a free quote</Link> or read the{" "}
             <Link href="/guides/website-cost-australia" prefetch={false}>website cost guide</Link>.
           </p>
         </header>

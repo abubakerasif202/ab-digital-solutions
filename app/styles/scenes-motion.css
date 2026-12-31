@@ -1,0 +1,1276 @@
+/* ============================================================================
+   Rich Colour Scenes, Ruby Scrollbar & High-FPS Composited Motion System
+   - All ambient loops run strictly on transform/opacity ONLY when [data-in-view="true"]
+   - Zero per-frame gradient repaints, zero backdrop-filter blurs on sticky headers,
+     zero mask-composite repaints, zero scroll-time layout reads.
+   ============================================================================ */
+
+/* 1. Public Folio Base & Named Scene Tokens (loaded only via SiteHeader — zero :has() root invalidation) */
+:root {
+  --bg: #070B20;
+  --bg-alt: #0E1530;
+  --bg-tint: #151E42;
+  --heading: #f7f4ed;
+  --body: #dce1f5;
+  --secondary: #b9c3e1;
+  --brand: #86deff;
+  --brand-hover: #c2efff;
+  --brand-active: #eac478;
+  --brand-subtle: #1D2954;
+  --border: #364365;
+  --border-input: #8897bb;
+  --success: #59dfbd;
+  --error: #ff9fAD;
+  --warning: #ffd58d;
+  --shadow-md: 0 24px 56px -20px #010416ba;
+  color-scheme: dark;
+
+  --ruby: #C8173F;
+  --ruby-hover: #E0284F;
+  --ruby-deep: #4E0A21;
+  --ruby-glow: rgba(200, 23, 63, 0.34);
+  --gold: #EAC478;
+  --gold-bright: #F5D99B;
+  --gold-glow: rgba(234, 196, 120, 0.26);
+  --track-dark: #070914;
+
+  /* Named scene base tokens */
+  --scene-hero-base: #06091A;
+  --scene-work-base: #1D0718;
+  --scene-services-base: #0A1336;
+  --scene-pricing-base: #08070D;
+  --scene-about-base: #230A18;
+  --scene-process-base: #070B20;
+  --scene-reviews-base: #2A0817;
+  --scene-studio-base: #180C32;
+  --scene-faq-base: #190B21;
+  --scene-contact-base: #090B1E;
+}
+
+:is(body, .band-white, .band-alt, .band-subtle, .band-dark, .site-footer) {
+  color-scheme: dark;
+  --solid: #2854db;
+  --hover-solid: #354bd1;
+  --active-solid: #3132a0;
+  --rule: var(--border);
+}
+
+::selection {
+  background: #2854db;
+  color: #ffffff;
+}
+
+/* 2. Ruby Scrollbar ------------------------------------------------------- */
+:is(html, body, .site-nav, .legal-toc, [data-scroll-panel])::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+:is(html, body, .site-nav, .legal-toc, [data-scroll-panel])::-webkit-scrollbar-track {
+  background: var(--track-dark, #070914);
+}
+
+:is(html, body, .site-nav, .legal-toc, [data-scroll-panel])::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #C8173F 0%, #9E1233 100%);
+  border-radius: 999px;
+  border: 2px solid var(--track-dark, #070914);
+}
+
+:is(html, body, .site-nav, .legal-toc, [data-scroll-panel])::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #E0284F 0%, #C8173F 100%);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  :is(html, body, .site-nav, .legal-toc, [data-scroll-panel]) {
+    scrollbar-color: #C8173F #070914;
+    scrollbar-width: thin;
+  }
+}
+
+/* 3. Ruby-to-Gold Top Scroll Progress Bar (compositor-only) --------------- */
+.scroll-progress-track {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 60;
+  height: 3px;
+  background: rgba(7, 9, 20, 0.55);
+  pointer-events: none;
+}
+
+.scroll-progress-bar {
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #C8173F 0%, #E0284F 52%, #EAC478 100%);
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-progress-bar {
+    animation: scroll-progress-grow linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes scroll-progress-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* 4. Inline "Pause motion" Button (footer & hero controls — zero overlap) - */
+.motion-pause-inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid rgba(234, 196, 120, 0.42);
+  border-radius: var(--radius-control);
+  background: rgba(12, 16, 36, 0.86);
+  color: #F7F4ED;
+  font: 600 0.875rem/1 var(--font-sans), Arial, sans-serif;
+  white-space: nowrap;
+  transition: border-color 180ms var(--ease-lux), background-color 180ms var(--ease-lux), color 180ms var(--ease-lux);
+}
+
+.motion-pause-inline svg {
+  color: var(--gold);
+}
+
+.motion-pause-inline:is(:hover, :focus-visible) {
+  border-color: var(--gold);
+  background: rgba(34, 14, 34, 0.94);
+  color: #FFFFFF;
+}
+
+.motion-pause-inline[aria-pressed="true"] {
+  border-color: var(--ruby);
+}
+
+.motion-pause-inline[aria-pressed="true"] svg {
+  color: var(--ruby-hover);
+}
+
+/* Mobile header: keep Menu permanently flush-right so hiding the header quote button
+   while the bottom action bar is visible causes ZERO layout shift (0 CLS). */
+@media (max-width: 720px) {
+  .site-header .nav-wrap .brand {
+    order: 1;
+  }
+
+  .site-header .nav-wrap .header-actions {
+    order: 2;
+    margin-inline-start: auto;
+  }
+
+  .site-header .nav-wrap .menu-toggle {
+    order: 3;
+    margin-inline-start: 0;
+  }
+
+  .site-header .header-project-cta {
+    transition: opacity 160ms var(--ease-lux), visibility 160ms;
+  }
+
+  .site-header[data-mobile-bar-visible="true"] .header-project-cta {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+/* 5. Shared Scene Structure & Heading Reveal (zero per-frame text repaint)  */
+[data-scene] {
+  position: relative;
+  overflow-x: clip;
+}
+
+/* Scene grain retired from separate giant layer to prevent overlap compositing bursts */
+.scene-grain {
+  display: none;
+}
+
+/* Rich gold-to-ruby metallic accent on headings & gold chapter eyebrows (static paint — 0fps overhead) */
+[data-scene] h1 em { color: var(--brand); }
+
+[data-scene] h2 em {
+  background: linear-gradient(108deg, #F5D99B 0%, #EAC478 54%, #E0284F 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+[data-scene] :is(.eyebrow, .folio-chapter, .folio-index) {
+  color: var(--gold);
+}
+
+.site-home [data-scene="hero"] .folio-hero-copy .eyebrow::before {
+  background: var(--gold);
+}
+
+html .service-page[data-scene="services"] :is(.studio-interface-layers, .service-inclusions, .service-process) li > span:first-child {
+  color: var(--gold);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-animate="heading"][data-anim-state="ready"] {
+    opacity: 0.01;
+    transform: translate3d(0, 18px, 0);
+    transition: none;
+  }
+
+  [data-animate="heading"][data-anim-state="visible"] {
+    opacity: 1;
+    transform: none;
+    transition: opacity 560ms var(--ease-lux), transform 640ms var(--ease-lux);
+  }
+}
+
+/* 6. Button Light Sweep & Tactile Press (keeps solid blue #2854DB) -------- */
+.button-primary,
+.header-project-cta,
+.mobile-project-cta {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.button-primary::after,
+.header-project-cta::after,
+.mobile-project-cta::after {
+  content: "";
+  position: absolute;
+  inset: -2px auto -2px -40%;
+  width: 38%;
+  pointer-events: none;
+  background: linear-gradient(108deg, transparent 0%, rgba(255, 255, 255, 0.28) 45%, rgba(234, 196, 120, 0.32) 60%, transparent 100%);
+  transform: skewX(-18deg) translateX(-140%);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.button-primary, .header-project-cta, .mobile-project-cta):is(:hover, :focus-visible):not(:disabled)::after {
+    opacity: 1;
+    animation: button-sweep 680ms var(--ease-lux) 1 forwards;
+  }
+
+  :is(.button, .header-project-cta, .mobile-project-cta):not(:disabled):active {
+    transform: translateY(1px) scale(0.985);
+  }
+}
+
+@keyframes button-sweep {
+  from { transform: skewX(-18deg) translateX(-120%); }
+  to { transform: skewX(-18deg) translateX(460%); }
+}
+
+/* 7. One harbour arrival per visit, independent of the slide and tab. */
+@media (prefers-reduced-motion: no-preference) {
+  .home-hero--harbour[data-arrival] .hero-stage-frame {
+    animation: harbour-rise var(--harbour-duration) var(--ease-lux);
+  }
+  .home-hero--harbour[data-arrival] .folio-hero-art::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    left: -37%;
+    top: 10%;
+    width: 43%;
+    height: 32%;
+    z-index: -1;
+    opacity: 0;
+    background: radial-gradient(ellipse at 30% 40%, #21d6ff8c, transparent 49%),
+      radial-gradient(ellipse at 70% 60%, #e0284f94, transparent 52%);
+    animation: harbour-glint var(--harbour-duration) var(--ease-lux);
+  }
+  @media (max-width: 960px) {
+    .home-hero--harbour[data-arrival] .folio-hero-art::after {
+      top: -24vw;
+      left: 29%;
+      height: 24vw;
+    }
+  }
+}
+
+@keyframes harbour-rise {
+  from { transform: translateY(12px); }
+  to { transform: translateY(0); }
+}
+
+@keyframes harbour-glint {
+  0% { opacity: 0; transform: translate(-60%, -25%); }
+  45% { opacity: .8; }
+  100% { opacity: 0; transform: translate(42%, 35%); }
+}
+
+/* Seamless ticker band linking Hero into Work; pauses marquee off-screen.
+   Replace GPU mask-image render pass with lightweight edge gradient overlays. */
+.site-home .folio-ticker[data-scene="ticker"] {
+  background: linear-gradient(180deg, #070A1D 0%, #0D0A22 100%);
+  border-top: 1px solid rgba(234, 196, 120, 0.14);
+  border-bottom: 0;
+}
+
+.site-home .folio-ticker[data-scene="ticker"] .folio-ticker-window {
+  position: relative;
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+
+.site-home .folio-ticker[data-scene="ticker"] .folio-ticker-window::before,
+.site-home .folio-ticker[data-scene="ticker"] .folio-ticker-window::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 36px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.site-home .folio-ticker[data-scene="ticker"] .folio-ticker-window::before {
+  left: 0;
+  background: linear-gradient(90deg, #090A1F 0%, transparent 100%);
+}
+
+.site-home .folio-ticker[data-scene="ticker"] .folio-ticker-window::after {
+  right: 0;
+  background: linear-gradient(270deg, #090A1F 0%, transparent 100%);
+}
+
+.site-home .folio-ticker[data-scene="ticker"]:not([data-in-view="true"]) .folio-ticker-track {
+  animation-play-state: paused;
+}
+
+.site-home .folio-ticker-group li::before {
+  background: var(--ruby-hover);
+}
+
+/* 8. SCENE 2 — WORK: Midnight into Deep Ruby ------------------------------ */
+html .work-index-page[data-scene="work"],
+.folio-home .home-work[data-scene="work"],
+.gr-about-collage[data-scene="work"] {
+  border-block: 0;
+  background:
+    linear-gradient(to bottom, #0D0A22 0%, rgba(13, 10, 34, 0) 110px),
+    linear-gradient(to top, #0B1234 0%, rgba(11, 18, 52, 0) 110px),
+    linear-gradient(155deg, #070B20 0%, #1C0A24 44%, #3D0A1E 82%, #1B0921 100%);
+}
+
+html .work-index-page[data-scene="work"] .work-index-hero,
+html .work-index-page[data-scene="work"] .gr-wi-list {
+  background: transparent;
+}
+
+html .work-index-page[data-scene="work"] .gr-wi-filter-bar {
+  background: rgba(14, 10, 29, 0.88);
+  border-color: rgba(234, 196, 120, 0.22);
+}
+
+html .work-index-page[data-scene="work"] .gr-wi-hero-count {
+  color: var(--gold);
+  border-left-color: rgba(234, 196, 120, 0.34);
+}
+
+html .work-index-page[data-scene="work"] .work-index-filter.is-active {
+  background: rgba(200, 23, 63, 0.26);
+  border-color: var(--gold);
+  color: #F7F4ED;
+}
+
+html .work-index-page[data-scene="work"] .work-index-filter.is-active small {
+  color: var(--gold);
+}
+
+/* Ambient glow sits at z-index: 2 (pointer-events: none) so Chrome NEVER overlap-composites
+   the underlying 2000-3000px section content into giant GPU textures. */
+.folio-home .home-work[data-scene="work"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: min(100%, 560px);
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 46% 52% at 14% 24%, rgba(200, 23, 63, 0.22), transparent 68%),
+    radial-gradient(ellipse 40% 48% at 86% 68%, rgba(234, 196, 120, 0.11), transparent 68%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .folio-home .home-work[data-scene="work"][data-in-view="true"]::before {
+    animation: scene-light-breathe 18s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes scene-light-breathe {
+  0% { transform: translate3d(-1.5%, -1%, 0); opacity: 0.8; }
+  100% { transform: translate3d(1.5%, 1%, 0); opacity: 1; }
+}
+
+/* Work Goal Filter Pills smooth transitions */
+.folio-home [data-scene="work"] .goal-pill {
+  background: rgba(12, 14, 34, 0.78);
+  border-color: rgba(234, 196, 120, 0.24);
+  transition: transform 200ms var(--ease-lux), border-color 200ms var(--ease-lux), background-color 200ms var(--ease-lux), color 180ms var(--ease-lux);
+}
+
+.folio-home [data-scene="work"] .goal-pill:is(:hover, :focus-visible) {
+  border-color: var(--gold);
+  background: rgba(200, 23, 63, 0.22);
+  color: #F7F4ED;
+  transform: translateY(-2px);
+}
+
+.folio-home [data-scene="work"] .goal-pill:active {
+  transform: scale(0.97);
+}
+
+/* Work Cards: sequential reveal, screenshot pan (in-view only), 3D tilt + light edge */
+.site-home [data-scene="work"] .project-card {
+  position: relative;
+  background: linear-gradient(155deg, rgba(28, 15, 38, 0.92), rgba(11, 10, 28, 0.96));
+  border-color: rgba(234, 196, 120, 0.22);
+}
+
+.site-home [data-scene="work"] .home-work-image {
+  contain: paint;
+}
+
+.site-home [data-scene="work"] .project-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  background: radial-gradient(
+    400px circle at var(--pointer-x, 50%) var(--pointer-y, 20%),
+    rgba(234, 196, 120, 0.22),
+    rgba(200, 23, 63, 0.16) 42%,
+    transparent 72%
+  );
+  transition: opacity 240ms var(--ease-lux);
+}
+
+.site-home [data-scene="work"] .project-card-sector {
+  color: var(--gold);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-home [data-scene="work"] .project-card[data-anim-state="ready"] {
+    opacity: 0.01;
+    transform: translate3d(0, 26px, 0) scale(0.985);
+    transition: none;
+  }
+
+  .site-home [data-scene="work"] .project-card[data-anim-state="visible"] {
+    opacity: 1;
+    transform: none;
+    transition: transform 400ms var(--ease-lux), opacity 480ms var(--ease-lux), border-color 240ms var(--ease-lux);
+    transition-delay: calc(var(--stagger, 0) * 80ms);
+  }
+
+  /* Slow cinema pan ONLY on the 2-3 work cards currently on screen */
+  .site-home [data-scene="work"] .project-card[data-in-view="true"] .home-work-image img {
+    transform-origin: center top;
+    animation: work-shot-pan 14s ease-in-out infinite alternate;
+    animation-delay: calc(var(--stagger, 0) * -2.2s);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .site-home [data-scene="work"] .project-card:hover {
+      border-color: rgba(234, 196, 120, 0.62);
+      box-shadow: 0 20px 40px -16px rgba(0, 0, 0, 0.72), 0 0 28px -12px rgba(200, 23, 63, 0.42);
+      transform: perspective(1000px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translate3d(0, -4px, 0);
+      transition-delay: 0ms;
+    }
+
+    .site-home [data-scene="work"] .project-card:hover::before {
+      opacity: 1;
+    }
+
+    .site-home [data-scene="work"] .project-card:hover .home-work-image img {
+      animation-play-state: paused;
+      transform: scale(1.055) translate3d(0, -2%, 0);
+    }
+  }
+
+  /* Mobile tap tactile feedback */
+  .site-home [data-scene="work"] .project-card:active {
+    border-color: rgba(234, 196, 120, 0.68);
+    transform: scale(0.99);
+  }
+}
+
+@keyframes work-shot-pan {
+  0% { transform: scale(1.05) translate3d(0, 0, 0); }
+  100% { transform: scale(1.05) translate3d(0, -3%, 0); }
+}
+
+/* 9. SCENE 3 — PRICING: Near-Black with Warm Gold Light ------------------- */
+.folio-home .home-pricing[data-scene="pricing"] {
+  border-block: 0;
+  background:
+    linear-gradient(to bottom, #07070D 0%, rgba(7, 7, 13, 0) 100px),
+    linear-gradient(to top, #210817 0%, rgba(33, 8, 23, 0) 110px),
+    linear-gradient(170deg, #07070D 0%, #110B15 52%, #0C0811 100%);
+}
+
+.folio-home .home-pricing[data-scene="pricing"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: min(100%, 540px);
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 52% 48% at 50% 14%, rgba(234, 196, 120, 0.16), transparent 68%),
+    radial-gradient(ellipse 36% 42% at 18% 72%, rgba(200, 23, 63, 0.12), transparent 68%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .folio-home .home-pricing[data-scene="pricing"][data-in-view="true"]::before {
+    animation: scene-light-breathe 20s ease-in-out infinite alternate;
+  }
+}
+
+.folio-home [data-scene="pricing"] .pricing-card {
+  position: relative;
+  background: linear-gradient(160deg, rgba(22, 18, 28, 0.94), rgba(10, 9, 17, 0.97));
+  border: 1px solid rgba(234, 196, 120, 0.18);
+  border-top: 2px solid rgba(234, 196, 120, 0.34);
+}
+
+.folio-home [data-scene="pricing"] .pricing-amount {
+  color: #F7F4ED;
+}
+
+/* "Most popular" tier: crisp static 2px metallic gold border + pre-painted luminous
+   gold-to-ruby light beams gliding along the border purely via GPU transform/opacity
+   (tiny pixel area — ZERO full-card rotated clip-mask raster spikes!). */
+.folio-home [data-scene="pricing"] .pricing-grid .pricing-card--featured {
+  overflow: hidden;
+  border: 2px solid rgba(234, 196, 120, 0.62);
+  background:
+    radial-gradient(ellipse 90% 45% at 50% 0%, rgba(234, 196, 120, 0.16), transparent 68%),
+    linear-gradient(165deg, #1E161A 0%, #0B0910 100%);
+  box-shadow: 0 10px 24px -14px rgba(234, 196, 120, 0.32);
+}
+
+.folio-home [data-scene="pricing"] .pricing-grid .pricing-card--featured::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -45%;
+  width: 55%;
+  height: 3px;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, #F5D99B 45%, #E0284F 72%, transparent 100%);
+  transform: translate3d(0, 0, 0);
+}
+
+.folio-home [data-scene="pricing"] .pricing-grid .pricing-card--featured::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  right: -45%;
+  width: 55%;
+  height: 3px;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(270deg, transparent 0%, #F5D99B 45%, #E0284F 72%, transparent 100%);
+  transform: translate3d(0, 0, 0);
+}
+
+.folio-home [data-scene="pricing"] .pricing-card--featured .pricing-amount {
+  color: var(--gold-bright);
+}
+
+.folio-home [data-scene="pricing"] .pricing-card--featured .pricing-badge {
+  background: linear-gradient(105deg, #C8173F, #9E1233);
+  color: #FFFFFF;
+}
+
+.folio-home [data-scene="pricing"] .pricing-addons {
+  background: rgba(16, 13, 24, 0.86);
+  border-color: rgba(234, 196, 120, 0.2);
+}
+
+@keyframes gold-border-sweep-top {
+  0% { transform: translate3d(0, 0, 0); opacity: 0.4; }
+  50% { opacity: 1; }
+  100% { transform: translate3d(340%, 0, 0); opacity: 0.4; }
+}
+
+@keyframes gold-border-sweep-bottom {
+  0% { transform: translate3d(0, 0, 0); opacity: 0.4; }
+  50% { opacity: 1; }
+  100% { transform: translate3d(-340%, 0, 0); opacity: 0.4; }
+}
+
+/* Pricing sequential card rise & list tick reveal (4 layers total instead of 32) */
+@media (prefers-reduced-motion: no-preference) {
+  .folio-home [data-scene="pricing"] .pricing-card[data-anim-state="ready"] {
+    opacity: 0.01;
+    transform: translate3d(0, 24px, 0);
+    transition: none;
+  }
+
+  .folio-home [data-scene="pricing"] .pricing-card[data-anim-state="visible"] {
+    opacity: 1;
+    transform: none;
+    transition: transform 420ms var(--ease-lux), opacity 440ms var(--ease-lux), border-color 240ms var(--ease-lux);
+    transition-delay: calc(var(--stagger, 0) * 75ms);
+  }
+
+  .folio-home [data-scene="pricing"] .pricing-card[data-anim-state="ready"] .pricing-list {
+    opacity: 0.01;
+    transform: translate3d(0, 10px, 0);
+    transition: none;
+  }
+
+  .folio-home [data-scene="pricing"] .pricing-card[data-anim-state="visible"] .pricing-list {
+    opacity: 1;
+    transform: none;
+    transition: opacity 380ms var(--ease-lux), transform 420ms var(--ease-lux);
+    transition-delay: calc(var(--stagger, 0) * 75ms + 130ms);
+  }
+
+  .folio-home [data-scene="pricing"][data-in-view="true"] .pricing-grid .pricing-card--featured::before {
+    animation: gold-border-sweep-top 5.2s ease-in-out infinite;
+  }
+
+  .folio-home [data-scene="pricing"][data-in-view="true"] .pricing-grid .pricing-card--featured::after {
+    animation: gold-border-sweep-bottom 5.2s ease-in-out 2.6s infinite;
+  }
+
+  .folio-home [data-scene="pricing"] .pricing-notes-disclosure[open] .pricing-notes,
+  [data-scene] .mobile-details-disclosure[open] > :not(summary),
+  [data-scene="faq"] .home-faq-list details[open] p,
+  [data-scene="studio"] .home-studio-directory[open] ol {
+    animation: disclosure-reveal 240ms var(--ease-lux) both;
+  }
+}
+
+@keyframes disclosure-reveal {
+  from { opacity: 0.2; transform: translate3d(0, -6px, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+/* 10. SCENE 4 — SERVICES: Sapphire into Deep Royal Indigo/Plum ------------ */
+.folio-home .home-services[data-scene="services"],
+html .service-page[data-scene="services"] {
+  border-block: 0;
+  background:
+    linear-gradient(to bottom, #0B1234 0%, rgba(11, 18, 52, 0) 110px),
+    linear-gradient(to top, #07070D 0%, rgba(7, 7, 13, 0) 110px),
+    linear-gradient(148deg, #0B1234 0%, #121F52 42%, #241145 78%, #140D2A 100%);
+}
+
+html .service-page[data-scene="services"] {
+  background:
+    linear-gradient(155deg, #0A1336 0%, #121E50 38%, #241145 72%, #0E0B22 100%);
+}
+
+html .service-page[data-scene="services"] .gr-svc-section {
+  background: rgba(11, 14, 38, 0.52);
+  border-color: rgba(234, 196, 120, 0.2);
+}
+
+html .service-page[data-scene="services"] .gr-svc-num,
+html .service-page[data-scene="services"] .service-hero-visual figcaption span,
+html .service-page[data-scene="services"] .service-project > div:last-child p,
+html .service-page[data-scene="services"] .service-project-supporting-copy small,
+html .service-page[data-scene="services"] .folio-price-ledger dd {
+  color: var(--gold);
+}
+
+html .service-page[data-scene="services"] .folio-price-ledger > #starter-websites {
+  border-left-color: var(--gold);
+  background: rgba(200, 23, 63, 0.14);
+}
+
+.folio-home .home-services[data-scene="services"]::before,
+html .service-page[data-scene="services"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: min(100%, 500px);
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 46% 48% at 84% 22%, rgba(92, 64, 196, 0.24), transparent 68%),
+    radial-gradient(ellipse 40% 44% at 16% 74%, rgba(234, 196, 120, 0.13), transparent 68%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .folio-home .home-services[data-scene="services"][data-in-view="true"]::before,
+  html .service-page[data-scene="services"][data-in-view="true"]::before {
+    animation: scene-light-breathe 19s ease-in-out infinite alternate;
+  }
+}
+
+.site-home [data-scene="services"] .service-need-card {
+  position: relative;
+  border-block-start: 1px solid rgba(234, 196, 120, 0.2);
+  transition: background-color 220ms var(--ease-lux), border-color 220ms var(--ease-lux);
+}
+
+.site-home [data-scene="services"] .service-need-card::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--ruby) 0%, var(--gold) 65%, transparent 100%);
+}
+
+.site-home [data-scene="services"] .service-need-card:is(:hover, :focus-within) {
+  background: linear-gradient(90deg, rgba(200, 23, 63, 0.1), rgba(234, 196, 120, 0.08), transparent);
+  border-color: rgba(234, 196, 120, 0.48);
+}
+
+.site-home [data-scene="services"] .service-need-card:is(:hover, :focus-within)::after {
+  transform: scaleX(1);
+  transition: transform 380ms var(--ease-lux);
+}
+
+.site-home [data-scene="services"] .service-need-card h3::before {
+  color: var(--gold);
+  transition: color 240ms var(--ease-lux), text-shadow 240ms var(--ease-lux);
+}
+
+.site-home [data-scene="services"] .service-need-card:is(:hover, :focus-within) h3::before {
+  color: var(--gold-bright);
+  text-shadow: 0 0 12px rgba(234, 196, 120, 0.45);
+}
+
+.site-home [data-scene="services"] .service-need-links a {
+  color: var(--gold-bright);
+}
+
+.site-home [data-scene="services"] .service-need-links a:is(:hover, :focus-visible) {
+  color: #FFFFFF;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-home [data-scene="services"] .service-need-card[data-anim-state="ready"] {
+    opacity: 0.01;
+    transform: translate3d(-18px, 0, 0);
+    transition: none;
+  }
+
+  .site-home [data-scene="services"] .service-need-card[data-anim-state="visible"] {
+    opacity: 1;
+    transform: none;
+    transition: transform 420ms var(--ease-lux), opacity 420ms var(--ease-lux);
+    transition-delay: calc(var(--stagger, 0) * 55ms);
+  }
+
+  .site-home [data-scene="services"] .service-need-card[data-anim-state="visible"]::after {
+    transform: scaleX(0.32);
+    transition: transform 540ms var(--ease-lux);
+    transition-delay: calc(var(--stagger, 0) * 55ms + 140ms);
+  }
+}
+
+/* 11. SCENE 5 — ABOUT: Deep Burgundy with Warm Gold ----------------------- */
+html .studio-about[data-scene="about"],
+html .gr-about-principles[data-scene="about"] {
+  border-block: 0;
+  background:
+    linear-gradient(to bottom, #210817 0%, rgba(33, 8, 23, 0) 110px),
+    linear-gradient(to top, #070B20 0%, rgba(7, 11, 32, 0) 110px),
+    linear-gradient(142deg, #210817 0%, #370B20 46%, #260A1B 82%, #13091B 100%);
+}
+
+html .studio-about.studio-about--intro[data-scene="about"] {
+  background:
+    linear-gradient(to top, #0D0A22 0%, rgba(13, 10, 34, 0) 96px),
+    linear-gradient(142deg, #1E0816 0%, #370B20 48%, #220A1B 100%);
+}
+
+html .studio-about[data-scene="about"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: min(100%, 480px);
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 46% 52% at 78% 42%, rgba(234, 196, 120, 0.16), transparent 68%),
+    radial-gradient(ellipse 42% 46% at 18% 28%, rgba(200, 23, 63, 0.2), transparent 68%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html .studio-about[data-scene="about"][data-in-view="true"]::before {
+    animation: scene-light-breathe 20s ease-in-out infinite alternate;
+  }
+}
+
+html .studio-about[data-scene="about"] .studio-founder-portrait {
+  border-color: rgba(234, 196, 120, 0.42);
+  box-shadow: 0 22px 44px -18px rgba(4, 2, 10, 0.8), 0 0 28px -14px rgba(234, 196, 120, 0.34);
+}
+
+html .studio-about[data-scene="about"] .studio-founder-name,
+html .studio-about[data-scene="about"] .folio-founder-facts {
+  border-color: rgba(234, 196, 120, 0.24);
+}
+
+html .studio-about[data-scene="about"] .text-link {
+  color: var(--gold-bright);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-scene="about"] .studio-about-plate[data-anim-state="ready"] {
+    opacity: 0.01;
+    transform: translate3d(0, 24px, 0) scale(0.97);
+    transition: none;
+  }
+
+  [data-scene="about"] .studio-about-plate[data-anim-state="visible"] {
+    opacity: 1;
+    transform: none;
+    transition: transform 620ms var(--ease-lux), opacity 580ms var(--ease-lux);
+  }
+}
+
+/* 12. SCENE 6 — PROCESS: Midnight with Ruby-to-Gold Path ------------------ */
+.site-home .folio-process[data-scene="process"],
+.gr-svc-process[data-scene="process"],
+.gr-contact-next[data-scene="process"],
+.gr-about-approach[data-scene="process"] {
+  border-block: 0;
+  background:
+    linear-gradient(to bottom, #070B20 0%, rgba(7, 11, 32, 0) 110px),
+    linear-gradient(to top, #2A0817 0%, rgba(42, 8, 23, 0) 110px),
+    linear-gradient(155deg, #070B20 0%, #0F1030 48%, #1C0A24 85%, #23091B 100%);
+}
+
+.gr-svc-process[data-scene="process"],
+.gr-contact-next[data-scene="process"] {
+  background: linear-gradient(155deg, #070B20 0%, #101032 55%, #1D0B26 100%);
+}
+
+main.gr-about {
+  background: linear-gradient(180deg, #1E0816 0%, #0D0A22 45%, #160A24 100%);
+}
+
+.gr-about-approach[data-scene="process"] {
+  background: transparent;
+}
+
+.site-home .folio-process[data-scene="process"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: min(100%, 480px);
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 48% 44% at 22% 24%, rgba(200, 23, 63, 0.16), transparent 68%),
+    radial-gradient(ellipse 46% 42% at 82% 72%, rgba(234, 196, 120, 0.13), transparent 68%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-home .folio-process[data-scene="process"][data-in-view="true"]::before {
+    animation: scene-light-breathe 21s ease-in-out infinite alternate;
+  }
+}
+
+/* Ruby-to-gold timeline path (preserves 48px desktop row-gap and mobile alignment) */
+.site-home [data-scene="process"] .process-step:not(:last-child)::before {
+  background: linear-gradient(180deg, #C8173F 0%, #EAC478 100%);
+  transform-origin: top center;
+}
+
+@media (min-width: 1024px) {
+  .site-home [data-scene="process"] .process-step:not(:last-child)::before {
+    background: linear-gradient(90deg, #C8173F 0%, #EAC478 100%);
+    transform-origin: left center;
+  }
+}
+
+.site-home [data-scene="process"] .process-num {
+  color: var(--gold);
+}
+
+.site-home [data-scene="process"] .process-num::before {
+  background: radial-gradient(circle at 35% 35%, #F5D99B 0%, #EAC478 52%, #C8173F 100%);
+  box-shadow: 0 0 14px rgba(234, 196, 120, 0.65);
+}
+
+.site-home [data-scene="process"] .folio-deliverable {
+  border-top-color: rgba(234, 196, 120, 0.2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-home [data-scene="process"] .process-step[data-anim-state="ready"] {
+    opacity: 0.01;
+    transform: translate3d(0, 18px, 0);
+    transition: none;
+  }
+
+  .site-home [data-scene="process"] .process-step[data-anim-state="ready"]:not(:last-child)::before {
+    transform: scaleY(0);
+  }
+
+  @media (min-width: 1024px) {
+    .site-home [data-scene="process"] .process-step[data-anim-state="ready"]:not(:last-child)::before {
+      transform: scaleX(0);
+    }
+  }
+
+  .site-home [data-scene="process"] .process-step[data-anim-state="visible"] {
+    opacity: 1;
+    transform: none;
+    transition: opacity 420ms var(--ease-lux), transform 440ms var(--ease-lux);
+    transition-delay: calc(var(--stagger, 0) * 70ms);
+  }
+
+  .site-home [data-scene="process"] .process-step[data-anim-state="visible"]:not(:last-child)::before {
+    transform: none;
+    transition: transform 520ms var(--ease-lux);
+    transition-delay: calc(var(--stagger, 0) * 70ms + 120ms);
+  }
+}
+
+/* 13. SCENE 7 — REVIEWS: Rich Ruby with Gold ------------------------------ */
+.social-proof[data-scene="reviews"].band-alt,
+.social-proof[data-scene="reviews"] {
+  border-block: 0;
+  background:
+    linear-gradient(to bottom, #2A0817 0%, rgba(42, 8, 23, 0) 110px),
+    linear-gradient(to top, #180C32 0%, rgba(24, 12, 50, 0) 110px),
+    linear-gradient(150deg, #2A0817 0%, #440B22 48%, #2E0922 84%, #1B0A2D 100%);
+}
+
+.social-proof[data-scene="reviews"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: min(100%, 480px);
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 48% 48% at 86% 18%, rgba(234, 196, 120, 0.16), transparent 68%),
+    radial-gradient(ellipse 44% 46% at 14% 78%, rgba(200, 23, 63, 0.22), transparent 68%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .social-proof[data-scene="reviews"][data-in-view="true"]::before {
+    animation: scene-light-breathe 18s ease-in-out infinite alternate;
+  }
+}
+
+.social-proof[data-scene="reviews"] .social-proof-rating {
+  background: rgba(20, 7, 18, 0.78);
+  border-color: rgba(234, 196, 120, 0.34);
+}
+
+.social-proof[data-scene="reviews"] .social-proof-rating-link,
+.social-proof[data-scene="reviews"] .social-proof-project {
+  color: var(--gold-bright);
+}
+
+.social-proof[data-scene="reviews"] .social-proof-card {
+  border-top-color: rgba(234, 196, 120, 0.52);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-scene="reviews"] .social-proof-rating[data-anim-state="ready"] .social-proof-stars svg {
+    opacity: 0.15;
+    transform: scale(0.5);
+  }
+
+  [data-scene="reviews"] .social-proof-rating[data-anim-state="visible"] .social-proof-stars svg {
+    opacity: 1;
+    transform: none;
+    transition: opacity 320ms var(--ease-lux), transform 380ms var(--ease-lux);
+    transition-delay: calc(var(--star-idx, 0) * 75ms);
+  }
+
+  [data-scene="reviews"] .social-proof-grid > li[data-anim-state="ready"] {
+    opacity: 0.01;
+    transform: translate3d(0, 22px, 0);
+    transition: none;
+  }
+
+  [data-scene="reviews"] .social-proof-grid > li[data-anim-state="visible"] {
+    opacity: 1;
+    transform: none;
+    transition: opacity 480ms var(--ease-lux), transform 500ms var(--ease-lux);
+    transition-delay: calc(var(--stagger, 0) * 90ms);
+  }
+}
+
+/* 14. SCENE 8 — VIRTUAL STUDIO: Royal Amethyst with Ruby ------------------ */
+.folio-home .home-studio[data-scene="studio"],
+.work-experience-band[data-scene="studio"] {
+  border-block: 0;
+  background:
+    linear-gradient(to bottom, #180C32 0%, rgba(24, 12, 50, 0) 110px),
+    linear-gradient(to top, #190B21 0%, rgba(25, 11, 33, 0) 110px),
+    linear-gradient(148deg, #180C32 0%, #27114E 46%, #340D37 82%, #1B0B2A 100%);
+}
+
+.folio-home .home-studio[data-scene="studio"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: min(100%, 480px);
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 46% 48% at 78% 36%, rgba(200, 23, 63, 0.24), transparent 68%),
+    radial-gradient(ellipse 40% 44% at 18% 70%, rgba(234, 196, 120, 0.13), transparent 68%);
+}
+
+.folio-home .home-studio[data-scene="studio"] .home-studio-copy h2 em {
+  background: linear-gradient(108deg, #F5D99B 0%, #EAC478 52%, #E0284F 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.folio-home .home-studio[data-scene="studio"] .text-link,
+.folio-home .home-studio[data-scene="studio"] .home-studio-directory summary span {
+  color: var(--gold-bright);
+}
+
+.folio-home .home-studio[data-scene="studio"] .home-studio-art a {
+  border-color: rgba(234, 196, 120, 0.36);
+  box-shadow: 0 20px 44px -18px rgba(5, 2, 16, 0.85), 0 0 32px -14px rgba(200, 23, 63, 0.42);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .folio-home .home-studio[data-scene="studio"][data-in-view="true"]::before {
+    animation: scene-light-breathe 18s ease-in-out infinite alternate;
+  }
+
+  .folio-home .home-studio[data-scene="studio"][data-in-view="true"] .home-studio-art img {
+    animation: studio-camera-drift 16s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes studio-camera-drift {
+  0% { transform: scale(1.04) translate3d(-1.2%, -0.8%, 0); }
+  100% { transform: scale(1.07) translate3d(1.2%, 0.8%, 0); }
+}
+
+/* 15. SCENE 9 — FAQ: Dark Plum -------------------------------------------- */
+.folio-home .home-faq[data-scene="faq"] {
+  border-block: 0;
+  background:
+    linear-gradient(to bottom, #190B21 0%, rgba(25, 11, 33, 0) 100px),
+    linear-gradient(to top, #090B1E 0%, rgba(9, 11, 30, 0) 110px),
+    linear-gradient(155deg, #190B21 0%, #271033 48%, #1A0B24 84%, #0C0B1F 100%);
+}
+
+.folio-home .home-faq[data-scene="faq"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: min(100%, 460px);
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 44% 46% at 14% 26%, rgba(200, 23, 63, 0.16), transparent 68%),
+    radial-gradient(ellipse 40% 42% at 86% 74%, rgba(234, 196, 120, 0.12), transparent 68%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .folio-home .home-faq[data-scene="faq"][data-in-view="true"]::before {
+    animation: scene-light-breathe 22s ease-in-out infinite alternate;
+  }
+}
+
+.folio-home .home-faq[data-scene="faq"] .home-faq-list,
+.folio-home .home-faq[data-scene="faq"] .home-faq-list details {
+  border-color: rgba(234, 196, 120, 0.2);
+}
+
+.folio-home .home-faq[data-scene="faq"] .faq-mark,
+.folio-home .home-faq[data-scene="faq"] .home-faq-more a {
+  color: var(--gold-bright);
+}
+
+.folio-home .home-faq[data-scene="faq"] .home-faq-list summary:is(:hover, :focus-visible) {
+  color: var(--gold-bright);
+}
+
+/* 16. SCENE 10 — CONTACT: Sydney Night with Ruby Glow --------------------- */
+html .studio-enquiry[data-scene="contact"] {
+  border-top: 0;
+  background:
+    linear-gradient(to bottom, #090B1E 0%, rgba(9, 11, 30, 0) 96px),
+    linear-gradient(112deg, rgba(7, 10, 28, 0.94) 10%, rgba(36, 9, 26, 0.84) 58%, rgba(12, 11, 30, 0.92) 100%),
+    var(--enquiry-harbour, url("/cinematic/sydney-plate-harbour-desktop.webp")) center / cover;
+}
+
+html .studio-enquiry[data-scene="contact"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: min(100%, 480px);
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 48% 50% at 20% 34%, rgba(200, 23, 63, 0.24), transparent 68%),
+    radial-gradient(ellipse 42% 44% at 84% 72%, rgba(234, 196, 120, 0.14), transparent 68%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html .studio-enquiry[data-scene="contact"][data-in-view="true"]::before {
+    animation: scene-light-breathe 18s ease-in-out infinite alternate;
+  }
+}
+
+html .studio-enquiry[data-scene="contact"] .studio-enquiry-form {
+  background: linear-gradient(160deg, rgba(16, 13, 30, 0.95), rgba(8, 10, 24, 0.97));
+  border-color: rgba(234, 196, 120, 0.28);
+  box-shadow: 0 22px 48px -20px rgba(3, 2, 12, 0.82);
+}
+
+html .studio-enquiry[data-scene="contact"] .studio-contact-rows,
+html .studio-enquiry[data-scene="contact"] .studio-contact-rows li {
+  border-color: rgba(234, 196, 120, 0.2);
+}
+
+html .studio-enquiry[data-scene="contact"] .contact-row-label,
+html .studio-enquiry[data-scene="contact"] .text-link {
+  color: var(--gold-bright);
+}
+
+html .studio-enquiry[data-scene="contact"] .form-field :is(input, select, textarea):focus-visible {
+  border-color: var(--gold);
+  outline: 2px solid var(--gold);
+  box-shadow: 0 0 0 3px rgba(234, 196, 120, 0.22), 0 0 18px -4px rgba(200, 23, 63, 0.48);
+}
+
+html .studio-enquiry[data-scene="contact"] .form-chip:has(input:checked) {
+  background: rgba(200, 23, 63, 0.22);
+  border-color: var(--gold);
+  color: #F7F4ED;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html .studio-enquiry[data-scene="contact"] .contact-form[data-state="sending"] button[type="submit"] {
+    animation: sending-pulse 1.2s ease-in-out infinite;
+  }
+
+  html .studio-enquiry[data-scene="contact"] .contact-form[data-state="success"] .form-status.success {
+    animation: disclosure-reveal 360ms var(--ease-lux) both;
+  }
+}
+
+@keyframes sending-pulse {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 1; }
+}
+
+/* Inner case-study harmony (deep ruby/gold accents alongside per-project hue) */
+html .case-study-page[data-scene="case-study"] .gr-cs-next {
+  border-top: 1px solid rgba(234, 196, 120, 0.22);
+  background:
+    radial-gradient(ellipse 60% 70% at 75% 88%, rgba(200, 23, 63, 0.2), transparent 66%),
+    linear-gradient(155deg, #0A0C22 0%, #1C0A22 100%);
+}
+
+/* Footer blends cleanly from Contact Sydney night with subtle ruby/gold glow */
+html .site-footer {
+  border-top: 1px solid rgba(234, 196, 120, 0.2);
+  background:
+    radial-gradient(ellipse 52% 65% at 18% 100%, rgba(200, 23, 63, 0.18), transparent 68%),
+    radial-gradient(ellipse 42% 55% at 86% 12%, rgba(234, 196, 120, 0.1), transparent 66%),
+    #070914;
+}
+
+html .site-footer .footer-invitation h2 em {
+  background: linear-gradient(108deg, #F5D99B 0%, #EAC478 54%, #E0284F 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Mobile disclosure accent harmony across scenes */
+[data-scene] .mobile-details-disclosure {
+  border-top-color: rgba(234, 196, 120, 0.2);
+}
+
+[data-scene] .mobile-details-disclosure .faq-mark {
+  color: var(--gold);
+}
+
+/* 17. Global Pause Guards (User Pause, Hidden Tab, Reduced Motion) -------- */
+html[data-motion-paused="true"] [data-scene]::before,
+html[data-motion-paused="true"] [data-scene]::after,
+html[data-motion-paused="true"] .hero-stage-frame,
+html[data-motion-paused="true"] .stage-phone,
+html[data-motion-paused="true"] .home-work-image img,
+html[data-motion-paused="true"] .home-studio-art img,
+html[data-motion-paused="true"] .pricing-card--featured::before,
+html[data-motion-paused="true"] .pricing-card--featured::after,
+html[data-motion-paused="true"] .folio-ticker-track,
+html[data-tab-hidden="true"] [data-scene]::before,
+html[data-tab-hidden="true"] [data-scene]::after,
+html[data-tab-hidden="true"] .hero-stage-frame,
+html[data-tab-hidden="true"] .stage-phone,
+html[data-tab-hidden="true"] .home-work-image img,
+html[data-tab-hidden="true"] .home-studio-art img,
+html[data-tab-hidden="true"] .pricing-card--featured::before,
+html[data-tab-hidden="true"] .pricing-card--featured::after,
+html[data-tab-hidden="true"] .folio-ticker-track {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress-bar,
+  [data-scene]::before,
+  [data-scene]::after,
+  .hero-headline-line > span,
+  .hero-stage[data-project-stage] .hero-stage-frame,
+  .hero-stage[data-project-stage] .stage-phone,
+  .site-home .home-work-image img,
+  .folio-home .home-studio-art img,
+  .folio-home .pricing-grid .pricing-card--featured::before,
+  .folio-home .pricing-grid .pricing-card--featured::after {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  [data-animate][data-anim-state],
+  [data-animate][data-anim-state]::before,
+  [data-animate][data-anim-state]::after,
+  [data-animate][data-anim-state] svg {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

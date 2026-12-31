@@ -87,7 +87,7 @@ test("production gate: the route is a 404 when VERCEL_ENV=production", async ({ 
 
 test("the live homepage stays separate from the isolated preview", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("#hero-heading")).toHaveText("Custom websites, online stores and AI apps.");
+  await expect(page.locator("#hero-heading")).toHaveText("Websites built to generate more enquiries.");
   await expect(page.locator(".folio-hero")).toBeVisible();
   await expect(page.locator(".odp")).toHaveCount(0);
 });
@@ -168,7 +168,7 @@ test("form: the shared ContactForm posts the live /api/contact contract and the 
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
   });
   await fillForm(page);
-  await page.getByRole("button", { name: /Send project enquiry/ }).click();
+  await page.getByRole("button", { name: /Get a free quote/ }).click();
   await expect(page.locator(".form-status")).toContainText("Enquiry received");
   expect(payload).toMatchObject({ fullName: VALID.name, email: VALID.email, message: VALID.message, company: "" });
   expect(Array.isArray(payload.services) && payload.services.length >= 1).toBe(true);
@@ -200,7 +200,7 @@ test("form: a failed send is reported as a failure, never as success", async ({ 
   }));
   await open(page);
   await fillForm(page);
-  await page.getByRole("button", { name: /Send project enquiry/ }).click();
+  await page.getByRole("button", { name: /Get a free quote/ }).click();
   await expect(page.locator(".form-status")).toContainText("Please check your enquiry");
   await expect(page.locator(".form-status")).not.toContainText("Enquiry received");
 });

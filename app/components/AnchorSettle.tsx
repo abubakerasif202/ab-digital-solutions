@@ -28,7 +28,11 @@ export function AnchorSettle() {
     const settle = () => {
       const target = targetId ? document.getElementById(targetId) : null;
       if (!armed || !target) return disarm();
-      const offset = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+      const offset = (parseFloat(getComputedStyle(root).scrollPaddingTop) || 0)
+        + (parseFloat(getComputedStyle(target).scrollMarginTop) || 0);
+      if (targetId === "project-enquiry" && document.activeElement !== target) {
+        target.focus({ preventScroll: true });
+      }
       if (Math.abs(target.getBoundingClientRect().top - offset) <= 8 || passes >= 2) return disarm();
       passes += 1;
       target.scrollIntoView({ block: "start", behavior: "instant" });
@@ -41,7 +45,11 @@ export function AnchorSettle() {
     const arm = (hash: string) => {
       if (hash.length < 2) return;
       disarm();
-      targetId = decodeURIComponent(hash.slice(1));
+      try {
+        targetId = decodeURIComponent(hash.slice(1));
+      } catch {
+        return; // An invalid fragment should not break subsequent navigation.
+      }
       armed = true;
       passes = 0;
       window.addEventListener("scroll", onScroll, { passive: true });
@@ -49,14 +57,16 @@ export function AnchorSettle() {
       idleTimer = window.setTimeout(settle, 450);
     };
     const onHashLinkClick = (event: MouseEvent) => {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
       const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href*='#']") : null;
       if (!link || link.origin !== window.location.origin || link.pathname !== window.location.pathname) return;
-      // Arm after the click's own pointerdown has passed; the router updates
-      // the URL asynchronously, so the target comes from the link itself.
-      window.setTimeout(() => arm(link.hash), 0);
+      arm(link.hash);
     };
 
-    arm(window.location.hash);
+    // Existing project, service and demo URLs use query parameters without a fragment.
+    const params = new URLSearchParams(window.location.search);
+    const quoteIntent = pathname === "/contact" && ["service", "project", "demo", "budget"].some(key => params.has(key));
+    arm(window.location.hash || (quoteIntent ? "#project-enquiry" : ""));
     document.addEventListener("click", onHashLinkClick);
     return () => {
       disarm();

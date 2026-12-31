@@ -1,9 +1,10 @@
 import { test, expect } from "@playwright/test";
+import { monogramUrl } from "../../app/studio/studio-assets.ts";
 
 // Leaving the Studio must release its renderer. Each visit creates a new WebGLRenderer; a renderer that stays
 // reachable keeps its WebGL2 context, its canvas and the whole removed Studio DOM subtree (Phase 4, T2).
 // Measured from the heap through DevTools, with no page hooks, so the test itself retains nothing.
-test.use({ channel: "chromium" });
+test.skip(({ browserName }) => browserName !== "chromium", "Heap snapshots require Chromium DevTools Protocol.");
 test.beforeEach(async ({ page, baseURL }) => {
   if (!baseURL || !["localhost", "127.0.0.1"].includes(new URL(baseURL).hostname)) throw new Error("Studio QA must run locally.");
   await page.route("**/api/analytics", (route) => route.fulfill({ status: 204 }));
@@ -108,7 +109,7 @@ test("context loss, leaving mid-load and a failed load also release their render
   await cdp.send("Runtime.discardConsoleEntries");
   expect(await reachable(cdp, "WebGL2RenderingContext")).toBe(1);
   // Only the blocked request's own loader error is expected; anything else (even about the same file) fails.
-  const blockedLoad = /^Could not load \/studio\/r3\/ab-monogram\.glb: Failed to fetch$/;
-  expect(failures.some((message) => blockedLoad.test(message))).toBe(true);
-  expect(failures.filter((message) => !blockedLoad.test(message))).toEqual([]);
+  const blockedLoad = `Could not load ${monogramUrl}: Failed to fetch`;
+  expect(failures).toContain(blockedLoad);
+  expect(failures.filter((message) => message !== blockedLoad)).toEqual([]);
 });

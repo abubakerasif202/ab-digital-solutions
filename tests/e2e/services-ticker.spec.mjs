@@ -59,6 +59,7 @@ for (const width of [390, 1150]) {
       await page.goto("/", { waitUntil: "networkidle" });
       const control = page.getByRole("button", { name: "Pause ticker" });
       const track = page.locator(".folio-ticker-track");
+      await control.scrollIntoViewIfNeeded();
       await expect(track).toHaveCSS("animation-play-state", "running");
       await page.locator(".folio-ticker-window").hover();
       await expect(track).toHaveCSS("animation-play-state", "paused");
@@ -82,6 +83,7 @@ for (const width of [390, 1150]) {
         await expect(track).toHaveCSS("animation-play-state", "paused");
       }
       await page.keyboard.press("Tab");
+      await control.scrollIntoViewIfNeeded();
       await expect(track).toHaveCSS("animation-play-state", "running");
     });
 

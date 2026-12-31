@@ -242,11 +242,11 @@ test("mobile navigation keeps keyboard focus within its open menu", async () => 
   assert.match(chrome, /event\.key !== "Tab" \|\| !menuOpen \|\| !navRef\.current/);
   assert.match(chrome, /const focusableItems = \[menuButtonRef\.current, \.\.\.navItems\]\.filter/);
   assert.match(chrome, /event\.preventDefault\(\);\s*lastItem\.focus\(\)/);
-  assert.match(chrome, /event\.preventDefault\(\);\s*firstItem\.focus\(\)/);
+  assert.match(chrome, /event\.preventDefault\(\);\s*firstItem\.focus\(\{ preventScroll: true \}\)/);
   assert.match(chrome, /let focusFrame: number \| null = null/);
   assert.match(chrome, /window\.getComputedStyle\(firstLink\)\.visibility === "visible"/);
   assert.match(chrome, /document\.activeElement === firstLink/);
-  assert.match(chrome, /firstLink\.focus\(\)/);
+  assert.match(chrome, /firstLink\.focus\(\{ preventScroll: true \}\)/);
   assert.match(chrome, /ref=\{navRef\}/);
   assert.match(chrome, /className=\{`mobile-action-bar\$\{ctaShown \? " is-visible" : ""\}`\}/);
   // The bar is observer-driven (hero, conversion areas, occupied band): no scroll listeners or scrollY thresholds.
@@ -255,7 +255,8 @@ test("mobile navigation keeps keyboard focus within its open menu", async () => 
   assert.match(chrome, /inert=\{!ctaShown\}/);
   assert.match(chrome, /const pathname = usePathname\(\)/);
   assert.match(chrome, /const visibleConversionAreas = new Set<Element>\(\)/);
-  assert.equal(chrome.match(/getBoundingClientRect/g)?.length, 1, "only the menu-open snapshot reads section geometry");
+  assert.equal(chrome.match(/getBoundingClientRect/g)?.length, 2, "only the menu-open snapshot reads trigger and section geometry");
+  assert.equal(chrome.slice(chrome.indexOf("const handleMenuToggle"), chrome.indexOf("const handleNavLinkClick")).match(/getBoundingClientRect/g)?.length, 2);
   assert.match(chrome, /\}, \[pathname\]\);/);
 });
 
@@ -304,7 +305,7 @@ test("premium interaction layer is wired without heavy dependencies", async () =
   ]);
 
   assert.match(homepage, /id="hero-heading"/);
-  assert.match(homepage, /className="button button-ghost" href="#work"/);
+  assert.match(homepage, /className="text-link" href="#work"/);
   assert.match(homepage, /<HeroProjectStage\b/);
   assert.doesNotMatch(homepage, /<RubyMotion|data-ruby-depth/);
   assert.doesNotMatch(homepage, /className="ruby-project-cta"[^>]*data-ruby-magnet/);
@@ -434,7 +435,7 @@ test("contact form posts to the protected server endpoint", async () => {
   assert.doesNotMatch(contactForm, /window\.location\.assign/);
   // The optional business field must never reuse the honeypot's name, or the
   // route would silently discard every real enquiry that fills it in.
-  assert.match(contactForm, /Request a free quote/);
+  assert.match(contactForm, /Get a free quote/);
   assert.doesNotMatch(contactForm, /<details className="enquiry-details"/);
   assert.match(contactForm, /name="phone"/);
   assert.match(contactForm, /name="business"/);

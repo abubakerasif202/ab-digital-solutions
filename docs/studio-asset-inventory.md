@@ -29,4 +29,4 @@ Total compressed asset footprint: **4.65 MB** across 18 asset packages (within t
 
 - **Poly Haven assets**: Released under CC0 1.0 Universal (Public Domain). Free for commercial redistribution, modification and embedding without mandatory attribution; provenance is archived above.
 - **Microsoft Rocketbox Avatar Library**: Released under the MIT License (Copyright (c) Microsoft Corporation). Commercial redistribution and web conversion permitted; copyright and licence notice retained in this inventory and in each GLB's `asset.generator` metadata.
-- **Original procedural & studio assets**: `ab-monogram.glb`, `room-environment.bin`, Sydney landmarks, wildlife rigs, and architectural shell geometry are original AB Web Studio assets.
+- **Original procedural & studio assets**: `ab-monogram.glb`, `room-environment.envdata`, Sydney landmarks, wildlife rigs, and architectural shell geometry are original AB Web Studio assets.

@@ -8,6 +8,7 @@ import { Component, useCallback, useEffect, useEffectEvent, useLayoutEffect, use
 import { departments, isDepartment } from "./departments";
 import { walkBounds, type WalkPoint } from "./world/sim/walk";
 import type { Tier } from "./world/sim/quality";
+import type { InteriorLight } from "./scene/StudioScene";
 import type { HarbourLight } from "./world/Landmarks";
 import { areaLabels, areaOrder, initialStudioState, studioReducer, type Area } from "./studio-state";
 import { featuredServiceIndexes, type StudioProject, type StudioService } from "./studio-data";
@@ -18,6 +19,8 @@ import { animals, cooldownReady, createLinePicker, REACTION_COOLDOWN_MS, type An
 import { onAnimalPicked, requestReaction } from "./world/wildlife-bus";
 import { whenIdle } from "../lib/when-idle";
 import styles from "./studio.module.css";
+
+const motionPaused = () => document.documentElement.dataset.motionPaused === "true";
 
 const KANGAROO_BEATS = ["wave", "tilt", "hop"] as const;
 /** The 3D view counts as on screen while at least this many pixels of it are visible. */
@@ -45,11 +48,14 @@ const panelHeadings: Record<Area, string> = {
 
 export function StudioExperience({ projects, services }: { projects: StudioProject[]; services: StudioService[] }) {
   const [state, dispatch] = useReducer(studioReducer, initialStudioState);
+  const [collapsed, setCollapsed] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [walking, setWalking] = useState(false);
   const [thirdPerson, setThirdPerson] = useState(false);
   const [walkRequest, setWalkRequest] = useState<{ shot: number; target: WalkPoint }>();
   const [lighting, setLighting] = useState<HarbourLight>("dusk");
+  const [interior, setInterior] = useState<InteriorLight>("harbour");
+  const [brightness, setBrightness] = useState(100);
   const [fullscreen, setFullscreen] = useState(false);
   const [screenError, setScreenError] = useState(false);
   const experience = useRef<HTMLElement>(null);
@@ -118,10 +124,10 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
   const onFailure = useCallback(() => dispatch({ type: "fail" }), []);
   const onReady = useCallback(() => {
     setSceneReady(true);
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) dispatch({ type: "skipMotion" });
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || motionPaused()) dispatch({ type: "skipMotion" });
     dispatch({ type: "ready" });
   }, []);
-  const onSelect = useCallback((area: Area) => { setHintOn(false); setMapOpen(false); dispatch({ type: "select", area }); }, []);
+  const onSelect = useCallback((area: Area) => { setCollapsed(false); setHintOn(false); setMapOpen(false); dispatch({ type: "select", area }); }, []);
   const onRoomKey = (event: ReactKeyboardEvent<HTMLElement>) => {
     const key = event.key;
     const horizontal = key === "ArrowLeft" || key === "ArrowRight";
@@ -220,11 +226,18 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
   useLayoutEffect(() => {
     const rail = roomNav.current;
     const item = areaButtons.current[state.area];
-    if (!active || !rail || !item || rail.scrollWidth <= rail.clientWidth) return;
-    const bounds = rail.getBoundingClientRect();
-    const button = item.getBoundingClientRect();
-    if (button.left < bounds.left) rail.scrollLeft += button.left - bounds.left;
-    else if (button.right > bounds.right) rail.scrollLeft += button.right - bounds.right;
+    if (!active || !rail || !item) return;
+    const reveal = () => {
+      if (rail.scrollWidth <= rail.clientWidth) return;
+      const bounds = rail.getBoundingClientRect();
+      const button = item.getBoundingClientRect();
+      if (button.left < bounds.left) rail.scrollLeft += button.left - bounds.left;
+      else if (button.right > bounds.right) rail.scrollLeft += button.right - bounds.right;
+    };
+    reveal();
+    const observer = new ResizeObserver(reveal);
+    observer.observe(rail);
+    return () => observer.disconnect();
   }, [active, state.area]);
 
   const navDocumentTop = useRef<number | null>(null);
@@ -280,15 +293,16 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const coarse = matchMedia("(pointer: coarse)");
     const update = () => {
-      setReduced(motion.matches);
+      setReduced(motion.matches || motionPaused());
       setTouch(coarse.matches);
-      if (motion.matches) dispatch({ type: "skipMotion" });
+      if (motion.matches || motionPaused()) dispatch({ type: "skipMotion" });
     };
     update();
     motion.addEventListener("change", update);
     coarse.addEventListener("change", update);
+    window.addEventListener("ab-motion-pause", update);
 
-    return () => { motion.removeEventListener("change", update); coarse.removeEventListener("change", update); };
+    return () => { window.removeEventListener("ab-motion-pause", update); motion.removeEventListener("change", update); coarse.removeEventListener("change", update); };
   }, []);
 
   useEffect(() => {
@@ -356,7 +370,7 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
   useEffect(() => {
     if (state.panel) {
       // Keep the page still while the stage stays visible; only scroll when it is mostly off-screen.
-      showStage();
+      showStage(state.area === "gallery" && matchMedia("(max-width: 899px)").matches);
       if (tabbing.current) {
         tabbing.current = false;
         areaButtons.current[state.area]?.focus({ preventScroll: true });
@@ -404,7 +418,7 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
     setOptionsOpen(false);
     setWalking(false);
     setThirdPerson(false);
-    const prefersReduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const prefersReduced = matchMedia("(prefers-reduced-motion: reduce)").matches || motionPaused();
     setReduced(prefersReduced);
     let returning = false;
     try { returning = localStorage.getItem("ab-studio-arrival-v1") === "seen"; }
@@ -462,9 +476,9 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
 
   return <section ref={experience} className={styles.experience} aria-label="Interactive virtual studio" data-conversion-area data-panel={state.panel} data-view={active ? "3d" : "still"} data-map={mapOpen}>
     <noscript><p className={styles.accessNote}>JavaScript is off. <a href="#studio-content">Explore the projects, services and contact links below.</a></p></noscript>
-    <div className={styles.stage} ref={stage} data-mode={state.mode} data-entrance={showEntrance}>
+    <div className={styles.stage} ref={stage} data-mode={state.mode} data-gallery={state.area === "gallery" && state.panel} data-entrance={showEntrance}>
       <Image src="/studio/studio-poster.png" alt="An original cutaway studio with brass architecture, a reception monogram, project gallery and ruby meeting lounge" width={1440} height={900} sizes="(max-width: 768px) 100vw, 1440px" className={styles.poster} preload />
-      {active && <div className={styles.sceneLayer} data-ready={sceneReady} inert={!sceneReady}><SceneBoundary onFailure={onFailure}><StudioScene audio={audio} lighting={lighting} state={state} reduced={reduced} walking={walkActive} thirdPerson={thirdPerson} walkTarget={walkRequest?.shot === state.shot ? walkRequest.target : undefined} quality={quality} onWalkPosition={onWalkPosition} mapOpen={mapOpen} projects={projects} selectedProject={projectIndex} visible={visible} onReady={onReady} onFailure={onFailure} onSelect={onSelect} onProject={(index) => { selectProject(index); onSelect("gallery"); }} onService={(index) => { setServiceIndex(featuredServiceIndexes[index] ?? 0); onSelect("services"); }} onManual={onManual} onArrive={onArrive} /></SceneBoundary></div>}
+      {active && <div className={styles.sceneLayer} data-ready={sceneReady} inert={!sceneReady}><SceneBoundary onFailure={onFailure}><StudioScene audio={audio} lighting={lighting} interior={interior} brightness={brightness} state={state} reduced={reduced} walking={walkActive} thirdPerson={thirdPerson} walkTarget={walkRequest?.shot === state.shot ? walkRequest.target : undefined} quality={quality} onWalkPosition={onWalkPosition} mapOpen={mapOpen} projects={projects} selectedProject={projectIndex} visible={visible} onReady={onReady} onFailure={onFailure} onSelect={onSelect} onProject={(index) => { selectProject(index); if (state.area !== "gallery" || !state.panel) onSelect("gallery"); else setCollapsed(false); }} onService={(index) => { setServiceIndex(featuredServiceIndexes[index] ?? 0); onSelect("services"); }} onManual={onManual} onArrive={onArrive} /></SceneBoundary></div>}
       {state.mode === "explore" && !state.panel && !state.animal && !state.tourActive && !state.outside &&
         !walking && !mapOpen && !optionsOpen && !localsOpen && (
           <button type="button" className={`${styles.smallButton} ${styles.walkStart}`}
@@ -497,6 +511,7 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
         {sceneReady && state.mode === "intro" && <p className={styles.welcome}>“Welcome to AB Web Studio. Feel free to explore.”</p>}
         {!(state.mode === "loading" && state.resume) && (sceneReady || state.mode === "loading") && <div className={styles.loadingActions}>
           {sceneReady && state.mode === "intro" && <><button type="button" className={styles.primary} onClick={() => dispatch({ type: "skip" })}>Start exploring</button>{!reduced && <button type="button" className={`${styles.smallButton} ${styles.tourCue}`} onClick={() => dispatch({ type: "tour" })}>Take guided tour</button>}</>}
+          {sceneReady && <button type="button" className={styles.smallButton} onClick={() => onSelect("gallery")}>Open gallery</button>}
           {sceneReady && state.mode === "arrival" && <button type="button" className={styles.smallButton} onClick={() => dispatch({ type: "arrivalPause" })}>{state.arrivalPaused ? "Resume arrival" : "Pause arrival"}</button>}
           {(state.mode === "loading" || state.mode === "arrival" || state.mode === "intro") && <button ref={skipButton} type="button" className={styles.smallButton} onClick={() => dispatch({ type: "skip" })}>Skip intro</button>}
         </div>}
@@ -511,6 +526,32 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
         return <button ref={(node) => { areaButtons.current[area] = node; }} key={area} type="button" aria-pressed={pressed} aria-current={pressed ? "true" : undefined} onClick={() => onSelect(area)}><span>{String(index + 1).padStart(2, "0")}</span>{areaLabels[area]}</button>;
       })}</nav>
       <p className={styles.live} aria-live="polite">{state.mode === "explore" && !state.outside ? `Now in ${areaLabels[state.area]}.` : ""}</p>
+      <div className={styles.roomPicker}>
+        <button type="button" onClick={() => onSelect(areaOrder[(areaOrder.indexOf(state.area) + areaOrder.length - 1) % areaOrder.length])} aria-label="Previous room">←</button>
+        <select aria-label="Choose a studio room" value={state.area} onChange={event => onSelect(event.target.value as Area)}>
+          {areaOrder.map((area, index) => <option key={area} value={area}>{index + 1} / {areaOrder.length} · {areaLabels[area]}</option>)}
+        </select>
+        <button type="button" onClick={() => onSelect(areaOrder[(areaOrder.indexOf(state.area) + 1) % areaOrder.length])} aria-label="Next room">→</button>
+      </div>
+    </div>
+    {state.panel && <aside className={styles.panel} data-gallery={state.area === "gallery"} aria-labelledby="studio-panel-heading">
+      <div className={styles.panelTop}><p className={styles.kicker}>Inside / {areaLabels[state.area]}</p>{state.area === "gallery" && <button type="button" className={styles.collapse} aria-controls="gallery-selection" aria-expanded={!collapsed} onClick={() => setCollapsed(value => !value)}>{collapsed ? "Expand" : "Fold"}</button>}<button type="button" onClick={() => dispatch({ type: "close" })} aria-label="Close room details">Close <span aria-hidden="true">×</span></button></div>
+      <h2 ref={heading} tabIndex={-1} id="studio-panel-heading">{state.area === "rooftop" && state.founder ? "Founder’s office" : panelHeadings[state.area]}</h2>
+      {state.area === "reception" && <ReceptionPanel />}
+      {(state.area === "reception" || (state.area === "rooftop" && !state.founder)) && <button type="button" className={styles.smallButton} onClick={() => dispatch({ type: "founder" })}>Visit founder’s office</button>}
+      {state.area === "gallery" && <div id="gallery-selection" data-folded={collapsed}><GalleryPanel projects={projects} index={projectIndex} onIndex={selectProject} /></div>}
+      {state.area === "services" && <ServicesPanel services={services} index={serviceIndex} onIndex={setServiceIndex} />}
+      {state.area === "consultation" && <ConsultationPanel />}
+      {department && <>
+        {state.area === "rooftop" && state.founder ? <><p>Abubakar Asif founded AB Web Studio and is its lead developer.</p><Link prefetch={false} href="/about" className={styles.textLink}>Meet the studio</Link></> : <p>{department.copy}</p>}
+        <div className={styles.actions}>
+          {department.service && <Link prefetch={false} href={department.service} className={styles.textLink}>View service details</Link>}
+          {state.area === "development" && <button type="button" className={styles.smallButton} onClick={() => onSelect("gallery")}>Explore real projects</button>}
+          <Link prefetch={false} href="/contact#project-enquiry" className={styles.primary}>Start a project <StudioArrow /></Link>
+        </div>
+      </>}
+    </aside>}
+    <div className={styles.controls}>
       <div className={styles.extras}>
         <button ref={localsButton} type="button" className={styles.localsToggle} aria-expanded={localsOpen} aria-controls="studio-locals" onClick={() => setLocalsOpen((open) => !open)}>Meet the locals <span aria-hidden="true">{localsOpen ? "−" : "+"}</span></button>
         <SoundControls sound={sound} onToggle={toggleSound} onVolume={(volume) => { audio.setVolume(volume); audio.play("select"); }} />
@@ -524,11 +565,9 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
             <button type="button" onClick={() => onView("tourStop")}>Stop tour</button>
           </div>
           : <button type="button" onClick={() => onView("tour")}>Guided tour <span aria-hidden="true">▷</span></button>)}
-        <button type="button" onClick={() => onSelect(areaOrder[(areaOrder.indexOf(state.area) + areaOrder.length - 1) % areaOrder.length])}>Previous room</button>
-        <button type="button" onClick={() => onSelect(areaOrder[(areaOrder.indexOf(state.area) + 1) % areaOrder.length])}>Next room</button>
         <button ref={mapButton} type="button" className={styles.optionsToggle} disabled={pendingIntro} aria-expanded={mapOpen} aria-controls="studio-floor-plan" onClick={toggleMap}>Studio map <span aria-hidden="true">{mapOpen ? "−" : "+"}</span></button>
         <button ref={optionsButton} type="button" className={styles.optionsToggle} aria-expanded={optionsOpen} aria-controls="studio-view-options" onClick={() => setOptionsOpen((open) => !open)}>View options <span aria-hidden="true">{optionsOpen ? "−" : "+"}</span></button>
-        <Link prefetch={false} href="/contact" className={styles.quote}>Start a project <StudioArrow /></Link>
+        <Link prefetch={false} href="/contact#project-enquiry" className={styles.quote}>Start a project <StudioArrow /></Link>
       </div>
       <div id="studio-floor-plan" className={styles.floorPlan} role="group" aria-label="Studio floor plan" hidden={!mapOpen}>
         <div className={styles.floorPlanHead}>
@@ -558,6 +597,18 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
             <option value="day">Day</option><option value="golden">Golden hour</option>
             <option value="dusk">Blue hour</option><option value="night">Night</option>
           </select></label>
+          <label className={styles.quality}>Interior palette
+            <select value={interior} onChange={(event) => setInterior(event.target.value as InteriorLight)}>
+              <option value="harbour">Harbour glow</option>
+              <option value="warm">Warm brass</option>
+              <option value="cool">Cool daylight</option>
+            </select>
+          </label>
+          <label className={styles.dimmer}>
+            Room lights · {brightness}%
+            <input type="range" aria-label="Room light intensity" aria-valuetext={`${brightness}%`}
+              min={0} max={150} step={5} value={brightness} onChange={(event) => setBrightness(event.target.valueAsNumber)} />
+          </label>
           {typeof document !== "undefined" && document.fullscreenEnabled && <button type="button" onClick={toggleFullscreen}>{fullscreen ? "Exit fullscreen" : "Enter fullscreen"}</button>}
           {screenError && <span role="status">Fullscreen is unavailable. You can keep exploring here.</span>}
           <label className={styles.quality}>Graphics quality<select value={quality} onChange={(event) => setQuality(event.target.value as Tier | "auto")}><option value="auto">Automatic</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></label>
@@ -576,22 +627,5 @@ export function StudioExperience({ projects, services }: { projects: StudioProje
       </div>
       <p className={styles.accessNote} role={state.mode === "failed" ? "status" : undefined}>{modeNote}</p>
     </div>
-    {state.panel && <aside className={styles.panel} aria-labelledby="studio-panel-heading">
-      <div className={styles.panelTop}><p className={styles.kicker}>Inside / {areaLabels[state.area]}</p><button type="button" onClick={() => dispatch({ type: "close" })} aria-label="Close room details">Close <span aria-hidden="true">×</span></button></div>
-      <h2 ref={heading} tabIndex={-1} id="studio-panel-heading">{state.area === "rooftop" && state.founder ? "Founder’s office" : panelHeadings[state.area]}</h2>
-      {state.area === "reception" && <ReceptionPanel />}
-      {(state.area === "reception" || (state.area === "rooftop" && !state.founder)) && <button type="button" className={styles.smallButton} onClick={() => dispatch({ type: "founder" })}>Visit founder’s office</button>}
-      {state.area === "gallery" && <GalleryPanel projects={projects} index={projectIndex} onIndex={selectProject} />}
-      {state.area === "services" && <ServicesPanel services={services} index={serviceIndex} onIndex={setServiceIndex} />}
-      {state.area === "consultation" && <ConsultationPanel />}
-      {department && <>
-        {state.area === "rooftop" && state.founder ? <><p>Abubakar Asif founded AB Web Studio and is its lead developer.</p><Link prefetch={false} href="/about" className={styles.textLink}>Meet the studio</Link></> : <p>{department.copy}</p>}
-        <div className={styles.actions}>
-          {department.service && <Link prefetch={false} href={department.service} className={styles.textLink}>View service details</Link>}
-          {state.area === "development" && <button type="button" className={styles.smallButton} onClick={() => onSelect("gallery")}>Explore real projects</button>}
-          <Link prefetch={false} href="/contact" className={styles.primary}>Start a project <StudioArrow /></Link>
-        </div>
-      </>}
-    </aside>}
   </section>;
 }

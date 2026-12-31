@@ -148,9 +148,17 @@ try {
     const menu = await page.evaluate(() => {
       const nav = document.querySelector(".site-nav");
       const box = nav.getBoundingClientRect();
-      return { top: box.top, bottom: box.bottom, height: box.height, viewport: innerHeight, focused: nav.contains(document.activeElement), mainInert: document.querySelector("main").inert, backdrop: getComputedStyle(document.querySelector("header")).backdropFilter };
+      const pill = document.querySelector(".menu-toggle").getBoundingClientRect();
+      const inside = box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight;
+      const aligned = Math.abs(box.right - pill.right) < 2 && Math.abs(box.top - pill.top) < 2;
+      const reachable = Array.from(nav.querySelectorAll("a")).every(link => {
+        const row = link.getBoundingClientRect();
+        return row.height >= 44 && row.left >= box.left && row.right <= box.right
+          && row.top >= pill.bottom && row.bottom <= box.bottom;
+      });
+      return { inside, aligned, reachable, focused: nav.contains(document.activeElement), mainInert: document.querySelector("main").inert, backdrop: getComputedStyle(document.querySelector("header")).backdropFilter };
     });
-    check(`Mobile menu viewport and initial focus @${width}`, menu.height > 600 && Math.abs(menu.bottom - menu.viewport) < 2 && menu.focused && menu.mainInert && menu.backdrop === "none", menu);
+    check(`Mobile menu viewport and initial focus @${width}`, menu.inside && menu.aligned && menu.reachable && menu.focused && menu.mainInert && menu.backdrop === "none", menu);
     await page.keyboard.down("Shift");
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");

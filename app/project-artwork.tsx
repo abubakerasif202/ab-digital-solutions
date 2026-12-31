@@ -39,6 +39,7 @@ export function ProjectArtwork({ project, sizes, priority = false, decorative = 
       style={fillFrame}
       preload={priority}
       loading={priority ? undefined : "lazy"}
+      decoding={priority ? "sync" : "async"}
       sizes={sizes}
       onLoad={onLoad}
       onError={onError}

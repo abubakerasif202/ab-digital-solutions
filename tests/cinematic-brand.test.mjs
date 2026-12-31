@@ -56,7 +56,7 @@ test("mobile header keeps fixed navigation independent of backdrop containment",
   assert.match(styles, /\.site-header \{[^}]*position: sticky;/);
   assert.doesNotMatch(styles, /\.site-header\s*\{[^}]*(?:backdrop-filter|transform|contain):/);
   assert.match(mobile, /\.site-nav \{[^}]*position: fixed;/);
-  assert.match(mobile, /height: calc\(100dvh - var\(--header-height\)\)/);
+  assert.match(mobile, /max-height: calc\(100dvh - var\(--menu-top\) - max\(12px, env\(safe-area-inset-bottom\)\)\)/);
 });
 
 

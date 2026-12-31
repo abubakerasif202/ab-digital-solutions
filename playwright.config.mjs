@@ -16,6 +16,7 @@ if (/(^|\.)abwebstudio\.com\.au$/i.test(new URL(baseURL).hostname) && process.en
 // A device preset does not pick the engine on its own, so every project names it. Chromium's binary and
 // switches must not reach the other engines.
 const chromiumLaunch = {
+  channel: "chromium",
   executablePath: process.env.CHROMIUM_PATH || (existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined),
   args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
 };

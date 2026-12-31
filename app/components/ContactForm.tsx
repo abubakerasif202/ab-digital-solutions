@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
 import { ArrowIcon } from "../icons";
@@ -47,7 +47,7 @@ function keepUnsureExclusive(form: HTMLFormElement, changed: HTMLInputElement) {
 }
 
 export function ContactForm({ titleAs: Title = "h3", simplified = false }: ContactFormProps) {
-  const titleId = useId();
+  const titleId = "project-enquiry";
   const sendingRef = useRef(false);
   const startedRef = useRef(false);
   // One identifier per submission attempt, reused when the visitor retries after a
@@ -119,9 +119,7 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
       if (input.checked && label?.hidden) label.hidden = false;
     });
     syncScopeNote();
-    // Draw the eye to the preselected choice; motion is skipped for visitors who prefer reduced motion.
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    formRef.current?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+    // AnchorSettle positions the heading; centring this long form hides Name on phones.
     const chips = formRef.current?.querySelector(".form-services");
     chips?.classList.add("is-preselected");
     const timer = window.setTimeout(() => chips?.classList.remove("is-preselected"), 2400);
@@ -192,7 +190,7 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
       const result: unknown = await response.json().catch(() => null);
       if (!response.ok || !result || typeof result !== "object" || !("ok" in result) || result.ok !== true) {
         const error = result && typeof result === "object" && "error" in result && typeof result.error === "string"
-          ? result.error : `We could not confirm delivery. Please email ${siteConfig.email} before resending.`;
+          ? result.error : `I could not confirm delivery. Please email ${siteConfig.email} before resending.`;
         throw new Error(error);
       }
       form.reset();
@@ -204,12 +202,12 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
       setFieldErrors({});
       if (!fields.company) trackEnquirySuccess();
       setFormState("success");
-      setFormStatus("Thank you. We’ll read your enquiry and be in touch with a next step.");
+      setFormStatus("Thank you. I’ll read your enquiry and be in touch with a next step.");
     } catch (error) {
       trackEnquiryError();
       setFormState("error");
       setFormStatus(controller.signal.aborted
-        ? `We could not confirm delivery. Please email ${siteConfig.email} before resending.`
+        ? `I could not confirm delivery. Please email ${siteConfig.email} before resending.`
         : error instanceof Error ? error.message : `Please email ${siteConfig.email}.`);
     } finally {
       clearTimeout(timeout);
@@ -269,7 +267,7 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
       </div>
 
       <div className="enquiry-form-head">
-        <div><p className="eyebrow folio-chapter">The brief</p><Title id={titleId} className="enquiry-form-title">Project enquiry</Title></div>
+        <div><p className="eyebrow folio-chapter">The brief</p><Title id={titleId} tabIndex={-1} className="enquiry-form-title">Project enquiry</Title></div>
         <p className="enquiry-form-required"><span aria-hidden="true">*</span> Required</p>
       </div>
 
@@ -362,7 +360,7 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
       <div className="form-field">
         <label htmlFor="message">Project details <span className="form-req" aria-hidden="true">*</span></label>
         <textarea id="message" name="message" rows={5} maxLength={demoEntry ? 3500 : 4000} required aria-required="true"
-          placeholder={demoEntry ? "Tell us about your business and how you would like this to work for you." : "What you are building, who it is for and what success looks like."}
+          placeholder={demoEntry ? "Tell me about your business and how you would like this to work for you." : "What you are building, who it is for and what success looks like."}
           aria-invalid={Boolean(fieldErrors.message)} aria-describedby={describedBy("message", "message-help")} />
         <p className="form-help" id="message-help">A few sentences is plenty.</p>
         {fieldErrors.message && <span className="field-error" id="message-error">{fieldErrors.message}</span>}
@@ -370,12 +368,12 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
 
       <div className="form-actions">
         <button className="button button-primary" type="submit" disabled={formState === "sending"}>
-          {formState === "sending" ? <>Sending… <span className="form-spinner" aria-hidden="true" /></> : <>Request a free quote <ArrowIcon direction="right" /></>}
+          {formState === "sending" ? <>Sending… <span className="form-spinner" aria-hidden="true" /></> : <>Get a free quote <ArrowIcon direction="right" /></>}
         </button>
         <a className="form-call" href={`tel:${siteConfig.phoneInternational}`}>Or call {siteConfig.phoneDisplay}</a>
-        <p className="form-next">We’ll review your brief and suggest a next step. You’ll receive the scope and price in writing before work begins.</p>
+        <p className="form-next">I’ll review your brief and suggest a next step. You’ll receive the scope and price in writing before work begins.</p>
       </div>
-      <p className="form-note">We use your details to respond to this enquiry. <Link href="/privacy" prefetch={false}>Privacy policy</Link></p>
+      <p className="form-note">I use your details to respond to this enquiry. <Link href="/privacy" prefetch={false}>Privacy policy</Link></p>
       <p className={`form-status ${formState}`} role="status" aria-live="polite">
         {(formState === "success" || formState === "error") && (
           <strong className="form-status-label">

@@ -8,7 +8,7 @@ test("cinematic opening keeps business context and direct enquiry without a 3D l
  assert.match(home, /id="hero-heading"/);
  assert.match(home, /Websites built to generate more enquiries\./);
  assert.match(home, /I design and build custom websites, online stores and business software for Australian businesses\./);
- assert.match(home, /href="#contact"/);
+ assert.match(home, /href="#project-enquiry"/);
  assert.match(home, /href="#work"/);
  assert.match(home, /<ContactForm/);
  assert.doesNotMatch(home, /<Hero3DExperience|<HarbourPlate|<StackLedger|<LiveTicker|stage-ring/);

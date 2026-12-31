@@ -201,6 +201,7 @@ function setupProjects({ projects, sectors }) {
   $("#dlgClose").addEventListener("click", closeDlg);
   dlg.addEventListener("click", (event) => { if (event.target === dlg) closeDlg(); });
   dlg.addEventListener("close", () => {
+    if (!lastTrigger) return; // Enquire moves focus to the form after closing.
     const target = lastTrigger && document.body.contains(lastTrigger) ? lastTrigger : $(".project-btn") || $(".nav-cta");
     if (target) target.focus();
   });

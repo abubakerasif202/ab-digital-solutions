@@ -665,11 +665,12 @@
 }
 
 .pricing-amount {
-  font-size: 1.5rem;
+  font-size: clamp(1.25rem, 1.65vw, 1.5rem);
   font-weight: 700;
   line-height: 1.2;
   color: var(--heading);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: proportional-nums;
+  white-space: nowrap;
 }
 
 .pricing-sub {
@@ -722,6 +723,48 @@
   color: var(--heading);
 }
 
+.pricing-notes-disclosure {
+  display: none;
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+}
+
+.pricing-card--featured .pricing-notes-disclosure {
+  border-top-color: #C7D7F5;
+}
+
+.pricing-notes-disclosure summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding-block: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--heading);
+  list-style: none;
+}
+
+.pricing-notes-disclosure summary::-webkit-details-marker {
+  display: none;
+}
+
+.pricing-notes-disclosure summary:hover {
+  color: var(--brand);
+}
+
+.pricing-notes-disclosure[open] .faq-mark {
+  transform: rotate(45deg);
+}
+
+.pricing-notes-disclosure .pricing-notes {
+  border-top: 0;
+  padding-top: 4px;
+  padding-bottom: 6px;
+  margin-top: 0;
+}
+
 .pricing-cta {
   width: 100%;
   margin-top: 6px;
@@ -770,7 +813,7 @@
 .pricing-addons strong {
   font-size: 0.875rem;
   color: var(--brand);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: proportional-nums;
 }
 
 /* 7. Process -------------------------------------------------------------- */
@@ -997,6 +1040,7 @@
 /* Responsive -------------------------------------------------------------- */
 @media (max-width: 1120px) {
   .pricing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pricing-amount { font-size: 1.5rem; }
   .pricing-addons ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .process-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .trust-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1012,6 +1056,76 @@
   .home-work-grid,
   .service-needs-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.mobile-details-disclosure {
+  display: none;
+  border-top: 1px solid var(--border);
+}
+
+.mobile-details-disclosure summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding-block: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--heading);
+  list-style: none;
+}
+
+.mobile-details-disclosure summary::-webkit-details-marker {
+  display: none;
+}
+
+.mobile-details-disclosure summary:hover {
+  color: var(--brand);
+}
+
+.mobile-details-disclosure[open] .faq-mark {
+  transform: rotate(45deg);
+}
+
+.process-step-body {
+  display: contents;
+}
+
+.process-step-disclosure-body {
+  display: grid;
+  gap: 10px;
+  padding-bottom: 6px;
+}
+
+@media (max-width: 767.98px) {
+  .project-card-detail--extra,
+  .project-card-detail--outcome dt {
+    display: none;
+  }
+  .project-card-details {
+    margin-block: 2px 6px;
+  }
+  .home-work-more {
+    margin-top: var(--space-6);
+  }
+  .home-work-more .button {
+    width: 100%;
+  }
+  .pricing-notes--desktop,
+  .mobile-details--desktop {
+    display: none;
+  }
+  .pricing-notes-disclosure,
+  .mobile-details-disclosure {
+    display: block;
+  }
+}
+
+@media (min-width: 768px) {
+  .home-work-more {
+    display: none;
   }
 }
 
@@ -1073,4 +1187,95 @@
     padding-inline: 0 18px;
     white-space: normal;
   }
+}
+
+/* Sydney night palette is scoped to the opening scene. The portfolio keeps
+   its own surface tokens so authentic project artwork retains its colours. */
+.folio-home .home-hero--harbour {
+  position: relative; isolation: isolate; overflow: clip;
+  --harbour-ink: #070b20;
+  --harbour-ivory: #f7f4ed;
+  --harbour-mist: #d5dcf5;
+  --harbour-gold: #eac478;
+  --harbour-duration: 860ms;
+  border-bottom: 0;
+  background:
+    linear-gradient(0deg, #070a1d 0%, #070a1d99 18%, transparent 42%),
+    linear-gradient(96deg, #06091afc 2%, #090f2ee8 23%, #090f2ea6 34%, transparent 52%),
+    radial-gradient(ellipse 3% 28% at 47% 63%, #4ecfff59, transparent),
+    radial-gradient(ellipse 4% 30% at 43% 63%, #fb456f59, transparent),
+    linear-gradient(166deg, #06091a 8%, #3322aa40 33%, transparent 61%),
+    url("/cinematic/sydney-plate-harbour-desktop.webp") center top / 100% auto no-repeat,
+    var(--harbour-ink);
+}
+
+.home-hero-grid {
+  grid-template-areas: "intro art" "meta art";
+  row-gap: 20px;
+}
+
+.home-hero-intro { grid-area: intro; align-self: end; }
+.folio-hero-art { grid-area: art; position: relative; }
+.home-hero-meta { grid-area: meta; align-self: start; }
+.home-hero--harbour .home-hero-intro h1 {
+  font-size: clamp(2.5rem, 4.6vw, 4.8rem);
+  line-height: 1.03;
+  max-width: 15ch;
+  letter-spacing: -.048em;
+  color: var(--harbour-ivory);
+}
+.home-hero--harbour .home-hero-intro .content-lead {
+  max-width: 42ch;
+  color: var(--harbour-mist);
+  text-shadow: 0 1px 8px #030611;
+}
+.home-hero--harbour :is(.eyebrow, .home-hero-star) { color: var(--harbour-gold); }
+.home-hero--harbour .folio-hero-actions { gap: 8px 22px; }
+.home-hero--harbour .folio-hero-actions .text-link { color: var(--harbour-ivory); }
+.home-hero--harbour .home-hero-meta a {
+  min-height: 44px;
+  color: var(--harbour-ivory);
+  text-decoration-color: #8897bb;
+  text-shadow: 0 1px 10px #070b20;
+}
+.home-hero--harbour a:focus-visible { outline-color: var(--harbour-gold); }
+
+/* Anchor the crop to the device so larger text pushes the bridge down too. */
+@media (max-width: 960px) {
+  .folio-home .home-hero--harbour {
+    padding-block: 24px;
+    background: linear-gradient(#06091a, #131940 28%, #131940 45%, #070a1d 60%);
+  }
+  .home-hero-grid { grid-template-areas: "intro" "art" "meta"; row-gap: 16px; }
+  .folio-hero-art { margin-top: 32vw; }
+  .folio-hero-art::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -39vw;
+    left: calc(-1 * var(--gutter));
+    width: 100vw;
+    height: 72vw;
+    background:
+      linear-gradient(0deg, #070a1d, transparent 40%, transparent 80%, #131940),
+      linear-gradient(115deg, #094d9d50, transparent 44%, #bb174134),
+      url("/cinematic/sydney-plate-harbour-mobile.webp") 20% top / cover;
+  }
+  .home-hero-intro { gap: 12px; }
+  .home-hero--harbour .home-hero-intro h1 { font-size: clamp(2.15rem, 11vw, 3.75rem); }
+  .home-hero--harbour .folio-hero-actions { gap: 8px 14px; margin-top: 2px; }
+  .home-hero--harbour .button-primary { padding-inline: 14px; }
+  .home-hero--harbour .home-hero-intro .content-lead { line-height: 1.48; }
+}
+
+@media (max-width: 380px) {
+  .home-hero--harbour .folio-hero-actions :is(.button, .text-link) { font-size: .875rem; }
+  .home-hero--harbour .folio-hero-actions .button-primary { padding-inline: 10px; }
+  .home-hero--harbour .folio-hero-actions svg { display: none; }
+}
+
+.home-hero--harbour .hero-stage-meta strong { color: var(--harbour-ivory); }
+.home-hero--harbour .hero-stage-meta a { color: #b8cdff; }
+.home-hero--harbour :is(.hero-stage-meta, .home-hero-meta) a:hover {
+  text-decoration-color: var(--harbour-gold);
 }

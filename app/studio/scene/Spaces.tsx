@@ -104,7 +104,56 @@ export function Hotspot({ area, label, position, onSelect }: { area: Area; label
   </Html>;
 }
 
-function Sculpture({ animate }: { animate: boolean }) {
+
+/** Reuse the geometry, not the cached gold material. The travelling highlight is
+ * additive and depth-tested, and retires after a single scheduler pass. */
+function MonogramGlint({ enabled }: { enabled: boolean }) {
+  const { scene } = useStudioModel(monogramUrl);
+  const { scheduler, quality } = useSceneClock();
+  const overlay = useRef<THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>>(null);
+  const uniforms = useMemo(() => ({ sweep: { value: -2.4 } }), []);
+  const mesh = scene.getObjectByProperty("isMesh", true);
+  const active = enabled && quality.tier !== "low";
+  useEffect(() => {
+    const node = overlay.current;
+    if (!active || !node) return;
+    const start = scheduler.time;
+    const stop = scheduler.add("ab-rim", (_, time) => {
+      const t = (time - start) / .9;
+      node.material.uniforms.sweep.value = t * 4.8 - 2.4;
+      if (t >= 1) { node.visible = false; stop(); }
+    });
+    return stop;
+  }, [active, scheduler]);
+  if (!active || !(mesh instanceof THREE.Mesh)) return null;
+  return <mesh ref={overlay} geometry={mesh.geometry} raycast={() => {}}>
+    <shaderMaterial uniforms={uniforms} transparent depthWrite={false} blending={THREE.AdditiveBlending}
+      polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-1}
+      vertexShader={`
+        varying float x;
+        varying float rim;
+        void main(){
+          vec4 view = modelViewMatrix * vec4(position, 1.);
+          rim = 1. - abs(dot(normalize(normalMatrix * normal), normalize(-view.xyz)));
+          x = position.x + position.y * .18;
+          gl_Position = projectionMatrix * view;
+        }`}
+      fragmentShader={`
+        uniform float sweep;
+        varying float x;
+        varying float rim;
+        void main(){
+          vec3 violet = vec3(.48,.13,1.);
+          vec3 tint = mix(vec3(.04,.86,1.), violet, smoothstep(-1.5,0.,x));
+          tint = mix(tint, vec3(1.,.025,.18), smoothstep(0.,1.5,x));
+          float band = 1. - smoothstep(.05,.64,abs(x-sweep));
+          gl_FragColor = vec4(tint, (.28 + .7*rim*rim) * band);
+          #include <colorspace_fragment>
+        }`} />
+  </mesh>;
+}
+
+function Sculpture({ animate, reveal }: { animate: boolean; reveal: boolean }) {
   const { scene } = useStudioModel(monogramUrl);
   const model = useMemo(() => scene.clone(true), [scene]);
   const { scheduler } = useSceneClock();
@@ -129,11 +178,11 @@ function Sculpture({ animate }: { animate: boolean }) {
       <ringGeometry args={[.86, .89, 64, 1, -.48, Math.PI + .96]} />
       <meshBasicMaterial color="#c8173a" transparent opacity={0.55} side={THREE.DoubleSide} depthWrite={false} />
     </mesh>
-    <group ref={group} position={[-5, 3.15, 1.7]} scale={.4}><primitive object={model} /></group>
+    <group ref={group} position={[-5, 3.15, 1.7]} scale={.4}><primitive object={model} /><MonogramGlint enabled={reveal} /></group>
   </>;
 }
 
-export function Reception({ animate, onSelect }: { animate: boolean; onSelect: (area: Area) => void }) {
+export function Reception({ animate, reveal, onSelect }: { animate: boolean; reveal: boolean; onSelect: (area: Area) => void }) {
   const { quality } = useSceneClock();
   const rich = quality.tier !== "low";
   return <group>
@@ -161,7 +210,7 @@ export function Reception({ animate, onSelect }: { animate: boolean; onSelect: (
     {/* Brushed-brass reception portal arch */}
     <mesh position={[-5,2.45,2.6]}><torusGeometry args={[2,.058,12,56,Math.PI]} /><BrassMaterial /></mesh>
     {[-7,-3].map((x) => <Block key={x} position={[x,1.3,2.6]} size={[.11,2.6,.11]} color="#bca06b" metalness={.84} />)}
-    <Sculpture animate={animate} />
+    <Sculpture animate={animate} reveal={reveal} />
     <Hotspot area="reception" label="Reception" position={[-5,.4,6]} onSelect={onSelect} />
   </group>;
 }
@@ -184,6 +233,35 @@ export function DisplayImage({ image, dimmed }: { image: string; dimmed: boolean
   }, [texture, gl]);
   return <mesh position={[0,0,.13]}><planeGeometry args={[3.4,2.33]} /><meshBasicMaterial map={texture} color={dimmed ? "#888888" : "#ffffff"} toneMapped={false} /></mesh>;
 }
+const archDepths = [-.24, -1.87, -3.9];
+const brassPosts = archDepths.flatMap(z => [-7.05, -2.75].map((x): BoxDetail =>
+  ["#e0b16b", [x,1.35,z], [.065,2.58,.065]]));
+const floorLights = [-6.77, -3.03].flatMap((x): BoxDetail[] => [
+  ["#fbcb83", [x,.259,-3.25], [.045,.014,2.72]],
+  ["#eeb676", [x,.055,-.87], [.045,.014,1.92]],
+]);
+
+function GalleryCorridor({ reveal }: { reveal: boolean }) {
+  const { scene } = useStudioModel(monogramUrl);
+  const badge = useMemo(() => scene.clone(true), [scene]);
+  return <>
+    <DetailBoxes pieces={brassPosts} metalness={.78} roughness={.24} />
+    <DetailBoxes pieces={floorLights} luminous />
+    {archDepths.map(z => <mesh key={z} position={[-4.9,2.64,z]} scale={[1,.76,1]} raycast={() => {}}>
+      <torusGeometry args={[2.15,.036,8,40,Math.PI]} />
+      <BrassMaterial />
+    </mesh>)}
+    <group position={[-4.9,3.94,-4.5]}>
+      <mesh><circleGeometry args={[.21,32]} /><meshStandardMaterial color="#161420" /></mesh>
+      <mesh><ringGeometry args={[.2,.214,32]} /><meshBasicMaterial color="#edbd79" /></mesh>
+      <group scale={.092} position={[0,0,.02]}>
+        <primitive object={badge} />
+        <MonogramGlint enabled={reveal} />
+      </group>
+    </group>
+  </>;
+}
+
 /** A supplementary capture must never take the main display down with it. */
 function MobileExhibit({ src }: { src: string }) {
   const [map, setMap] = useState<THREE.Texture | null>(null);
@@ -235,19 +313,20 @@ function ProjectDisplay({ project, position, selected, crisp, onOpen }: { projec
   </group>;
 }
 /** Three physical frames slide over the whole portfolio, so at most three textures are live at once. */
-export function Gallery({ projects, selected, crisp, onSelect, onProject }: { projects: StudioProject[]; selected: number; crisp: boolean; onSelect: (area: Area) => void; onProject: (index: number) => void }) {
+export function Gallery({ projects, selected, crisp, reveal, onSelect, onProject }: { reveal: boolean; projects: StudioProject[]; selected: number; crisp: boolean; onSelect: (area: Area) => void; onProject: (index: number) => void }) {
   const { quality } = useSceneClock();
   const rich = quality.tier !== "low";
   const slots = galleryDisplaySlots(selected, projects.length);
   return <group>
     <GalleryBackdrop />
     <FloorBounce room="gallery"/>
-    <Block position={[-5,.13,-4.5]} size={[10,.22,5.3]} color="#161a1e" roughness={.68} />
+    {crisp && <GalleryCorridor reveal={reveal} />}
+    <mesh position={[-5,.13,-4.5]}><boxGeometry args={[10,.22,5.3]} /><WalnutMaterial color="#634335" /></mesh>
     <Block position={[-5,.245,-1.86]} size={[10.04,.025,.04]} color="#c9a45c" metalness={.88} />
     <AuthoredProp model="indoorPlant" position={[-9.65, 0.24, -2.5]} scale={0.92} visible={rich} />
     <AuthoredProp model="pendantLamp" position={[-5, 3.98, -3.9]} scale={0.78} visible={rich} />
     {slots.map((index, slot) => index === null ? null : <ProjectDisplay key={projects[index].slug} project={projects[index]} position={[-8.7 + slot * 3.8, 2.45, index === selected ? -4.8 : -5]} selected={index === selected} crisp={crisp} onOpen={() => onProject(index)} />)}
-    <Hotspot area="gallery" label="Portfolio" position={[-3.7,1.2,-1.6]} onSelect={onSelect} />
+    <Hotspot area="gallery" label="Portfolio" position={crisp ? [-2.96,1.24,-4.35] : [-3.7,1.2,-1.6]} onSelect={onSelect} />
   </group>;
 }
 

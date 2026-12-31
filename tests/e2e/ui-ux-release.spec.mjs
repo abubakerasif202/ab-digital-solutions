@@ -55,21 +55,21 @@ test("direct contact values remain readable inside their rows at every layout wi
   }
 });
 
-test("editorial accents and primary actions follow the Light Editorial Brand Blue palette", async ({ page }) => {
+test("editorial accents and primary actions follow the Sydney night palette", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const route of ["/work", "/services", "/about", "/contact"]) {
     await page.goto(route, { waitUntil: "networkidle" });
     const accent = page.locator("h1 em, h1 .accent-serif").first();
-    await expect(accent).toHaveCSS("color", "rgb(24, 84, 216)");
+    await expect(accent).toHaveCSS("color", "rgb(134, 222, 255)");
     const button = route === "/work" ? page.locator("footer .button-primary") : page.locator("main .button-primary").first();
-    await expect(button).toHaveCSS("background-color", "rgb(24, 84, 216)");
+    await expect(button).toHaveCSS("background-color", "rgb(40, 84, 219)");
     await expect(button).toHaveCSS("color", "rgb(255, 255, 255)");
   }
   await page.goto("/", { waitUntil: "networkidle" });
   const heading = page.locator("#hero-heading");
   await expect(heading).toHaveCSS("font-style", "normal");
-  await expect(heading).toHaveCSS("color", "rgb(17, 24, 39)");
-  await expect(page.locator(".folio-hero-actions .button-primary")).toHaveCSS("background-color", "rgb(24, 84, 216)");
+  await expect(heading).toHaveCSS("color", "rgb(247, 244, 237)");
+  await expect(page.locator(".folio-hero-actions .button-primary")).toHaveCSS("background-color", "rgb(40, 84, 219)");
   await expect(page.locator(".folio-hero-actions .button-primary")).toHaveCSS("color", "rgb(255, 255, 255)");
 });
 
@@ -123,14 +123,14 @@ for (const width of [390, 1135]) {
     await form.locator("#full-name").fill("Browser Test");
     await form.locator("#email").fill("browser@example.com");
     await form.locator("#message").fill("Local browser test of the enquiry form; do not send.");
-    await form.getByRole("button", { name: "Request a free quote" }).click();
+    await form.getByRole("button", { name: "Get a free quote" }).click();
     await expect(form.getByText("Choose at least one service, or “Not sure yet”.")).toBeVisible();
     expect(submission).toBeUndefined();
     const seo = form.getByRole("checkbox", { name: "SEO & local visibility" });
     await seo.focus();
     await page.keyboard.press("Space");
     await expect(seo).toBeChecked();
-    await form.getByRole("button", { name: "Request a free quote" }).click();
+    await form.getByRole("button", { name: "Get a free quote" }).click();
     await expect.poll(() => submission?.services).toEqual(["SEO & local visibility"]);
   });
 }

@@ -91,7 +91,7 @@ export default function ServicesPage() {
     <>
       <SiteHeader />
       <PageTransition>
-      <main className="content-page service-page gr-svc-page band-white" id="main-content">
+      <main className="content-page service-page gr-svc-page band-white" id="main-content" data-scene="services">
         <div className="container">
           <nav className="content-breadcrumb" aria-label="Breadcrumb">
             <Link href="/">Home</Link>
@@ -107,7 +107,7 @@ export default function ServicesPage() {
                 Websites, online stores and custom software. Built around how your business works and what your customers need.
               </p>
               <div className="content-actions">
-                <Link className="button button-primary" href="/contact" data-magnetic>Start a project <ArrowIcon /></Link>
+                <Link className="button button-primary" href="/contact#project-enquiry">Get a free quote <ArrowIcon /></Link>
                 <Link className="text-link" href="/guides/website-cost-australia">Explore pricing <ArrowIcon /></Link>
               </div>
               <a className="text-link services-automation-jump" href="#ai-automation">See an example automation workflow <ArrowIcon direction="right" /></a>
@@ -153,7 +153,7 @@ export default function ServicesPage() {
           <div className="services-automation-workflow"><AutomationWorkflow headingId="automation-workflow-heading" headingAs="h3" showServiceLink /></div>
         </section>
 
-        <section className="gr-svc-process" aria-labelledby="services-process-heading">
+        <section className="gr-svc-process" data-scene="process" aria-labelledby="services-process-heading">
           <div className="container">
             <div className="gr-section-head">
               <p className="eyebrow folio-chapter"><span><span aria-hidden="true">{"02 / "}</span>Process</span></p>

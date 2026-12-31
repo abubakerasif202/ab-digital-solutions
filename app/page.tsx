@@ -1,5 +1,6 @@
 import "./styles/folio-home.css";
 import "./styles/home-chapters.css";
+import "./styles/harbour-details.css";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import AgencyHome from "./agency-home";

@@ -18,13 +18,13 @@ const rooms = [
 
 export function HomeStudioFeature() {
   return (
-    <section className="home-studio band-dark folio-section" id="virtual-studio" aria-labelledby="home-studio-heading">
+    <section className="home-studio band-dark folio-section" id="virtual-studio" data-scene="studio" aria-labelledby="home-studio-heading">
       <div className="container home-studio-grid">
         <div className="home-studio-copy folio-heading">
           <SectionEyebrow section="virtual-studio" />
-          <h2 id="home-studio-heading">Try live demos or explore the <em>Virtual Studio.</em></h2>
+          <h2 id="home-studio-heading" data-animate="heading">Try live demos or explore the <em>Virtual Studio.</em></h2>
           <p className="content-lead">
-            Want to test how my builds behave before enquiring? Try working demos of a restaurant system, real estate CRM and online store — or walk through our real-time 3D Virtual Studio.
+            Want to test how my builds behave before enquiring? Try working demos of a restaurant system, real estate CRM and online store — or walk through my real-time 3D Virtual Studio.
           </p>
           <div className="home-studio-actions">
             <Link className="button button-primary" href="/experience" prefetch={false}>

@@ -1,5 +1,6 @@
 import { FloorBounce } from "./Interiors";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
+import { CanvasTexture, SRGBColorSpace } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { DisplayImage } from "./Spaces";
@@ -60,18 +61,49 @@ function workbench(x: number, top: string, seat: string): BoxDetail[] {
   ];
 }
 
-function monitor(x: number): BoxDetail[] {
+// One keyboard per seat, even when the desk has two displays. The space bar
+// spans six switches. All keycaps stay in the existing equipment draw call.
+function keyboard(x: number): BoxDetail[] {
   return [
-    [ink, [x, 1.07, -.96], [.54, .34, .04]],
-    [bronze,[x-.049,.86,-.96],[.034,.174,.036],.65],
-    [ink,[x-.10,.935,-.96],[.054,.054,.058]],
-    [bronze,[x-.046,.98,-.96],[.032,.154,.035],-.85],
-    [ink,[x+.095,.86,-.965],[.009,.17,.009],-.22],
-    [ink, [x, .793, -.96], [.24, .024, .16]],
-    [ink, [x, .79, -.55], [.42, .02, .14]],
-    ...Array.from({length:56},(_,i): BoxDetail => [i===13 ? "#b3122e" : "#576062", [x-.195+i%14*.03,.805,-.595+Math.floor(i/14)*.03],[.026,.011,.026]]),
+    [ink, [x, .789, -.55], [.42, .02, .14]],
+    [bronze, [x, .788, -.479], [.405, .003, .003]],
+    ...Array.from({length: 56}, (_, i) => i).filter(i => i < 46 || i > 51).map((i): BoxDetail => [
+      i === 0 ? "#b3122e" : i === 41 ? ivory : i > 41 ? "#414650" : "#76858e",
+      [x - .195 + i % 14 * .03, .805, -.595 + Math.floor(i / 14) * .03], [.026, .012, .026],
+    ]),
+    [ivory, [x, .805, -.505], [.176, .012, .026]],
   ];
 }
+
+function monitor(x: number, portrait = false): BoxDetail[] {
+  const width = portrait ? .34 : .54;
+  const height = portrait ? .54 : .34;
+  return [
+    [ink, [x, .9 + height / 2, -.96], [width, height, .04]],
+    [bronze, [x, .904, -.939], [width - .016, .004, .003]],
+    [ink, [x, .787, -.96], [.24, .024, .16]],
+    [bronze, [x, .922, -1.006], [.049, .246, .03]],
+    [ink, [x, 1.025, -.985], [.095, .084, .035]],
+    // Rear cable sleeve drops into the under-desk raceway.
+    [ink, [x, .851, -1.078], [.014, .382, .014]],
+    [ink, [x, 1.035, -1.049], [.014, .014, .065]],
+    [ink, [x, .665, -1.045], [.14, .041, .079]],
+  ];
+}
+
+// Syntax-colour bands on the portrait development display. No textures,
+// font downloads, canvas updates or per-line draw calls.
+const editor: BoxDetail[] = [
+  ["#102239", [-2.58, 1.17, -.936], [.31, .5, .008]],
+  ["#29445a", [-2.705, 1.17, -.93], [.045, .494, .004]],
+  ...Array.from({ length: 19 }, (_, i): BoxDetail => {
+    const indent = [0, 1, 2, 2, 1, 0][i % 6];
+    const length = .055 + (i * 7 % 11) * .013;
+    return [["#e99c81", "#79dbce", "#d3d7ed", "#b49cfe"][i % 4],
+      [-2.675 + indent * .019 + length / 2, 1.387 - i * .022, -.93], [length, .007, .004]];
+  }),
+  ["#4cb8bd", [-2.58, .935, -.93], [.305, .019, .004]],
+];
 
 function monitorPixels(x: number, color: string): BoxDetail[] {
   return [
@@ -85,9 +117,14 @@ function monitorPixels(x: number, color: string): BoxDetail[] {
 
 const equipment: Record<Workshop, BoxDetail[]> = {
   development: [
-    ...monitor(-2.58), ...monitor(-1.98), ...monitor(2.28),
+    ...monitor(-2.58, true), ...monitor(-1.98), ...monitor(2.28),
+    ...keyboard(-2.27), ...keyboard(2.27),
     [ink, [2.88, .92, -.91], [.22, .29, .32]],
-    [ivory, [2.72, .792, -.48], [.26, .024, .21]],
+    [ivory, [2.84, .79, -.46], [.18, .03, .22]],
+    [bronze, [2.9, .809, -.46], [.012, .008, .18]],
+    ...Array.from({length: 7}, (_, i): BoxDetail => [
+      "#606d77", [2.815, .8055, -.531 + i * .021], [.09 + i % 3 * .012, .001, .003],
+    ]),
   ],
   automation: [
     [ink, [-2.27, .7, -.78], [1.78, 1.4, 1.12]],
@@ -95,14 +132,15 @@ const equipment: Record<Workshop, BoxDetail[]> = {
     ...[-2.68, -1.87].flatMap((x) => Array.from({ length: 7 }, (_, index): BoxDetail => [
       index % 2 ? "#2d2c36" : "#202128", [x, .27 + index * .148, -.205], [.73, .12, .045],
     ])),
-    ...monitor(2.27),
+    ...monitor(2.27), ...keyboard(2.27),
     [ink, [2.91, .92, -.92], [.22, .285, .33]],
   ],
   marketing: [
     ...monitor(-2.58), ...monitor(-1.98), ...monitor(2.08),
-    [ivory, [2.66, .8, -.56], [.37, .024, .28]],
+    ...keyboard(-2.27), ...keyboard(2.08),
+    [ivory, [2.84, .787, -.56], [.32, .024, .28]],
     ...[.33, .29, .31].map((length, index): BoxDetail => [
-      index === 2 ? "#85402e" : bronze, [2.66, .817 + index * .014, -.56], [length, .016, .23],
+      index === 2 ? "#85402e" : bronze, [2.84, .807 + index * .016, -.56], [length, .016, .23],
     ]),
     [ink, [2.61, 1.02, -1.02], [.77, .45, .065]],
     [bronze, [2.63, .871, -1.01], [.04, .18, .04]],
@@ -123,7 +161,7 @@ const equipment: Record<Workshop, BoxDetail[]> = {
 };
 
 const displays: Record<Workshop, BoxDetail[]> = {
-  development: [-2.58, -1.98, 2.28].flatMap((x) => monitorPixels(x, "#72c7be")),
+  development: [...editor, ...monitorPixels(-1.98, "#72c7be"), ...monitorPixels(2.28, "#72c7be")],
   automation: [
     ...monitorPixels(2.27, "#e24d72"),
     ...[-2.68, -1.87].flatMap((x) => Array.from({ length: 7 }, (_, index): BoxDetail => [
@@ -177,13 +215,48 @@ function Upholstery({ id }: { id: Workshop }) {
       new RoundedBoxGeometry(.48,.21,.088,2,.043).rotateX(.05).translate(x,.62,.383),
       new RoundedBoxGeometry(.49,.34,.095,2,.046).rotateX(.14).translate(x,.903,.411),
       new RoundedBoxGeometry(.31,.127,.088,2,.042).translate(x,1.151,.425),
-      new RoundedBoxGeometry(.072,.035,.113,2,.017).translate(x+.36,.795,-.55),
+      ...(id === "creative" ? [] : [new RoundedBoxGeometry(.072,.035,.113,2,.017).translate(x+.36,.7965,-.55)]),
     ]);
     const merged = mergeGeometries(pads);
     pads.forEach(pad => pad.dispose());
     return merged;
   }, [id]);
   return <mesh geometry={geometry}><VelvetMaterial color={workshopFinishes[id].chair}/></mesh>;
+}
+
+// Static editor texture: no per-frame uploads. The instanced colour bands
+// behind it remain the low-tier and unavailable-context fallback.
+function DevelopmentScreen() {
+  const texture = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 256;
+    canvas.height = 416;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.fillStyle = "#101c32";
+    ctx.fillRect(0, 0, 256, 416);
+    ctx.font = "15px monospace";
+    const lines = [
+      "// harbour.ts", "", "const tide = (t) =>", "  Math.sin(t / 2);", "",
+      "function skyline(t) {", "  const water = tide(t);", "  return {", "    colour: 'indigo',",
+      "    reflection: water,", "    light: 'gold'", "  };", "}", "", "skyline(0);",
+    ];
+    lines.forEach((line, i) => {
+      ctx.fillStyle = "#91a5bc";
+      ctx.fillText(String(i + 1).padStart(2, "0"), 4, 24 + i * 25);
+      ctx.fillStyle = ["#72e1e0", "#ffbca4", "#e7ebff", "#d7acff"][i % 4];
+      ctx.fillText(line, 30, 24 + i * 25);
+    });
+    const map = new CanvasTexture(canvas);
+    map.colorSpace = SRGBColorSpace;
+    return map;
+  }, []);
+  useEffect(() => () => texture?.dispose(), [texture]);
+  if (!texture) return null;
+  return <mesh position={[-2.58,1.17,-.923]}>
+    <planeGeometry args={[.31,.5]} />
+    <meshBasicMaterial map={texture} toneMapped={false} />
+  </mesh>;
 }
 
 export function DepartmentFurnishings({ id }: { id: Workshop }) {
@@ -202,8 +275,9 @@ export function DepartmentFurnishings({ id }: { id: Workshop }) {
     <DetailBoxes pieces={benches[id]} metalness={.18} roughness={.56} />
     <DetailBoxes pieces={equipment[id]} metalness={.22} roughness={.42} />
     <DetailBoxes pieces={displays[id]} luminous />
+    {id === "development" && rich && <DevelopmentScreen />}
     {(id === "development" || id === "marketing") && rich &&
-      <group position={[-1.98,1.07,-.94]} scale={[.149,.126,.15]}>
+      <group position={[-1.98,1.07,-.943]} scale={[.149,.126,.15]}>
         <DisplayImage image={screenTextureUrl(id === "development" ? "hf-removals-adelaide" : "wild-pest-solutions",false)} dimmed={false}/>
       </group>}
     <DetailBoxes pieces={canopyLights} luminous />
