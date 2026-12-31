@@ -1,3 +1,4 @@
+import { currentSydneyYear } from "./current-year";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowIcon } from "./icons";
@@ -35,7 +36,7 @@ export default function NotFound() {
           <span className="not-found-numeral" aria-hidden="true">404</span>
         </div>
       </main>
-      <SiteFooter currentYear={new Date().getUTCFullYear()} home />
+      <SiteFooter currentYear={currentSydneyYear()} home />
     </>
   );
 }

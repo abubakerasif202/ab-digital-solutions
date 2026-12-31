@@ -67,14 +67,6 @@
 
 .site-footer.studio-footer--home { padding-top: clamp(26px, 4vw, 60px); }
 
-.enquiry-form--simple select {
-  width: 100%;
-  min-height: 48px;
-  padding: 8px 12px;
-  border: 1px solid var(--home-field-border);
-  color: var(--home-field-text);
-  background: var(--home-field-bg);
-}
 
 @media (prefers-reduced-motion: no-preference) {
   .home-hero .ruby-hero-composition { animation: home-hero-settle 280ms ease-out both; }

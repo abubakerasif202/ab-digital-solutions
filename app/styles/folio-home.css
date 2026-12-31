@@ -654,16 +654,6 @@
   font-size: 1.15rem;
 }
 
-.pricing-badge {
-  display: inline-flex;
-  padding: 3px 8px;
-  border-radius: 4px;
-  background: var(--brand);
-  color: #FFFFFF;
-  font-size: var(--fs-label);
-  font-weight: 600;
-}
-
 .pricing-amount {
   font-size: clamp(1.25rem, 1.65vw, 1.5rem);
   font-weight: 700;

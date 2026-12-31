@@ -117,7 +117,7 @@ for (const width of [390, 1135]) {
     await page.locator(".folio-hero-actions").getByRole("link", { name: "Get a free quote" }).click();
     const form = page.locator("#contact form");
     await expect(page.getByRole("heading", { name: /Ready to generate more enquiries\?/i })).toBeVisible();
-    for (const label of ["Website", "Online store", "AI automation & business systems", "SEO & local visibility", "Digital marketing", "Branding & content", "Website care & support", "Not sure yet"]) {
+    for (const label of ["Website design & development", "E-commerce solutions", "AI automation & business systems", "SEO & local visibility", "Digital marketing", "Branding & content", "Website care & support", "Not sure yet"]) {
       await expect(form.getByRole("checkbox", { name: label, exact: true }).locator("..")).toBeVisible();
     }
     await form.locator("#full-name").fill("Browser Test");

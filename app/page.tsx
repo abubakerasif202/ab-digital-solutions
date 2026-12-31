@@ -1,3 +1,4 @@
+import { currentSydneyYear } from "./current-year";
 import "./styles/folio-home.css";
 import "./styles/home-chapters.css";
 import "./styles/harbour-details.css";
@@ -66,7 +67,7 @@ const homeSchema = {
 export default function Home() {
   return (
     <>
-      <AgencyHome currentYear={new Date().getUTCFullYear()} fontClassName={monoFont.variable} />
+      <AgencyHome currentYear={currentSydneyYear()} fontClassName={monoFont.variable} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(homeSchema).replace(/</g, "\\u003c") }}

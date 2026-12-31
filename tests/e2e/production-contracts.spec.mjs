@@ -18,10 +18,7 @@ const expectedFooterLinks = [...servicePages.map((service) => service.title), ..
 
 test("homepage and contact use identical budget choices and preselect canonical service slugs", async ({ page }) => {
   await page.goto("/");
-  // The homepage form offers budget as a select; its empty "no budget" option is not a band.
-  const homeOptions = await page.locator('form.enquiry-form select[name="budget"] option').evaluateAll(
-    (options) => options.map((option) => option.value).filter(Boolean),
-  );
+  const homeOptions = await page.locator('form.enquiry-form input[name="budget"]').evaluateAll((inputs) => inputs.map((input) => input.value));
   expect(homeOptions).toEqual(expectedBudgets);
 
   await page.goto("/contact?service=custom-software-business-systems");
