@@ -122,7 +122,7 @@ test("both enquiry routes and API use exactly the same allowed budget values", a
     read("../app/contact/page.tsx"),
     read("../app/api/contact/route.ts"),
   ]);
-  assert.match(home, /<ContactForm simplified\s*\/>/);
+  assert.match(home, /<ContactForm\s*\/>/);
   assert.match(contact, /<ContactForm titleAs="h2"\s*\/>/);
   assert.match(form, /BUDGET_OPTIONS\.map/);
   assert.match(route, /\.\.\.BUDGET_OPTIONS/);

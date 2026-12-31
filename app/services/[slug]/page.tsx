@@ -1,3 +1,4 @@
+import { currentSydneyYear } from "../../current-year";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageTransition } from "../../components/motion/PageTransition";
@@ -234,7 +235,7 @@ export default async function ServicePage({ params }: Props) {
         <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(schema)} />
       </main>
       </PageTransition>
-      <SiteFooter currentYear={new Date().getUTCFullYear()} home />
+      <SiteFooter currentYear={currentSydneyYear()} home />
     </>
   );
 }

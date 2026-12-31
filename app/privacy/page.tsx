@@ -1,3 +1,4 @@
+import { currentSydneyYear } from "../current-year";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteHeader } from "../site-chrome";
@@ -88,7 +89,7 @@ export default function PrivacyPage() {
         </div>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
       </main>
-      <SiteFooter currentYear={new Date().getUTCFullYear()} />
+      <SiteFooter currentYear={currentSydneyYear()} />
     </>
   );
 }

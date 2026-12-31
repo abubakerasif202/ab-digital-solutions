@@ -56,6 +56,11 @@
   box-shadow: var(--shadow-md);
 }
 
+/* Captures flagged data-trim carry a blank strip below the fold. */
+.service-hero .service-hero-visual-frame:has(> img[data-trim="bottom"]) {
+  aspect-ratio: 2400 / 1237;
+}
+
 :is(.service-hero-visual-frame, .service-project-image, .service-project-supporting-image, .studio-system-media, .gr-svc-panel-media) img {
   object-fit: cover;
   object-position: top center;

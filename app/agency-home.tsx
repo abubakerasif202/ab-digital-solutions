@@ -293,7 +293,7 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
             showNextSteps
             before={<SectionEyebrow section="contact" />}
           >
-            <ContactForm simplified />
+            <ContactForm />
           </EnquirySection>
         </main>
       </PageTransition>

@@ -1,3 +1,4 @@
+import { currentSydneyYear } from "../current-year";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { StudioAbout } from "../components/studio/StudioAbout";
@@ -140,7 +141,7 @@ export default function AboutPage() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
       </main>
       </PageTransition>
-      <SiteFooter currentYear={new Date().getUTCFullYear()} />
+      <SiteFooter currentYear={currentSydneyYear()} />
     </>
   );
 }

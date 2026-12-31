@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ArrowIcon } from "../icons";
 import { siteConfig } from "../site-config";
 import { readAttribution } from "../lib/enquiry-attribution";
-import { AUTOMATION_SERVICE, BUDGET_OPTIONS, budgetHelp, budgetNote, contactScopedServices, contactScopeNote, contactServiceKeys, contactServices, legacyServiceLabels, UNSURE_SERVICE } from "../contact-options";
+import { BUDGET_OPTIONS, budgetHelp, budgetNote, contactScopedServices, contactScopeNote, contactServiceKeys, contactServices, legacyServiceLabels, UNSURE_SERVICE } from "../contact-options";
 import { trackEnquiryError, trackEnquiryStart, trackEnquirySuccess } from "../lib/contact-analytics";
 import type { DemoCatalogEntry } from "../demo/catalog";
 import "../styles/enquiry-details.css";
@@ -16,7 +16,6 @@ type FormState = "idle" | "sending" | "success" | "error";
 interface ContactFormProps {
   /** Heading level for the form title, so it nests under its section heading. */
   titleAs?: "h2" | "h3";
-  simplified?: boolean;
 }
 
 const SERVICES_ERROR_ID = "services-error";
@@ -24,19 +23,7 @@ const SERVICES_HELP_ID = "services-help";
 const BUDGET_HELP_ID = "budget-help";
 const SERVICES_ERROR = "Choose at least one service, or “Not sure yet”.";
 
-// Both variants submit the same values; the homepage only shortens a few visible labels.
-const homepageServices = [
-  [contactServiceKeys["web-design"], "Website"],
-  [contactServiceKeys.ecommerce, "Online store"],
-  [AUTOMATION_SERVICE, AUTOMATION_SERVICE],
-  [contactServiceKeys.seo, contactServiceKeys.seo],
-  [contactServiceKeys.marketing, contactServiceKeys.marketing],
-  [contactServiceKeys.branding, contactServiceKeys.branding],
-  [contactServiceKeys.maintenance, contactServiceKeys.maintenance],
-  [UNSURE_SERVICE, UNSURE_SERVICE],
-] as const;
-
-const detailedServices = [...contactServices, UNSURE_SERVICE].map((service) => [service, service] as const);
+const serviceChoices = [...contactServices, UNSURE_SERVICE];
 
 /** "Not sure yet" is exclusive: choosing it clears the other services, and choosing a service clears it. */
 function keepUnsureExclusive(form: HTMLFormElement, changed: HTMLInputElement) {
@@ -46,7 +33,7 @@ function keepUnsureExclusive(form: HTMLFormElement, changed: HTMLInputElement) {
   });
 }
 
-export function ContactForm({ titleAs: Title = "h3", simplified = false }: ContactFormProps) {
+export function ContactForm({ titleAs: Title = "h3" }: ContactFormProps) {
   const titleId = "project-enquiry";
   const sendingRef = useRef(false);
   const startedRef = useRef(false);
@@ -140,7 +127,6 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
   }, []);
 
   const serviceError = SERVICES_ERROR;
-  const serviceChoices = simplified ? homepageServices : detailedServices;
 
   const clearError = (key: string) => setFieldErrors((current) => (current[key] ? { ...current, [key]: "" } : current));
 
@@ -153,9 +139,14 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
     if (services.length === 0) {
       setFieldErrors((current) => ({ ...current, services: serviceError }));
     }
-    if (!form.reportValidity()) return;
-    if (services.length === 0) {
-      form.querySelector<HTMLInputElement>('input[name="service"]')?.focus();
+    // checkValidity fires `invalid` for each bad field, which fills the inline errors.
+    const fieldsValid = form.checkValidity();
+    if (!fieldsValid || services.length === 0) {
+      // Focus the first problem in document order. Services sit before the message.
+      const invalid = form.querySelector<HTMLElement>("input:invalid, textarea:invalid, select:invalid");
+      const firstService = services.length === 0 ? form.querySelector<HTMLInputElement>('input[name="service"]') : null;
+      const serviceComesFirst = firstService && (!invalid || Boolean(firstService.compareDocumentPosition(invalid) & Node.DOCUMENT_POSITION_FOLLOWING));
+      (serviceComesFirst ? firstService : invalid)?.focus();
       return;
     }
 
@@ -176,7 +167,8 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
     } catch {
       // Blocked storage must never block an enquiry.
     }
-    const payload = { ...fields, message: String(fields.message ?? "") + demoNote, services, submissionId: submissionIdRef.current, attribution };
+    // An unchosen budget still travels as an empty string.
+    const payload = { budget: "", ...fields, message: String(fields.message ?? "") + demoNote, services, submissionId: submissionIdRef.current, attribution };
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15_000);
 
@@ -219,7 +211,7 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
     [help, fieldErrors[id] ? `${id}-error` : undefined].filter(Boolean).join(" ") || undefined;
 
   return (
-    <form ref={formRef} className={`contact-form enquiry-form${simplified ? " enquiry-form--simple" : ""}`} data-state={formState} method="post" action="/api/contact" onSubmit={handleSubmit}
+    <form ref={formRef} className="contact-form enquiry-form" data-state={formState} method="post" action="/api/contact" noValidate onSubmit={handleSubmit}
       aria-labelledby={titleId}
       onInvalidCapture={(event) => {
         const field = event.target;
@@ -323,26 +315,17 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
         <legend>What do you need? <span className="form-req" aria-hidden="true">*</span><span className="sr-only"> (required)</span></legend>
         <p className="form-help" id={SERVICES_HELP_ID}>Choose at least one service. You can select several; “Not sure yet” clears the others.</p>
         <div className="form-chip-row">
-          {serviceChoices.map(([service, label]) => (
+          {serviceChoices.map((service) => (
             <label className="form-chip" key={service}>
               <input type="checkbox" name="service" value={service} />
-              <span>{label}</span>
+              <span>{service}</span>
             </label>
           ))}
         </div>
         {fieldErrors.services && <span className="field-error" id={SERVICES_ERROR_ID} role="alert">{fieldErrors.services}</span>}
       </fieldset>
 
-      {simplified ? (
-        <div className="form-field">
-          <label htmlFor="project-budget">Budget <span className="form-optional">(optional)</span></label>
-          <select id="project-budget" name="budget" defaultValue="" aria-describedby={BUDGET_HELP_ID}>
-            <option value="">No budget selected</option>
-            {BUDGET_OPTIONS.map((budget) => <option key={budget} value={budget}>{budget}</option>)}
-          </select>
-        </div>
-      ) : (
-        <fieldset className="form-chips form-budget" aria-describedby={BUDGET_HELP_ID}>
+      <fieldset className="form-chips form-budget" aria-describedby={BUDGET_HELP_ID}>
           <legend>Budget <span className="form-optional">(optional)</span></legend>
           <div className="form-chip-row">
             {BUDGET_OPTIONS.map((budget) => (
@@ -354,7 +337,6 @@ export function ContactForm({ titleAs: Title = "h3", simplified = false }: Conta
           </div>
           {showScopeNote && <p className="form-help form-scope-note" role="note">{contactScopeNote}</p>}
         </fieldset>
-      )}
       <p className="form-help" id={BUDGET_HELP_ID}>{budgetHelp} {budgetNote}</p>
 
       <div className="form-field">
