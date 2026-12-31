@@ -25,7 +25,7 @@
   padding: 4px 10px;
   border: 1px solid #C7D7F5;
   border-radius: 4px;
-  background: var(--bg-tint);
+  background: var(--bg-alt);
   font: 600 var(--fs-label)/1.2 var(--font-sans);
   letter-spacing: 0.06em;
   text-transform: uppercase;

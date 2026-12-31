@@ -1,3 +1,4 @@
+import { currentSydneyYear } from "../current-year";
 import { departments, isDepartment } from "./departments";
 import { areaOrder } from "./studio-state";
 import { StudioArrow } from "./StudioArrow";
@@ -71,6 +72,6 @@ export default function StudioPage() {
       </section>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(studioSchema).replace(/</g, "\\u003c") }} />
     </main>
-    <SiteFooter currentYear={new Date().getUTCFullYear()} />
+    <SiteFooter currentYear={currentSydneyYear()} />
   </>;
 }

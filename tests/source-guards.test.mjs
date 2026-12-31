@@ -504,7 +504,9 @@ test("typography is self-hosted so every platform gets the intended pairing", as
 });
 
 test("portfolio frames reserve intrinsic proportions across homepage, index and case studies", async () => {
-  for (const file of ["PortfolioSection.tsx", "WorkIndexBody.tsx", "../work/[slug]/page.tsx"]) {
+  // Homepage cards share one frame so a row lines up; the other views keep each capture's own proportions.
+  assert.match(await read("../app/components/PortfolioSection.tsx"), /aspectRatio: "16 \/ 10"/);
+  for (const file of ["WorkIndexBody.tsx", "../work/[slug]/page.tsx"]) {
     const source = await read(`../app/components/${file}`);
     assert.ok(source.includes("aspectRatio: projectArtworkRatio(project)"), file);
     assert.match(source, /<ProjectArtwork[\s\S]{0,80}project=\{project\}/);

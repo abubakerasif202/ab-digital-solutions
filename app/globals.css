@@ -1023,7 +1023,8 @@ h3 {
 /* Mobile navigation drawer */
 @media (max-width: 960px) {
   :root {
-    --header-height: 68px;
+    /* Grows with enlarged text, so a wrapped bar still clears the fixed menu. */
+    --header-height: max(68px, min(calc(68px + (1rem - 16px) * 7), 136px));
   }
 
   .nav-wrap {
@@ -1040,6 +1041,11 @@ h3 {
     padding: 8px 12px;
     gap: 6px;
     font-size: 0.875rem;
+  }
+
+  .nav-wrap {
+    flex-wrap: wrap;
+    row-gap: 8px;
   }
 
   .menu-toggle {

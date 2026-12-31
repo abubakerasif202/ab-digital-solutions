@@ -1,3 +1,4 @@
+import { currentSydneyYear } from "../current-year";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Fragment } from "react";
@@ -203,7 +204,7 @@ export function LandingPageView({ page }: { page: LandingPage }) {
           <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(pageSchema(page))} />
         </main>
       </PageTransition>
-      <SiteFooter currentYear={new Date().getUTCFullYear()} home />
+      <SiteFooter currentYear={currentSydneyYear()} home />
     </>
   );
 }

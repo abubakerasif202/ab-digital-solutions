@@ -1,3 +1,4 @@
+import { currentSydneyYear } from "../current-year";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactForm } from "../components/ContactForm";
@@ -34,7 +35,7 @@ const schema = {
   "@graph": [
     {
       "@type": "ContactPage",
-      name: "Start a Project",
+      name: "Start a project",
       description,
       "@id": `${siteConfig.url}/contact#webpage`,
       url: `${siteConfig.url}/contact`,
@@ -97,7 +98,7 @@ export default function ContactPage() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
       </main>
       </PageTransition>
-      <SiteFooter currentYear={new Date().getUTCFullYear()} home />
+      <SiteFooter currentYear={currentSydneyYear()} home />
     </>
   );
 }

@@ -2,8 +2,8 @@
 
 .studio-enquiry {
   padding-block: var(--chapter);
-  background: var(--bg-tint);
-  border-top: 1px solid #C7D7F5;
+  background: var(--bg-alt);
+  border-top: 1px solid var(--border);
 }
 
 .studio-page--contact .studio-enquiry {

@@ -1,3 +1,4 @@
+import { currentSydneyYear } from "../../current-year";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -174,7 +175,7 @@ export default async function OpenDesignPreview({ searchParams }: { searchParams
           <ContactForm />
         </EnquirySection>
       </main>
-      <SiteFooter currentYear={new Date().getUTCFullYear()} />
+      <SiteFooter currentYear={currentSydneyYear()} />
     </div>
   );
 }

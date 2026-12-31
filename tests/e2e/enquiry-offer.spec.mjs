@@ -6,7 +6,7 @@ import { captureAnalytics } from "./analytics-capture.mjs";
 // "Not sure yet", readable validation and the payload the API receives. Delivery is
 // intercepted here; tests/contact-route.test.mjs covers the route itself.
 const forms = [
-  { route: "/#contact", name: "homepage", selectBudget: (form) => form.getByLabel("Budget").selectOption("Under $1,000") },
+  { route: "/#contact", name: "homepage", selectBudget: (form) => form.getByRole("radio", { name: "Under $1,000" }).check() },
   { route: "/contact", name: "contact page", selectBudget: (form) => form.getByRole("radio", { name: "Under $1,000" }).check() },
 ];
 

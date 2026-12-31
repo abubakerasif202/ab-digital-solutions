@@ -1,3 +1,4 @@
+import { currentSydneyYear } from "../../current-year";
 import { designNotes } from "../design-notes";
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
@@ -75,7 +76,7 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
   const enquiryHref = `${relatedService ? `${serviceContactHref(relatedService)}&` : "/contact?"}project=${project.slug}`;
   const enquiryLabel = projectEnquiryLabel(project);
   const relatedLanding = landingPages.find((page) => page.kind === "audience" && page.proof.some((entry) => entry.slug === project.slug));
-  const currentYear = new Date().getUTCFullYear();
+  const currentYear = currentSydneyYear();
 
   const schema = {
     "@context": "https://schema.org",

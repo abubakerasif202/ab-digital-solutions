@@ -56,6 +56,10 @@
   box-shadow: var(--shadow-md);
 }
 
+.service-hero .service-hero-visual-frame:has(> img[data-trim="bottom"]) {
+  aspect-ratio: 2400 / 1237;
+}
+
 :is(.service-hero-visual-frame, .service-project-image, .service-project-supporting-image, .studio-system-media, .gr-svc-panel-media) img {
   object-fit: cover;
   object-position: top center;
@@ -500,7 +504,7 @@
 
 .folio-price-ledger > #starter-websites {
   border-left: 3px solid var(--brand);
-  background: var(--bg-tint);
+  background: var(--bg-alt);
   border-radius: 0 var(--radius-control) var(--radius-control) 0;
 }
 

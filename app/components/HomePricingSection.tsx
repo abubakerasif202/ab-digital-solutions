@@ -39,7 +39,6 @@ const tiers: readonly PricingTier[] = [
   {
     id: "custom-website",
     name: "Custom Business Website",
-    badge: "Most popular",
     featured: true,
     price: "$2,000 – $4,000",
     subPrice: "Larger multi-page sites: $4,000 – $8,000+",
@@ -130,7 +129,6 @@ export function HomePricingSection() {
               <div className="pricing-card-head">
                 <div className="pricing-title-row">
                   <h3>{tier.name}</h3>
-                  {tier.badge && <span className="pricing-badge">{tier.badge}</span>}
                 </div>
                 <p className="pricing-amount">{tier.price}</p>
                 {tier.subPrice && <p className="pricing-sub">{tier.subPrice}</p>}

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { SectionEyebrow } from "./SectionEyebrow";
 import { ArrowIcon } from "../icons";
 import { buyerGoals, findProject, projects, projectsForGoal } from "../project-data";
-import { ProjectArtwork, projectArtworkRatio } from "../project-artwork";
+import { ProjectArtwork } from "../project-artwork";
 
 const featured: readonly { slug: string; industry: string }[] = [
   { slug: "mrk-removals-adelaide", industry: "Removals & Local Services" },
@@ -77,7 +77,7 @@ export function PortfolioSection() {
                     aria-hidden="true"
                     tabIndex={-1}
                   >
-                    <div className="home-work-image" style={{ aspectRatio: projectArtworkRatio(project) }}>
+                    <div className="home-work-image" style={{ aspectRatio: "16 / 10" }}>
                       <ProjectArtwork
                         project={project}
                         sizes="(max-width: 720px) 92vw, (max-width: 1120px) 46vw, 400px"

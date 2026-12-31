@@ -245,7 +245,7 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
           <ProcessSection />
 
           {/* 8. Genuine testimonials */}
-          <SocialProof />
+          <SocialProof showHomeEyebrow />
 
           {/* 9. Interactive demos and Virtual Studio (sparing dark band) */}
           <HomeStudioFeature />
@@ -260,7 +260,7 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
             showNextSteps
             before={<SectionEyebrow section="contact" />}
           >
-            <ContactForm simplified />
+            <ContactForm />
           </EnquirySection>
         </main>
       </PageTransition>

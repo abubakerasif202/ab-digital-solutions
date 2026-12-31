@@ -128,18 +128,21 @@
 }
 
 .hero-stage-media {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
   background: var(--bg);
 }
 
 .hero-stage-img {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
 }
 
 .hero-stage-trim {
   aspect-ratio: 2400 / 1237;
-  overflow: hidden;
 }
 
 .hero-stage-caption {
@@ -654,22 +657,11 @@
   font-size: 1.15rem;
 }
 
-.pricing-badge {
-  display: inline-flex;
-  padding: 3px 8px;
-  border-radius: 4px;
-  background: var(--brand);
-  color: #FFFFFF;
-  font-size: var(--fs-label);
-  font-weight: 600;
-}
-
 .pricing-amount {
   font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.2;
   color: var(--heading);
-  font-variant-numeric: tabular-nums;
 }
 
 .pricing-sub {
@@ -770,7 +762,6 @@
 .pricing-addons strong {
   font-size: 0.875rem;
   color: var(--brand);
-  font-variant-numeric: tabular-nums;
 }
 
 /* 7. Process -------------------------------------------------------------- */
@@ -1033,6 +1024,9 @@
   }
   .hero-stage-caption {
     flex-wrap: wrap;
+  }
+  .project-card-details > div:not(:nth-child(2)) {
+    display: none;
   }
 }
 

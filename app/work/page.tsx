@@ -1,3 +1,4 @@
+import { currentSydneyYear } from "../current-year";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageTransition } from "../components/motion/PageTransition";
@@ -60,7 +61,7 @@ const schema = {
 };
 
 export default function WorkPage() {
-  const currentYear = new Date().getUTCFullYear();
+  const currentYear = currentSydneyYear();
 
   return (
     <>
