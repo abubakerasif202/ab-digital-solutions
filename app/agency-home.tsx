@@ -148,7 +148,7 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
                     <Link prefetch={false} className="button button-primary" href="#project-enquiry" data-magnetic>
                       <span>Get a free quote <ArrowIcon direction="right" /></span>
                     </Link>
-                    <a className="button button-ghost" href="#work">
+                    <a className="text-link" href="#work">
                       Explore my work <ArrowIcon direction="down-right" />
                     </a>
                   </div>

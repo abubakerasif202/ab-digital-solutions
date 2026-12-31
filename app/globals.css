@@ -1477,12 +1477,15 @@ html, body { overflow-x: clip; }
   max-width: min(45ch, 48%);
   color: var(--dark-secondary);
 }
-.harbour-scene .button-ghost {
+.harbour-scene .text-link {
   background: var(--dark-bg);
   color: var(--dark-text);
-  border-color: var(--dark-secondary);
+  border: 1px solid var(--dark-secondary);
+  padding: 12px 20px;
+  border-radius: var(--radius-control);
+  justify-content: center;
 }
-.harbour-scene .button-ghost:is(:hover,:active) {
+.harbour-scene .text-link:is(:hover,:active) {
   color: var(--heading);
   background: var(--bg);
 }
@@ -1546,8 +1549,8 @@ html, body { overflow-x: clip; }
   .site-home .hero-stage { display: flex; flex-direction: column; gap: 16px; }
   .site-home .phase-five .hero-stage-caption { flex-direction: row; justify-content: space-between; }
   .site-home .hero-stage-meta { gap: 4px; }
-  .site-home .hero-stage-meta strong { font-size: 1.35rem; }
-  .harbour-scene .folio-hero-actions .button { flex: 1 1 150px; padding-inline: 8px; font-size: .9rem; }
+  .site-home .phase-five .hero-stage-meta strong { font-size: 1.35rem; }
+  .harbour-scene .folio-hero-actions :is(.button, .text-link) { flex: 1 1 150px; padding-inline: 8px; font-size: .9rem; }
 }
 
 .site-home .folio-heading h2 {
