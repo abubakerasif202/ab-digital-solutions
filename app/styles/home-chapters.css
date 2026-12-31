@@ -62,9 +62,6 @@
   .site-home .service-need-for { grid-column: 1; }
   .site-home .service-need-summary { grid-column: 2; grid-row: 1 / 3; }
   .site-home .service-need-links { grid-column: 3; grid-row: 1 / 3; margin: 0; padding: 0; }
-  .site-home .home-work-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-  .site-home .home-work-card { grid-column: span 3; }
-  .site-home .home-work-card:is(:nth-child(4n+1), :nth-child(4n)) { grid-column: span 4; }
 }
 .site-home .project-card {
   background: linear-gradient(150deg, var(--bg-tint), var(--bg-alt));
