@@ -1336,3 +1336,189 @@ h3 {
 :where(.form-chip) {
   border-radius: var(--radius-control);
 }
+
+/* Hallmark v2 | redesign: full site | editorial | Refract 1/3 | draw: 331752 | hire | Ledge | signature: Sydney night panorama | retained nav and mast */
+/* Critique: the city needs breathing room; keep the interactive project proof on its own light ledge. */
+:root {
+  --harbour-shadow: color-mix(in srgb, var(--dark-bg) 90%, transparent);
+  --harbour-clear: transparent;
+  --harbour-line: color-mix(in srgb, var(--brand) 26%, var(--border));
+}
+
+html, body { overflow-x: clip; }
+
+:is(.site-home, .content-page, .legal-page, .work-index-page) :is(h1,h2,h3) {
+  min-width: 0;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.site-home .home-hero { padding: 0; background: var(--bg-tint); }
+.site-home .home-hero-grid { display: block; }
+.harbour-scene {
+  background: linear-gradient(90deg, var(--dark-bg) 3%, var(--harbour-shadow) 42%, var(--harbour-clear) 82%),
+    url("/cinematic/sydney-plate-skyline.webp") center 48% / cover var(--dark-bg);
+}
+.harbour-scene .home-hero-intro {
+  padding-block: clamp(44px, 5vw, 84px);
+  gap: 20px;
+  color: var(--dark-text);
+}
+.harbour-scene .home-hero-intro h1 {
+  font-size: clamp(3rem, 5.25vw, 5.3rem);
+  line-height: 1;
+  letter-spacing: -.055em;
+  color: inherit;
+  max-width: 13ch;
+}
+.harbour-scene .home-hero-intro .content-lead {
+  max-width: min(45ch, 48%);
+  color: var(--dark-secondary);
+}
+.harbour-scene .button-ghost {
+  background: var(--dark-bg);
+  color: var(--dark-text);
+  border-color: var(--dark-secondary);
+}
+.harbour-scene .button-ghost:is(:hover,:active) {
+  color: var(--heading);
+  background: var(--bg);
+}
+.harbour-scene :focus-visible { outline: 3px solid var(--dark-text); outline-offset: 4px; }
+.harbour-scene .home-hero-meta {
+  width: fit-content;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.harbour-scene .home-hero-meta a { color: var(--dark-text); }
+.harbour-scene .home-hero-meta a:hover { color: var(--brand-on-dark); }
+.harbour-location { margin: 8px 0 -16px; color: var(--dark-secondary); font-size: .95rem; }
+
+.site-home .folio-hero-art { padding-block: clamp(28px, 4vw, 64px); }
+.site-home .hero-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 5%;
+}
+.site-home .hero-stage-frame { grid-area: 1 / 2; }
+.site-home .hero-stage-dots { display: none; }
+.site-home .hero-stage-count { font-family: var(--font-sans); }
+.site-home .hero-stage-caption, .site-home .hero-stage-meta {
+  flex-direction: column;
+  align-items: start;
+  justify-content: flex-start;
+  gap: 16px;
+  margin: 0;
+}
+.site-home .hero-stage-meta strong {
+  font-size: clamp(2rem, 4vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -.045em;
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .site-home .hero-stage-img { animation: sydney-cut 360ms var(--ease-lux); }
+  @keyframes sydney-cut { from { transform: translateY(6px); opacity: .78; } }
+}
+@media (max-width: 900px) {
+  .harbour-scene {
+    background: linear-gradient(to bottom, var(--harbour-clear) 60px, var(--dark-bg) min(43vw, 212px)),
+      url("/cinematic/sydney-plate-harbour.webp") center top / 100% auto no-repeat var(--dark-bg);
+  }
+  .harbour-scene .home-hero-intro { padding-block: 180px 32px; gap: 16px; }
+  .harbour-scene .home-hero-intro h1 { font-size: clamp(2.25rem, 10.7vw, 3.75rem); }
+  .harbour-scene .home-hero-intro .content-lead { max-width: 46ch; }
+  .harbour-scene .folio-hero-actions { width: 100%; gap: 8px; }
+  .harbour-scene .home-hero-meta { gap: 0 16px; }
+}
+@media (max-width: 680px) {
+  .site-home .hero-stage { display: flex; flex-direction: column; gap: 16px; }
+  .site-home .hero-stage-caption { flex-direction: row; justify-content: space-between; }
+  .site-home .hero-stage-meta { gap: 4px; }
+  .site-home .hero-stage-meta strong { font-size: 1.35rem; }
+  .harbour-scene .folio-hero-actions .button { flex: 1 1 150px; padding-inline: 8px; font-size: .9rem; }
+}
+
+/* The service index follows the same reading order at every width. */
+.site-home .home-services { background: var(--bg-tint); }
+.site-home .service-needs-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.site-home .service-need-card {
+  padding: clamp(24px, 3vw, 40px) 0;
+  border: 0;
+  border-top: 1px solid var(--harbour-line);
+  border-radius: 0;
+  background: none;
+  gap: 8px 32px;
+}
+.site-home .service-need-card h3 {
+  font-size: clamp(1.4rem, 2vw, 1.85rem);
+  letter-spacing: -.035em;
+  line-height: 1.16;
+}
+.site-home .service-need-summary { font-size: 1rem; }
+.site-home .service-need-links { margin: 0; padding: 0; }
+@media (min-width: 960px) {
+  .site-home .service-need-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, .8fr);
+    align-items: start;
+  }
+  .site-home .service-need-for { grid-column: 1; grid-row: 2; }
+  .site-home .service-need-summary { grid-area: 1 / 2 / 3; }
+  .site-home .service-need-links { grid-area: 1 / 3 / 3; flex-direction: column; align-items: start; }
+}
+.site-home .folio-heading h2 {
+  font-size: clamp(2rem, 3.65vw, 3.25rem);
+  letter-spacing: -.045em;
+  line-height: 1.06;
+}
+.site-home .home-work-grid { row-gap: 40px; }
+.site-home .home-work-card .project-card {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.site-home .project-card .project-card-body { padding: 20px 0 0; }
+.site-home .project-card-media { border-radius: var(--radius-frame); }
+@media (min-width: 961px) {
+  .site-home .home-work-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 40px; }
+}
+.site-home .pricing-card--featured { background: var(--bg-tint); border-color: var(--brand); }
+.site-home .home-faq { background: var(--bg-alt); }
+
+:is(.site-home, .content-page, .legal-page, .work-index-page) :is(.eyebrow, .folio-ticker-label, .project-card-sector) {
+  font-family: var(--font-sans);
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: .9375rem;
+}
+:is(.service-page, .case-study-page, .work-index-page, .legal-page, .studio-page--contact, .gr-about) {
+  --daylight: linear-gradient(165deg, var(--bg-tint), var(--bg) 85%);
+  background: var(--daylight) top / 100% min(900px, 100%) no-repeat var(--bg);
+}
+.work-index-page .gr-wi-hero { background: none; }
+:is(.service-page, .case-study-page, .work-index-page, .legal-page, .gr-about) h1 {
+  letter-spacing: -.045em;
+  line-height: 1.07;
+}
+:is(.service-page, .case-study-page) :is(.service-hero-visual-frame, .gr-cs-hero-media) {
+  box-shadow: 0 20px 48px -24px color-mix(in srgb, var(--brand) 32%, transparent);
+}
+:is(.legal-page, .service-page) .service-cta {
+  border-top: 2px solid var(--brand);
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  :is(.home-work, .work-index-page) :is(.project-card-media, .gr-wi-media) img {
+    transition: transform 440ms var(--ease-lux);
+  }
+  :is(.home-work, .work-index-page) :is(.project-card-media, .gr-wi-media):hover img {
+    transform: scale(1.025);
+  }
+}
+@media (max-width: 680px) and (prefers-reduced-motion: reduce) {
+  .site-home .folio-ticker-group { gap: 0 16px; }
+  .site-home .folio-ticker-group li { padding: 0; font-size: .875rem; }
+  .site-home .folio-ticker-group li::before { display: none; }
+  .site-home .folio-ticker-group li a { min-height: 36px; }
+}

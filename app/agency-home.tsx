@@ -119,47 +119,49 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
       <PageTransition>
         <main id="main-content" className="folio-home">
           {/* 1. Hero and primary enquiry CTA */}
-          <section className="folio-hero home-hero band-white" aria-labelledby="hero-heading">
-            <div className="container home-hero-grid">
-              <div className="folio-hero-copy home-hero-intro">
-                <p className="eyebrow">Sydney-based web developer · Australia-wide</p>
-                <h1 id="hero-heading">Websites built to generate more enquiries.</h1>
-                <p className="content-lead">
-                  I design and build custom websites, online stores and business software for Australian businesses. Work directly with your developer, from the first conversation to launch.
-                </p>
-                <div className="content-actions folio-hero-actions">
-                  <a className="button button-primary" href="#contact" data-magnetic>
-                    Get a free quote <ArrowIcon direction="right" />
-                  </a>
-                  <a className="button button-ghost" href="#work">
-                    Explore my work <ArrowIcon direction="down-right" />
-                  </a>
-                </div>
-                <ul className="home-hero-meta" aria-label="Key details">
-                  <li>
-                    <Link href="#pricing">Starter websites from {STARTER_PRICE}</Link>
-                  </li>
-                  {rating && (
-                    <li>
-                      <Link href="#testimonials">
-                        <Star size={14} className="home-hero-star" fill="currentColor" aria-hidden="true" />
-                        {rating.ratingValue.toFixed(1)} from {rating.reviewCount} Google reviews
-                      </Link>
-                    </li>
-                  )}
-                  <li>
-                    <a href={`tel:${siteConfig.phoneInternational}`}>
-                      <Phone size={14} aria-hidden="true" />
-                      {siteConfig.phoneDisplay}
+          <div className="folio-hero home-hero band-white">
+            <div className="home-hero-grid">
+              <section className="harbour-scene" aria-labelledby="hero-heading">
+                <div className="container folio-hero-copy home-hero-intro">
+                  <h1 id="hero-heading">Websites built to generate more enquiries.</h1>
+                  <p className="content-lead">
+                    I design and build custom websites, online stores and business software for Australian businesses.
+                  </p>
+                  <div className="content-actions folio-hero-actions">
+                    <a className="button button-primary" href="#contact" data-magnetic>
+                      Get a free quote <ArrowIcon direction="right" />
                     </a>
-                  </li>
-                </ul>
-              </div>
-              <div className="folio-hero-art">
+                    <a className="button button-ghost" href="#work">
+                      Explore my work <ArrowIcon direction="down-right" />
+                    </a>
+                  </div>
+                  <p className="harbour-location">Sydney-based web developer serving Australia</p>
+                  <ul className="home-hero-meta" aria-label="Key details">
+                    <li>
+                      <Link href="#pricing">Starter websites from {STARTER_PRICE}</Link>
+                    </li>
+                    {rating && (
+                      <li>
+                        <Link href="#testimonials">
+                          <Star size={14} className="home-hero-star" fill="currentColor" aria-hidden="true" />
+                          {rating.ratingValue.toFixed(1)} from {rating.reviewCount} Google reviews
+                        </Link>
+                      </li>
+                    )}
+                    <li>
+                      <a href={`tel:${siteConfig.phoneInternational}`}>
+                        <Phone size={14} aria-hidden="true" />
+                        {siteConfig.phoneDisplay}
+                      </a>
+                    </li>
+                  </ul>
+                </div>
+              </section>
+              <div className="container folio-hero-art">
                 <HeroProjectStage items={heroProjects} />
               </div>
             </div>
-          </section>
+          </div>
 
           {/* 2. Genuine client roster and trust signals */}
           <section className="folio-ticker folio-ticker--clients band-alt" aria-label="Recent clients">
@@ -206,7 +208,7 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
               <header className="folio-chapter-head">
                 <div className="folio-heading">
                   <SectionEyebrow section="services" />
-                  <h2 id="services-heading">Services built around <em>business needs.</em></h2>
+                  <h2 id="services-heading">Services built around business needs.</h2>
                   <p className="content-lead">
                     Clear, practical services designed to bring in calls, quote requests, online orders and smoother day-to-day operations.
                   </p>

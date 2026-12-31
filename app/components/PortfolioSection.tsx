@@ -80,7 +80,7 @@ export function PortfolioSection() {
                     <div className="home-work-image" style={{ aspectRatio: projectArtworkRatio(project) }}>
                       <ProjectArtwork
                         project={project}
-                        sizes="(max-width: 720px) 92vw, (max-width: 1120px) 46vw, 400px"
+                        sizes="(max-width: 680px) 92vw, (max-width: 1350px) 46vw, 620px"
                       />
                     </div>
                   </Link>
