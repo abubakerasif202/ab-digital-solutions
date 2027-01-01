@@ -216,7 +216,7 @@ test("reviewed design issues remain remediated", async () => {
   assert.match(showcase, /onFocusCapture=\{\(\) => setFocused\(true\)\}/);
   assert.match(showcase, /!event\.currentTarget\.contains\(event\.relatedTarget\)[\s\S]*?setFocused\(false\)/);
   assert.match(showcase, /setSliderPauseOverride\(true\)/);
-  assert.match(homepage, /href: "\/services\/web-design-sydney"/);
+  assert.match(await read("../app/components/home/ServiceAccordion.tsx"), /\["\/services\/web-design-sydney"/);
   assert.match(chrome, /<ABBrandImage decorative eager/);
   assert.match(chrome, /AB Web Studio/);
   assert.match(servicePage, /<SiteHeader/);
@@ -581,12 +581,13 @@ test("anchor jumps re-align once offscreen sections have rendered", async () => 
   assert.match(settle, /passes >= 2/);
 });
 
-test("the shared layout loads one variable sans; only the homepage adds its deferred mono face", async () => {
+test("the shared layout loads one variable sans; only the homepage adds its mono and italic faces", async () => {
   const [layout, home] = await Promise.all([read("../app/layout.tsx"), read("../app/page.tsx")]);
   assert.match(layout, /schibsted-grotesk\.woff2",\s*weight: "400 700"/);
   assert.equal(layout.match(/localFont\(/g)?.length, 1);
   // Homepage-only face: deferred IBM Plex Mono for indexes and counters.
-  assert.equal(home.match(/localFont\(/g)?.length, 1);
+  assert.equal(home.match(/localFont\(/g)?.length, 2);
+  assert.match(home, /instrument-serif-italic\.woff2/);
   assert.match(home, /ibmplexmono-normal-400\.woff2/);
   assert.match(home, /display: "swap"/);
   assert.doesNotMatch(home, /bodonimoda/i);
@@ -664,12 +665,13 @@ test("second-pass compositions: real pages, varied portfolio and case-study syst
   assert.match(compositions, /\.gr-cs--split/);
   assert.match(compositions, /\.gr-cs--system/);
 
-  // Homepage services link every canonical service page via business-need cards.
-  assert.match(home, /serviceNeeds\.map\(/);
-  assert.match(home, /need\.links\.map\(/);
+  // Homepage services link every canonical service page from the accordion.
+  assert.match(home, /<ServiceAccordion \/>/);
+  const accordion = await read("../app/components/home/ServiceAccordion.tsx");
+  assert.match(accordion, /group\.links\.map\(/);
   const { servicePages } = await import("../app/services/service-data.ts");
   for (const service of servicePages) {
-    assert.ok(home.includes(`/services/${service.slug}`), `homepage services missing ${service.slug}`);
+    assert.ok(accordion.includes(`/services/${service.slug}`), `homepage services missing ${service.slug}`);
   }
 
   // Decorative motion is opt-in; layout and links never depend on it.

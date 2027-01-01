@@ -10,24 +10,19 @@ const featuredHomeSlugs = [
 ];
 const mobileGallerySlugs = ["hf-removals-adelaide", "zq-removals", "mrk-removals-adelaide", "wild-pest-solutions", "on-call-trailers"];
 
-test("homepage presents the studio offer, founder and selected client work", async ({ page }) => {
+test("homepage presents the studio offer, founder details and selected client work", async ({ page }) => {
   await page.goto("/");
   const hero = page.locator(".folio-hero");
   await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Websites built to generate more enquiries.");
   await expect(hero.getByText("Starter websites from $500 AUD", { exact: true })).toHaveAttribute("href", "#pricing");
   await expect(page.locator("#services").getByText("Clear, practical services designed to bring in calls, quote requests, online orders and smoother day-to-day operations.", { exact: true })).toBeVisible();
   await expect(hero.getByRole("link", { name: "Get a free quote" })).toHaveAttribute("href", "#project-enquiry");
-  await expect(hero.getByRole("link", { name: "Explore my work" })).toHaveAttribute("href", "#work");
+  await expect(hero.getByRole("link", { name: "View work" })).toHaveAttribute("href", "#work");
   const founder = page.locator("#about");
   await expect(founder.getByText("Abubakar Asif", { exact: true })).toBeVisible();
   await expect(founder.getByRole("link", { name: "More about AB Web Studio" })).toHaveAttribute("href", "/about");
-  const portrait = founder.getByRole("img", { name: "Abubakar Asif — Founder and Lead Developer at AB Web Studio, Sydney" });
-  // An instant scroll: WebKit left the page where it was for scrollIntoViewIfNeeded under smooth scrolling.
-  await expect.poll(() => portrait.evaluate((image) => {
-    image.scrollIntoView({ block: "center", behavior: "instant" });
-    return image.naturalWidth;
-  })).toBeGreaterThan(0);
-  expect((await portrait.boundingBox()).height).toBeGreaterThan(100);
+  // The portrait lives on /about only (owner request, 1 January 2027).
+  await expect(founder.getByRole("img", { name: /Founder and Lead Developer/ })).toHaveCount(0);
   const work = page.locator("#work");
   for (const slug of featuredHomeSlugs) {
     await expect(work.locator(`h3 a[href="/work/${slug}"]`)).toHaveCount(1);

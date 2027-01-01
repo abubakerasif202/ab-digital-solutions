@@ -352,6 +352,13 @@ export function ContactForm({ titleAs: Title = "h3" }: ContactFormProps) {
         <button className="button button-primary" type="submit" disabled={formState === "sending"}>
           {formState === "sending" ? <>Sending… <span className="form-spinner" aria-hidden="true" /></> : <>Get a free quote <ArrowIcon direction="right" /></>}
         </button>
+        {/* Decorative: only a confirmed server success ever mounts the plane. */}
+        {formState === "success" && (
+          <svg className="paper-plane" viewBox="0 0 120 60" aria-hidden="true" focusable="false">
+            <path className="paper-plane-harbour" d="M62 56h56M70 56c8-20 36-20 44 0M80 56V45M92 56V41M104 56V45" />
+            <path className="paper-plane-body" d="M2 30 30 18 18 42 15 33Z" />
+          </svg>
+        )}
         <a className="form-call" href={`tel:${siteConfig.phoneInternational}`}>Or call {siteConfig.phoneDisplay}</a>
         <p className="form-next">I’ll review your brief and suggest a next step. You’ll receive the scope and price in writing before work begins.</p>
       </div>

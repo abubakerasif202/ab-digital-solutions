@@ -11,8 +11,8 @@ for (const width of [390, 1150]) {
 
     test("preserves placement and wording and loops seamlessly without overflow", async ({ page }) => {
       await page.goto("/");
-      // The recent-clients band sits directly beneath the hero, ahead of the selected work.
-      const ticker = page.locator(".folio-hero + .folio-ticker:has(+ #work)");
+      // The recent-clients band follows the hero and trust row, ahead of the selected work.
+      const ticker = page.locator(".folio-hero + .film-trust + .folio-ticker:has(+ #work)");
       await expect(ticker).toBeVisible();
       // Motion begins only once the pause control has hydrated.
       await expect(ticker.locator(".folio-ticker-control[data-ready]")).toBeEnabled();

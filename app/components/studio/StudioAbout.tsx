@@ -12,9 +12,11 @@ interface StudioAboutProps {
   eyebrow?: ReactNode;
   headingAs?: "h1" | "h2";
   showStudioLink?: boolean;
+  /** Replaces the portrait plate (homepage workspace illustration). */
+  art?: ReactNode;
 }
 
-export function StudioAbout({ id, eyebrow, headingAs: Heading = "h2", showStudioLink = false }: StudioAboutProps) {
+export function StudioAbout({ id, eyebrow, headingAs: Heading = "h2", showStudioLink = false, art }: StudioAboutProps) {
   const standalone = Heading === "h1";
   return (
     <section
@@ -50,9 +52,14 @@ export function StudioAbout({ id, eyebrow, headingAs: Heading = "h2", showStudio
             <div><dt>Published case studies</dt><dd>{projects.length}</dd></div>
           </dl>
           {showStudioLink ? (
-            <Link className="text-link" href="/about" prefetch={false}>
-              More about AB Web Studio <ArrowIcon direction="right" />
-            </Link>
+            <div className="content-actions">
+              <Link className="button button-primary" href="/studio" prefetch={false}>
+                Enter Virtual Studio <ArrowIcon />
+              </Link>
+              <Link className="text-link" href="/about" prefetch={false}>
+                More about AB Web Studio <ArrowIcon direction="right" />
+              </Link>
+            </div>
           ) : (
             <div className="content-actions">
               <a className="button button-primary" href={`mailto:${siteConfig.email}`}>
@@ -70,7 +77,7 @@ export function StudioAbout({ id, eyebrow, headingAs: Heading = "h2", showStudio
             </div>
           )}
         </div>
-        <div className="studio-about-plate-wrap">
+        {art ?? <div className="studio-about-plate-wrap">
           <figure className="studio-about-plate" data-animate={standalone ? undefined : "portrait"}>
             <div className="studio-founder-portrait">
               <Image
@@ -85,7 +92,7 @@ export function StudioAbout({ id, eyebrow, headingAs: Heading = "h2", showStudio
               <span>Sydney, NSW</span>
             </figcaption>
           </figure>
-        </div>
+        </div>}
       </div>
     </section>
   );

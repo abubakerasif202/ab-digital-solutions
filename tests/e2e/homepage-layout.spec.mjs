@@ -14,7 +14,7 @@ test("mobile homepage protects hero legibility, menu focus, work and contact ord
 
   const toggle = page.locator(".menu-toggle");
   const nav = page.getByRole("navigation", { name: "Primary navigation" });
-  await hero.getByRole("link", { name: "Explore my work" }).click();
+  await hero.getByRole("link", { name: "View work" }).click();
   await expect(page.locator("#work")).toBeFocused();
   await expect(toggle).toBeInViewport({ ratio: 1 });
   const scrollBeforeMenu = await page.evaluate(() => window.scrollY);
@@ -39,7 +39,8 @@ test("mobile homepage protects hero legibility, menu focus, work and contact ord
 
   const work = page.locator("#work .home-work-grid");
   expect(await work.evaluate(region => region.scrollWidth <= region.clientWidth + 1)).toBe(true);
-  await expect(work.locator(".home-work-card")).toHaveCount(6);
+  await expect(page.locator("#work .work-lead-card h3 a")).toHaveCount(3);
+  await expect(work.locator(".home-work-card")).toHaveCount(3);
   for (const card of await work.locator(".home-work-card").all()) {
     await expect(card.locator(".project-action-primary")).toHaveAttribute("href", await card.locator("h3 a").getAttribute("href"));
     await expect(card.getByText("View project")).toBeVisible();
@@ -57,7 +58,8 @@ test("desktop exposes all service categories and keeps Process within its height
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
   const services = page.locator("#services");
-  await expect(services.locator(".service-need-card:visible")).toHaveCount(7);
+  await expect(services.locator(".service-accordion details")).toHaveCount(5);
+  await services.locator("summary", { hasText: "SEO & website care" }).click();
   await expect(services.getByRole("link", { name: /SEO & local visibility/i })).toHaveAttribute("href", "/services/seo-local-visibility");
   await expect(services.getByRole("link", { name: /Website maintenance/i })).toHaveAttribute("href", "/services/website-maintenance");
   expect((await page.locator("#process").boundingBox()).height).toBeLessThanOrEqual(850);

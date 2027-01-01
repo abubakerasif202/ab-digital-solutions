@@ -1607,3 +1607,6 @@ html, body { overflow-x: clip; }
   .site-home .folio-ticker-group li::before { display: none; }
   .site-home .folio-ticker-group li a { min-height: 36px; }
 }
+
+/* Success flourish is homepage-only; app/styles/home-film.css turns it on. */
+.paper-plane { display: none; }
