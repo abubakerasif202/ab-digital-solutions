@@ -358,7 +358,7 @@ html .site-home.site-home.site-home .service-accordion { margin: 0; padding: 0; 
 html .site-home.site-home.site-home .service-accordion li + li { border-top: 1px solid var(--line); }
 html .site-home.site-home.site-home .service-accordion summary { display: grid; grid-template-columns: 24px 1fr 20px; align-items: center; gap: 20px; min-height: 56px; cursor: pointer; list-style: none; }
 html .site-home.site-home.site-home .service-accordion summary::-webkit-details-marker { display: none; }
-html .site-home.site-home.site-home .service-accordion h3 { margin: 0; font-size: 1.2rem; letter-spacing: -.015em; }
+html .site-home.site-home.site-home .service-accordion .service-title { color: var(--ink-text); font-size: 1.2rem; font-weight: 700; letter-spacing: -.015em; }
 html .site-home.site-home.site-home :is(.service-mark, .faq-mark) { position: relative; width: 16px; height: 16px; font-size: 0; display: inline-block; flex: none; }
 html .site-home.site-home.site-home :is(.service-mark, .faq-mark)::before, html .site-home.site-home.site-home :is(.service-mark, .faq-mark)::after { content: ""; position: absolute; left: 1px; right: 1px; top: 7px; height: 1.6px; background: currentColor; transition: rotate 260ms var(--film-ease); }
 html .site-home.site-home.site-home :is(.service-mark, .faq-mark)::after { rotate: 90deg; }
