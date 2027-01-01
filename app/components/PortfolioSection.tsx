@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { freshStopLiveMobile } from "./home/fresh-stop-live";
 import { TinyMove } from "./home/tiny-move/TinyMove";
 import { SectionEyebrow } from "./SectionEyebrow";
 import { ArrowIcon } from "../icons";
@@ -59,7 +60,7 @@ export function PortfolioSection() {
                   <Link className="work-lead-art" data-stage={stage} href={`/work/${slug}`} prefetch={false} aria-hidden="true" tabIndex={-1}>
                     {slug === "fresh-stop" ? (
                       <span className="fs-phone" data-stage="phone">
-                        <Image src="/home/fresh-stop-live-mobile-20270101.webp" alt="" width={780} height={1688} sizes="(max-width: 720px) 52vw, 260px" />
+                        <Image {...freshStopLiveMobile} alt="" sizes="(max-width: 720px) 52vw, 260px" />
                       </span>
                     ) : (
                       <>

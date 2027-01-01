@@ -119,10 +119,12 @@ export function ServiceAccordion() {
     <ul className="service-accordion" role="list">
       {groups.map((group, index) => (
         <li key={group.id}>
+          {/* Outside the summary: a summary is a button, and buttons flatten headings for screen readers. */}
+          <h3 className="sr-only">{group.title}</h3>
           <details name="home-services" open={index === 0}>
             <summary>
               <group.icon size={20} strokeWidth={1.6} aria-hidden="true" />
-              <h3>{group.title}</h3>
+              <span className="service-title">{group.title}</span>
               <span className="service-mark" aria-hidden="true" />
             </summary>
             <div className="service-panel">
