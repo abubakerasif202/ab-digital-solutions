@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { ArrowIcon } from "./icons";
-import { SceneMotionController } from "./components/motion/SceneMotionController";
+import { MotionPauseButton, SceneMotionController } from "./components/motion/SceneMotionController";
 import { siteConfig } from "./site-config";
 import "./styles/scenes-motion.css";
 
@@ -416,6 +416,13 @@ export function SiteHeader() {
 
           <div className="nav-shortcuts">
             <Link href="/work" prefetch={prefetchNavigation} aria-current={navLinkCurrent("work")}>Work</Link>
+            {pathname === "/" && (
+              <>
+                <a href="#services" aria-current={navLinkCurrent("services")}>Services</a>
+                <a href="#pricing" aria-current={navLinkCurrent("pricing")}>Pricing</a>
+                <a href="#about" aria-current={navLinkCurrent("about")}>About</a>
+              </>
+            )}
             <Link href="/studio" prefetch={false} aria-current={navLinkCurrent("studio")}>Virtual Studio</Link>
           </div>
 
@@ -469,6 +476,7 @@ export function SiteHeader() {
           </div>
 
           <div className="header-actions">
+            {pathname === "/" && <MotionPauseButton className="motion-pause-inline header-motion" />}
             <a className="header-phone" href={`tel:${siteConfig.phoneInternational}`} aria-label={`Call ${siteConfig.phoneDisplay}`}>
               <Phone size={16} aria-hidden="true" />
               <span>{siteConfig.phoneDisplay}</span>

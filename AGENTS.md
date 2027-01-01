@@ -4,7 +4,7 @@ This file is the single source of truth for Claude Code and Codex (`CLAUDE.md` i
 
 ## Permanent requirements (summary)
 
-- **Design:** Light Editorial Brand Blue (owner redesign, 29 December 2026): white (`#FFFFFF`), soft neutral (`#F5F7FA`), subtle blue (`#EDF4FF`) and sparing dark contrast band (`#101828`); brand blue (`--brand #1854D8`, hover `#123FA8`, active `#103584`) for primary actions and links; Schibsted Grotesk variable for display and body. Reuse tokens in `app/globals.css` and keep `app/folio.ts` in step. `/studio` keeps its own scoped dark 3D palette in `app/studio/studio.module.css`. Do not revive the rejected "Harbour After Dark" rebuild on `redesign/studio-2026`.
+- **Design:** the homepage is the cinematic gold, charcoal and ivory design (1 January 2027, `app/styles/home-film.css`, scoped to `.site-home`; brief in `odd/tasks/cinematic-homepage-brief.md`); other routes keep the night theme in `app/styles/scenes-motion.css`. `/studio` keeps its own scoped dark 3D palette in `app/studio/studio.module.css`. Do not revive the rejected "Harbour After Dark" rebuild on `redesign/studio-2026`.
 - **Homepage:** cinematic Sydney, conversion-focused; prefer video and imagery over heavy 3D; preserve working animations, ticker and navigation.
 - **Studio (`/studio`):** must stay 100% immersive real-time 3D, with adaptive quality, accessible controls, context-loss recovery and fallbacks that never replace the primary experience.
 - **Content:** never invent business facts, reviews, statistics or prices; never change the confirmed phone, WhatsApp or email in `app/site-config.ts`; Australian English.

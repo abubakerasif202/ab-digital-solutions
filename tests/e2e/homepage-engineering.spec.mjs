@@ -14,7 +14,8 @@ for (const [width, height] of [[320, 844], [360, 844], [390, 844], [768, 960], [
     const hero = page.locator(".folio-hero");
     const work = page.locator("#work");
     await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Websites built to generate more enquiries.");
-    await expect(work.locator(".home-work-card")).toHaveCount(6);
+    await expect(work.locator(".work-lead-card")).toHaveCount(3);
+    await expect(work.locator(".home-work-card")).toHaveCount(3);
     await expect(page.locator("#process ol > li")).toHaveCount(7);
     const initial = await hero.evaluate(element => {
       const rect = selector => element.querySelector(selector).getBoundingClientRect();
@@ -82,6 +83,7 @@ test("homepage enquiry keeps inputs after failure and accepts an undecided proje
 test("homepage links to the service detail and preserves enquiry preselection", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
+  await page.locator("#services summary", { hasText: "Business software" }).click();
   await page.locator("#services").getByRole("link", { name: /AI automation & systems/ }).click();
   await expect(page).toHaveURL(/\/services\/custom-software-business-systems$/);
 

@@ -20,7 +20,17 @@ record the change here.
 - Enquiries: keep validation, success and error states working. Never trigger real customer notifications
   during testing (contact tests intercept `/api/contact`; see `docs/gilt-ruby-restoration-qa.md`).
 
-## 2. Design system: Light Editorial Brand Blue (29 December 2026)
+## 2. Design system
+
+### Homepage: cinematic gold, charcoal and ivory (1 January 2027)
+
+- Charcoal `#141413`, ivory `#FAF9F6`, stone `#F1EEE9`, champagne `#EFD5A1`, ink `#191918`, muted `#595650`. Dark text on pale gold.
+- Schibsted Grotesk with Instrument Serif italic for the two accent lines.
+- All rules live in `app/styles/home-film.css` under `.site-home`; no other route changes.
+- Motion is optional everywhere: reduced motion and "Pause motion" must leave a finished, usable page.
+- The Fresh Stop card shows a real, unaltered capture of the live site (owner instruction, 1 January 2027).
+
+### Earlier record: Light Editorial Brand Blue (29 December 2026, superseded on the homepage)
 
 - Owner redesign, 29 December 2026: unified light editorial design system across the public marketing site, replacing the previous dark Teal & Champagne / Gilt & Ruby / Ruby Noir palettes and dropping the homepage-only Bodoni Moda download.
 - Palette: white (`#FFFFFF`), soft neutral (`#F5F7FA`), subtle blue (`#EDF4FF`) and sparing dark contrast band (`#101828`, used for the Demos & Virtual Studio section and footer); brand blue (`--brand #1854D8`, hover `#123FA8`, active `#103584`, on-dark `#93C5FD`); headings `#111827`, body `#374151`, secondary `#526174`; decorative border `#DDE3EA`, input border `#78869A`; semantic success `#087A50`, error `#B42318`, warning `#92400E`. Reuse tokens in `app/globals.css` and keep `app/folio.ts` in step. Every text/background pair meets WCAG 2.2 AA.

@@ -1,5 +1,5 @@
 import {
-  ArrowDownRight,
+  ArrowDown, ArrowDownRight,
   ArrowLeft,
   ArrowRight,
   ArrowUp,
@@ -17,6 +17,7 @@ const arrows = {
   right: ArrowRight,
   left: ArrowLeft,
   up: ArrowUp,
+  down: ArrowDown,
 } as const satisfies Record<string, LucideIcon>;
 
 export type ArrowDirection = keyof typeof arrows;

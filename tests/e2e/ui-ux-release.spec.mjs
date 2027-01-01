@@ -16,8 +16,9 @@ test("hero identity copy clears the fixed header at every layout breakpoint", as
 test("featured cards expose project titles and sibling View project / Visit website links", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/", { waitUntil: "networkidle" });
+  await expect(page.locator("#work .work-lead-card h3 a")).toHaveCount(3);
   const cards = page.locator(".home-work-card article.project-card");
-  await expect(cards).toHaveCount(6);
+  await expect(cards).toHaveCount(3);
   for (const card of await cards.all()) {
     const title = await card.locator("h3 a").innerText();
     expect(title.trim().length).toBeGreaterThan(0);
@@ -68,17 +69,18 @@ test("editorial accents and primary actions follow the Sydney night palette", as
   await page.goto("/", { waitUntil: "networkidle" });
   const heading = page.locator("#hero-heading");
   await expect(heading).toHaveCSS("font-style", "normal");
-  await expect(heading).toHaveCSS("color", "rgb(247, 244, 237)");
-  await expect(page.locator(".folio-hero-actions .button-primary")).toHaveCSS("background-color", "rgb(40, 84, 219)");
-  await expect(page.locator(".folio-hero-actions .button-primary")).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect(heading).toHaveCSS("color", "rgb(250, 249, 246)");
+  await expect(page.locator(".folio-hero-actions .button-primary")).toHaveCSS("background-color", "rgb(239, 213, 161)");
+  await expect(page.locator(".folio-hero-actions .button-primary")).toHaveCSS("color", "rgb(20, 20, 19)");
 });
 
 test("mobile service cards are directly readable with keyboard-accessible links", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/", { waitUntil: "networkidle" });
-  const cards = page.locator("#services .service-need-card");
-  await expect(cards).toHaveCount(7);
+  const groups = page.locator("#services .service-accordion details");
+  await expect(groups).toHaveCount(5);
+  await groups.filter({ hasText: "Business software" }).locator("summary").press("Enter");
   const automationLink = page.locator("#services").getByRole("link", { name: /AI automation & systems/i });
   await expect(automationLink).toBeVisible();
   await automationLink.focus();
@@ -116,7 +118,7 @@ for (const width of [390, 1135]) {
     await page.goto("/", { waitUntil: "networkidle" });
     await page.locator(".folio-hero-actions").getByRole("link", { name: "Get a free quote" }).click();
     const form = page.locator("#contact form");
-    await expect(page.getByRole("heading", { name: /Ready to generate more enquiries\?/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /talk about your project/i })).toBeVisible();
     for (const label of ["Website design & development", "E-commerce solutions", "AI automation & business systems", "SEO & local visibility", "Digital marketing", "Branding & content", "Website care & support", "Not sure yet"]) {
       await expect(form.getByRole("checkbox", { name: label, exact: true }).locator("..")).toBeVisible();
     }

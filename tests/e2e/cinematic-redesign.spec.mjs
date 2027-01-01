@@ -127,7 +127,7 @@ test("the ticker supports keyboard pause and respects live reduced motion", asyn
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(column).toHaveCSS("animation-name", "none");
   await expect(pause).toBeHidden();
-  await page.getByRole("link", { name: "Explore my work", exact: true }).click();
+  await page.getByRole("link", { name: "View work", exact: true }).click();
   await expect(page).toHaveURL(/#work$/);
 });
 

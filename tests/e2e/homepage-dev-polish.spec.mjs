@@ -1,23 +1,26 @@
 import { expect, test } from "@playwright/test";
 
-test("featured work leads with three alternating wide and narrow pairs", async ({ page }) => {
+test("featured work leads with a tall catalogue beside two projects, then an even row of three", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  const box = selector => page.locator(selector).boundingBox();
+  const fresh = await box(".work-lead-card--fresh-stop");
+  const mrk = await box(".work-lead-card--mrk-removals-adelaide");
+  const tyres = await box(".work-lead-card--adelaide-wholesale-tyres");
+  expect(fresh.x + fresh.width).toBeLessThan(mrk.x);
+  expect(mrk.y + mrk.height).toBeLessThanOrEqual(tyres.y);
+  expect(fresh.height).toBeGreaterThan(mrk.height);
+
   const cards = page.locator(".home-work-card");
+  await expect(cards).toHaveCount(3);
   const bounds = await Promise.all((await cards.all()).map(card => card.boundingBox()));
-  expect(bounds).toHaveLength(6);
-  for (const index of [0, 2, 4]) {
-    const [left, right] = bounds.slice(index, index + 2);
-    expect(left.x + left.width).toBeLessThan(right.x);
-    expect(left.y).toBeCloseTo(right.y);
-    expect(left.height).toBeCloseTo(right.height);
-    expect(left.width > right.width).toBe(index !== 2);
-    for (const card of [cards.nth(index), cards.nth(index + 1)]) {
-      const image = await card.locator(".home-work-image").boundingBox();
-      const copy = await card.locator(".project-card-body").boundingBox();
-      expect(image.y + image.height).toBeLessThanOrEqual(copy.y + 1);
-    }
+  expect(bounds[1].y).toBeCloseTo(bounds[0].y);
+  expect(bounds[2].width).toBeCloseTo(bounds[0].width);
+  for (const card of await cards.all()) {
+    const image = await card.locator(".home-work-image").boundingBox();
+    const copy = await card.locator(".project-card-body").boundingBox();
+    expect(image.y + image.height).toBeLessThanOrEqual(copy.y + 1);
   }
 });
 

@@ -56,7 +56,8 @@ for (const width of [390, 720]) {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     const cards = page.locator("#work .home-work-card");
-    await expect(cards).toHaveCount(6);
+    await expect(page.locator("#work .work-lead-card")).toHaveCount(3);
+    await expect(cards).toHaveCount(3);
     for (const card of await cards.all()) {
       await card.scrollIntoViewIfNeeded();
       const image = card.locator(".home-work-image img");

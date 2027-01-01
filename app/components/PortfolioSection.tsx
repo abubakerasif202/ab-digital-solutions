@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react";
+import Image from "next/image";
 import Link from "next/link";
+import { TinyMove } from "./home/tiny-move/TinyMove";
 import { SectionEyebrow } from "./SectionEyebrow";
 import { ArrowIcon } from "../icons";
 import { buyerGoals, findProject, projects, projectsForGoal } from "../project-data";
@@ -13,6 +15,14 @@ const featured: readonly { slug: string; industry: string }[] = [
   { slug: "247-inventory-system", industry: "Custom Business Software" },
   { slug: "milestone-renovate", industry: "Property & Construction" },
 ];
+
+// The three lead projects, in the order the gallery lays them out.
+const leads = [
+  ["fresh-stop", "Online catalogue", "fresh"],
+  ["mrk-removals-adelaide", "Service website", "mrk"],
+  ["adelaide-wholesale-tyres", "Wholesale e-commerce", "tyres"],
+] as const;
+const leadSlugs: readonly string[] = leads.map(([slug]) => slug);
 
 export function PortfolioSection() {
   return (
@@ -29,16 +39,54 @@ export function PortfolioSection() {
         <header className="folio-chapter-head">
           <div className="folio-heading">
             <SectionEyebrow section="work" />
-            <h2 id="work-heading" data-animate="heading">Featured client <em>work.</em></h2>
+            <h2 id="work-heading" data-animate="heading">Selected work</h2>
             <p className="content-lead">
               Real websites, online catalogues, booking flows and business systems built for Australian businesses.
             </p>
           </div>
           <Link className="text-link" href="/work" prefetch={false}>
-            Explore all {projects.length} projects <ArrowIcon direction="right" />
+            View all {projects.length} projects <ArrowIcon />
           </Link>
         </header>
 
+        <TinyMove>
+          {leads.map(([slug, kind, stage]) => {
+              const project = findProject(slug);
+              if (!project) throw new Error(`Unknown featured project: ${slug}`);
+              const title = project.titleName ?? project.name;
+              return (
+                <article key={slug} className={`work-lead-card work-lead-card--${slug}`}>
+                  <Link className="work-lead-art" data-stage={stage} href={`/work/${slug}`} prefetch={false} aria-hidden="true" tabIndex={-1}>
+                    {slug === "fresh-stop" ? (
+                      <span className="fs-phone" data-stage="phone">
+                        <Image src="/home/fresh-stop-live-mobile-20270101.webp" alt="" width={780} height={1688} sizes="(max-width: 720px) 52vw, 260px" />
+                      </span>
+                    ) : (
+                      <>
+                        <ProjectArtwork project={project} sizes="(max-width: 960px) 92vw, 620px" />
+                        <span className="work-lead-detail" aria-hidden="true" />
+                      </>
+                    )}
+                  </Link>
+                  <div className="work-lead-caption">
+                    <div>
+                      <h3 id={`selected-${slug}`}>
+                        <Link href={`/work/${slug}`} prefetch={false}>{title}</Link>
+                      </h3>
+                      <p>{kind}</p>
+                    </div>
+                    {project.destination !== "unavailable" && (
+                      <a href={project.url} target="_blank" rel="noopener noreferrer" aria-label={`Visit the ${title} website (opens in a new tab)`}>
+                        <ArrowIcon />
+                      </a>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+        </TinyMove>
+
+        <h3 className="home-work-subhead">More client work</h3>
         <nav className="home-work-goals" aria-label="Browse portfolio by goal">
           <ul role="list">
             <li>
@@ -61,8 +109,8 @@ export function PortfolioSection() {
           </ul>
         </nav>
 
-        <ul className="home-work-grid" role="list" aria-label="Featured client projects">
-          {featured.map(({ slug, industry }, index) => {
+        <ul className="home-work-grid" role="list" aria-label="More client projects">
+          {featured.filter(({ slug }) => !leadSlugs.includes(slug)).map(({ slug, industry }, index) => {
             const project = findProject(slug);
             if (!project) throw new Error(`Unknown featured project: ${slug}`);
             const challenge = project.buyerOutcome?.problem ?? project.challenge ?? project.overview;
@@ -89,7 +137,7 @@ export function PortfolioSection() {
                     <div className="home-work-image" style={{ aspectRatio: projectArtworkRatio(project) }}>
                       <ProjectArtwork
                         project={project}
-                        sizes="(max-width: 680px) 92vw, (max-width: 1350px) 46vw, 620px"
+                        sizes="(max-width: 960px) 92vw, (max-width: 1350px) 46vw, 620px"
                       />
                     </div>
                   </Link>

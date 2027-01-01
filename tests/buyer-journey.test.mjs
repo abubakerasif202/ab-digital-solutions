@@ -42,7 +42,7 @@ test("homepage hero presents conversion-focused headline, starter price link and
   assert.match(home, /Starter websites from \{STARTER_PRICE\}/);
   assert.match(home, /href="#pricing"/);
   assert.match(home, /Get a free quote/);
-  assert.match(home, /Explore my work/);
+  assert.match(home, /View work/);
   assert.ok(home.indexOf("home-hero-intro") < home.indexOf("<HeroProjectStage"), "intro and actions come before the project stage");
   assert.match(pricing, /href="\/guides\/website-cost-australia#starter-websites"/);
   assert.match(portfolio, /href=\{`\/work\?goal=\$\{goal\.id\}`\}/);

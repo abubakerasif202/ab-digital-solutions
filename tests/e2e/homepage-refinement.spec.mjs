@@ -1,3 +1,4 @@
+import { freshStopLive } from "../../app/components/home/fresh-stop-live.ts";
 import { expect, test } from "@playwright/test";
 import { projects } from "../../app/project-data.ts";
 import { getDeviceShots } from "../../app/work/device-shots.ts";
@@ -18,7 +19,7 @@ test("hero work anchor focuses Selected work below the sticky header", async ({ 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const work = page.locator("#work");
-  const action = page.getByRole("link", { name: "Explore my work" });
+  const action = page.getByRole("link", { name: "View work" });
   await expect(action).toBeInViewport({ ratio: 1 });
   await action.focus();
   await action.press("Enter");
@@ -42,12 +43,12 @@ test("all featured work and studio/demo entries reach their destinations", async
   ];
   for (const slug of featuredSlugs) {
     await page.goto("/");
-    await page.locator(`article.project-card a[href="/work/${slug}"]`).filter({ hasText: "View project" }).click();
+    await page.locator(`#work h3 a[href="/work/${slug}"]`).click();
     await expect(page).toHaveURL(new RegExp(`/work/${slug}$`));
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   }
   const extraLinks = [
-    [/Explore all \d+ projects/, "/work"],
+    [/View all \d+ projects/, "/work"],
     ["Try interactive demos", "/experience"],
     ["Enter the Virtual Studio", "/studio"],
     ["Explore studio without 3D", "/studio#studio-content"],
@@ -70,7 +71,7 @@ test("the hero project stage supports switching, rapid clicks, reduced motion an
 
   await expect(page.locator(".folio-ticker-group").nth(1)).toHaveAttribute("aria-hidden", "true");
   await expect(hero.locator("figure")).toHaveCount(1);
-  await expect(hero.getByRole("link", { name: "Explore my work" })).toHaveAttribute("href", "#work");
+  await expect(hero.getByRole("link", { name: "View work" })).toHaveAttribute("href", "#work");
 
   const previous = stage.getByRole("button", { name: "Previous project" });
   const next = stage.getByRole("button", { name: "Next project" });
@@ -123,7 +124,7 @@ test("manual showcase keeps the full capture width across all 19 projects", asyn
     if (project.slug === "jufaja-homes") await expect(phone).toHaveCount(0);
     else {
       await phone.evaluate(img => img.decode());
-      expect(await phone.evaluate(img => decodeURIComponent(img.currentSrc))).toContain(getDeviceShots(project).mobile);
+      expect(await phone.evaluate(img => decodeURIComponent(img.currentSrc))).toContain(project.slug === "fresh-stop" ? freshStopLive.mobile : getDeviceShots(project).mobile);
     }
     expect(await controlsOffset()).toBeCloseTo(controlsY, 0);
     const image = stage.locator(".hero-stage-img");
@@ -234,7 +235,7 @@ test("phone stage is visible on arrival, supports swipe and stops on pause or lo
 test("failed showcase requests retain the displayed image, title and case link and allow recovery", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const [first, second] = orderedHeroProjects;
-  const broken = url => decodeURIComponent(url.href).includes(second.image);
+  const broken = url => decodeURIComponent(url.href).includes(second.slug === "fresh-stop" ? freshStopLive.image : second.image);
   await page.route(broken, route => route.abort("failed"));
   await page.goto("/");
   const stage = page.locator("[data-project-stage]");
