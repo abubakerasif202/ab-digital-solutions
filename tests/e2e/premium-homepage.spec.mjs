@@ -4,28 +4,34 @@ const featuredHomeSlugs = [
   "milestone-renovate",
   "247-inventory-system",
   "on-call-trailers",
-  "adelaide-wholesale-tyres",
+  "hf-removals-adelaide",
+  "wild-pest-solutions",
   "fresh-stop",
   "mrk-removals-adelaide",
 ];
 const mobileGallerySlugs = ["hf-removals-adelaide", "zq-removals", "mrk-removals-adelaide", "wild-pest-solutions", "on-call-trailers"];
 
-test("homepage presents the studio offer, founder details and selected client work", async ({ page }) => {
+test("homepage presents the studio offer, founder and selected client work", async ({ page }) => {
   await page.goto("/");
   const hero = page.locator(".folio-hero");
-  await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Websites built to generate more enquiries.");
-  await expect(hero.getByText("Starter websites from $500 AUD", { exact: true })).toHaveAttribute("href", "#pricing");
-  await expect(page.locator("#services").getByText("Clear, practical services designed to bring in calls, quote requests, online orders and smoother day-to-day operations.", { exact: true })).toBeVisible();
-  await expect(hero.getByRole("link", { name: "Get a free quote" })).toHaveAttribute("href", "#project-enquiry");
-  await expect(hero.getByRole("link", { name: "View work" })).toHaveAttribute("href", "#work");
+  await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Custom websites, online stores and AI apps.");
+  await expect(hero.getByText("Starter websites from $500 AUD", { exact: true })).toHaveCount(0);
+  await expect(page.locator("#services").getByText("Starter websites for small businesses from $500 AUD, with tailored solutions for custom websites, e-commerce and advanced business systems.", { exact: true })).toBeVisible();
+  await expect(hero.getByRole("link", { name: "Start your project" })).toHaveAttribute("href", "#contact");
+  await expect(hero.getByRole("link", { name: "Explore case studies" })).toHaveAttribute("href", "#work");
   const founder = page.locator("#about");
   await expect(founder.getByText("Abubakar Asif", { exact: true })).toBeVisible();
-  await expect(founder.getByRole("link", { name: "More about AB Web Studio" })).toHaveAttribute("href", "/about");
-  // The portrait lives on /about only (owner request, 1 January 2027).
-  await expect(founder.getByRole("img", { name: /Founder and Lead Developer/ })).toHaveCount(0);
+  await expect(founder.getByRole("link", { name: "Meet the studio" })).toHaveAttribute("href", "/about");
+  const portrait = founder.getByRole("img", { name: "Abubakar Asif in a black suit" });
+  // An instant scroll: WebKit left the page where it was for scrollIntoViewIfNeeded under smooth scrolling.
+  await expect.poll(() => portrait.evaluate((image) => {
+    image.scrollIntoView({ block: "center", behavior: "instant" });
+    return image.naturalWidth;
+  })).toBeGreaterThan(0);
+  expect((await portrait.boundingBox()).height).toBeGreaterThan(100);
   const work = page.locator("#work");
   for (const slug of featuredHomeSlugs) {
-    await expect(work.locator(`h3 a[href="/work/${slug}"]`)).toHaveCount(1);
+    await expect(work.locator(`a[href="/work/${slug}"]`)).toHaveCount(1);
   }
 });
 
@@ -34,7 +40,7 @@ for (const slug of mobileGallerySlugs) {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(`/work/${slug}`);
-    await expect(page.getByRole("heading", { name: "01 / Business challenge" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "The brief" })).toBeVisible();
     const mobile = page.locator('.gr-cs-gallery img[src*="-mobile.webp"]');
     await mobile.scrollIntoViewIfNeeded();
     await expect.poll(() => mobile.evaluate(image => image.naturalWidth)).toBeGreaterThan(0);

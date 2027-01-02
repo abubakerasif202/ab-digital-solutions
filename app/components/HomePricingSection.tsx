@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowIcon } from "../icons";
 import { LARGER_PLATFORM_RANGE, STARTER_PRICE } from "../pricing";
@@ -7,6 +6,7 @@ import { SectionEyebrow } from "./SectionEyebrow";
 interface PricingTier {
   id: string;
   name: string;
+  badge?: string;
   featured?: boolean;
   price: string;
   subPrice?: string;
@@ -101,17 +101,15 @@ export function HomePricingSection() {
   return (
     <section
       id="pricing"
-      data-scene="pricing"
       className="home-pricing band-white folio-section"
       aria-labelledby="pricing-heading"
       data-track-view="pricing_section"
     >
-      <span className="scene-grain" aria-hidden="true" />
       <div className="container">
         <header className="folio-chapter-head">
           <div className="folio-heading">
             <SectionEyebrow section="pricing" />
-            <h2 id="pricing-heading" data-animate="heading">Transparent <em>pricing.</em></h2>
+            <h2 id="pricing-heading">Transparent <em>pricing.</em></h2>
             <p className="content-lead">
               Every project is quoted in writing before work begins. Compare indicative ranges below — from basic starter websites to custom systems.
             </p>
@@ -122,12 +120,10 @@ export function HomePricingSection() {
         </header>
 
         <div className="pricing-grid" role="list" aria-label="Indicative project pricing tiers">
-          {tiers.map((tier, index) => (
-            <div
+          {tiers.map((tier) => (
+            <article
               key={tier.id}
               role="listitem"
-              data-animate="pricing-card"
-              style={{ "--stagger": index } as CSSProperties}
               className={`pricing-card${tier.featured ? " pricing-card--featured" : ""}`}
             >
               <div className="pricing-card-head">
@@ -141,12 +137,12 @@ export function HomePricingSection() {
               <p className="pricing-for">{tier.forWho}</p>
 
               <ul className="pricing-list" aria-label={`${tier.name} inclusions`}>
-                {tier.included.map((item, itemIndex) => (
-                  <li key={item} style={{ "--tick-idx": itemIndex } as CSSProperties}>{item}</li>
+                {tier.included.map((item) => (
+                  <li key={item}>{item}</li>
                 ))}
               </ul>
 
-              <dl className="pricing-notes pricing-notes--desktop">
+              <dl className="pricing-notes">
                 <div>
                   <dt>Not included</dt>
                   <dd>{tier.excluded}</dd>
@@ -157,31 +153,14 @@ export function HomePricingSection() {
                 </div>
               </dl>
 
-              <details className="pricing-notes-disclosure">
-                <summary>
-                  <span>Not included &amp; ongoing costs</span>
-                  <span className="faq-mark" aria-hidden="true">+</span>
-                </summary>
-                <dl className="pricing-notes">
-                  <div>
-                    <dt>Not included</dt>
-                    <dd>{tier.excluded}</dd>
-                  </div>
-                  <div>
-                    <dt>Ongoing costs</dt>
-                    <dd>{tier.ongoing}</dd>
-                  </div>
-                </dl>
-              </details>
-
               <Link
                 className={`button ${tier.featured ? "button-primary" : "button-ghost"} pricing-cta`}
-                href={`${tier.ctaHref}#project-enquiry`}
+                href={tier.ctaHref}
                 prefetch={false}
               >
                 {tier.ctaLabel} <ArrowIcon direction="right" />
               </Link>
-            </div>
+            </article>
           ))}
         </div>
 

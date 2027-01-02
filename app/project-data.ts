@@ -67,7 +67,7 @@ const projectRegistry = [
     overview:
       "Premium digital platform for Jufaja, combining a polished property and construction experience with a modern, responsive interface.",
     solution:
-      "I created a premium, responsive website presenting Jufaja's home designs and construction offering through clear catalogue navigation, design studies and dedicated enquiry pathways, with a refined forest-green and gold visual identity.",
+      "We created a premium, responsive website presenting Jufaja's home designs and construction offering through clear catalogue navigation, design studies and dedicated enquiry pathways, with a refined forest-green and gold visual identity.",
     url: "https://www.jufajaconstructions.com.au/",
     displayUrl: "jufajaconstructions.com.au",
     image: `${assetBase}/ab-portfolio-jufaja-homes.webp`,
@@ -87,7 +87,7 @@ const projectRegistry = [
     goals: ["enquiries"],
     buyerOutcome: {
       problem: "Sydney homeowners needed clarity on renovation scope, indicative costs and NSW approvals before speaking to a builder.",
-      built: "I built four guided tools: an indicative cost planner, moodboard design studio, questionnaire and DA/CDC approvals guide.",
+      built: "We built four guided tools: an indicative cost planner, moodboard design studio, questionnaire and DA/CDC approvals guide.",
       result: "Homeowners explore ranges and design direction up front, then send a validated brief ready for the first conversation.",
     },
     searchImplementation: "FAQPage and HomeAndConstructionBusiness structured data and an XML sitemap describe the renovation services and planning tools for search engines.",
@@ -99,7 +99,7 @@ const projectRegistry = [
     overview:
       "Milestone Renovate is the renovation chapter of Milestone, separate from the Milestone Development showcase. It needed a calm, trustworthy front door that helps Sydney homeowners understand cost, design direction and approvals before they speak to anyone.",
     solution:
-      "I built a forest-green and gold planning platform around four guided tools: an indicative renovation cost planner, a moodboard design studio, a renovation questionnaire and an NSW DA or CDC approvals guide. Enquiries are validated and delivered by email, with indicative estimates and a call request rather than a confirmed booking. The site distinguishes owner-supplied project photography from concept references.",
+      "We built a forest-green and gold planning platform around four guided tools: an indicative renovation cost planner, a moodboard design studio, a renovation questionnaire and an NSW DA or CDC approvals guide. Enquiries are validated and delivered by email, with indicative estimates and a call request rather than a confirmed booking. The site distinguishes owner-supplied project photography from concept references.",
     url: "https://milestonerenovate.com/",
     displayUrl: "milestonerenovate.com",
     image: `${assetBase}/ab-portfolio-milestone-renovate.webp`,
@@ -147,7 +147,7 @@ const projectRegistry = [
     overview:
       "Aftab & Sons Transport needed a strong digital presence for its Australian truck transport, B-double freight, local delivery and interstate transport services.",
     solution:
-      "I created a responsive industrial website with clear service and capability paths, motion-led storytelling, accessible reduced-motion behaviour and prominent quote enquiries across screen sizes.",
+      "We created a responsive industrial website with clear service and capability paths, motion-led storytelling, accessible reduced-motion behaviour and prominent quote enquiries across screen sizes.",
     url: "https://www.aftabandsons.com.au/",
     displayUrl: "aftabandsons.com.au",
     image: `${assetBase}/ab-portfolio-aftab-sons-transport.webp`,
@@ -166,7 +166,7 @@ const projectRegistry = [
     goals: ["operations"],
     buyerOutcome: {
       problem: "Stock movements, purchasing, point of sale and invoicing were split across separate workflows.",
-      built: "I engineered a role-protected Next.js and PostgreSQL operations platform.",
+      built: "We engineered a role-protected Next.js and PostgreSQL operations platform.",
       result: "Staff manage tyre inventory, transfers, suppliers, quotes, invoices and receivables from one interface.",
     },
     name: "247 Inventory System",
@@ -177,7 +177,7 @@ const projectRegistry = [
     overview:
       "24/7 Truck Tyre Services needed a secure internal platform to manage inventory and purchasing alongside day-to-day sales, customer, job and finance workflows.",
     solution:
-      "I built a role-protected business system covering stock control, transfers, purchasing, point of sale, quotes, invoices, receivables, customers, jobs and operational analytics in one interface.",
+      "We built a role-protected business system covering stock control, transfers, purchasing, point of sale, quotes, invoices, receivables, customers, jobs and operational analytics in one interface.",
     url: "https://247trucktyreservices.store/",
     displayUrl: "247trucktyreservices.store",
     image: `${assetBase}/ab-portfolio-247-inventory-system.webp`,
@@ -198,7 +198,7 @@ const projectRegistry = [
     goals: ["products", "enquiries"],
     buyerOutcome: {
       problem: "Workshops, fleets and trade buyers needed to check live tyre stock, delivery tiers and pickup details before ordering.",
-      built: "I built a searchable wholesale catalogue filtered by size, application and availability, with cart-based bulk ordering and a fleet quote flow.",
+      built: "We built a searchable wholesale catalogue filtered by size, application and availability, with cart-based bulk ordering and a fleet quote flow.",
       result: "Trade buyers order stock or submit fleet and recurring supply enquiries from one responsive platform.",
     },
     challenge: "Let workshops, fleets and trade buyers check stock, delivery terms and pickup details before they order or ask for a quote.",
@@ -212,7 +212,7 @@ const projectRegistry = [
     overview:
       "Adelaide Wholesale Tyres supplies truck, commercial, 4WD and passenger tyres from a Regency Park warehouse and needed a digital storefront that made wholesale stock easy for workshops, fleet managers and trade customers to discover and purchase.",
     solution:
-      "I built a wholesale e-commerce platform with a searchable tyre catalogue filtered by size, application and stock availability, cart-based bulk ordering, a wholesale quote workflow for fleet and recurring supply, and clear Adelaide delivery tiers and warehouse pickup information.",
+      "We built a wholesale e-commerce platform with a searchable tyre catalogue filtered by size, application and stock availability, cart-based bulk ordering, a wholesale quote workflow for fleet and recurring supply, and clear Adelaide delivery tiers and warehouse pickup information.",
     url: "https://adelaidewholesaletyres.com.au/",
     displayUrl: "adelaidewholesaletyres.com.au",
     image: `${assetBase}/ab-portfolio-adelaide-wholesale-tyres.webp`,
@@ -239,7 +239,7 @@ const projectRegistry = [
     overview:
       "24/7 Truck Tyre Services needed a clear digital presence for Adelaide truck drivers, commercial operators and fleets looking for urgent roadside support, tyre supply and fitting services.",
     solution:
-      "I developed a mobile-first automotive website with an emergency-led information architecture, service enquiry pathways, local search structure and prominent call-to-action elements for roadside assistance and fleet support.",
+      "We developed a mobile-first automotive website with an emergency-led information architecture, service enquiry pathways, local search structure and prominent call-to-action elements for roadside assistance and fleet support.",
     url: "https://www.247trucktyreservices.com.au/",
     displayUrl: "247trucktyreservices.com.au",
     image: `${assetBase}/ab-portfolio-247-truck-tyre-services.jpg`,
@@ -266,7 +266,7 @@ const projectRegistry = [
     overview:
       "Maple Rentals needed a digital platform that presented driver rental options with authority while giving applicants a direct, low-friction application path.",
     solution:
-      "I built a structured web experience highlighting rental terms, vehicle tiers, and application requirements, connected directly to enquiry and application pathways.",
+      "We built a structured web experience highlighting rental terms, vehicle tiers, and application requirements, connected directly to enquiry and application pathways.",
     url: "https://www.maplerentals.com.au/",
     displayUrl: "maplerentals.com.au",
     image: `${assetBase}/ab-portfolio-maple-rentals.jpg`,
@@ -293,7 +293,7 @@ const projectRegistry = [
     overview:
       "Gala Rentals provides weekly car hire for Sydney drivers requiring clear terms, vehicle options, and quick booking requests.",
     solution:
-      "I designed an accessible, mobile-first website that simplifies vehicle selection, highlights weekly rates, and provides a clear contact and enquiry system.",
+      "We designed an accessible, mobile-first website that simplifies vehicle selection, highlights weekly rates, and provides a clear contact and enquiry system.",
     url: "https://www.galarentals.com.au/",
     displayUrl: "galarentals.com.au",
     image: `${assetBase}/ab-portfolio-gala-rentals.jpg`,
@@ -324,7 +324,7 @@ const projectRegistry = [
     overview:
       "ZQ Removals presents residential moves, commercial relocations and house clearance in Adelaide with direct paths to quote enquiries.",
     solution:
-      "I built a local service website with clear moving and house clearance services, Adelaide coverage information and direct quote request pathways.",
+      "We built a local service website with clear moving and house clearance services, Adelaide coverage information and direct quote request pathways.",
     url: "https://zqremovalsadelaide.com.au/",
     displayUrl: "zqremovalsadelaide.com.au",
     image: `${assetBase}/ab-portfolio-zq-removals-v2.webp`,
@@ -353,7 +353,7 @@ const projectRegistry = [
     overview:
       "DECENT Development builds custom architectural homes and commercial developments in Sydney, needing a digital presence that reflects their craftsmanship.",
     solution:
-      "I crafted a dark, sophisticated portfolio site emphasising project photography, service information and direct consultation enquiries.",
+      "We crafted a dark, sophisticated portfolio site emphasising project photography, service information and direct consultation enquiries.",
     url: "https://www.decentdevelopment.com.au/",
     displayUrl: "decentdevelopment.com.au",
     image: `${assetBase}/ab-portfolio-decent-development.jpg`,
@@ -380,7 +380,7 @@ const projectRegistry = [
     overview:
       "Milestone Development needed a clean, corporate showcase to communicate their multi-sector construction capabilities and project history.",
     solution:
-      "I built a project-centric digital platform with structured capability decks, completed project archives, and clear stakeholder contact paths.",
+      "We built a project-centric digital platform with structured capability decks, completed project archives, and clear stakeholder contact paths.",
     url: "https://milestonedevelopment.com.au/",
     displayUrl: "milestonedevelopment.com.au",
     image: `${assetBase}/ab-portfolio-milestone-development.jpg`,
@@ -408,7 +408,7 @@ const projectRegistry = [
     overview:
       "4 Point Concrete provides specialised concrete placement and structural civil services across commercial and industrial projects.",
     solution:
-      "I created a concrete-services website with a clear services structure, project presentation and quote enquiry pathways. Concept imagery is labelled on the hosted showcase.",
+      "We created a concrete-services website with a clear services structure, project presentation and quote enquiry pathways. Concept imagery is labelled on the hosted showcase.",
     url: "https://4point-concrete-website.vercel.app/",
     displayUrl: "4point-concrete-website.vercel.app",
     image: `${assetBase}/ab-portfolio-four-point-concrete.jpg`,
@@ -436,7 +436,7 @@ const projectRegistry = [
     overview:
       "1st Class Express provides interstate road freight and logistics services across Australia requiring immediate quote generation and fleet presentation.",
     solution:
-      "I designed an interstate logistics platform featuring freight service breakdowns, fleet asset specifications, and an easy quote enquiry system.",
+      "We designed an interstate logistics platform featuring freight service breakdowns, fleet asset specifications, and an easy quote enquiry system.",
     url: "https://www.1stclassexpress.com.au/",
     displayUrl: "1stclassexpress.com.au",
     image: `${assetBase}/ab-portfolio-1st-class-express.jpg`,
@@ -467,7 +467,7 @@ const projectRegistry = [
     overview:
       "HF Removals Adelaide handles residential, apartment, office and interstate moves from an Elizabeth Vale base, needing pricing transparency and a quote path that converts around the clock.",
     solution:
-      "I built a rate-transparent removals platform pairing published local and per-cubic-metre interstate pricing with an above-the-fold instant quote form, suburb and route landing pages, and review-backed trust signals.",
+      "We built a rate-transparent removals platform pairing published local and per-cubic-metre interstate pricing with an above-the-fold instant quote form, suburb and route landing pages, and review-backed trust signals.",
     url: "https://www.hfremovalsadelaide.com.au/",
     displayUrl: "hfremovalsadelaide.com.au",
     image: `${assetBase}/ab-portfolio-hf-removals.jpg`,
@@ -496,7 +496,7 @@ const projectRegistry = [
     overview:
       "Cheap Adelaide Removalist needed a digital presence that could compete on trust and clarity rather than just price — publishing transparent hourly rates, service coverage and a fast quote path for house, apartment, office and interstate moves across Greater Adelaide.",
     solution:
-      "I built a local service website with published starting rates and clear pricing conditions, dedicated moving-service pages, Adelaide coverage information, practical moving guides, FAQs and a quote request form that gathers move details.",
+      "We built a local service website with published starting rates and clear pricing conditions, dedicated moving-service pages, Adelaide coverage information, practical moving guides, FAQs and a quote request form that gathers move details.",
     url: "https://www.cheapadelaideremovalist.com.au/",
     displayUrl: "cheapadelaideremovalist.com.au",
     image: `${assetBase}/ab-portfolio-cheap-adelaide-removalist.png`,
@@ -515,7 +515,7 @@ const projectRegistry = [
     goals: ["products", "enquiries"],
     buyerOutcome: {
       problem: "Rockdale and Riverwood shoppers and wholesale buyers needed an easy way to browse fresh produce and pantry lines before contacting the team.",
-      built: "I built a responsive online catalogue with indicative AUD prices, a cart-based enquiry list and email/WhatsApp delivery pathways.",
+      built: "We built a responsive online catalogue with indicative AUD prices, a cart-based enquiry list and email/WhatsApp delivery pathways.",
       result: "Customers browse categories and prepare a basket enquiry or wholesale request on mobile and desktop.",
     },
     name: "Fresh Stop",
@@ -610,7 +610,7 @@ const projectRegistry = [
     goals: ["bookings"],
     buyerOutcome: {
       problem: "Sydney hirers needed to match trailer size, payload and towing limits before booking.",
-      built: "I built side-by-side fleet comparisons, a towing checklist and direct per-trailer booking links.",
+      built: "We built side-by-side fleet comparisons, a towing checklist and direct per-trailer booking links.",
       result: "Customers confirm the right cage, motorcycle or car trailer and book straight into its live listing.",
     },
     gallery: [
@@ -650,7 +650,7 @@ const projectRegistry = [
     goals: ["enquiries"],
     buyerOutcome: {
       problem: "Adelaide movers on mobile needed to compare move types and request a price without hunting for contact details.",
-      built: "I paired house, apartment and office service breakdowns with side-by-side quote and click-to-call actions on the first screen.",
+      built: "We paired house, apartment and office service breakdowns with side-by-side quote and click-to-call actions on the first screen.",
       result: "Customers either call the owner directly or submit a written quote request from any phone.",
     },
     gallery: [

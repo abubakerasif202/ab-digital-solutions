@@ -39,7 +39,7 @@ test.describe("contact form service group", () => {
     await page.getByLabel("Name").fill("Accessibility QA");
     await page.getByLabel("Email").fill("qa@example.invalid");
     await page.getByLabel(/Project details/).fill("Automated check; the request is intercepted.");
-    await page.getByRole("button", { name: /Get a free quote/ }).click();
+    await page.getByRole("button", { name: /Request a free quote/ }).click();
     await expect(alert).toBeVisible();
     await expect(web).toBeFocused();
 

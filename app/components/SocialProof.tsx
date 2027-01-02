@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Star } from "lucide-react";
 import { ArrowIcon } from "../icons";
@@ -39,12 +38,12 @@ export function SocialProof({ id = "testimonials", data = socialProofData, showH
   const headingId = `${id}-heading`;
 
   return (
-    <section id={id} data-scene="reviews" className="social-proof band-alt folio-section" aria-labelledby={headingId}>
+    <section id={id} className="social-proof band-alt folio-section" aria-labelledby={headingId}>
       <div className="container">
         <header className="social-proof-head">
           <div className="folio-heading">
             {showHomeEyebrow ? <SectionEyebrow section="testimonials" /> : <p className="eyebrow folio-chapter">Client reviews</p>}
-            <h2 id={headingId} data-animate="heading">
+            <h2 id={headingId}>
               {rating && !data.testimonials.length ? (
                 <>Rated {rating.ratingValue.toFixed(1)} on <em>Google</em></>
               ) : (
@@ -54,7 +53,7 @@ export function SocialProof({ id = "testimonials", data = socialProofData, showH
           </div>
 
           {rating && (
-            <div className="social-proof-rating" data-animate="stars">
+            <div className="social-proof-rating">
               <span className="social-proof-stars" aria-hidden="true">
                 {[0, 1, 2, 3, 4].map((index) => (
                   <Star
@@ -62,7 +61,6 @@ export function SocialProof({ id = "testimonials", data = socialProofData, showH
                     size={16}
                     fill={index < Math.round(rating.ratingValue) ? "currentColor" : "none"}
                     strokeWidth={1.75}
-                    style={{ "--star-idx": index } as CSSProperties}
                   />
                 ))}
               </span>
@@ -84,15 +82,18 @@ export function SocialProof({ id = "testimonials", data = socialProofData, showH
 
         {data.testimonials.length > 0 && (
           <ul className="social-proof-grid" role="list" aria-label="Google reviews">
-            {data.testimonials.map((item, index) => {
+            {data.testimonials.map((item) => {
               const project = item.projectSlug ? findProject(item.projectSlug) : undefined;
               return (
-                <li
-                  key={item.id}
-                  data-animate="review-card"
-                  style={{ "--stagger": index } as CSSProperties}
-                >
+                <li key={item.id}>
                   <figure className="social-proof-card">
+                    {item.source === "Google" && rating?.ratingValue === 5.0 && (
+                      <span className="social-proof-card-stars" aria-hidden="true">
+                        {[0, 1, 2, 3, 4].map((index) => (
+                          <Star key={index} size={14} fill="currentColor" strokeWidth={1.75} />
+                        ))}
+                      </span>
+                    )}
                     <blockquote className="social-proof-quote">
                       <p>“{item.quote}”</p>
                     </blockquote>

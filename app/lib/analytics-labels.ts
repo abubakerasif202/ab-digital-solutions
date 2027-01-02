@@ -180,7 +180,7 @@ export function linkLabel(rawHref: string, resolvedHref: string, origin: string)
   }
 
   if (url.origin !== new URL(origin).origin) return `outbound:${url.hostname}`;
-  if (url.pathname === "/contact" || url.hash === "#contact" || url.hash === "#project-enquiry") return "project_cta";
+  if (url.pathname === "/contact" || url.hash === "#contact") return "project_cta";
   if (url.pathname === "/studio") return "studio_entry";
   if (url.pathname.startsWith("/work/")) return `portfolio:${url.pathname.split("/")[2]}`;
   return "";

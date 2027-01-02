@@ -67,7 +67,7 @@ export default function WorkPage() {
     <>
       <SiteHeader />
       <PageTransition>
-      <main className="work-index-page band-white" id="main-content" data-scene="work">
+      <main className="work-index-page band-white" id="main-content">
         <nav className="container content-breadcrumb work-breadcrumb" aria-label="Breadcrumb">
           <Link href="/">Home</Link>
           <span aria-hidden="true">/</span>
@@ -75,7 +75,7 @@ export default function WorkPage() {
         </nav>
         <WorkIndexBody />
 
-        <section className="work-experience-band" data-scene="studio" aria-labelledby="work-experience-heading">
+        <section className="work-experience-band" aria-labelledby="work-experience-heading">
           <div className="container">
             <div className="work-experience-card">
               <p className="eyebrow folio-chapter">Interactive demos</p>

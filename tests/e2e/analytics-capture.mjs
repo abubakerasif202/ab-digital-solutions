@@ -28,7 +28,7 @@ export async function captureAnalytics(page) {
 
 /** Follows a primary navigation link, opening the menu first where the layout collapses it. */
 export async function followPrimaryLink(page, name) {
-  const link = page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name, exact: true });
+  const link = page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name });
   if (!(await link.isVisible())) await page.getByRole("button", { name: "Open menu" }).click();
   await link.click();
 }

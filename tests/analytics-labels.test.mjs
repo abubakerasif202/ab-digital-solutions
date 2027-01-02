@@ -91,7 +91,6 @@ test("existing link classifications are preserved", () => {
   assert.equal(linkLabel("https://wa.me/61423332037", origin, origin), "whatsapp");
   assert.equal(linkLabel("https://www.linkedin.com/in/x", "https://www.linkedin.com/in/x", origin), "outbound:www.linkedin.com");
   assert.equal(linkLabel("/contact?service=web-design-sydney", `${origin}/contact?service=web-design-sydney`, origin), "project_cta");
-  assert.equal(linkLabel("#project-enquiry", `${origin}/#project-enquiry`, origin), "project_cta");
   assert.equal(linkLabel("#contact", `${origin}/#contact`, origin), "project_cta");
   assert.equal(linkLabel("/work/on-call-trailers", `${origin}/work/on-call-trailers`, origin), "portfolio:on-call-trailers");
   assert.equal(linkLabel("/about", `${origin}/about`, origin), "");

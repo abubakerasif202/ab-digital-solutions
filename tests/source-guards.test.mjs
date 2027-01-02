@@ -216,7 +216,7 @@ test("reviewed design issues remain remediated", async () => {
   assert.match(showcase, /onFocusCapture=\{\(\) => setFocused\(true\)\}/);
   assert.match(showcase, /!event\.currentTarget\.contains\(event\.relatedTarget\)[\s\S]*?setFocused\(false\)/);
   assert.match(showcase, /setSliderPauseOverride\(true\)/);
-  assert.match(await read("../app/components/home/ServiceAccordion.tsx"), /\["\/services\/web-design-sydney"/);
+  assert.match(homepage, /href: "\/services\/web-design-sydney"/);
   assert.match(chrome, /<ABBrandImage decorative eager/);
   assert.match(chrome, /AB Web Studio/);
   assert.match(servicePage, /<SiteHeader/);
@@ -242,11 +242,11 @@ test("mobile navigation keeps keyboard focus within its open menu", async () => 
   assert.match(chrome, /event\.key !== "Tab" \|\| !menuOpen \|\| !navRef\.current/);
   assert.match(chrome, /const focusableItems = \[menuButtonRef\.current, \.\.\.navItems\]\.filter/);
   assert.match(chrome, /event\.preventDefault\(\);\s*lastItem\.focus\(\)/);
-  assert.match(chrome, /event\.preventDefault\(\);\s*firstItem\.focus\(\{ preventScroll: true \}\)/);
+  assert.match(chrome, /event\.preventDefault\(\);\s*firstItem\.focus\(\)/);
   assert.match(chrome, /let focusFrame: number \| null = null/);
   assert.match(chrome, /window\.getComputedStyle\(firstLink\)\.visibility === "visible"/);
   assert.match(chrome, /document\.activeElement === firstLink/);
-  assert.match(chrome, /firstLink\.focus\(\{ preventScroll: true \}\)/);
+  assert.match(chrome, /firstLink\.focus\(\)/);
   assert.match(chrome, /ref=\{navRef\}/);
   assert.match(chrome, /className=\{`mobile-action-bar\$\{ctaShown \? " is-visible" : ""\}`\}/);
   // The bar is observer-driven (hero, conversion areas, occupied band): no scroll listeners or scrollY thresholds.
@@ -255,8 +255,7 @@ test("mobile navigation keeps keyboard focus within its open menu", async () => 
   assert.match(chrome, /inert=\{!ctaShown\}/);
   assert.match(chrome, /const pathname = usePathname\(\)/);
   assert.match(chrome, /const visibleConversionAreas = new Set<Element>\(\)/);
-  assert.equal(chrome.match(/getBoundingClientRect/g)?.length, 2, "only the menu-open snapshot reads trigger and section geometry");
-  assert.equal(chrome.slice(chrome.indexOf("const handleMenuToggle"), chrome.indexOf("const handleNavLinkClick")).match(/getBoundingClientRect/g)?.length, 2);
+  assert.equal(chrome.match(/getBoundingClientRect/g)?.length, 1, "only the menu-open snapshot reads section geometry");
   assert.match(chrome, /\}, \[pathname\]\);/);
 });
 
@@ -305,7 +304,7 @@ test("premium interaction layer is wired without heavy dependencies", async () =
   ]);
 
   assert.match(homepage, /id="hero-heading"/);
-  assert.match(homepage, /className="text-link" href="#work"/);
+  assert.match(homepage, /className="button button-ghost" href="#work"/);
   assert.match(homepage, /<HeroProjectStage\b/);
   assert.doesNotMatch(homepage, /<RubyMotion|data-ruby-depth/);
   assert.doesNotMatch(homepage, /className="ruby-project-cta"[^>]*data-ruby-magnet/);
@@ -349,9 +348,9 @@ test("Folio foregrounds and filled controls use contrast-safe token pairs", asyn
     [folio.heading, folio.bg],
     [folio.body, folio.bg],
     [folio.secondary, folio.bg],
-    [folio.brand, folio.bg],
-    [folio.brand, folio.bgAlt],
-    [folio.brand, folio.bgTint],
+    [folio.brandOnDark, folio.bg],
+    [folio.brandOnDark, folio.bgAlt],
+    [folio.brandOnDark, folio.bgTint],
     [folio.error, folio.bg],
     [folio.success, folio.bg],
     [folio.warning, folio.bg],
@@ -435,7 +434,7 @@ test("contact form posts to the protected server endpoint", async () => {
   assert.doesNotMatch(contactForm, /window\.location\.assign/);
   // The optional business field must never reuse the honeypot's name, or the
   // route would silently discard every real enquiry that fills it in.
-  assert.match(contactForm, /Get a free quote/);
+  assert.match(contactForm, /Request a free quote/);
   assert.doesNotMatch(contactForm, /<details className="enquiry-details"/);
   assert.match(contactForm, /name="phone"/);
   assert.match(contactForm, /name="business"/);
@@ -505,7 +504,9 @@ test("typography is self-hosted so every platform gets the intended pairing", as
 });
 
 test("portfolio frames reserve intrinsic proportions across homepage, index and case studies", async () => {
-  for (const file of ["PortfolioSection.tsx", "WorkIndexBody.tsx", "../work/[slug]/page.tsx"]) {
+  // Homepage cards share one frame so a row lines up; the other views keep each capture's own proportions.
+  assert.match(await read("../app/components/PortfolioSection.tsx"), /aspectRatio: "16 \/ 10"/);
+  for (const file of ["WorkIndexBody.tsx", "../work/[slug]/page.tsx"]) {
     const source = await read(`../app/components/${file}`);
     assert.ok(source.includes("aspectRatio: projectArtworkRatio(project)"), file);
     assert.match(source, /<ProjectArtwork[\s\S]{0,80}project=\{project\}/);
@@ -581,13 +582,12 @@ test("anchor jumps re-align once offscreen sections have rendered", async () => 
   assert.match(settle, /passes >= 2/);
 });
 
-test("the shared layout loads one variable sans; only the homepage adds its mono and italic faces", async () => {
+test("the shared layout loads one variable sans; only the homepage adds its deferred mono face", async () => {
   const [layout, home] = await Promise.all([read("../app/layout.tsx"), read("../app/page.tsx")]);
   assert.match(layout, /schibsted-grotesk\.woff2",\s*weight: "400 700"/);
   assert.equal(layout.match(/localFont\(/g)?.length, 1);
   // Homepage-only face: deferred IBM Plex Mono for indexes and counters.
-  assert.equal(home.match(/localFont\(/g)?.length, 2);
-  assert.match(home, /instrument-serif-italic\.woff2/);
+  assert.equal(home.match(/localFont\(/g)?.length, 1);
   assert.match(home, /ibmplexmono-normal-400\.woff2/);
   assert.match(home, /display: "swap"/);
   assert.doesNotMatch(home, /bodonimoda/i);
@@ -665,13 +665,12 @@ test("second-pass compositions: real pages, varied portfolio and case-study syst
   assert.match(compositions, /\.gr-cs--split/);
   assert.match(compositions, /\.gr-cs--system/);
 
-  // Homepage services link every canonical service page from the accordion.
-  assert.match(home, /<ServiceAccordion \/>/);
-  const accordion = await read("../app/components/home/ServiceAccordion.tsx");
-  assert.match(accordion, /group\.links\.map\(/);
+  // Homepage services link every canonical service page via business-need cards.
+  assert.match(home, /serviceNeeds\.map\(/);
+  assert.match(home, /need\.links\.map\(/);
   const { servicePages } = await import("../app/services/service-data.ts");
   for (const service of servicePages) {
-    assert.ok(accordion.includes(`/services/${service.slug}`), `homepage services missing ${service.slug}`);
+    assert.ok(home.includes(`/services/${service.slug}`), `homepage services missing ${service.slug}`);
   }
 
   // Decorative motion is opt-in; layout and links never depend on it.

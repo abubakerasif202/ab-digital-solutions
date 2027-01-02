@@ -10,7 +10,7 @@ for (const width of [320, 375, 768, 1024, 1440]) {
     await expect(page.locator("h1")).toHaveText("Wild Pest Solutions");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/work\/wild-pest-solutions$/);
     await expect(page.getByRole("link", { name: /Visit Live Website/ }).first()).toHaveAttribute("href", "https://wildpestsolutions.com.au/");
-    await expect(page.getByRole("heading", { name: "Identifying a species" })).toBeAttached();
+    await expect(page.getByRole("heading", { name: "Digital Experiences Built for the Wild." })).toBeAttached();
     for (let y = 0; y < await page.locator("body").evaluate(el => el.scrollHeight); y += 700) {
       await page.evaluate(y => window.scrollTo(0, y), y);
       await page.waitForTimeout(80);
@@ -32,7 +32,7 @@ test("portfolio filtering retains accessible project and live links", async ({ p
   await page.goto("/work", { waitUntil: "networkidle" });
   await page.getByRole("button", { name: /Environmental & Wildlife Management/ }).click();
   const card = page.locator("article").filter({ hasText: "Wild Pest Solutions" });
-  await expect(card.getByRole("link", { name: "View project", exact: true })).toHaveAttribute("href", "/work/wild-pest-solutions");
+  await expect(card.getByRole("link", { name: /View case study/ })).toHaveAttribute("href", "/work/wild-pest-solutions");
   await card.scrollIntoViewIfNeeded();
   await page.waitForTimeout(1200);
   await card.screenshot({ path: testInfo.outputPath("portfolio-card.png") });

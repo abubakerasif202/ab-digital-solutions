@@ -20,3 +20,7 @@ test("the enquiry form shows its own errors, with one version on every page", as
 test("pricing makes no unsupported popularity claim", async () => {
   assert.doesNotMatch(await read("../app/components/HomePricingSection.tsx"), /Most popular/);
 });
+
+test("homepage client reviews carry their chapter number", async () => {
+  assert.match(await read("../app/agency-home.tsx"), /<SocialProof showHomeEyebrow \/>/);
+});

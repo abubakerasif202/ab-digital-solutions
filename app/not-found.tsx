@@ -24,7 +24,7 @@ export default function NotFound() {
             <p className="content-lead">The address may have changed. You can still find the studio, our work and our services below.</p>
             <div className="not-found-actions">
               <Link className="button button-primary" href="/">Return home <ArrowIcon /></Link>
-              <Link className="button button-ghost" href="/contact#project-enquiry">Start a project</Link>
+              <Link className="button button-ghost" href="/contact">Start a project</Link>
             </div>
             <nav className="not-found-nav" aria-label="Popular pages">
               <Link className="text-link" href="/work">Case studies</Link>

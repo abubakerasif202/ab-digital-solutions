@@ -16,9 +16,8 @@ test("hero identity copy clears the fixed header at every layout breakpoint", as
 test("featured cards expose project titles and sibling View project / Visit website links", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/", { waitUntil: "networkidle" });
-  await expect(page.locator("#work .work-lead-card h3 a")).toHaveCount(3);
   const cards = page.locator(".home-work-card article.project-card");
-  await expect(cards).toHaveCount(3);
+  await expect(cards).toHaveCount(6);
   for (const card of await cards.all()) {
     const title = await card.locator("h3 a").innerText();
     expect(title.trim().length).toBeGreaterThan(0);
@@ -56,31 +55,30 @@ test("direct contact values remain readable inside their rows at every layout wi
   }
 });
 
-test("editorial accents and primary actions follow the Sydney night palette", async ({ page }) => {
+test("editorial accents and primary actions follow the Deep Midnight Navy + Brand Blue palette", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const route of ["/work", "/services", "/about", "/contact"]) {
     await page.goto(route, { waitUntil: "networkidle" });
     const accent = page.locator("h1 em, h1 .accent-serif").first();
-    await expect(accent).toHaveCSS("color", "rgb(134, 222, 255)");
+    await expect(accent).toHaveCSS("color", "rgb(96, 165, 250)");
     const button = route === "/work" ? page.locator("footer .button-primary") : page.locator("main .button-primary").first();
-    await expect(button).toHaveCSS("background-color", "rgb(40, 84, 219)");
+    await expect(button).toHaveCSS("background-color", "rgb(37, 99, 235)");
     await expect(button).toHaveCSS("color", "rgb(255, 255, 255)");
   }
   await page.goto("/", { waitUntil: "networkidle" });
   const heading = page.locator("#hero-heading");
   await expect(heading).toHaveCSS("font-style", "normal");
-  await expect(heading).toHaveCSS("color", "rgb(250, 249, 246)");
-  await expect(page.locator(".folio-hero-actions .button-primary")).toHaveCSS("background-color", "rgb(239, 213, 161)");
-  await expect(page.locator(".folio-hero-actions .button-primary")).toHaveCSS("color", "rgb(20, 20, 19)");
+  await expect(heading).toHaveCSS("color", "rgb(248, 250, 252)");
+  await expect(page.locator(".folio-hero-actions .button-primary")).toHaveCSS("background-color", "rgb(37, 99, 235)");
+  await expect(page.locator(".folio-hero-actions .button-primary")).toHaveCSS("color", "rgb(255, 255, 255)");
 });
 
 test("mobile service cards are directly readable with keyboard-accessible links", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/", { waitUntil: "networkidle" });
-  const groups = page.locator("#services .service-accordion details");
-  await expect(groups).toHaveCount(5);
-  await groups.filter({ hasText: "Business software" }).locator("summary").press("Enter");
+  const cards = page.locator("#services .service-need-card");
+  await expect(cards).toHaveCount(7);
   const automationLink = page.locator("#services").getByRole("link", { name: /AI automation & systems/i });
   await expect(automationLink).toBeVisible();
   await automationLink.focus();
@@ -118,21 +116,21 @@ for (const width of [390, 1135]) {
     await page.goto("/", { waitUntil: "networkidle" });
     await page.locator(".folio-hero-actions").getByRole("link", { name: "Get a free quote" }).click();
     const form = page.locator("#contact form");
-    await expect(page.getByRole("heading", { name: /talk about your project/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Ready to generate more enquiries\?/i })).toBeVisible();
     for (const label of ["Website design & development", "E-commerce solutions", "AI automation & business systems", "SEO & local visibility", "Digital marketing", "Branding & content", "Website care & support", "Not sure yet"]) {
       await expect(form.getByRole("checkbox", { name: label, exact: true }).locator("..")).toBeVisible();
     }
     await form.locator("#full-name").fill("Browser Test");
     await form.locator("#email").fill("browser@example.com");
     await form.locator("#message").fill("Local browser test of the enquiry form; do not send.");
-    await form.getByRole("button", { name: "Get a free quote" }).click();
+    await form.getByRole("button", { name: "Request a free quote" }).click();
     await expect(form.getByText("Choose at least one service, or “Not sure yet”.")).toBeVisible();
     expect(submission).toBeUndefined();
     const seo = form.getByRole("checkbox", { name: "SEO & local visibility" });
     await seo.focus();
     await page.keyboard.press("Space");
     await expect(seo).toBeChecked();
-    await form.getByRole("button", { name: "Get a free quote" }).click();
+    await form.getByRole("button", { name: "Request a free quote" }).click();
     await expect.poll(() => submission?.services).toEqual(["SEO & local visibility"]);
   });
 }

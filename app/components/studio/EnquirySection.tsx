@@ -12,15 +12,14 @@ interface EnquirySectionProps {
   showNextSteps?: boolean;
   headingAs?: "h1" | "h2";
   before?: ReactNode;
-  heading?: ReactNode;
   children: ReactNode;
 }
 
 const whatsappHref = `https://wa.me/${siteConfig.phoneInternational.replace("+", "")}`;
 
-export function EnquirySection({ id, index, showIndex = true, showNextSteps = false, headingAs: Heading = "h2", before, heading, children }: EnquirySectionProps) {
+export function EnquirySection({ id, index, showIndex = true, showNextSteps = false, headingAs: Heading = "h2", before, children }: EnquirySectionProps) {
   return (
-    <section className="studio-enquiry band-subtle" id={id} data-scene="contact" aria-labelledby="contact-heading" data-conversion-area>
+    <section className="studio-enquiry band-subtle" id={id} aria-labelledby="contact-heading" data-conversion-area>
       <div className="container studio-split--enquiry">
         <div className="studio-enquiry-copy folio-heading">
           {before}
@@ -32,10 +31,10 @@ export function EnquirySection({ id, index, showIndex = true, showNextSteps = fa
               </span>
             </p>
           )}
-          <Heading id="contact-heading" data-animate={Heading === "h1" ? undefined : "heading"}>
+          <Heading id="contact-heading">
             {Heading === "h1"
               ? <>Request a <em>free quote.</em></>
-              : heading ?? <>Ready to generate more enquiries? <em>Get a free quote.</em></>}
+              : <>Ready to generate more enquiries? <em>Get a free quote.</em></>}
           </Heading>
           <p className="content-lead">
             Tell me what your business needs in a few sentences. I’ll review it directly and reply with a clear recommendation and next step.

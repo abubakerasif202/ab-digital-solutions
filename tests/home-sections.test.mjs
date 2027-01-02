@@ -10,8 +10,8 @@ test("homepage chapter numbers are sequential with no duplicates", () => {
   assert.deepEqual(homeSections.map(({ id }) => sectionEyebrow(id)), [
     "01 / Featured work",
     "02 / Services",
-    "03 / Meet the developer",
-    "04 / Pricing",
+    "03 / Pricing",
+    "04 / Meet the developer",
     "05 / How it works",
     "06 / Client reviews",
     "07 / Demos & Virtual Studio",

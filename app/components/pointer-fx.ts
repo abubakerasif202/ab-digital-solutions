@@ -21,7 +21,7 @@ export function startPointerFX(): () => void {
     active = null;
   };
   const move = (event: PointerEvent) => {
-    if (document.hidden || event.pointerType === "touch" || document.documentElement.dataset.motionPaused === "true") return reset();
+    if (document.hidden) return;
     const target = event.target instanceof Element ? event.target.closest("[data-tilt], [data-magnetic]") : null;
     if (target !== active) reset();
     if (!(target instanceof HTMLElement)) return;
@@ -34,8 +34,8 @@ export function startPointerFX(): () => void {
       const x = Math.max(-1, Math.min(1, ((event.clientX - bounds.left) / bounds.width - 0.5) * 2));
       const y = Math.max(-1, Math.min(1, ((event.clientY - bounds.top) / bounds.height - 0.5) * 2));
       const limit = Math.min(4, motionTokens.tilt.maxDegrees);
-      target.style.setProperty("--magnet-x", `${x * 4}px`);
-      target.style.setProperty("--magnet-y", `${y * 4}px`);
+      target.style.setProperty("--magnet-x", `${x * 3}px`);
+      target.style.setProperty("--magnet-y", `${y * 3}px`);
       target.style.setProperty("--tilt-x", `${-y * limit}deg`);
       target.style.setProperty("--tilt-y", `${x * limit}deg`);
       target.style.setProperty("--pointer-x", `${(x + 1) * 50}%`);

@@ -42,7 +42,7 @@ test("homepage hero presents conversion-focused headline, starter price link and
   assert.match(home, /Starter websites from \{STARTER_PRICE\}/);
   assert.match(home, /href="#pricing"/);
   assert.match(home, /Get a free quote/);
-  assert.match(home, /View work/);
+  assert.match(home, /Explore my work/);
   assert.ok(home.indexOf("home-hero-intro") < home.indexOf("<HeroProjectStage"), "intro and actions come before the project stage");
   assert.match(pricing, /href="\/guides\/website-cost-australia#starter-websites"/);
   assert.match(portfolio, /href=\{`\/work\?goal=\$\{goal\.id\}`\}/);
@@ -58,8 +58,8 @@ test("the starter price anchor exists and states how scope is confirmed", async 
 
 test("both enquiry forms explain the next step and carry an editable project reference", async () => {
   const form = await source("app/components/ContactForm.tsx");
-  assert.ok(form.includes("I’ll review your brief and suggest a next step. You’ll receive the scope and price in writing before work begins."));
-  assert.ok(form.includes("Get a free quote"));
+  assert.ok(form.includes("We’ll review your brief and suggest a next step. You’ll receive the scope and price in writing before work begins."));
+  assert.ok(form.includes("Request a free quote"));
   assert.match(form, /name="projectReference"/);
 });
 
@@ -69,7 +69,7 @@ test("the studio entry and mobile menu use accessible labels", async () => {
   assert.match(chrome, /aria-label=\{menuOpen \? "Close menu" : "Open menu"\}/);
 });
 
-test("Light editorial design system maintains WCAG 2.2 AA contrast across all pairs", async () => {
+test("Deep Midnight Navy + Brand Blue design system maintains WCAG 2.2 AA contrast across all pairs", async () => {
   const { folio } = await import("../app/folio.ts");
   const [globals, home, work, enquiry] = await Promise.all([
     "app/globals.css",
@@ -78,13 +78,14 @@ test("Light editorial design system maintains WCAG 2.2 AA contrast across all pa
     "app/styles/folio-enquiry.css",
   ].map(source));
   assert.deepEqual(
-    [folio.brand, folio.brandHover, folio.brandActive, folio.heading, folio.body, folio.secondary, folio.bg, folio.bgAlt, folio.bgTint, folio.darkBg, folio.darkSecondary],
-    ["#1854D8", "#123FA8", "#103584", "#111827", "#374151", "#526174", "#FFFFFF", "#F5F7FA", "#EDF4FF", "#101828", "#CBD5E1"],
+    [folio.brand, folio.brandHover, folio.brandActive, folio.brandOnDark, folio.heading, folio.body, folio.secondary, folio.bg, folio.bgAlt, folio.bgTint, folio.darkBg, folio.darkSurface, folio.darkSecondary],
+    ["#2563EB", "#1D4ED8", "#1E40AF", "#60A5FA", "#F8FAFC", "#CBD5E1", "#94A3B8", "#0B1120", "#111A2E", "#101E38", "#070C17", "#162238", "#CBD5E1"],
   );
   for (const [name, hex] of [
     ["brand", folio.brand],
     ["brand-hover", folio.brandHover],
     ["brand-active", folio.brandActive],
+    ["brand-on-dark", folio.brandOnDark],
     ["heading", folio.heading],
     ["body", folio.body],
     ["secondary", folio.secondary],
@@ -92,6 +93,7 @@ test("Light editorial design system maintains WCAG 2.2 AA contrast across all pa
     ["bg-alt", folio.bgAlt],
     ["bg-tint", folio.bgTint],
     ["dark-bg", folio.darkBg],
+    ["dark-surface", folio.darkSurface],
     ["border", folio.border],
     ["border-input", folio.inputBorder],
     ["success", folio.success],
@@ -113,15 +115,20 @@ test("Light editorial design system maintains WCAG 2.2 AA contrast across all pa
     [folio.heading, folio.bg],
     [folio.heading, folio.bgAlt],
     [folio.heading, folio.bgTint],
+    [folio.heading, folio.darkSurface],
     [folio.body, folio.bg],
     [folio.body, folio.bgAlt],
     [folio.body, folio.bgTint],
+    [folio.body, folio.darkSurface],
     [folio.secondary, folio.bg],
     [folio.secondary, folio.bgAlt],
     [folio.secondary, folio.bgTint],
-    [folio.brand, folio.bg],
-    [folio.brand, folio.bgAlt],
-    [folio.brand, folio.bgTint],
+    [folio.secondary, folio.darkSurface],
+    [folio.brandOnDark, folio.bg],
+    [folio.brandOnDark, folio.bgAlt],
+    [folio.brandOnDark, folio.bgTint],
+    [folio.brandOnDark, folio.darkSurface],
+    [folio.brandOnDark, folio.brandSubtle],
     ["#FFFFFF", folio.brand],
     ["#FFFFFF", folio.brandHover],
     ["#FFFFFF", folio.brandActive],
@@ -132,14 +139,14 @@ test("Light editorial design system maintains WCAG 2.2 AA contrast across all pa
     [folio.success, folio.bg],
     [folio.error, folio.bg],
     [folio.warning, folio.bg],
-    ["#064E3B", "#ECFDF5"],
-    ["#7F1D1D", "#FEF3F2"],
+    ["#A7F3D0", "#0B2922"],
+    ["#FECACA", "#2D1419"],
   ];
   for (const [fg, bg] of textPairs) {
     assert.ok(ratio(fg, bg) >= 4.5, `${fg} on ${bg} is ${ratio(fg, bg).toFixed(2)}:1 (< 4.5:1)`);
   }
   // Input border non-text contrast (3:1 AA UI component boundary)
-  for (const bg of [folio.bg, folio.bgAlt, folio.bgTint]) {
+  for (const bg of [folio.bg, folio.bgAlt, folio.bgTint, folio.darkSurface]) {
     assert.ok(ratio(folio.inputBorder, bg) >= 3.0, `input border on ${bg} is ${ratio(folio.inputBorder, bg).toFixed(2)}:1 (< 3.0:1)`);
   }
   assert.doesNotMatch([globals, home, work, enquiry].join("\n"), /--(saffron|violet|coral)\b/, "retired accent tokens stay out");

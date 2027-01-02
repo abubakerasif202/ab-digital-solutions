@@ -15,6 +15,7 @@
   align-items: center;
   gap: clamp(24px, 3vw, 48px);
   padding-block: clamp(20px, 3vw, 48px) clamp(24px, 3vw, 40px);
+  background: radial-gradient(ellipse 62% 72% at 76% 40%, rgba(37, 99, 235, 0.22), transparent 70%);
 }
 
 .pitch { position: relative; z-index: 1; }
@@ -30,7 +31,7 @@
 
 .hero h1 em {
   font-style: normal;
-  color: var(--brand);
+  color: var(--accent);
 }
 
 .lede {
@@ -91,8 +92,8 @@
 }
 
 .chooser button:is(:hover, [aria-pressed="true"]) {
-  color: var(--brand);
-  border-color: var(--brand);
+  color: var(--accent);
+  border-color: var(--accent);
   font-weight: 600;
 }
 
@@ -102,12 +103,13 @@
   padding: 14px 20px;
   margin: 8px 0 0;
   gap: 12px 48px;
-  border: 1px solid var(--border);
+  border: 1px solid #263E66;
   border-radius: var(--radius-card);
-  background: var(--bg-alt);
+  background: linear-gradient(90deg, var(--bg-alt) 0%, var(--brand-subtle) 50%, var(--bg-alt) 100%);
+  box-shadow: var(--shadow-xs);
   color: var(--heading);
   font-size: 0.9375rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .facts li { text-align: center; }
@@ -146,7 +148,7 @@
 
 .index {
   margin: 0;
-  color: var(--brand);
+  color: var(--accent);
   font-size: var(--fs-label);
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -175,7 +177,7 @@
   padding: 0 14px;
   border: 1px solid var(--border-input);
   border-radius: var(--radius-control);
-  background: var(--bg);
+  background: var(--dark-surface);
   color: var(--heading);
   font: inherit;
   font-size: 0.9rem;
@@ -184,7 +186,7 @@
   transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
 }
 
-.chip:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-subtle); }
+.chip:hover { border-color: var(--accent); color: #FFFFFF; background: var(--brand-subtle); }
 
 .chip[aria-pressed="true"] {
   background: var(--brand);
@@ -208,14 +210,15 @@
 }
 
 .goldGhostBtn {
-  background: var(--bg) !important;
+  background: var(--dark-surface) !important;
   border-color: var(--border-input) !important;
   color: var(--heading) !important;
 }
 
 .goldGhostBtn:hover {
-  border-color: var(--heading) !important;
-  background: var(--bg-alt) !important;
+  border-color: var(--accent) !important;
+  background: var(--brand-subtle) !important;
+  color: #FFFFFF !important;
 }
 
 .similar {
@@ -223,13 +226,13 @@
   display: inline-flex;
   align-items: center;
   padding: 0 4px;
-  color: var(--brand);
+  color: var(--accent);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
-.similar:hover { color: var(--brand-hover); }
+.similar:hover { color: var(--brand-on-dark-hover); }
 
 /* Stage frame stays crisp dark navy to frame interactive UI previews */
 .stage {
@@ -240,7 +243,7 @@
   overflow: hidden;
   background: var(--dark-bg);
   border: 1px solid var(--dark-border);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-lg), 0 0 0 1px rgba(147, 197, 253, 0.14);
 }
 
 /* Closing */
@@ -259,7 +262,7 @@
   color: var(--heading);
 }
 
-.closing h2 em { font-style: normal; color: var(--brand); }
+.closing h2 em { font-style: normal; color: var(--accent); }
 .closing p:not(:global(.eyebrow)) { margin: 0; max-width: 58ch; color: var(--body); line-height: 1.6; }
 
 @media (max-width: 850px) {

@@ -16,11 +16,8 @@ test("the SSR hero delivers the primary project preview eagerly and defers secon
   assert.match(home, /from "\.\/components\/home\/FeaturedProject"/);
   assert.match(featured, /loading="eager"/);
   assert.match(featured, /fetchPriority=\{index === 0 \? "high" : "auto"\}/);
-  assert.match(featured, /const slideSizes = "[^"]+vw/);
-  assert.match(featured, /sizes=\{slideSizes\}/);
-  assert.match(featured, /candidate\.sizes = slideSizes;/);
-  assert.doesNotMatch(featured, /setInterval|requestIdleCallback|type="range"/);
-  assert.match(featured, /if \(!running\) return;[\s\S]+window\.setTimeout[\s\S]+window\.clearTimeout\(timer\)/);
+  assert.match(featured, /sizes="[^"]+vw/);
+  assert.doesNotMatch(featured, /setInterval|setTimeout|requestIdleCallback|type="range"/);
   // Preserve responsive loading coverage for the comparison stage retained on /work.
   assert.doesNotMatch(route, /HomeHeroPreloads/);
   assert.match(stage, /fetchPriority=\{displayedProject\.slug === items\[0\]\.slug \? "high" : "auto"\}/);

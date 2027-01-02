@@ -1,15 +1,11 @@
 import { currentSydneyYear } from "./current-year";
 import "./styles/folio-home.css";
 import "./styles/home-chapters.css";
-import "./styles/harbour-details.css";
-import "./styles/home-film.css";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import AgencyHome from "./agency-home";
 import { homeFaqs } from "./components/HomeFaqSection";
 import { siteConfig } from "./site-config";
-
-const serifFont = localFont({ src: "./fonts/instrument-serif-italic.woff2", style: "italic", weight: "400", display: "swap", variable: "--film-serif-face" });
 
 const homeTitle = "Web Design & Development Sydney | AB Web Studio";
 const homeDescription =
@@ -70,7 +66,7 @@ const homeSchema = {
 export default function Home() {
   return (
     <>
-      <AgencyHome currentYear={currentSydneyYear()} fontClassName={`${monoFont.variable} ${serifFont.variable}`} />
+      <AgencyHome currentYear={currentSydneyYear()} fontClassName={monoFont.variable} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(homeSchema).replace(/</g, "\\u003c") }}

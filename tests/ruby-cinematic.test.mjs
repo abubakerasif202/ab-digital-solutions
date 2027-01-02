@@ -16,8 +16,8 @@ test("Folio homepage keeps the founder chapter separate from the Virtual Studio"
   assert.doesNotMatch(home, /<RubyMotion|<CinematicMedia|<HarbourPlate/);
   assert.ok(home.includes("Websites built to generate more enquiries."));
   assert.ok(home.indexOf("<PortfolioSection />") < home.indexOf('id="services"'));
-  assert.ok(home.indexOf("<StudioAbout ") < home.indexOf("<HomePricingSection />"));
-  assert.ok(home.indexOf("<HomePricingSection />") < home.indexOf("<ProcessSection />"));
+  assert.ok(home.indexOf("<HomePricingSection />") < home.indexOf("<StudioAbout "));
+  assert.ok(home.indexOf("<StudioAbout ") < home.indexOf("<ProcessSection />"));
   assert.ok(home.indexOf("<ProcessSection />") < home.indexOf("<HomeStudioFeature />"));
   assert.doesNotMatch(home, /cinema-film-drawer|Original AI-generated harbour study|<LogoReveal|VirtualStudioPreview|processSteps/);
 });

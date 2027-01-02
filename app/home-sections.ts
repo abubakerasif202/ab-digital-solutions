@@ -5,8 +5,8 @@
 export const homeSections = [
   { id: "work", label: "Featured work" },
   { id: "services", label: "Services" },
-  { id: "about", label: "Meet the developer" },
   { id: "pricing", label: "Pricing" },
+  { id: "about", label: "Meet the developer" },
   { id: "process", label: "How it works" },
   { id: "testimonials", label: "Client reviews" },
   { id: "virtual-studio", label: "Demos & Virtual Studio" },

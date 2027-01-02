@@ -79,7 +79,7 @@ export default function ContactPage() {
           <ContactForm titleAs="h2" />
         </EnquirySection>
 
-        <section className="gr-contact-next paper folio-section" data-scene="process" aria-labelledby="next-steps-heading">
+        <section className="gr-contact-next paper folio-section" aria-labelledby="next-steps-heading">
           <div className="container">
             <p className="eyebrow folio-chapter">After your enquiry</p>
             <h2 id="next-steps-heading">What happens <em>next.</em></h2>

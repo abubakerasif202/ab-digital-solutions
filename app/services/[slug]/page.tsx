@@ -121,7 +121,7 @@ export default async function ServicePage({ params }: Props) {
     <>
       <SiteHeader />
       <PageTransition>
-      <main className="content-page service-page band-white" id="main-content" data-scene="services">
+      <main className="content-page service-page band-white" id="main-content">
         <div className="container content-shell">
           <nav className="content-breadcrumb" aria-label="Breadcrumb">
             <Link href="/">Home</Link>

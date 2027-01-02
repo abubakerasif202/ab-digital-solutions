@@ -26,7 +26,7 @@ for (const { route, name, selectBudget } of forms) {
     await form.getByRole("textbox", { name: "Email", exact: true }).fill("qa@example.invalid");
     await form.getByLabel("Project details").fill("Local browser test of the enquiry form. Nothing is sent.");
 
-    const send = form.getByRole("button", { name: "Get a free quote" });
+    const send = form.getByRole("button", { name: "Request a free quote" });
     await send.click();
     await expect(form.locator("#services-error")).toHaveText("Choose at least one service, or “Not sure yet”.");
     expect(submissions).toHaveLength(0);

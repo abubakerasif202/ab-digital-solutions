@@ -20,21 +20,11 @@ record the change here.
 - Enquiries: keep validation, success and error states working. Never trigger real customer notifications
   during testing (contact tests intercept `/api/contact`; see `docs/gilt-ruby-restoration-qa.md`).
 
-## 2. Design system
+## 2. Design system: Deep Midnight Navy + Brand Blue (3 January 2027)
 
-### Homepage: cinematic gold, charcoal and ivory (1 January 2027)
-
-- Charcoal `#141413`, ivory `#FAF9F6`, stone `#F1EEE9`, champagne `#EFD5A1`, ink `#191918`, muted `#595650`. Dark text on pale gold.
-- Schibsted Grotesk with Instrument Serif italic for the two accent lines.
-- All rules live in `app/styles/home-film.css` under `.site-home`; no other route changes.
-- Motion is optional everywhere: reduced motion and "Pause motion" must leave a finished, usable page.
-- The Fresh Stop card shows a real, unaltered capture of the live site (owner instruction, 1 January 2027).
-
-### Earlier record: Light Editorial Brand Blue (29 December 2026, superseded on the homepage)
-
-- Owner redesign, 29 December 2026: unified light editorial design system across the public marketing site, replacing the previous dark Teal & Champagne / Gilt & Ruby / Ruby Noir palettes and dropping the homepage-only Bodoni Moda download.
-- Palette: white (`#FFFFFF`), soft neutral (`#F5F7FA`), subtle blue (`#EDF4FF`) and sparing dark contrast band (`#101828`, used for the Demos & Virtual Studio section and footer); brand blue (`--brand #1854D8`, hover `#123FA8`, active `#103584`, on-dark `#93C5FD`); headings `#111827`, body `#374151`, secondary `#526174`; decorative border `#DDE3EA`, input border `#78869A`; semantic success `#087A50`, error `#B42318`, warning `#92400E`. Reuse tokens in `app/globals.css` and keep `app/folio.ts` in step. Every text/background pair meets WCAG 2.2 AA.
-- Type: locally hosted Schibsted Grotesk (variable 400–700) for display and body (`--font-display` aliases `--font-sans`). Restrained 6–8px radiuses, subtle neutral shadows, consistent 4–120px spacing scale, max-width 1280px.
+- Owner redesign, 3 January 2027: unified dark Deep Midnight Navy + Brand Blue design system across the public marketing site (superseding the rejected 29 December 2026 white-background Light Editorial system), keeping the local Schibsted Grotesk font and working seamlessly with the gold AB monogram and `/studio`.
+- Palette: Midnight Navy (`--bg #0B1120`), Slate Navy (`--bg-alt #111A2E`), Royal Tint (`--bg-tint #101E38`), Obsidian Navy (`--dark-bg #070C17`, Virtual Studio band and footer), elevated surface (`--dark-surface #162238`); Brand Blue primary actions (`--brand #2563EB`, hover `#1D4ED8`, active `#1E40AF`, subtle `#152544`), luminous sky-blue accents/links (`--brand-on-dark #60A5FA`, hover `#93C5FD`); headings `#F8FAFC`, body `#CBD5E1`, secondary `#94A3B8`; border `#1E2D45`, input border `#64748B`; semantic success `#34D399`, error `#F87171`, warning `#FBBF24`. Keep `--paper: #F8FAFC` for `/studio` focus rings. Reuse tokens in `app/globals.css` and keep `app/folio.ts` in step. Every text/background pair meets WCAG 2.2 AA.
+- Type: locally hosted Schibsted Grotesk (variable 400–700) for display and body (`--font-display` aliases `--font-sans`). Restrained 6–10px radiuses, dark elevation shadows, consistent 4–120px spacing scale, max-width 1280px.
 - `/studio` scopes its own dark 3D architectural palette inside `app/studio/studio.module.css` so the immersive 3D experience stays cohesive.
 - The November 2026 "Harbour After Dark" Studio rebuild (branch `redesign/studio-2026`, commit `9aa436e`) remains rejected; do not revive it.
 
