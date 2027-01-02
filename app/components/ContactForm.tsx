@@ -212,7 +212,7 @@ export function ContactForm({ titleAs: Title = "h3" }: ContactFormProps) {
     [help, fieldErrors[id] ? `${id}-error` : undefined].filter(Boolean).join(" ") || undefined;
 
   return (
-    <form ref={formRef} className="contact-form enquiry-form" data-state={formState} method="post" action="/api/contact" noValidate onSubmit={handleSubmit}
+    <form ref={formRef} id="project-enquiry" className="contact-form enquiry-form" data-state={formState} method="post" action="/api/contact" noValidate onSubmit={handleSubmit}
       aria-labelledby={titleId}
       onInvalidCapture={(event) => {
         const field = event.target;

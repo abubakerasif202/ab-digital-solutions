@@ -33,7 +33,7 @@
   border-radius: var(--radius-frame);
   overflow: hidden;
   background: var(--bg-alt);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-lg), 0 0 0 1px rgba(96, 165, 250, 0.14);
 }
 
 .studio-founder-portrait img {
@@ -54,8 +54,8 @@
 }
 
 .studio-founder-name {
-  border-top: 1px solid var(--border);
-  padding-top: 14px;
+  border-left: 3px solid var(--accent);
+  padding-left: 14px;
   width: min(100%, 28rem);
 }
 
@@ -65,11 +65,18 @@
 }
 
 .folio-founder-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 32px;
-  border-block: 1px solid var(--border);
-  padding-block: 14px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding-block: 4px;
+}
+
+.folio-founder-facts > div {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--dark-surface);
+  box-shadow: var(--shadow-xs);
 }
 
 .folio-founder-facts dt {
@@ -83,6 +90,7 @@
 .folio-founder-facts dd {
   font-size: 1rem;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--heading);
 }
 
@@ -143,12 +151,12 @@
 }
 
 .gr-about-tile:hover .gr-about-tile-caption {
-  color: var(--brand);
+  color: var(--accent);
 }
 
 .gr-about-tile-caption span {
   display: block;
-  color: var(--brand);
+  color: var(--accent);
   font: 600 var(--fs-label)/1.3 var(--font-sans);
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -175,6 +183,12 @@
   }
   .studio-about-copy h1 {
     max-width: none;
+  }
+}
+
+@media (max-width: 540px) {
+  .folio-founder-facts {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

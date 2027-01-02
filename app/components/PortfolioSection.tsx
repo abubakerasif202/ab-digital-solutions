@@ -77,6 +77,10 @@ export function PortfolioSection() {
                     aria-hidden="true"
                     tabIndex={-1}
                   >
+                    <span className="project-card-chrome" aria-hidden="true">
+                      <span className="project-card-dots"><i /><i /><i /></span>
+                      <span className="project-card-domain">{project.displayUrl}</span>
+                    </span>
                     <div className="home-work-image" style={{ aspectRatio: "16 / 10" }}>
                       <ProjectArtwork
                         project={project}

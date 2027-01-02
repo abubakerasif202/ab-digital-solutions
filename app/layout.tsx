@@ -72,7 +72,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: folio.bg,
-  colorScheme: "light",
+  colorScheme: "dark",
 };
 
 const structuredData = {

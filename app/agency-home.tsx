@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Phone, Star } from "lucide-react";
+import { CalendarCheck, Check, Code2, Cpu, Globe, Phone, ShoppingBag, Star, TrendingUp, Wrench } from "lucide-react";
 import { ContactForm } from "./components/ContactForm";
 import { HomeFaqSection } from "./components/HomeFaqSection";
 import { HomePricingSection } from "./components/HomePricingSection";
@@ -44,6 +44,7 @@ const heroProjects = orderedHeroProjects.map((project) => ({
   slug: project.slug,
   name: project.titleName ?? project.name,
   sector: project.sector,
+  displayUrl: project.displayUrl,
   image: project.image,
   alt: project.alt,
   ...artworkDimensions(projectArtworkRatio(project)),
@@ -51,6 +52,7 @@ const heroProjects = orderedHeroProjects.map((project) => ({
 
 const serviceNeeds = [
   {
+    icon: Globe,
     title: "Small business websites",
     forWho: "Trades, builders, removalists and local service businesses.",
     summary: "Mobile-first sites that clearly explain what you offer, where you work and how to call or request a quote.",
@@ -60,6 +62,7 @@ const serviceNeeds = [
     ],
   },
   {
+    icon: Code2,
     title: "Custom website development",
     forWho: "Businesses outgrowing rigid templates or needing stronger conversion.",
     summary: "Custom UX, design, messaging and Next.js engineering built directly with your developer around your customer journey.",
@@ -69,24 +72,28 @@ const serviceNeeds = [
     ],
   },
   {
+    icon: ShoppingBag,
     title: "Online stores & catalogues",
     forWho: "Wholesalers, retailers and suppliers selling products or taking trade orders.",
     summary: "Fast searchable product catalogues, cart-based quote enquiries and online checkout built for mobile buyers.",
     links: [{ href: "/services/ecommerce-website-development", label: "E-commerce development" }],
   },
   {
+    icon: CalendarCheck,
     title: "Booking & hire systems",
     forWho: "Trailer hire, rentals, transport and appointment-based businesses.",
     summary: "Side-by-side fleet comparisons, clear pricing tables and direct booking or quote workflows tailored to each job.",
     links: [{ href: "/contact?service=web-design-sydney", label: "Discuss a booking flow" }],
   },
   {
+    icon: Cpu,
     title: "Business software & automation",
     forWho: "Teams juggling spreadsheets, quotes, stock control and manual admin.",
     summary: "Role-protected dashboards, inventory systems and workflow automation with a person reviewing key approvals.",
     links: [{ href: "/services/custom-software-business-systems", label: "AI automation & systems" }],
   },
   {
+    icon: TrendingUp,
     title: "SEO & digital marketing",
     forWho: "Businesses wanting more local search visibility and measurable enquiries.",
     summary: "Technical SEO, local suburb relevance, structured data, campaign landing pages and privacy-respecting conversion tracking.",
@@ -96,6 +103,7 @@ const serviceNeeds = [
     ],
   },
   {
+    icon: Wrench,
     title: "Website maintenance",
     forWho: "Owners needing dependable care for an existing website or catalogue.",
     summary: "Content updates, technical fixes, hosting support, broken-link checks and performance improvements after launch.",
@@ -191,7 +199,12 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
               </div>
               <ul className="trust-strip" role="list" aria-label="Why work with AB Web Studio">
                 {trustItems.map((item) => (
-                  <li key={item}>{item}</li>
+                  <li key={item}>
+                    <span className="trust-strip-icon" aria-hidden="true">
+                      <Check size={13} strokeWidth={2.5} />
+                    </span>
+                    <span>{item}</span>
+                  </li>
                 ))}
               </ul>
             </div>
@@ -217,20 +230,26 @@ export default function AgencyHome({ currentYear, fontClassName = "" }: { curren
               </header>
 
               <ul className="service-needs-grid" role="list">
-                {serviceNeeds.map((need) => (
-                  <li key={need.title} className="service-need-card">
-                    <h3>{need.title}</h3>
-                    <p className="service-need-for">For: {need.forWho}</p>
-                    <p className="service-need-summary">{need.summary}</p>
-                    <div className="service-need-links">
-                      {need.links.map((link) => (
-                        <Link key={link.href + link.label} href={link.href} prefetch={false}>
-                          {link.label} <ArrowIcon direction="right" />
-                        </Link>
-                      ))}
-                    </div>
-                  </li>
-                ))}
+                {serviceNeeds.map((need) => {
+                  const Icon = need.icon;
+                  return (
+                    <li key={need.title} className="service-need-card">
+                      <span className="service-need-icon" aria-hidden="true">
+                        <Icon size={18} strokeWidth={1.75} />
+                      </span>
+                      <h3>{need.title}</h3>
+                      <p className="service-need-for">For: {need.forWho}</p>
+                      <p className="service-need-summary">{need.summary}</p>
+                      <div className="service-need-links">
+                        {need.links.map((link) => (
+                          <Link key={link.href + link.label} href={link.href} prefetch={false}>
+                            {link.label} <ArrowIcon direction="right" />
+                          </Link>
+                        ))}
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </section>

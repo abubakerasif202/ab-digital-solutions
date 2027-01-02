@@ -87,6 +87,13 @@ export function SocialProof({ id = "testimonials", data = socialProofData, showH
               return (
                 <li key={item.id}>
                   <figure className="social-proof-card">
+                    {item.source === "Google" && rating?.ratingValue === 5.0 && (
+                      <span className="social-proof-card-stars" aria-hidden="true">
+                        {[0, 1, 2, 3, 4].map((index) => (
+                          <Star key={index} size={14} fill="currentColor" strokeWidth={1.75} />
+                        ))}
+                      </span>
+                    )}
                     <blockquote className="social-proof-quote">
                       <p>“{item.quote}”</p>
                     </blockquote>

@@ -96,7 +96,7 @@ test("service index helpers keep homepage disciplines and /services numbering al
   assert.ok(LEGACY_BUDGET_OPTIONS.includes("$8,000+"));
 });
 
-test("error messages, labels and accents meet WCAG 2.2 AA contrast on light and dark grounds", async () => {
+test("error messages, labels and accents meet WCAG 2.2 AA contrast on dark midnight grounds", async () => {
   const globals = await read("app/globals.css");
   const token = (name) => globals.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`))?.[1];
   const errorColour = token("error");
@@ -105,15 +105,13 @@ test("error messages, labels and accents meet WCAG 2.2 AA contrast on light and 
   const darkSecondary = token("dark-secondary");
   const brandOnDark = token("brand-on-dark");
   assert.ok(errorColour && brand && secondary && darkSecondary && brandOnDark, "missing semantic colour tokens");
-  for (const bg of ["#FFFFFF", "#F5F7FA", "#EDF4FF"]) {
+  for (const bg of ["#0B1120", "#111A2E", "#101E38", "#070C17", "#162238"]) {
     assert.ok(contrast(errorColour, bg) >= 4.5, `${errorColour} on ${bg}`);
-    assert.ok(contrast(brand, bg) >= 4.5, `${brand} on ${bg}`);
-    assert.ok(contrast(secondary, bg) >= 4.5, `${secondary} on ${bg}`);
-  }
-  for (const bg of ["#101828", "#1D2939"]) {
-    assert.ok(contrast(darkSecondary, bg) >= 4.5, `${darkSecondary} on ${bg}`);
     assert.ok(contrast(brandOnDark, bg) >= 4.5, `${brandOnDark} on ${bg}`);
+    assert.ok(contrast(secondary, bg) >= 4.5, `${secondary} on ${bg}`);
+    assert.ok(contrast(darkSecondary, bg) >= 4.5, `${darkSecondary} on ${bg}`);
   }
+  assert.ok(contrast("#FFFFFF", brand) >= 4.5, `#FFFFFF on ${brand}`);
   assert.match(globals, /\.site-header\s*\{[^}]*z-index:\s*50;/);
   assert.match(globals, /\.site-header\[data-scrolled\]\s*\{[^}]*border-bottom-color:/);
 });

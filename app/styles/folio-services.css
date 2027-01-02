@@ -78,7 +78,7 @@
 }
 
 .service-hero-visual figcaption span {
-  color: var(--brand);
+  color: var(--accent);
   text-transform: uppercase;
   font-size: var(--fs-label);
   font-weight: 600;
@@ -131,7 +131,7 @@
 
 .gr-svc-num {
   font: 600 var(--fs-label)/1.4 var(--font-mono);
-  color: var(--brand);
+  color: var(--accent);
 }
 
 .gr-svc-title {
@@ -160,26 +160,27 @@
 .gr-svc-arrow {
   grid-column: 3;
   grid-row: 1;
-  color: var(--brand);
+  color: var(--accent);
 }
 
 .gr-svc-row:is(:hover, :focus-visible, .is-active) {
-  background: var(--bg);
+  background: var(--dark-surface);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 .gr-svc-row:is(:hover, :focus-visible, .is-active) .gr-svc-title {
-  color: var(--brand);
+  color: var(--accent);
 }
 
 .gr-svc-panel {
   position: sticky;
   top: calc(var(--header-height) + 24px);
   display: grid;
-  background: var(--bg);
+  background: var(--dark-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   overflow: hidden;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-md);
 }
 
 .gr-svc-panel-media {
@@ -205,7 +206,7 @@
 }
 
 .gr-steps-num {
-  color: var(--brand);
+  color: var(--accent);
   font: 600 0.875rem/1.4 var(--font-mono);
 }
 
@@ -264,7 +265,7 @@
 :is(.studio-interface-layers, .service-inclusions ul, .service-process ol) li > span {
   padding-top: 0.2em;
   font: 600 var(--fs-label)/1.4 var(--font-mono);
-  color: var(--brand);
+  color: var(--accent);
 }
 
 .service-process li h3 {
@@ -310,11 +311,11 @@
 
 .service-faq :is(summary:hover, summary:focus-visible),
 .related-services a:hover {
-  color: var(--brand);
+  color: var(--accent);
 }
 
 .service-faq summary span {
-  color: var(--brand);
+  color: var(--accent);
   font: 400 1.35rem var(--font-sans);
   transition: rotate 200ms var(--ease-lux);
 }
@@ -364,10 +365,10 @@
   bottom: 12px;
   padding: 7px 12px;
   border-radius: var(--radius-control);
-  border: 1px solid var(--border);
-  background: #FFFFFF;
+  border: 1px solid #263E66;
+  background: rgba(11, 17, 32, 0.92);
   color: var(--heading);
-  box-shadow: var(--shadow-xs);
+  box-shadow: var(--shadow-sm);
 }
 
 :is(.service-project-image, .service-project-supporting-image, .studio-system-media) img {
@@ -389,7 +390,7 @@
 
 .service-project > div:last-child p,
 .service-project-supporting-copy small {
-  color: var(--brand);
+  color: var(--accent);
   font-size: var(--fs-label);
   font-weight: 600;
   text-transform: uppercase;
@@ -434,7 +435,7 @@
 
 .service-showcase a:hover h3,
 .service-showcase a:hover strong {
-  color: var(--brand);
+  color: var(--accent);
 }
 
 .studio-systems-proof {
@@ -486,7 +487,7 @@
 }
 
 .folio-guide-index a:hover {
-  color: var(--brand);
+  color: var(--accent);
 }
 
 .folio-price-ledger {
@@ -500,11 +501,16 @@
   gap: 6px 20px;
   border-bottom: 1px solid var(--border);
   padding: 16px 14px;
+  transition: background-color 160ms var(--ease-lux);
+}
+
+.folio-price-ledger > div:hover {
+  background: var(--bg-alt);
 }
 
 .folio-price-ledger > #starter-websites {
-  border-left: 3px solid var(--brand);
-  background: var(--bg-alt);
+  border-left: 3px solid var(--accent);
+  background: var(--bg-tint);
   border-radius: 0 var(--radius-control) var(--radius-control) 0;
 }
 
@@ -514,7 +520,7 @@
 }
 
 .folio-price-ledger dd {
-  color: var(--brand);
+  color: var(--accent);
   font: 700 clamp(1.2rem, 1.6vw, 1.5rem)/1.15 var(--font-display), Arial, sans-serif;
   font-variant-numeric: tabular-nums;
 }
@@ -554,6 +560,7 @@
   .service-faq summary,
   .service-faq summary span,
   .related-services > div:last-child > a,
+  .folio-price-ledger > div,
   :is(.service-project-image, .service-project-supporting-image, .studio-system-media) img {
     transition: none;
   }

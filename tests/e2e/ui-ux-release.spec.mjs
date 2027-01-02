@@ -55,21 +55,21 @@ test("direct contact values remain readable inside their rows at every layout wi
   }
 });
 
-test("editorial accents and primary actions follow the Light Editorial Brand Blue palette", async ({ page }) => {
+test("editorial accents and primary actions follow the Deep Midnight Navy + Brand Blue palette", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const route of ["/work", "/services", "/about", "/contact"]) {
     await page.goto(route, { waitUntil: "networkidle" });
     const accent = page.locator("h1 em, h1 .accent-serif").first();
-    await expect(accent).toHaveCSS("color", "rgb(24, 84, 216)");
+    await expect(accent).toHaveCSS("color", "rgb(96, 165, 250)");
     const button = route === "/work" ? page.locator("footer .button-primary") : page.locator("main .button-primary").first();
-    await expect(button).toHaveCSS("background-color", "rgb(24, 84, 216)");
+    await expect(button).toHaveCSS("background-color", "rgb(37, 99, 235)");
     await expect(button).toHaveCSS("color", "rgb(255, 255, 255)");
   }
   await page.goto("/", { waitUntil: "networkidle" });
   const heading = page.locator("#hero-heading");
   await expect(heading).toHaveCSS("font-style", "normal");
-  await expect(heading).toHaveCSS("color", "rgb(17, 24, 39)");
-  await expect(page.locator(".folio-hero-actions .button-primary")).toHaveCSS("background-color", "rgb(24, 84, 216)");
+  await expect(heading).toHaveCSS("color", "rgb(248, 250, 252)");
+  await expect(page.locator(".folio-hero-actions .button-primary")).toHaveCSS("background-color", "rgb(37, 99, 235)");
   await expect(page.locator(".folio-hero-actions .button-primary")).toHaveCSS("color", "rgb(255, 255, 255)");
 });
 
